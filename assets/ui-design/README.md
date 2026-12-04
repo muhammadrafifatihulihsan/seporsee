@@ -7,9 +7,16 @@ Seluruh antarmuka difokuskan pada palet **Light Mint** (`#F5FAF7` latar, `#FFFFF
 ## Struktur Folder
 
 - `svg/` — File master desain vektor murni per halaman (`00`–`16`) siap slice di Figma/FigCraft.
-- `preview/` — Render PNG resolusi tinggi memakai `Plus Jakarta Sans` ter-embed (untuk layar Onboarding `02`–`04`, preview menampakkan komposisi ilustrasi Light Mint dari `assets/illustrations/` di dalam bingkai gambar).
+- `preview/` — Render PNG resolusi tinggi memakai `Plus Jakarta Sans` ter-embed (untuk layar Onboarding `02`–`04`, preview memadukan ilustrasi Light Mint dari `assets/illustrations/` secara full-bleed tanpa bingkai kotak di atas curved white sheet).
 - `fonts/` — Bundel font resmi `PlusJakartaSans[wght].ttf` beserta teks lisensi `OFL.txt` (**SIL Open Font License 1.1**).
 - [Aset ilustrasi & foto fixture](../illustrations/README.md) — Ilustrasi Light Mint hasil generasi AI (`onboarding-1-scan.png`, `onboarding-2-asisten.png`, `onboarding-3-privasi.png`) dan foto makanan/kemasan sintetis.
+
+## Prinsip Tata Letak Minimalis & Progressive Disclosure
+
+- **Full-Bleed Mint + Curved White Sheet (`02`–`06`):** Meniadakan kotak pembungkus redundan pada ilustrasi Onboarding dan form Login/Daftar; ilustrasi menyatu di kanvas Light Mint atas dan konten utama hadir di curved white sheet (`rx=32`) dengan ruang napas luas.
+- **Stepper 3 Langkah & Pemilihan Tujuan (`02`–`04`):** Navigasi progres `1—2—3` (*Pindai — Asisten — Mulai*) memandu alur bertahap, lalu **Onboarding 3** memakai pola *progressive disclosure* (*"Mulai dari tujuanmu" / "Apa fokusmu saat ini?"*) agar profil detail cukup diisi saat diperlukan.
+- **Audit Badge, Ikon & Microcopy (`07`–`16`):** Menghapus ikon dekoratif pada pill/badge kecil, mengganti kotak ikon legal menjadi nomor ringkas `01 / 02 / 03`, serta menyederhanakan salinan UI agar langsung ke inti informasi.
+- **Splash Screen (`01`):** Dipertahankan utuh sesuai persetujuan sebelumnya.
 
 ## Aturan Bottom Navigation
 
@@ -21,18 +28,18 @@ Seluruh antarmuka difokuskan pada palet **Light Mint** (`#F5FAF7` latar, `#FFFFF
 ### Sistem Desain & Komponen
 | File | Ukuran | Cakupan |
 | --- | --- | --- |
-| `svg/00-design-system-and-components.svg` | `1440x1860` | Token warna fokus **Light Mint** teraudit WCAG AA, brand header resmi (`seporsee-app-icon-freshmint` & `seporsee-wordmark-forest`), 5 state navbar ganjil + 2 state navbar genap, **24 ikon Flex Duo Light Mint**, form input berlabel, **radial tick gauge**, **dot-matrix makro**, slider target, dialog risiko tinggi, toast Urungkan, & skala tipografi `Plus Jakarta Sans`. |
+| `svg/00-design-system-and-components.svg` | `1440x1860` | Token warna fokus **Light Mint** teraudit WCAG AA, brand header resmi (`seporsee-app-icon-freshmint` & `seporsee-wordmark-forest`), 5 state navbar ganjil + 2 state navbar genap, **24 ikon Flex Duo Light Mint**, input form bersih `50px` + stepper `1—2—3`, **radial tick gauge**, **dot-matrix makro**, slider target, dialog risiko tinggi, toast Urungkan, & panduan penulisan ringkas. |
 
-### Tahap 1 — Splash, 3 Onboarding Light Mint, Auth, & Syarat Ketentuan (ToS)
+### Tahap 1 — Splash, 3 Onboarding Light Mint Minimalis, Auth, & ToS
 | File | Ukuran | Ilustrasi / Cakupan |
 | --- | --- | --- |
-| `svg/01-splash-screen.svg` | `390x844` | **Splash Screen**: latar gradasi Light Mint lembut, App Icon & Wordmark resmi `seporsee`, slogan **`Kenali makananmu, pahami gizimu.`**, dan loading bar minimalis dalam Safe Area bawah. |
-| `svg/02-onboarding-1-scan.svg` | `390x844` | **Onboarding 1 dari 3 (Scan Makanan)**: progres `1/3` + `Lewati`, bingkai ilustrasi (`assets/illustrations/onboarding-1-scan.png`), judul `23px` + deskripsi `14.5px` + highlight chip, tombol Light Mint `Lanjut` (`50px`). |
-| `svg/03-onboarding-2-asisten.svg` | `390x844` | **Onboarding 2 dari 3 (Asisten & Suara)**: navigasi `Kembali` + progres `2/3` + `Lewati`, bingkai ilustrasi (`assets/illustrations/onboarding-2-asisten.png`), highlight *Bandingkan olahan* & *Voice bergiliran*, tombol `Lanjut`. |
-| `svg/04-onboarding-3-privasi.svg` | `390x844` | **Onboarding 3 dari 3 (Privasi & Jurnal)**: progres `3/3`, bingkai ilustrasi (`assets/illustrations/onboarding-3-privasi.png`), kejelasan edukasi non-medis & privasi, highlight *Alergi dilindungi* & *Jurnal opsional*, tombol `Buat Akun & Mulai`. |
-| `svg/05-login-masuk.svg` | `390x844` | **Login / Masuk**: logo resmi `seporsee`, form berlabel visible, CTA Light Mint `Masuk`, **Lanjutkan dengan Google**, `Mode Tamu`, serta tautan daftar & ToS. |
-| `svg/06-daftar-akun.svg` | `390x844` | **Daftar Akun Baru**: registrasi ringkas + checklist validasi sandi inline, kotak centang persetujuan **Syarat & Ketentuan + Privasi**, & opsi Google. |
-| `svg/07-syarat-ketentuan-dan-privasi.svg` | `390x844` | **Syarat & Ketentuan (ToS) + Kebijakan Privasi**: tab `Syarat & Ketentuan | Kebijakan Privasi`, edukasi non-medis, sifat estimasi TKPI/OCR, perlindungan data sensitif & audio suara, & `Setuju & Lanjutkan`. |
+| `svg/01-splash-screen.svg` | `390x844` | **Splash Screen (Utuh):** latar gradasi Light Mint lembut, App Icon & Wordmark resmi `seporsee`, slogan **`Kenali makananmu, pahami gizimu.`**, dan loading bar minimalis dalam Safe Area bawah. |
+| `svg/02-onboarding-1-scan.svg` | `390x844` | **Onboarding 1 (Scan Makanan):** header brand + `Lewati`, ilustrasi full-bleed `onboarding-1-scan.png` tanpa kotak, curved white sheet dengan stepper `1—2—3`, judul `Satu foto untuk tahu gizinya`, deskripsi 2 baris, tombol Light Mint `Lanjut`. |
+| `svg/03-onboarding-2-asisten.svg` | `390x844` | **Onboarding 2 (Asisten & Suara):** navigasi `Kembali` + `Lewati`, ilustrasi full-bleed `onboarding-2-asisten.png` tanpa kotak, stepper langkah `2`, judul `Tanya gizi tanpa ribet`, tombol `Lanjut`. |
+| `svg/04-onboarding-3-privasi.svg` | `390x844` | **Onboarding 3 (Tujuan & Privasi):** header mint ringkas *"Mulai dari tujuanmu"* + ilustrasi `onboarding-3-privasi.png`, stepper langkah `3`, pilihan fokus *"Apa fokusmu saat ini?"* (*progressive disclosure*), catatan non-medis & privasi ringkas, tombol `Mulai Sekarang`. |
+| `svg/05-login-masuk.svg` | `390x844` | **Login / Masuk:** curved mint header *"Masuk"* + logo resmi, form langsung di white sheet tanpa kotak pembungkus bertumpuk, input bersih `50px` (`Email`, `Kata sandi`), `Lupa sandi?`, CTA `Masuk`, Google, & `Mode Tamu`. |
+| `svg/06-daftar-akun.svg` | `390x844` | **Daftar Akun Baru:** curved mint header *"Buat akun"* + stepper/kembali, input bersih `50px` (`Nama panggilan`, `Email`, `Kata sandi` dengan helper min. 8 karakter), checklist persetujuan **Syarat & Ketentuan**, CTA `Buat Akun`, & opsi Google. |
+| `svg/07-syarat-ketentuan-dan-privasi.svg` | `390x844` | **Syarat & Ketentuan (ToS) + Kebijakan Privasi:** tab `Syarat & Ketentuan \| Kebijakan Privasi`, tiga poin bernomor `01 / 02 / 03` bebas kotak ikon dekoratif, kotak centang persetujuan, `Setuju & Lanjutkan`, & tombol `Kembali`. |
 
 ### Tahap 2 — Beranda, Asisten, & Alur Scan Bertahap
 | File | Ukuran | Cakupan |

@@ -33,31 +33,26 @@
   </g>
 
     <g id="Header/Hasil-Scan" transform="translate(20 52)">
-      <g id="Btn/Kembali">
-        <circle cx="22" cy="22" r="20" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
-        <g id="Icon/Kembali" transform="translate(12 12) scale(0.84)">
+      <g id="Icon/Kembali" transform="translate(0 10) scale(0.92)">
       <path d="M15 5L8 12L15 19" fill="none" stroke="#0E2920" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-      </g>
-      <text x="52" y="27" font-family="'Plus Jakarta Sans', sans-serif" font-size="16.5" font-weight="700" fill="#0E2920">Hasil estimasi gizi</text>
-      <g id="Btn/Edit-Porsi" transform="translate(242 4)">
-      <rect x="0" y="0" width="108" height="36" rx="18" fill="#E3F5EB" />
-      <g id="Icon/Edit" transform="translate(12.0 8.9) scale(0.76)">
-      <path d="M15.5 4.5L19.5 8.5L9 19H5V15L15.5 4.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.8" stroke-linejoin="round" />
-    </g>
-      <text x="37.2" y="22.4" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#0E2920" text-anchor="start">Edit porsi</text>
+      <text x="32" y="28" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="700" fill="#0E2920">Hasil estimasi</text>
+      <g id="Btn/Edit-Porsi" transform="translate(252 4)">
+      <rect x="0" y="0" width="98" height="36" rx="18" fill="#E3F5EB" />
+      
+      <text x="49.0" y="22.4" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#0E2920" text-anchor="middle">Edit porsi</text>
     </g>
     </g>
 
     <g id="Card/Food-Title" transform="translate(20 104)">
-      <text x="0" y="18" font-family="'Plus Jakarta Sans', sans-serif" font-size="17.5" font-weight="700" fill="#0E2920">Nasi Ayam Goreng &amp; Tumis</text>
-      <text x="0" y="37" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="500" fill="#466057">Porsi sedang (~260 g), digoreng dan ditumis</text>
+      <text x="0" y="18" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="800" fill="#0E2920">Nasi Ayam Goreng &amp; Tumis</text>
+      <text x="0" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="500" fill="#466057">Porsi sedang (~260 g) · Digoreng</text>
     </g>
 
-    <g id="Card/Nutrisi-Utama" transform="translate(20 150)">
+    <g id="Card/Nutrisi-Utama" transform="translate(20 154)">
       <rect x="0" y="0" width="350" height="190" rx="22" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
-      <text x="18" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920">Estimasi energi &amp; makro</text>
-      <text x="332" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#156348" text-anchor="end">490–595 kkal</text>
+      <text x="18" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920">Energi &amp; makro</text>
+      <text x="332" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#156348" text-anchor="end">490–595 kkal</text>
 
       <g id="Gauge/Energi">
             <line x1="44.0" y1="120.0" x2="39.7" y2="124.3" stroke="#2F9B76" stroke-width="2.5" stroke-linecap="round" />
@@ -91,8 +86,8 @@
       <text x="68" y="100" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="800" fill="#0E2920" text-anchor="middle">~540</text>
       <text x="68" y="116" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#466057" text-anchor="middle">kkal</text>
     </g>
-      <text x="68" y="156" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#466057" text-anchor="middle">Rentang estimasi</text>
-      <text x="68" y="170" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#466057" text-anchor="middle">Ketidakpastian sedang</text>
+      <text x="68" y="158" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057" text-anchor="middle">Perkiraan rentang</text>
+      <text x="68" y="173" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#466057" text-anchor="middle">Variasi olah sedang</text>
 
       <g id="Macro/Karbo" transform="translate(142 54)">
       <circle cx="4" cy="6" r="3.5" fill="#D97706" />
@@ -201,7 +196,7 @@
     </g>
     </g>
 
-    <g id="Section/Metric-Tiles" transform="translate(20 352)">
+    <g id="Section/Metric-Tiles" transform="translate(20 356)">
       <g id="Tile/Serat" transform="translate(0 0)">
       <rect x="0" y="0" width="170" height="92" rx="18" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
       <text x="14" y="25" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057">Serat pangan</text>
@@ -226,29 +221,25 @@
     </g>
     </g>
 
-    <g id="Card/Sumber-Dan-Penjelasan" transform="translate(20 458)">
-      <rect x="0" y="0" width="350" height="94" rx="20" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
-      <text x="16" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920">Dasar perhitungan dan sumber</text>
-      <text x="16" y="43" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="400" fill="#466057">Ayam menyumbang protein (~21 g) dan lemak goreng;</text>
-      <text x="16" y="59" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="400" fill="#466057">minyak serta bumbu tersembunyi memengaruhi estimasi.</text>
-      <text x="16" y="79" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#156348">Sumber: TKPI Kemenkes RI, bukan pengukuran lab</text>
+    <g id="Card/Sumber-Dan-Penjelasan" transform="translate(20 462)">
+      <rect x="0" y="0" width="350" height="88" rx="20" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
+      <text x="18" y="25" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920">Catatan perhitungan</text>
+      <text x="18" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Minyak goreng &amp; bumbu memengaruhi estimasi lemak.</text>
+      <text x="18" y="67" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#156348">Sumber: TKPI Kemenkes RI · Bukan uji lab</text>
     </g>
 
     <g id="Section/Hasil-Actions" transform="translate(20 568)">
       <g id="Btn/Tanya-AI" transform="translate(0 0)">
-      <rect x="0" y="0" width="350" height="46" rx="23" fill="url(#lightMintCta)" stroke="#74D2A3" stroke-width="1" />
-      <g id="Icon/Asisten" transform="translate(51.9 13.2) scale(0.82)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.8" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#0E2920" />
+      <rect x="0" y="0" width="350" height="48" rx="24" fill="url(#lightMintCta)" stroke="#74D2A3" stroke-width="1" />
+      
+      <text x="175.0" y="28.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">Tanya AI tentang makanan ini</text>
     </g>
-      <text x="78.6" y="27.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="start">Tanya AI tentang makanan ini</text>
-    </g>
-      <g id="Btn/Simpan-Riwayat" transform="translate(0 56)">
+      <g id="Btn/Simpan-Riwayat" transform="translate(0 58)">
       <rect x="0" y="0" width="170" height="44" rx="22" fill="#FFFFFF" stroke="#BCD9CA" stroke-width="1" />
       
       <text x="85.0" y="26.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">Simpan riwayat</text>
     </g>
-      <g id="Btn/Tambah-Jurnal" transform="translate(180 56)">
+      <g id="Btn/Tambah-Jurnal" transform="translate(180 58)">
       <rect x="0" y="0" width="170" height="44" rx="22" fill="#E3F5EB" />
       
       <text x="85.0" y="26.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">+ Catat jurnal</text>

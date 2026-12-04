@@ -33,13 +33,8 @@
   </g>
 
     <g id="Header/Asisten" transform="translate(20 52)">
-      <circle cx="22" cy="22" r="22" fill="#E3F5EB" />
-      <g id="Icon/Asisten" transform="translate(10 10)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#C9F0DC" fill-opacity="0.85" stroke="#156348" stroke-width="1.8" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#156348" />
-    </g>
-      <text x="54" y="19" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="700" fill="#0E2920">Asisten Gizi seporsee</text>
-      <text x="54" y="37" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Berdasarkan data TKPI Kemenkes RI</text>
+      <text x="0" y="21" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="800" fill="#0E2920">Asisten Gizi</text>
+      <text x="0" y="40" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Berdasarkan TKPI Kemenkes RI</text>
 
       <g id="Btn/History-Chat" transform="translate(264 2)">
         <circle cx="20" cy="20" r="20" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
@@ -57,71 +52,67 @@
       </g>
     </g>
 
-    <g id="Section/Topic-Chips" transform="translate(20 106)">
+    <g id="Section/Topic-Chips" transform="translate(20 108)">
       <rect x="0" y="0" width="90" height="36" rx="18" fill="url(#lightMintCta)" />
-      <text x="45" y="22.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920" text-anchor="middle">Bandingkan</text>
+      <text x="45" y="22.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#0E2920" text-anchor="middle">Bandingkan</text>
       <rect x="98" y="0" width="92" height="36" rx="18" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
-      <text x="144" y="22.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#0E2920" text-anchor="middle">Susun menu</text>
+      <text x="144" y="22.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920" text-anchor="middle">Susun menu</text>
       <rect x="198" y="0" width="84" height="36" rx="18" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
-      <text x="240" y="22.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#0E2920" text-anchor="middle">Belajar</text>
+      <text x="240" y="22.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920" text-anchor="middle">Belajar</text>
       <rect x="290" y="0" width="60" height="36" rx="18" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
-      <text x="320" y="22.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#0E2920" text-anchor="middle">Label</text>
+      <text x="320" y="22.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920" text-anchor="middle">Label</text>
     </g>
 
-    <g id="Chat/User-Bubble" transform="translate(82 156)">
+    <g id="Chat/User-Bubble" transform="translate(82 158)">
       <rect x="0" y="0" width="288" height="58" rx="18" fill="#E3F5EB" stroke="#BCD9CA" stroke-width="1" />
-      <text x="16" y="25" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920">Bandingkan protein tempe goreng</text>
-      <text x="16" y="43" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920">dan tempe rebus per 100 gram.</text>
+      <text x="16" y="25" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#0E2920">Bandingkan protein tempe goreng</text>
+      <text x="16" y="43" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#0E2920">dan tempe rebus per 100 gram.</text>
     </g>
 
-    <g id="Chat/AI-Response" transform="translate(20 228)">
-      <rect x="0" y="0" width="350" height="422" rx="22" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
-      <text x="18" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="500" fill="#0E2920">Perkiraan perbandingan per 100 g bahan:</text>
+    <g id="Chat/AI-Response" transform="translate(20 230)">
+      <rect x="0" y="0" width="350" height="418" rx="22" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
+      <text x="18" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="500" fill="#0E2920">Perkiraan perbandingan per 100 g:</text>
 
       <rect x="16" y="40" width="318" height="148" rx="16" fill="#F5FAF7" />
-      <text x="28" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#466057">Zat gizi / 100 g</text>
-      <text x="196" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#0E2920" text-anchor="middle">Goreng</text>
-      <text x="286" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#156348" text-anchor="middle">Rebus</text>
+      <text x="28" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#466057">Zat gizi / 100 g</text>
+      <text x="196" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920" text-anchor="middle">Goreng</text>
+      <text x="286" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#156348" text-anchor="middle">Rebus</text>
       <line x1="28" y1="74" x2="322" y2="74" stroke="#DCECE3" stroke-width="1" />
 
-      <text x="28" y="96" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920">Energi (kkal)</text>
-      <text x="196" y="96" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#0E2920" text-anchor="middle">~350</text>
-      <text x="286" y="96" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#156348" text-anchor="middle">~193</text>
+      <text x="28" y="96" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#0E2920">Energi (kkal)</text>
+      <text x="196" y="96" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920" text-anchor="middle">~350</text>
+      <text x="286" y="96" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#156348" text-anchor="middle">~193</text>
       <line x1="28" y1="108" x2="322" y2="108" stroke="#DCECE3" stroke-width="1" />
 
-      <text x="28" y="128" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920">Protein (g)</text>
-      <text x="196" y="128" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#0E2920" text-anchor="middle">~20,5</text>
-      <text x="286" y="128" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#156348" text-anchor="middle">~19,0</text>
+      <text x="28" y="128" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#0E2920">Protein (g)</text>
+      <text x="196" y="128" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920" text-anchor="middle">~20,5</text>
+      <text x="286" y="128" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#156348" text-anchor="middle">~19,0</text>
       <line x1="28" y1="140" x2="322" y2="140" stroke="#DCECE3" stroke-width="1" />
 
-      <text x="28" y="160" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920">Lemak (g)</text>
-      <text x="196" y="160" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#7C2D12" text-anchor="middle">~24,0</text>
-      <text x="286" y="160" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#156348" text-anchor="middle">~7,5</text>
-      <text x="28" y="178" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#466057">Serapan minyak goreng dapat bervariasi.</text>
+      <text x="28" y="160" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#0E2920">Lemak (g)</text>
+      <text x="196" y="160" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#7C2D12" text-anchor="middle">~24,0</text>
+      <text x="286" y="160" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#156348" text-anchor="middle">~7,5</text>
+      <text x="28" y="178" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#466057">Serapan minyak dapat bervariasi.</text>
 
-      <rect x="16" y="200" width="318" height="54" rx="14" fill="#FEF3C7" />
-      <g id="Icon/Info" transform="translate(28 216) scale(0.84)">
-      <circle cx="12" cy="12" r="8.5" fill="#FDE68A" fill-opacity="0.85" stroke="#7C2D12" stroke-width="1.8" />
-      <line x1="12" y1="11" x2="12" y2="16" stroke="#7C2D12" stroke-width="1.8" stroke-linecap="round" />
-      <circle cx="12" cy="8" r="1" fill="#7C2D12" />
-    </g>
-      <text x="58" y="220" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#7C2D12">Catatan alergi dan edukasi</text>
-      <text x="58" y="238" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#7C2D12">Tempe berbahan kedelai. Bukan pengganti ahli gizi.</text>
+      <!-- Clean concise Allergy & Disclosure Callout -->
+      <rect x="16" y="200" width="318" height="52" rx="14" fill="#FEF3C7" />
+      <text x="30" y="222" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#7C2D12">Catatan alergi &amp; edukasi</text>
+      <text x="30" y="239" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#7C2D12">Berbahan kedelai. Bukan pengganti ahli gizi.</text>
 
-      <rect x="16" y="266" width="318" height="66" rx="14" fill="#E3F5EB" />
-      <text x="30" y="286" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#156348">Sumber informasi terverifikasi</text>
-      <text x="30" y="304" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Tabel Komposisi Pangan Indonesia (TKPI)</text>
-      <text x="30" y="320" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#466057">Kementerian Kesehatan RI, edisi terkurasi</text>
+      <!-- Clean Source Callout -->
+      <rect x="16" y="264" width="318" height="60" rx="14" fill="#E3F5EB" />
+      <text x="30" y="286" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#156348">Sumber: TKPI Kemenkes RI</text>
+      <text x="30" y="306" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#0E2920">Tabel Komposisi Pangan Indonesia</text>
 
-      <g id="Btn/Susun-Menu" transform="translate(16 354)">
+      <g id="Btn/Susun-Menu" transform="translate(16 350)">
       <rect x="0" y="0" width="158" height="44" rx="22" fill="#E3F5EB" />
       
-      <text x="79.0" y="26.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">Susun menu tempe</text>
+      <text x="79.0" y="26.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">Susun menu</text>
     </g>
-      <g id="Btn/Salin-Jawab" transform="translate(182 354)">
+      <g id="Btn/Salin-Jawab" transform="translate(182 350)">
       <rect x="0" y="0" width="152" height="44" rx="22" fill="#FFFFFF" stroke="#BCD9CA" stroke-width="1" />
       
-      <text x="76.0" y="26.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">Salin jawaban</text>
+      <text x="76.0" y="26.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">Salin</text>
     </g>
     </g>
 
@@ -136,7 +127,7 @@
       <path d="M4 8C4 6.9 4.9 6 6 6H8.2L9.6 4.2H14.4L15.8 6H18C19.1 6 20 6.9 20 8V17.5C20 18.6 19.1 19.5 18 19.5H6C4.9 19.5 4 18.6 4 17.5V8Z" fill="#C9F0DC" fill-opacity="0.85" stroke="#156348" stroke-width="1.8" stroke-linejoin="round" />
       <circle cx="12" cy="12.5" r="3.4" fill="#FFFFFF" stroke="#156348" stroke-width="1.8" />
     </g>
-      <text x="90" y="30.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="500" fill="#466057">Tulis pertanyaan gizi...</text>
+      <text x="90" y="30.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="500" fill="#466057">Tulis pertanyaan gizi...</text>
       <circle cx="282" cy="26" r="17" fill="#E3F5EB" />
       <g id="Icon/Mikrofon" transform="translate(272 16) scale(0.84)">
       <rect x="9" y="3.5" width="6" height="10.5" rx="3" fill="#C9F0DC" fill-opacity="0.85" stroke="#156348" stroke-width="1.8" />

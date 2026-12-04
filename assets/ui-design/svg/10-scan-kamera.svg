@@ -40,7 +40,7 @@
     </g>
       </g>
       <rect x="92" y="4" width="166" height="36" rx="18" fill="#182A23" stroke="#2A4238" stroke-width="1" />
-      <text x="175" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#F8F7F1" text-anchor="middle">Arahkan ke makanan</text>
+      <text x="175" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#F8F7F1" text-anchor="middle">Arahkan ke makanan</text>
       <g id="Btn/Flash" transform="translate(306 0)">
         <circle cx="22" cy="22" r="20" fill="#182A23" stroke="#2A4238" stroke-width="1" />
         <g id="Icon/Flash" transform="translate(12 12) scale(0.84)">
@@ -66,10 +66,10 @@
       </g>
 
       <g id="Overlay/Detection-Hint" transform="translate(22 302)">
-        <rect x="0" y="0" width="286" height="48" rx="14" fill="#0F1D18" stroke="#2A4238" stroke-width="1" />
-        <circle cx="20" cy="24" r="5" fill="#8BE0B5" />
-        <text x="34" y="21" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#F8F7F1">Kandidat: Makanan campuran</text>
-        <text x="34" y="37" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="400" fill="#B9D9C5">Dapat dikonfirmasi &amp; koreksi setelah foto</text>
+        <rect x="0" y="0" width="286" height="46" rx="14" fill="#0F1D18" stroke="#2A4238" stroke-width="1" />
+        <circle cx="20" cy="23" r="5" fill="#8BE0B5" />
+        <text x="34" y="20" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#F8F7F1">Kandidat: Makanan campuran</text>
+        <text x="34" y="36" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="400" fill="#B9D9C5">Koreksi bahan &amp; porsi setelah foto</text>
       </g>
     </g>
 
@@ -89,7 +89,7 @@
       <circle cx="9" cy="9.2" r="1.4" fill="#FFFFFF" />
       <path d="M5.5 16.5L10.2 12L13.4 14.8L16 12.6L18.5 16.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-        <text x="24" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#B9D9C5" text-anchor="middle">Galeri</text>
+        <text x="24" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#B9D9C5" text-anchor="middle">Galeri</text>
       </g>
       <g id="Btn/Shutter-Capture" transform="translate(103 0)">
         <circle cx="36" cy="36" r="36" fill="none" stroke="#8BE0B5" stroke-width="3" />
@@ -105,7 +105,7 @@
         <g id="Icon/Edit" transform="translate(12 12)">
       <path d="M15.5 4.5L19.5 8.5L9 19H5V15L15.5 4.5Z" fill="#2B5645" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" />
     </g>
-        <text x="24" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#B9D9C5" text-anchor="middle">Manual</text>
+        <text x="24" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#B9D9C5" text-anchor="middle">Manual</text>
       </g>
     </g>
 
