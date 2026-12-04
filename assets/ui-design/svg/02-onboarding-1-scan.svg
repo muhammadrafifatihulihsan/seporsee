@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
+  <title>seporsee Android - Onboarding 1 Pemindaian Gizi</title>
+  <defs>
+    <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4E7A4" />
+      <stop offset="48%" stop-color="#8CCBA7" />
+      <stop offset="100%" stop-color="#2F9B76" />
+    </linearGradient>
+    <linearGradient id="lightMintCta" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A8EBC8" />
+      <stop offset="100%" stop-color="#7AD8AA" />
+    </linearGradient>
+    <linearGradient id="greenDepthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B9877" />
+      <stop offset="100%" stop-color="#124F40" />
+    </linearGradient>
+    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DCF5E8" />
+      <stop offset="56%" stop-color="#ECF9F2" />
+      <stop offset="100%" stop-color="#F5FAF7" />
+    </linearGradient>
+    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DFF5EA" />
+      <stop offset="62%" stop-color="#F2FBF6" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+  </defs>
+  <g id="Screen/Onboarding-1-Scan">
+    <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F5FAF7" />
+  <g id="SafeArea/System-Insets">
+    <rect id="SafeArea/Top-48dp" x="0" y="0" width="390" height="48" fill="none" />
+    <rect id="SafeArea/Bottom-34dp" x="0" y="810" width="390" height="34" fill="none" />
+  </g>
+    <g id="Header/Onboarding-Nav" transform="translate(24 56)">
+      
+            <rect x="0" y="16" width="34" height="8" rx="4" fill="#2F9B76" />
+      <rect x="40" y="16" width="18" height="8" rx="4" fill="#BCD9CA" />
+      <rect x="64" y="16" width="18" height="8" rx="4" fill="#BCD9CA" />
+      <g id="Btn/Lewati" transform="translate(254 0)">
+      <rect x="0" y="0" width="88" height="40" rx="20" fill="#EDF5F0" />
+      
+      <text x="44.0" y="24.6" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920" text-anchor="middle">Lewati</text>
+    </g>
+    </g>
+
+    <!-- Illustration Frame (Pair with assets/illustrations/onboarding-1-scan.png) -->
+    <g id="Hero/Illustration-Frame" transform="translate(24 114)">
+      <rect x="0" y="0" width="342" height="286" rx="28" fill="#E3F5EB" stroke="#BCD9CA" stroke-width="1" />
+      <!-- Vector Smartphone + Balanced Plate Artwork -->
+      <rect x="103" y="24" width="136" height="238" rx="26" fill="#FFFFFF" stroke="#2F9B76" stroke-width="2" />
+      <circle cx="171" cy="143" r="62" fill="#EDF5F0" stroke="#BCD9CA" stroke-width="1.5" />
+      <circle cx="171" cy="143" r="50" fill="#FFFFFF" />
+      <ellipse cx="188" cy="126" rx="20" ry="18" fill="#EDF5F0" stroke="#DCECE3" stroke-width="1" />
+      <rect x="140" y="114" width="24" height="14" rx="5" fill="#FDE68A" />
+      <ellipse cx="154" cy="158" rx="22" ry="13" fill="#8BE0B5" />
+      <circle cx="188" cy="160" r="11" fill="#E8A86E" />
+      <!-- Viewfinder Corners & Scan Beam -->
+      <path d="M122 100V88C122 83.6 125.6 80 130 80H142M200 80H212C216.4 80 220 83.6 220 88V100M220 186V198C220 202.4 216.4 206 212 206H200M142 206H130C125.6 206 122 202.4 122 198V186" fill="none" stroke="#2F9B76" stroke-width="3" stroke-linecap="round" />
+      <line x1="112" y1="143" x2="230" y2="143" stroke="#8BE0B5" stroke-width="3" stroke-linecap="round" />
+      <!-- Mint Leaf Accents -->
+      <path d="M52 194C52 178 66 170 76 170C76 184 66 196 52 194Z" fill="#8BE0B5" />
+      <path d="M266 74C266 58 280 50 290 50C290 64 280 76 266 74Z" fill="#8BE0B5" />
+    </g>
+
+    <!-- Editorial Copy (Crisp Enlarged Font Scale) -->
+    <g id="Content/Onboarding-Copy" transform="translate(24 424)">
+      <rect x="0" y="0" width="134" height="28" rx="14" fill="#E3F5EB" />
+      <text x="67" y="18.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#156348" text-anchor="middle">Langkah 1 dari 3</text>
+
+      <text x="0" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="23" font-weight="800" fill="#0E2920">Pindai makananmu,</text>
+      <text x="0" y="94" font-family="'Plus Jakarta Sans', sans-serif" font-size="23" font-weight="800" fill="#0E2920">kenali gizinya lebih jelas</text>
+
+      <text x="0" y="130" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="400" fill="#466057">Arahkan kamera ke hidangan atau label kemasan,</text>
+      <text x="0" y="152" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="400" fill="#466057">lalu koreksi bahan dan porsi sebelum disimpan.</text>
+
+      <!-- Value Highlight Chips -->
+      <g id="Row/Highlights-1" transform="translate(0 176)">
+        <rect x="0" y="0" width="170" height="38" rx="14" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
+        <g id="Icon/Kamera" transform="translate(10 7) scale(0.86)">
+      <path d="M4 8C4 6.9 4.9 6 6 6H8.2L9.6 4.2H14.4L15.8 6H18C19.1 6 20 6.9 20 8V17.5C20 18.6 19.1 19.5 18 19.5H6C4.9 19.5 4 18.6 4 17.5V8Z" fill="#C9F0DC" fill-opacity="0.85" stroke="#156348" stroke-width="1.8" stroke-linejoin="round" />
+      <circle cx="12" cy="12.5" r="3.4" fill="#FFFFFF" stroke="#156348" stroke-width="1.8" />
+    </g>
+        <text x="38" y="23.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920">Scan foto &amp; label</text>
+
+        <rect x="180" y="0" width="162" height="38" rx="14" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
+        <g id="Icon/Edit" transform="translate(190 7) scale(0.86)">
+      <path d="M15.5 4.5L19.5 8.5L9 19H5V15L15.5 4.5Z" fill="#C9F0DC" fill-opacity="0.85" stroke="#156348" stroke-width="1.8" stroke-linejoin="round" />
+    </g>
+        <text x="218" y="23.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#0E2920">Koreksi porsi</text>
+      </g>
+    </g>
+
+    <!-- Actions (Safe Area >= 56dp bottom clearance) -->
+    <g id="Footer/Onboarding-Actions" transform="translate(24 670)">
+      <g id="Btn/Lanjut" transform="translate(0 0)">
+      <rect x="0" y="0" width="342" height="50" rx="25" fill="url(#lightMintCta)" stroke="#74D2A3" stroke-width="1" />
+      
+      <text x="171.0" y="30.2" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="700" fill="#0E2920" text-anchor="middle">Lanjut</text>
+    </g>
+      <g id="Btn/Sudah-Punya-Akun" transform="translate(0 60)">
+      <rect x="0" y="0" width="342" height="46" rx="23" fill="#FFFFFF" stroke="#BCD9CA" stroke-width="1" />
+      
+      <text x="171.0" y="27.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#0E2920" text-anchor="middle">Sudah punya akun? Masuk</text>
+    </g>
+    </g>
+  </g>
+</svg>
