@@ -4,6 +4,8 @@ context: |
   seporsee is an Android-first food recognition and nutrition estimation project.
   Use Bahasa Indonesia and id-ID for user-facing copy, and Asia/Jakarta for business time.
   Let users correct food identification and portion before treating estimates as confirmed.
+  For UI changes, specify accessible help, cancellation, and recovery as applicable.
+  Follow docs/engineering/ui-interaction-guidelines.md for undo and risk-based confirmation.
   Use synthetic fixtures and avoid committing user photos, health data, or credentials.
   Keep unresolved product and stack decisions explicit. See docs/product/seporsee-prd-v1.1.md.
 

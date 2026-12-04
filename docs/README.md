@@ -7,6 +7,7 @@
 | Aturan lintas agen dan lokasi skill | [AGENTS.md](../AGENTS.md), [panduan alat agen](engineering/development-workflow.md#alat-agen), [audit bootstrap](engineering/bootstrap-audit.md) |
 | Branch, commit lokal, review, dan pengaturan GitHub | [Panduan kolaborasi](engineering/team-git.md) |
 | Alur pengembangan dan pemeriksaan | [Alur pengembangan](engineering/development-workflow.md), [quality gates](engineering/quality-gates.md) |
+| Tooltip, dialog, konfirmasi, dan pemulihan tindakan | [Pedoman interaksi UI](engineering/ui-interaction-guidelines.md) |
 | Batas keamanan dan pengelolaan dependensi | [Baseline keamanan](engineering/security-baseline.md), [kebijakan monorepo](engineering/monorepo-dependency-policy.md) |
 | Spesifikasi perubahan | [Konfigurasi OpenSpec](../openspec/config.yaml) |
 

@@ -153,6 +153,8 @@ An active repository ruleset reserves merges into `development` for the reposito
 
 The shared agent policy now calls for on-demand setup of missing, required skills from approved sources. Existing repo skills are used directly. See the [agent setup workflow](development-workflow.md#alat-agen) and [co-author guidance](team-git.md#atribusi-commit).
 
+UI work now follows the [interaction guidelines](ui-interaction-guidelines.md) for contextual help, confirmations, and verification. The guide maps these checks to the existing Flutter and web skills.
+
 Git checkout keeps LF line endings for tracked shell scripts through `.gitattributes`. The seporsee Playwright skill explicitly directs readers to the pnpm command from the repository root.
 
 The client-neutral layout check verified eight representative paths with `git check-ignore --no-index`, including local Codex, Claude, Gemini, Cursor, and Copilot configuration. The workflow's Bash policy passed 12 route cases, including both the accepted and rejected `rafi` author cases. A local Markdown link check resolved 57 paths, and `openspec.cmd list --json` returned an empty change list.

@@ -21,6 +21,7 @@ This file is the shared instruction source for agents working on seporsee. Use t
 - Consult primary documentation for frameworks, packages, and commands. Keep changes small, reversible, and verifiable. Record commands and actual results. Preserve assertions, warnings, and quality thresholds when fixing failures.
 - Update the relevant documentation in the same change. Keep the bootstrap audit current when agent rules, skills, plugins, hooks, or MCP configuration change. Update the matching spec, workflow, or product documentation when a change affects behavior, setup, or verification.
 - Keep module boundaries and API contracts explicit. Isolate domain logic from UI where practical. Share packages and introduce abstractions when there is concrete reuse. Cover loading, failure, and recovery in user flows.
+- For UI work, follow the [interaction guidelines](docs/engineering/ui-interaction-guidelines.md). Use accessible labels, reserve tooltips for secondary help, and choose undo or confirmation according to the action's impact. Record applicable accessibility and recovery checks in the PR.
 - Preserve user files and get explicit approval before destructive actions. Keep credentials, private keys, tokens, and real customer data out of version control.
 
 ## Language and locale
