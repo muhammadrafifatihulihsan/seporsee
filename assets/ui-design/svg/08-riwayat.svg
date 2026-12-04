@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
-  <title>seporsee Android - Menu Riwayat &amp; Food Journal</title>
+  <title>seporsee Android - Riwayat &amp; Food Journal</title>
   <defs>
     <linearGradient id="gradGreenDepth" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop offset="0%" stop-color="#2B9877" />
@@ -10,151 +10,164 @@
       <stop offset="48%" stop-color="#8CCBA7" />
       <stop offset="100%" stop-color="#2F9B76" />
     </linearGradient>
-    <linearGradient id="gradSoftSage" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop offset="0%" stop-color="#EDF6F0" />
-      <stop offset="100%" stop-color="#DCEBE1" />
-    </linearGradient>
   </defs>
   <g id="Screen/Riwayat">
-    <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F8F7F1" />
+    <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F6F7F4" />
   <g id="System/StatusBar" transform="translate(0 0)">
-    <text x="24" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#183F35">12:30</text>
+    <text x="24" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#14352B">12:30</text>
     <g id="StatusIcons" transform="translate(302 17)">
-      <rect x="0" y="7" width="3" height="5" rx="1" fill="#183F35" />
-      <rect x="5" y="5" width="3" height="7" rx="1" fill="#183F35" />
-      <rect x="10" y="3" width="3" height="9" rx="1" fill="#183F35" />
-      <rect x="15" y="1" width="3" height="11" rx="1" fill="#183F35" opacity="0.35" />
-      <path d="M24 9C26.5 6.5 30.5 6.5 33 9M26 11C27.5 9.5 29.5 9.5 31 11" fill="none" stroke="#183F35" stroke-width="1.6" stroke-linecap="round" />
-      <rect x="38" y="2" width="22" height="10" rx="2.5" fill="none" stroke="#183F35" stroke-width="1.4" />
-      <rect x="40" y="4" width="15" height="6" rx="1.2" fill="#183F35" />
-      <rect x="61" y="5" width="2" height="4" rx="1" fill="#183F35" />
+      <rect x="0" y="7" width="3" height="5" rx="1" fill="#14352B" />
+      <rect x="5" y="5" width="3" height="7" rx="1" fill="#14352B" />
+      <rect x="10" y="3" width="3" height="9" rx="1" fill="#14352B" />
+      <rect x="15" y="1" width="3" height="11" rx="1" fill="#14352B" opacity="0.35" />
+      <path d="M24 9C26.5 6.5 30.5 6.5 33 9M26 11C27.5 9.5 29.5 9.5 31 11" fill="none" stroke="#14352B" stroke-width="1.6" stroke-linecap="round" />
+      <rect x="38" y="2" width="22" height="10" rx="2.5" fill="none" stroke="#14352B" stroke-width="1.4" />
+      <rect x="40" y="4" width="15" height="6" rx="1.2" fill="#14352B" />
+      <rect x="61" y="5" width="2" height="4" rx="1" fill="#14352B" />
     </g>
   </g>
 
-    <!-- Header Riwayat -->
-    <g id="Header/Riwayat" transform="translate(20 50)">
-      <text x="0" y="24" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="#183F35">Riwayat</text>
-      <text x="0" y="42" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#537066">Hasil pemindaian &amp; catatan konsumsi terpisah</text>
-      <g id="Btn/Tambah-Jurnal" transform="translate(234 4)">
-        <rect x="0" y="0" width="116" height="34" rx="17" fill="#DCEBE1" />
-        <g id="Icon/Tambah" transform="translate(10 7) scale(0.8)">
-      <line x1="12" y1="5" x2="12" y2="19" stroke="#144D3D" stroke-width="1.9" stroke-linecap="round" />
-      <line x1="5" y1="12" x2="19" y2="12" stroke="#144D3D" stroke-width="1.9" stroke-linecap="round" />
+    <!-- Header -->
+    <g id="Header/Riwayat" transform="translate(20 48)">
+      <text x="0" y="24" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#14352B">Riwayat</text>
+      <text x="0" y="42" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#4B5E57">Pemindaian dan jurnal konsumsi terpisah</text>
+      <g id="Btn/Catat-Makan" transform="translate(224 2)">
+      <rect x="0" y="0" width="126" height="38" rx="19" fill="#E2EDE6" />
+      <g id="Icon/Tambah" transform="translate(14.4 10.4) scale(0.72)">
+      <line x1="12" y1="5" x2="12" y2="19" stroke="#14352B" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="5" y1="12" x2="19" y2="12" stroke="#14352B" stroke-width="1.8" stroke-linecap="round" />
     </g>
-        <text x="33" y="21" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#144D3D">Catat Makan</text>
-      </g>
+      <text x="37.7" y="23.2" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#14352B" text-anchor="start">Catat makan</text>
     </g>
-
-    <!-- Filter Tabs (PRD 10.1: Semua, Scan, Jurnal) -->
-    <g id="Selector/Filter-Riwayat" transform="translate(20 108)">
-      <rect x="0" y="0" width="350" height="40" rx="20" fill="#FFFFFF" stroke="#D8E7DE" stroke-width="1" />
-      <rect x="4" y="4" width="112" height="32" rx="16" fill="#144D3D" />
-      <text x="60" y="24" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">Semua</text>
-      <text x="175" y="24" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#537066" text-anchor="middle">Scan</text>
-      <text x="290" y="24" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#537066" text-anchor="middle">Jurnal</text>
     </g>
 
-    <!-- Optional Food Journal & Nutrition Summary Card (PRD 10.3-10.4) -->
+    <!-- Segmented Filter -->
+    <g id="Selector/Filter-Riwayat" transform="translate(20 106)">
+      <rect x="0" y="0" width="350" height="42" rx="21" fill="#FFFFFF" stroke="#DFE6E1" stroke-width="1" />
+      <rect x="4" y="4" width="112" height="34" rx="17" fill="#144D3D" />
+      <text x="60" y="25" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Semua</text>
+      <text x="175" y="25" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#4B5E57" text-anchor="middle">Scan</text>
+      <text x="290" y="25" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#4B5E57" text-anchor="middle">Jurnal</text>
+    </g>
+
+    <!-- Pastel Lime Food Journal Summary Card (Calorie Counter capsule rhythm!) -->
     <g id="Card/Food-Journal-Summary" transform="translate(20 162)">
-      <rect x="0" y="0" width="350" height="114" rx="18" fill="url(#gradGreenDepth)" />
-      <rect x="16" y="14" width="150" height="20" rx="10" fill="#FFFFFF" opacity="0.16" />
-      <text x="26" y="27.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#D4E7A4">FOOD JOURNAL (OPSIONAL)</text>
-      <text x="334" y="27.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#DCEBE1" text-anchor="end">Ringkasan →</text>
+      <rect x="0" y="0" width="350" height="118" rx="22" fill="#D4E7A4" />
+      <text x="18" y="26" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#14352B">Jurnal makan hari ini (opsional)</text>
+      <text x="18" y="60" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#14352B">~735 kkal</text>
+      <text x="18" y="80" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#4B5E57">2 catatan, Prot ~39 g, Karbo ~78 g</text>
+      <text x="18" y="102" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#4B5E57">Hanya menghitung makanan yang dicatat</text>
 
-      <text x="16" y="54" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">2 Catatan Hari Ini · ~735 kkal</text>
-      <text x="16" y="74" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#DCEBE1">Sarapan &amp; Makan Siang · Prot ~39 g · Karbo ~78 g</text>
-      <text x="16" y="96" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#B9D9C5">*Hanya menghitung makanan yang Anda catat ke jurnal.</text>
+      <!-- Weekly Capsule Visual -->
+      <text x="278" y="26" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#4B5E57" text-anchor="middle">7 hari terakhir</text>
+        <rect x="228" y="38" width="9" height="60" rx="4.5" fill="#FFFFFF" fill-opacity="0.45" />
+        <rect x="228" y="60" width="9" height="38" rx="4.5" fill="#A7C4B5" />
+        <rect x="243" y="38" width="9" height="60" rx="4.5" fill="#FFFFFF" fill-opacity="0.45" />
+        <rect x="243" y="46" width="9" height="52" rx="4.5" fill="#A7C4B5" />
+        <rect x="258" y="38" width="9" height="60" rx="4.5" fill="#FFFFFF" fill-opacity="0.45" />
+        <rect x="258" y="54" width="9" height="44" rx="4.5" fill="#A7C4B5" />
+        <rect x="273" y="38" width="9" height="60" rx="4.5" fill="#FFFFFF" fill-opacity="0.45" />
+        <rect x="273" y="38" width="9" height="60" rx="4.5" fill="#A7C4B5" />
+        <rect x="288" y="38" width="9" height="60" rx="4.5" fill="#FFFFFF" fill-opacity="0.45" />
+        <rect x="288" y="52" width="9" height="46" rx="4.5" fill="#A7C4B5" />
+        <rect x="303" y="38" width="9" height="60" rx="4.5" fill="#FFFFFF" fill-opacity="0.45" />
+        <rect x="303" y="48" width="9" height="50" rx="4.5" fill="#144D3D" />
+        <rect x="318" y="38" width="9" height="60" rx="4.5" fill="#FFFFFF" fill-opacity="0.45" />
+        <rect x="318" y="72" width="9" height="26" rx="4.5" fill="#A7C4B5" />
     </g>
 
-    <!-- Timeline List (Clear Activity Labels: Scan vs Jurnal) -->
-    <g id="Section/Activity-List" transform="translate(20 292)">
-      <text x="0" y="14" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#537066">HARI INI · SABTU, 5 DESEMBER 2026</text>
+    <!-- Activity List -->
+    <g id="Section/Activity-List" transform="translate(20 296)">
+      <text x="0" y="14" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#4B5E57">Hari ini, 5 Desember 2026</text>
 
-      <!-- Item 1: Catatan Jurnal -->
-      <g id="Card/History-Jurnal-1" transform="translate(0 26)">
-        <rect x="0" y="0" width="350" height="110" rx="18" fill="#FFFFFF" stroke="#D8E7DE" stroke-width="1" />
-        <rect x="14" y="12" width="96" height="20" rx="10" fill="#DCEBE1" />
-        <text x="62" y="25.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#144D3D" text-anchor="middle">Catatan Jurnal</text>
-        <text x="334" y="25.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#537066" text-anchor="end">Makan Siang · 12:15 WIB</text>
+      <!-- Item 1: Jurnal -->
+      <g id="Card/History-Jurnal-1" transform="translate(0 24)">
+        <rect x="0" y="0" width="350" height="122" rx="20" fill="#FFFFFF" stroke="#DFE6E1" stroke-width="1" />
+        <rect x="16" y="14" width="96" height="22" rx="11" fill="#E2EDE6" />
+        <text x="64" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#144D3D" text-anchor="middle">Catatan jurnal</text>
+        <text x="334" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#4B5E57" text-anchor="end">Makan siang, 12:15</text>
 
-        <text x="14" y="52" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#183F35">Nasi Ayam Goreng &amp; Tumis</text>
-        <text x="14" y="69" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#537066">Porsi sedang · Estimasi ~540 kkal · 28 g Protein</text>
+        <text x="16" y="54" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#14352B">Nasi Ayam Goreng &amp; Tumis</text>
+        <text x="16" y="71" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#4B5E57">Porsi sedang, estimasi ~540 kkal, 28 g Protein</text>
 
-        <g transform="translate(14 78)">
-          <rect x="0" y="0" width="84" height="22" rx="11" fill="#EDF5F0" />
-          <text x="42" y="14.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#144D3D" text-anchor="middle">Tanya AI</text>
-          <rect x="92" y="0" width="66" height="22" rx="11" fill="#F8F7F1" />
-          <text x="125" y="14.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#537066" text-anchor="middle">Edit</text>
-        </g>
+        <g id="Btn/Tanya-AI-1" transform="translate(16 80)">
+      <rect x="0" y="0" width="108" height="34" rx="17" fill="#E2EDE6" />
+      
+      <text x="54.0" y="21.2" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#14352B" text-anchor="middle">Tanya AI</text>
+    </g>
+        <g id="Btn/Edit-1" transform="translate(132 80)">
+      <rect x="0" y="0" width="82" height="34" rx="17" fill="#EEF2ED" />
+      
+      <text x="41.0" y="21.2" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#14352B" text-anchor="middle">Edit</text>
+    </g>
       </g>
 
-      <!-- Item 2: Hasil Scan (Belum dicatat ke konsumsi) -->
-      <g id="Card/History-Scan-2" transform="translate(0 148)">
-        <rect x="0" y="0" width="350" height="110" rx="18" fill="#FFFFFF" stroke="#D8E7DE" stroke-width="1" />
-        <rect x="14" y="12" width="76" height="20" rx="10" fill="#F8F7F1" stroke="#B9D9C5" stroke-width="1" />
-        <text x="52" y="25.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#207B65" text-anchor="middle">Hasil Scan</text>
-        <text x="334" y="25.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#537066" text-anchor="end">08:40 WIB</text>
+      <!-- Item 2: Scan -->
+      <g id="Card/History-Scan-2" transform="translate(0 156)">
+        <rect x="0" y="0" width="350" height="122" rx="20" fill="#FFFFFF" stroke="#DFE6E1" stroke-width="1" />
+        <rect x="16" y="14" width="80" height="22" rx="11" fill="#EEF2ED" />
+        <text x="56" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#14352B" text-anchor="middle">Hasil scan</text>
+        <text x="334" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#4B5E57" text-anchor="end">08:40 WIB</text>
 
-        <text x="14" y="52" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#183F35">Biskuit Gandum Oat (Label OCR)</text>
-        <text x="14" y="69" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#537066">1 sajian (30 g) · ~140 kkal · 6 g Gula</text>
+        <text x="16" y="54" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#14352B">Biskuit Gandum Oat (Label OCR)</text>
+        <text x="16" y="71" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#4B5E57">1 sajian (30 g), ~140 kkal, 6 g Gula</text>
 
-        <g transform="translate(14 78)">
-          <rect x="0" y="0" width="128" height="22" rx="11" fill="#EDF5F0" />
-          <text x="64" y="14.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#144D3D" text-anchor="middle">+ Tambah ke Jurnal</text>
-          <rect x="136" y="0" width="80" height="22" rx="11" fill="#F8F7F1" />
-          <text x="176" y="14.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#537066" text-anchor="middle">Tanya AI</text>
-        </g>
+        <g id="Btn/Tambah-Jurnal-2" transform="translate(16 80)">
+      <rect x="0" y="0" width="134" height="34" rx="17" fill="#E2EDE6" />
+      
+      <text x="67.0" y="21.2" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#14352B" text-anchor="middle">+ Catat jurnal</text>
+    </g>
+        <g id="Btn/Tanya-AI-2" transform="translate(158 80)">
+      <rect x="0" y="0" width="96" height="34" rx="17" fill="#EEF2ED" />
+      
+      <text x="48.0" y="21.2" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#14352B" text-anchor="middle">Tanya AI</text>
+    </g>
       </g>
 
-      <!-- Item 3: Kemarin -->
-      <text x="0" y="282" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#537066">KEMARIN · 4 DESEMBER 2026</text>
-      <g id="Card/History-Scan-3" transform="translate(0 294)">
-        <rect x="0" y="0" width="350" height="82" rx="18" fill="#FFFFFF" stroke="#D8E7DE" stroke-width="1" />
-        <rect x="14" y="12" width="76" height="20" rx="10" fill="#F8F7F1" stroke="#B9D9C5" stroke-width="1" />
-        <text x="52" y="25.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#207B65" text-anchor="middle">Hasil Scan</text>
-        <text x="334" y="25.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#537066" text-anchor="end">18:40 WIB</text>
-        <text x="14" y="50" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#183F35">Tempe Goreng (2 Potong)</text>
-        <text x="14" y="67" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#537066">Dikonfirmasi · Estimasi ~195 kkal · 11 g Protein</text>
+      <text x="0" y="300" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#4B5E57">Kemarin, 4 Desember 2026</text>
+      <g id="Card/History-Scan-3" transform="translate(0 312)">
+        <rect x="0" y="0" width="350" height="84" rx="20" fill="#FFFFFF" stroke="#DFE6E1" stroke-width="1" />
+        <rect x="16" y="12" width="80" height="22" rx="11" fill="#EEF2ED" />
+        <text x="56" y="27" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#14352B" text-anchor="middle">Hasil scan</text>
+        <text x="334" y="27" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#4B5E57" text-anchor="end">18:40 WIB</text>
+        <text x="16" y="52" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14352B">Tempe Goreng (2 potong)</text>
+        <text x="16" y="69" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#4B5E57">Dikonfirmasi, estimasi ~195 kkal, 11 g Protein</text>
       </g>
     </g>
 
-    <!-- Bottom Navigation Bar (5 Tab Ganjil - Riwayat Diklik/Aktif) -->
-  <g id="Navbar/Odd-5-Tab-Riwayat" transform="translate(16 740)">
-    <rect id="Navbar-Shadow" x="6" y="26" width="346" height="63" rx="31" fill="#144D3D" opacity="0.08" />
-    <path id="Navbar-Dock-Shape" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#D8E7DE" stroke-width="1.2" />
+  <g id="Navbar/Odd-5-Tab-Riwayat" transform="translate(16 738)">
+    <path id="Navbar-Dock" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#DFE6E1" stroke-width="1" />
     <g id="Tab/Beranda-Inactive">
-      <g id="Icon/Beranda" transform="translate(34 42) scale(0.95)">
-      <path d="M3 10.5L12 3L21 10.5V19.5C21 20.33 20.33 21 19.5 21H4.5C3.67 21 3 20.33 3 19.5V10.5Z" fill="none" stroke="#7A9389" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M9 21V14H15V21" fill="none" stroke="#7A9389" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      <g id="Icon/Beranda" transform="translate(34 43) scale(0.92)">
+      <path d="M3 10.5L12 3L21 10.5V19.5C21 20.33 20.33 21 19.5 21H4.5C3.67 21 3 20.33 3 19.5V10.5Z" fill="none" stroke="#4B5E57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M9 21V14H15V21" fill="none" stroke="#4B5E57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
     </g>
     <g id="Tab/Asisten-Inactive">
-      <g id="Icon/Asisten" transform="translate(98 42) scale(0.95)">
-      <path d="M21 11.5C21 16.19 16.97 20 12 20C10.56 20 9.19 19.68 7.97 19.11L3 20.5L4.47 16.05C3.54 14.74 3 13.18 3 11.5C3 6.81 7.03 3 12 3C16.97 3 21 6.81 21 11.5Z" fill="none" stroke="#7A9389" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M12 7.5L12.9 10.1L15.5 11L12.9 11.9L12 14.5L11.1 11.9L8.5 11L11.1 10.1L12 7.5Z" fill="#7A9389" />
+      <g id="Icon/Asisten" transform="translate(98 43) scale(0.92)">
+      <path d="M21 11.5C21 16.19 16.97 20 12 20C10.56 20 9.19 19.68 7.97 19.11L3 20.5L4.47 16.05C3.54 14.74 3 13.18 3 11.5C3 6.81 7.03 3 12 3C16.97 3 21 6.81 21 11.5Z" fill="none" stroke="#4B5E57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M12 7.5L12.9 10.1L15.5 11L12.9 11.9L12 14.5L11.1 11.9L8.5 11L11.1 10.1L12 7.5Z" fill="#4B5E57" />
     </g>
     </g>
     <g id="Tab/Scan-Center-Idle">
-      <circle cx="179" cy="38" r="25" fill="url(#gradGreenDepth)" stroke="#FFFFFF" stroke-width="2.5" />
+      <circle cx="179" cy="38" r="25" fill="#144D3D" stroke="#FFFFFF" stroke-width="2.5" />
       <g id="Icon/Scan" transform="translate(167 26)">
-      <path d="M4 8V6C4 4.9 4.9 4 6 4H8M16 4H18C19.1 4 20 4.9 20 6V8M20 16V18C20 19.1 19.1 20 18 20H16M8 20H6C4.9 20 4 19.1 4 18V16" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-      <line x1="7" y1="12" x2="17" y2="12" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" />
-      <circle cx="12" cy="9" r="1.3" fill="#FFFFFF" />
-      <circle cx="12" cy="15" r="1.3" fill="#FFFFFF" />
+      <path d="M4 8V6C4 4.9 4.9 4 6 4H8M16 4H18C19.1 4 20 4.9 20 6V8M20 16V18C20 19.1 19.1 20 18 20H16M8 20H6C4.9 20 4 19.1 4 18V16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="7" y1="12" x2="17" y2="12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
     </g>
     </g>
     <g id="Tab/Riwayat-Active">
-      <rect x="214" y="34" width="90" height="40" rx="20" fill="#DCEBE1" />
+      <rect x="214" y="34" width="90" height="40" rx="20" fill="#E2EDE6" />
       <g id="Icon/Riwayat" transform="translate(224 44) scale(0.84)">
-      <circle cx="12" cy="12" r="8.5" fill="none" stroke="#144D3D" stroke-width="1.9" />
-      <path d="M12 7.5V12.2L15.2 14" fill="none" stroke="#144D3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="#144D3D" stroke-width="1.8" />
+      <path d="M12 7.5V12.2L15.2 14" fill="none" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-      <text x="249" y="58.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#144D3D">Riwayat</text>
+      <text x="249" y="58.5" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#144D3D">Riwayat</text>
     </g>
     <g id="Tab/Profil-Inactive">
-      <g id="Icon/Profil" transform="translate(320 42) scale(0.92)">
-      <circle cx="12" cy="8" r="3.5" fill="none" stroke="#7A9389" stroke-width="1.9" />
-      <path d="M5 20C5.5 16.5 8.4 14.5 12 14.5C15.6 14.5 18.5 16.5 19 20" fill="none" stroke="#7A9389" stroke-width="1.9" stroke-linecap="round" />
+      <g id="Icon/Profil" transform="translate(320 43) scale(0.9)">
+      <circle cx="12" cy="8" r="3.5" fill="none" stroke="#4B5E57" stroke-width="1.8" />
+      <path d="M5 20C5.5 16.5 8.4 14.5 12 14.5C15.6 14.5 18.5 16.5 19 20" fill="none" stroke="#4B5E57" stroke-width="1.8" stroke-linecap="round" />
     </g>
     </g>
   </g>

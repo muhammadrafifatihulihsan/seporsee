@@ -12,5 +12,6 @@
 | Spesifikasi perubahan | [Konfigurasi OpenSpec](../openspec/config.yaml) |
 | Aset logo, ikon, dan palet warna | [Aset brand](../assets/brand/README.md) |
 | Desain layar & komponen Android (SVG) | [Desain UI Android](../assets/ui-design/README.md) |
+| Ilustrasi & fixture foto pangan sintetis | [Ilustrasi & fixture pangan](../assets/illustrations/README.md) |
 
 Saat modul aplikasi pertama ditambahkan, catat jalur entry point, tanggung jawab modul, lokasi kontrak dan tes, serta perintah verifikasinya. Perbarui baris terkait ketika jalur atau perintah berubah.

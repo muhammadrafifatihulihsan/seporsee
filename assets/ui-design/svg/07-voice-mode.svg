@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
-  <title>seporsee Android - Voice Mode Asisten AI</title>
+  <title>seporsee Android - Voice Mode</title>
   <defs>
     <linearGradient id="gradGreenDepth" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
       <stop offset="0%" stop-color="#2B9877" />
@@ -10,14 +10,9 @@
       <stop offset="48%" stop-color="#8CCBA7" />
       <stop offset="100%" stop-color="#2F9B76" />
     </linearGradient>
-    <linearGradient id="gradSoftSage" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop offset="0%" stop-color="#EDF6F0" />
-      <stop offset="100%" stop-color="#DCEBE1" />
-    </linearGradient>
   </defs>
   <g id="Screen/Voice-Mode">
-    <rect id="Voice-Background" x="0" y="0" width="390" height="844" fill="#101E1A" />
-    <circle cx="195" cy="310" r="190" fill="#144D3D" opacity="0.45" />
+    <rect id="Voice-Background" x="0" y="0" width="390" height="844" fill="#0F1D18" />
   <g id="System/StatusBar" transform="translate(0 0)">
     <text x="24" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">12:30</text>
     <g id="StatusIcons" transform="translate(302 17)">
@@ -32,93 +27,86 @@
     </g>
   </g>
 
-    <!-- Top Voice Controls (PRD 8.4: opsi kembali ke chat teks + info koneksi) -->
-    <g id="Header/Voice-Controls" transform="translate(20 50)">
+    <g id="Header/Voice-Controls" transform="translate(20 48)">
       <g id="Btn/Keluar-Voice" transform="translate(0 0)">
-        <rect x="0" y="0" width="118" height="34" rx="17" fill="#FFFFFF" opacity="0.12" />
-        <g id="Icon/Kembali" transform="translate(8 5) scale(0.8)">
-      <path d="M15 5L8 12L15 19" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="0" y="0" width="118" height="38" rx="19" fill="#182A23" stroke="#2C473D" stroke-width="1" />
+        <g id="Icon/Kembali" transform="translate(10 7) scale(0.8)">
+      <path d="M15 5L8 12L15 19" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-        <text x="32" y="21" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">Chat Teks</text>
+        <text x="34" y="23" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#F8F7F1">Chat teks</text>
       </g>
-      <rect x="190" y="2" width="160" height="30" rx="15" fill="#1D362D" stroke="#2D5748" stroke-width="1" />
-      <circle cx="206" cy="17" r="4" fill="#D4E7A4" />
-      <text x="217" y="21" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#B9D9C5">Mode Bergiliran · Online</text>
+      <rect x="190" y="4" width="160" height="30" rx="15" fill="#182A23" stroke="#2C473D" stroke-width="1" />
+      <circle cx="206" cy="19" r="4" fill="#D4E7A4" />
+      <text x="217" y="23" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#B9D9C5">Mode bergiliran, online</text>
     </g>
 
-    <!-- Status Indicator & Pulse Orb -->
     <g id="Section/Voice-Orb" transform="translate(0 138)">
-      <text x="195" y="18" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#D4E7A4" text-anchor="middle">Mendengarkan...</text>
-      <text x="195" y="38" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#B9D9C5" text-anchor="middle">Silakan ucapkan pertanyaan seputar makanan atau gizi</text>
+      <text x="195" y="18" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#D4E7A4" text-anchor="middle">Mendengarkan...</text>
+      <text x="195" y="38" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#B9D9C5" text-anchor="middle">Ucapkan pertanyaan makanan atau gizi</text>
 
-      <!-- Concentric Halo Circles -->
-      <circle cx="195" cy="172" r="98" fill="#207B65" opacity="0.16" />
-      <circle cx="195" cy="172" r="76" fill="#207B65" opacity="0.28" stroke="#D4E7A4" stroke-opacity="0.45" stroke-width="1.2" />
-      <circle cx="195" cy="172" r="56" fill="url(#gradGreenDepth)" stroke="#D4E7A4" stroke-width="2" />
+      <circle cx="195" cy="172" r="96" fill="#144D3D" opacity="0.35" />
+      <circle cx="195" cy="172" r="74" fill="#144D3D" opacity="0.55" stroke="#D4E7A4" stroke-opacity="0.4" stroke-width="1.2" />
+      <circle cx="195" cy="172" r="54" fill="#144D3D" stroke="#D4E7A4" stroke-width="2" />
       <g id="Icon/Mikrofon" transform="translate(177 154) scale(1.5)">
-      <rect x="9" y="3.5" width="6" height="10" rx="3" fill="none" stroke="#FFFFFF" stroke-width="1.9" />
-      <path d="M5.5 11.5C5.5 15.09 8.41 18 12 18C15.59 18 18.5 15.09 18.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
-      <line x1="12" y1="18" x2="12" y2="21" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+      <rect x="9" y="3.5" width="6" height="10" rx="3" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+      <path d="M5.5 11.5C5.5 15.09 8.41 18 12 18C15.59 18 18.5 15.09 18.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="12" y1="18" x2="12" y2="21" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
     </g>
 
-      <!-- Audio Waveform -->
       <g id="Visual/Waveform" transform="translate(107 284)">
-        <rect x="0" y="34.0" width="7" height="16" rx="3.5" fill="#4DB88E" />
-        <rect x="14" y="28.0" width="7" height="28" rx="3.5" fill="#4DB88E" />
-        <rect x="28" y="20.0" width="7" height="44" rx="3.5" fill="#4DB88E" />
-        <rect x="42" y="11.0" width="7" height="62" rx="3.5" fill="#4DB88E" />
-        <rect x="56" y="18.0" width="7" height="48" rx="3.5" fill="#4DB88E" />
-        <rect x="70" y="4.0" width="7" height="76" rx="3.5" fill="#D4E7A4" />
-        <rect x="84" y="14.0" width="7" height="56" rx="3.5" fill="#D4E7A4" />
-        <rect x="98" y="4.0" width="7" height="76" rx="3.5" fill="#D4E7A4" />
-        <rect x="112" y="18.0" width="7" height="48" rx="3.5" fill="#4DB88E" />
-        <rect x="126" y="11.0" width="7" height="62" rx="3.5" fill="#4DB88E" />
-        <rect x="140" y="20.0" width="7" height="44" rx="3.5" fill="#4DB88E" />
-        <rect x="154" y="28.0" width="7" height="28" rx="3.5" fill="#4DB88E" />
-        <rect x="168" y="34.0" width="7" height="16" rx="3.5" fill="#4DB88E" />
+        <rect x="0" y="34.0" width="7" height="16" rx="3.5" fill="#74C7A3" />
+        <rect x="14" y="28.0" width="7" height="28" rx="3.5" fill="#74C7A3" />
+        <rect x="28" y="20.0" width="7" height="44" rx="3.5" fill="#74C7A3" />
+        <rect x="42" y="11.0" width="7" height="62" rx="3.5" fill="#74C7A3" />
+        <rect x="56" y="18.0" width="7" height="48" rx="3.5" fill="#74C7A3" />
+        <rect x="70" y="5.0" width="7" height="74" rx="3.5" fill="#D4E7A4" />
+        <rect x="84" y="15.0" width="7" height="54" rx="3.5" fill="#D4E7A4" />
+        <rect x="98" y="5.0" width="7" height="74" rx="3.5" fill="#D4E7A4" />
+        <rect x="112" y="18.0" width="7" height="48" rx="3.5" fill="#74C7A3" />
+        <rect x="126" y="11.0" width="7" height="62" rx="3.5" fill="#74C7A3" />
+        <rect x="140" y="20.0" width="7" height="44" rx="3.5" fill="#74C7A3" />
+        <rect x="154" y="28.0" width="7" height="28" rx="3.5" fill="#74C7A3" />
+        <rect x="168" y="34.0" width="7" height="16" rx="3.5" fill="#74C7A3" />
       </g>
     </g>
 
-    <!-- Transkrip Ucapan Card (PRD 8.2) -->
     <g id="Card/Transkrip-Ucapan" transform="translate(20 532)">
-      <rect x="0" y="0" width="350" height="114" rx="20" fill="#182C25" stroke="#2D4E42" stroke-width="1.2" />
-      <text x="18" y="26" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#D4E7A4">TRANSKRIP UCAPAN ANDA</text>
-      <text x="18" y="50" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF">"Apa alternatif lauk nabati tinggi protein</text>
-      <text x="18" y="70" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF">selain tempe untuk makan siang?"</text>
-      <text x="18" y="96" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#B9D9C5">Status berikut: Transcribing → Processing → Speaking</text>
+      <rect x="0" y="0" width="350" height="114" rx="20" fill="#182A23" stroke="#2C473D" stroke-width="1" />
+      <text x="18" y="26" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#D4E7A4">Transkrip ucapan Anda</text>
+      <text x="18" y="50" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#F8F7F1">"Apa alternatif lauk nabati tinggi protein</text>
+      <text x="18" y="70" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#F8F7F1">selain tempe untuk makan siang?"</text>
+      <text x="18" y="96" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#B9D9C5">Tahap: Mendengarkan lalu Memproses jawaban</text>
     </g>
 
-    <!-- Privacy Notice (PRD 8.4) -->
     <g id="Notice/Privasi-Suara" transform="translate(20 662)">
-      <circle cx="10" cy="12" r="4" fill="#EF4444" />
-      <text x="22" y="16" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#B9D9C5">Mikrofon aktif · Audio tidak disimpan permanen tanpa izin</text>
+      <circle cx="10" cy="12" r="4" fill="#F87171" />
+      <text x="22" y="16" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#B9D9C5">Mikrofon aktif, audio tidak disimpan permanen</text>
     </g>
 
-    <!-- Voice Bottom Controls (Mute, Stop, Switch to Text) -->
     <g id="Controls/Voice-Actions" transform="translate(52 708)">
       <g id="Btn/Mute" transform="translate(0 12)">
-        <circle cx="26" cy="26" r="26" fill="#1E352D" stroke="#31574A" stroke-width="1" />
+        <circle cx="26" cy="26" r="26" fill="#182A23" stroke="#2C473D" stroke-width="1" />
         <g id="Icon/Mikrofon" transform="translate(14 14)">
-      <rect x="9" y="3.5" width="6" height="10" rx="3" fill="none" stroke="#FFFFFF" stroke-width="1.9" />
-      <path d="M5.5 11.5C5.5 15.09 8.41 18 12 18C15.59 18 18.5 15.09 18.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
-      <line x1="12" y1="18" x2="12" y2="21" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+      <rect x="9" y="3.5" width="6" height="10" rx="3" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+      <path d="M5.5 11.5C5.5 15.09 8.41 18 12 18C15.59 18 18.5 15.09 18.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="12" y1="18" x2="12" y2="21" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
     </g>
-        <text x="26" y="68" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#B9D9C5" text-anchor="middle">Bisukan</text>
+        <text x="26" y="68" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#B9D9C5" text-anchor="middle">Bisukan</text>
       </g>
 
       <g id="Btn/Hentikan-Voice" transform="translate(105 0)">
         <circle cx="38" cy="38" r="38" fill="#DC2626" stroke="#FCA5A5" stroke-width="2" />
         <rect x="26" y="26" width="24" height="24" rx="5" fill="#FFFFFF" />
-        <text x="38" y="94" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Hentikan</text>
+        <text x="38" y="94" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">Hentikan</text>
       </g>
 
       <g id="Btn/Mode-Teks" transform="translate(234 12)">
-        <circle cx="26" cy="26" r="26" fill="#1E352D" stroke="#31574A" stroke-width="1" />
+        <circle cx="26" cy="26" r="26" fill="#182A23" stroke="#2C473D" stroke-width="1" />
         <g id="Icon/Asisten" transform="translate(14 14)">
-      <path d="M21 11.5C21 16.19 16.97 20 12 20C10.56 20 9.19 19.68 7.97 19.11L3 20.5L4.47 16.05C3.54 14.74 3 13.18 3 11.5C3 6.81 7.03 3 12 3C16.97 3 21 6.81 21 11.5Z" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M21 11.5C21 16.19 16.97 20 12 20C10.56 20 9.19 19.68 7.97 19.11L3 20.5L4.47 16.05C3.54 14.74 3 13.18 3 11.5C3 6.81 7.03 3 12 3C16.97 3 21 6.81 21 11.5Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       <path d="M12 7.5L12.9 10.1L15.5 11L12.9 11.9L12 14.5L11.1 11.9L8.5 11L11.1 10.1L12 7.5Z" fill="#FFFFFF" />
     </g>
-        <text x="26" y="68" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#B9D9C5" text-anchor="middle">Teks</text>
+        <text x="26" y="68" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#B9D9C5" text-anchor="middle">Teks</text>
       </g>
     </g>
   </g>
