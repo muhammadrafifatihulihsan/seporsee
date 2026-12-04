@@ -23,7 +23,8 @@ Direktori ini menyimpan aset identitas visual **seporsee** (sistem warna **Match
 | Wordmark Warm Cream | `seporsee-wordmark-cream.svg` (`800x155`) | `seporsee-wordmark-cream.png` (`2400x465`) | Teks `seporsee` `#F8F7F1` untuk latar gelap. |
 | Wordmark Ink Green | `seporsee-wordmark-forest.svg` (`800x155`) | `seporsee-wordmark-forest.png` (`2400x465`) | Teks `seporsee` `#183F35` untuk latar terang. |
 | App icon monokrom | `seporsee-app-icon.svg` (`256x256`) | `seporsee-app-icon.png` (`1024x1024`) | Tile `#050505` + monogram `#FFFFFF`. |
-| App icon Matcha | `seporsee-app-icon-matcha.svg` (`512x512`) | `seporsee-app-icon-matcha.png` (`1024x1024`) | Tile gradien Green Depth + monogram `#F8F7F1`. |
+| App icon Matcha | `seporsee-app-icon-matcha.svg` (`512x512`) | `seporsee-app-icon-matcha.png` (`1024x1024`) | Tile squircle (`rx=112`) gradien Green Depth + monogram `#F8F7F1`. |
+| App icon Fresh Mint | `seporsee-app-icon-freshmint.svg` (`512x512`) | `seporsee-app-icon-freshmint.png` (`1024x1024`) | Tile squircle (`rx=112`) gradien Fresh Mint (`#D4E7A4 → #2F9B76`) + monogram `#FFFFFF`. |
 | Icon square Fresh Mint (full-bleed) | `seporsee-icon-freshmint.svg` (`512x512`) | `seporsee-icon-freshmint.png` (`1024x1024`) | Latar penuh persegi gradien Fresh Mint (`#D4E7A4 → #2F9B76`) tanpa padding + monogram `#FFFFFF`. |
 
 ## Ringkasan Perapian dari File Sumber
