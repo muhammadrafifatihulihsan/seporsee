@@ -780,8 +780,9 @@
         <g id="Kit/Checkbox" transform="translate(20 184)">
       <rect x="0" y="2" width="22" height="22" rx="7" fill="#144D3D" stroke="#144D3D" stroke-width="1.4" />
       <path d="M5.5 11.2L9.2 14.8L16.5 7.4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      <text x="34" y="16" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#0E2920">Setujui Syarat &amp; Ketentuan</text>
-      <text x="34" y="34" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="400" fill="#466057">Persetujuan eksplisit sebelum akun dibuat</text>
+      <text x="34" y="15.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#0E2920">Setujui Syarat &amp; Ketentuan</text>
+      <text x="34" y="33" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Persetujuan eksplisit sebelum akun dibuat</text>
+      
     </g>
         <rect x="20" y="234" width="290" height="44" rx="14" fill="#0E2920" />
         <text x="34" y="260" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#FFFFFF">Item dikeluarkan dari jurnal</text>

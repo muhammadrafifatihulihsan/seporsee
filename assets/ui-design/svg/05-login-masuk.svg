@@ -100,8 +100,8 @@
     </g>
 
       <text x="195" y="714" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="500" fill="#466057" text-anchor="middle">Belum punya akun? <tspan font-weight="700" fill="#156348">Daftar</tspan></text>
-      <text x="195" y="754" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057" text-anchor="middle">Dengan masuk, kamu menyetujui</text>
-      <text x="195" y="773" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#156348" text-anchor="middle">Syarat &amp; Ketentuan dan Kebijakan Privasi</text>
+      <text x="195" y="752" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057" text-anchor="middle">Dengan masuk, kamu mematuhi</text>
+      <text x="195" y="771" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057" text-anchor="middle"><tspan id="Link/Login-ToS" font-weight="700" fill="#156348" text-decoration="underline">Syarat &amp; Ketentuan</tspan> &amp; <tspan id="Link/Login-Privasi" font-weight="700" fill="#156348" text-decoration="underline">Kebijakan Privasi</tspan></text>
     </g>
   </g>
 </svg>

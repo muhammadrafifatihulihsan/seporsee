@@ -48,25 +48,25 @@
       <text x="0" y="52" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="500" fill="#466057">Cukup data dasar dulu, yang lain opsional.</text>
     </g>
 
-    <!-- Curved White Form Sheet (Clean spacing, legible 14px inputs, concise rule text) -->
+    <!-- Curved White Form Sheet (Spacious inputs + explicit UU PDP consent with clickable links) -->
     <g id="Sheet/Register-Form">
       <rect id="Sheet-Surface" x="0" y="176" width="390" height="700" rx="32" fill="#FFFFFF" />
 
-      <g id="Input/Nama" transform="translate(24 206)">
+      <g id="Input/Nama" transform="translate(24 200)">
       <text x="2" y="13" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#0E2920">Nama panggilan</text>
       <rect x="0" y="22" width="342" height="50" rx="14" fill="#F5FAF7" stroke="#BCD9CA" stroke-width="1" />
       <text x="16" y="51.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="500" fill="#0E2920">Rafi Pradipta</text>
       
       
     </g>
-      <g id="Input/Email" transform="translate(24 294)">
+      <g id="Input/Email" transform="translate(24 288)">
       <text x="2" y="13" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#0E2920">Email</text>
       <rect x="0" y="22" width="342" height="50" rx="14" fill="#F5FAF7" stroke="#BCD9CA" stroke-width="1" />
       <text x="16" y="51.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="500" fill="#0E2920">rafi.pradipta@contoh.id</text>
       
       
     </g>
-      <g id="Input/Password" transform="translate(24 382)">
+      <g id="Input/Password" transform="translate(24 376)">
       <text x="2" y="13" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#0E2920">Kata sandi</text>
       <rect x="0" y="22" width="342" height="50" rx="14" fill="#F5FAF7" stroke="#BCD9CA" stroke-width="1" />
       <text x="16" y="51.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="500" fill="#0E2920">••••••••••••</text>
@@ -77,20 +77,21 @@
       <text x="2" y="88" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#466057">Minimal 8 karakter, gunakan huruf &amp; angka.</text>
     </g>
 
-      <!-- Clean ToS Checkbox -->
-      <g id="Checkbox/ToS" transform="translate(24 492)">
+      <!-- Explicit Opt-In Consent Checkbox with Clickable Policy Links -->
+      <g id="Checkbox/ToS" transform="translate(24 488)">
       <rect x="0" y="2" width="22" height="22" rx="7" fill="#144D3D" stroke="#144D3D" stroke-width="1.4" />
       <path d="M5.5 11.2L9.2 14.8L16.5 7.4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      <text x="34" y="16" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#0E2920">Saya menyetujui Syarat &amp; Ketentuan</text>
-      <text x="34" y="34" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="400" fill="#466057">serta Kebijakan Privasi seporsee.</text>
+      <text x="34" y="15.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#0E2920">Saya telah membaca, memahami, dan mematuhi</text>
+      <text x="34" y="33" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#0E2920"><tspan id="Link/ToS" fill="#156348" font-weight="700" text-decoration="underline">Syarat &amp; Ketentuan</tspan> serta <tspan id="Link/Privasi" fill="#156348" font-weight="700" text-decoration="underline">Kebijakan Privasi</tspan></text>
+      <text x="34" y="50" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="400" fill="#466057">Izin eksplisit pemrosesan data gizi &amp; alergi (UU PDP 27/2022).</text>
     </g>
 
-      <g id="Btn/Buat-Akun" transform="translate(24 558)">
+      <g id="Btn/Buat-Akun" transform="translate(24 566)">
       <rect x="0" y="0" width="342" height="52" rx="26" fill="url(#lightMintCta)" stroke="#74D2A3" stroke-width="1" />
       
       <text x="171.0" y="31.4" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="700" fill="#0E2920" text-anchor="middle">Buat Akun</text>
     </g>
-      <g id="Btn/Google-Daftar" transform="translate(24 624)">
+      <g id="Btn/Google-Daftar" transform="translate(24 632)">
       <rect x="0" y="0" width="342" height="50" rx="25" fill="#FFFFFF" stroke="#BCD9CA" stroke-width="1" />
       <g id="Icon/Google" transform="translate(79.3 15.2) scale(0.82)">
       <circle cx="12" cy="12" r="8.5" fill="#FFFFFF" stroke="#BCD9CA" stroke-width="1.2" />
@@ -102,8 +103,7 @@
       <text x="105.9" y="29.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="start">Daftar dengan Google</text>
     </g>
 
-      <text x="195" y="730" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="500" fill="#466057" text-anchor="middle">Sudah punya akun? <tspan font-weight="700" fill="#156348">Masuk</tspan></text>
-      <text x="195" y="764" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#156348" text-anchor="middle">Lihat ringkasan Syarat &amp; Ketentuan</text>
+      <text x="195" y="734" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="500" fill="#466057" text-anchor="middle">Sudah punya akun? <tspan font-weight="700" fill="#156348">Masuk</tspan></text>
     </g>
   </g>
 </svg>
