@@ -1,0 +1,35 @@
+name: Branch policy
+
+on:
+  pull_request:
+    branches: [main, development]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions: {}
+
+jobs:
+  route:
+    name: PR branch route
+    runs-on: ubuntu-latest
+    steps:
+      # Validate GitHub event metadata without checking out the repository.
+      - name: Validate source and target
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        shell: bash
+        run: |
+          if [[ "$HEAD_REPO" == "$GITHUB_REPOSITORY" ]]; then
+            case "$BASE:$HEAD_REF" in
+              development:melia|development:hasan) exit 0 ;;
+              development:rafi|main:development)
+                if [[ "$PR_AUTHOR" == "muhammadrafifatihulihsan" ]]; then
+                  exit 0
+                fi
+                ;;
+            esac
+          fi
+          echo "Use a team branch for PRs into development. The maintainer owns rafi and promotes development into main."
+          exit 1
