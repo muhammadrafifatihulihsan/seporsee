@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
+  <title>seporsee Android - Onboarding Asisten &amp; Privasi</title>
+  <defs>
+    <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4E7A4" />
+      <stop offset="48%" stop-color="#8CCBA7" />
+      <stop offset="100%" stop-color="#2F9B76" />
+    </linearGradient>
+    <linearGradient id="greenDepthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B9877" />
+      <stop offset="100%" stop-color="#124F40" />
+    </linearGradient>
+    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DDF0E5" />
+      <stop offset="52%" stop-color="#EEF6F1" />
+      <stop offset="100%" stop-color="#F7F8FA" />
+    </linearGradient>
+    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2F4EA" />
+      <stop offset="65%" stop-color="#F4F9F6" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+  </defs>
+  <g id="Screen/Onboarding-3">
+    <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F7F8FA" />
+  <g id="System/StatusBar" transform="translate(0 0)">
+    <text x="24" y="29" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">12:30</text>
+    <g id="StatusIcons" transform="translate(302 17)">
+      <rect x="0" y="7" width="3" height="5" rx="1" fill="#122620" />
+      <rect x="5" y="5" width="3" height="7" rx="1" fill="#122620" />
+      <rect x="10" y="3" width="3" height="9" rx="1" fill="#122620" />
+      <rect x="15" y="1" width="3" height="11" rx="1" fill="#122620" opacity="0.35" />
+      <path d="M24 9C26.5 6.5 30.5 6.5 33 9M26 11C27.5 9.5 29.5 9.5 31 11" fill="none" stroke="#122620" stroke-width="1.6" stroke-linecap="round" />
+      <rect x="38" y="2" width="22" height="10" rx="2.5" fill="none" stroke="#122620" stroke-width="1.4" />
+      <rect x="40" y="4" width="15" height="6" rx="1.2" fill="#122620" />
+      <rect x="61" y="5" width="2" height="4" rx="1" fill="#122620" />
+    </g>
+  </g>
+
+    <!-- Top Progress -->
+    <g id="Header/Onboarding-Nav" transform="translate(24 52)">
+      <rect x="0" y="13" width="16" height="6" rx="3" fill="#144D3D" />
+      <rect x="22" y="13" width="16" height="6" rx="3" fill="#144D3D" />
+      <rect x="44" y="13" width="34" height="6" rx="3" fill="#144D3D" />
+      <g id="Btn/Kembali-Step" transform="translate(254 0)">
+      <rect x="0" y="0" width="88" height="34" rx="17" fill="#F1F4F6" />
+      
+      <text x="44.0" y="21.2" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Kembali</text>
+    </g>
+    </g>
+
+    <!-- Title -->
+    <g id="Header/Copy" transform="translate(24 106)">
+      <rect x="0" y="0" width="128" height="26" rx="13" fill="#E9F4EE" />
+      <text x="64" y="17" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1B6B58" text-anchor="middle">Langkah 3 dari 3</text>
+      <text x="0" y="55" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="21" font-weight="800" fill="#122620">Belajar gizi yang jujur</text>
+      <text x="0" y="81" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="21" font-weight="800" fill="#122620">dan kendali penuh atas datamu</text>
+    </g>
+
+    <!-- Clean Vertical Stepper Card (Ref 1 Hajj Steps + Ref 2 Order Status inspired!) -->
+    <g id="Card/Pilar-Seporsee" transform="translate(24 218)">
+      <rect x="0" y="0" width="342" height="396" rx="24" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+
+      <!-- Vertical Connector Line -->
+      <line x1="38" y1="68" x2="38" y2="278" stroke="#D2DBD6" stroke-width="3" stroke-linecap="round" />
+      <line x1="38" y1="68" x2="38" y2="180" stroke="#2F9B76" stroke-width="3" stroke-linecap="round" />
+
+      <!-- Step Node 1 -->
+      <g id="Step/Transparansi" transform="translate(20 34)">
+        <circle cx="18" cy="24" r="16" fill="#E9F4EE" stroke="#1B6B58" stroke-width="1.5" />
+        <g id="Icon/Ceklis" transform="translate(8 14) scale(0.84)">
+      <circle cx="12" cy="12" r="8.5" fill="#CDE8D8" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.8" />
+      <path d="M8.5 12.2L10.8 14.5L15.5 9.6" fill="none" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+        <rect x="48" y="0" width="256" height="86" rx="16" fill="#E9F4EE" />
+        <text x="64" y="25" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#122620">Estimasi transparan, bukan diagnosis</text>
+        <text x="64" y="45" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#52635D">Menampilkan rentang nilai gizi berbasis TKPI</text>
+        <text x="64" y="61" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#52635D">dan dapat dikoreksi sebelum disimpan.</text>
+      </g>
+
+      <!-- Step Node 2 -->
+      <g id="Step/Asisten" transform="translate(20 144)">
+        <circle cx="18" cy="24" r="16" fill="#E9F4EE" stroke="#1B6B58" stroke-width="1.5" />
+        <g id="Icon/Asisten" transform="translate(8 14) scale(0.84)">
+      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#144D3D" />
+    </g>
+        <rect x="48" y="0" width="256" height="86" rx="16" fill="#F7F8FA" />
+        <text x="64" y="25" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#122620">Asisten Gizi &amp; Voice Mode</text>
+        <text x="64" y="45" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#52635D">Bandingkan makanan lokal dan cek bahan</text>
+        <text x="64" y="61" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#52635D">lewat teks maupun suara bergiliran.</text>
+      </g>
+
+      <!-- Step Node 3 -->
+      <g id="Step/Privasi" transform="translate(20 254)">
+        <circle cx="18" cy="24" r="16" fill="#FFFFFF" stroke="#144D3D" stroke-width="1.5" />
+        <g id="Icon/Privasi" transform="translate(8 14) scale(0.84)">
+      <path d="M12 3.5L5.5 6.2V11.5C5.5 15.8 8.3 19.4 12 20.6C15.7 19.4 18.5 15.8 18.5 11.5V6.2L12 3.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M9.4 11.8L11.2 13.6L14.8 9.8" fill="none" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+        <rect x="48" y="0" width="256" height="96" rx="16" fill="#F7F8FA" />
+        <text x="64" y="25" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#122620">Privasi terkelola &amp; jurnal opsional</text>
+        <text x="64" y="45" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#52635D">Profil diisi bertahap saat dibutuhkan.</text>
+        <text x="64" y="61" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#52635D">Seluruh riwayat dan akun dapat dihapus</text>
+        <text x="64" y="77" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#52635D">permanen kapan saja dari pengaturan.</text>
+      </g>
+    </g>
+
+    <!-- Actions -->
+    <g id="Footer/Actions" transform="translate(24 646)">
+      <text x="171" y="14" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#52635D" text-anchor="middle">Dengan melanjutkan, kamu membaca Syarat &amp; Ketentuan kami</text>
+      <g id="Btn/Mulai-Daftar" transform="translate(0 28)">
+      <rect x="0" y="0" width="342" height="48" rx="24" fill="#144D3D" />
+      
+      <text x="171.0" y="28.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Buat Akun &amp; Mulai</text>
+    </g>
+      <g id="Btn/Masuk-Akun" transform="translate(0 86)">
+      <rect x="0" y="0" width="342" height="46" rx="23" fill="#FFFFFF" stroke="#D2DBD6" stroke-width="1" />
+      
+      <text x="171.0" y="27.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620" text-anchor="middle">Sudah punya akun? Masuk</text>
+    </g>
+    </g>
+  </g>
+</svg>

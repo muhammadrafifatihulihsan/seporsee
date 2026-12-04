@@ -1,8 +1,8 @@
 # Desain UI/UX Aplikasi Android seporsee (SVG Sliceable)
 
-Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** dalam format **SVG terstruktur** yang siap di-import dan di-slice di **Figma** maupun **FigCraft** (seluruh komponen memakai grup `<g id="...">` terpisah, bentuk vektor murni, dan elemen `<text>` hidup yang tetap bisa diedit tanpa `<foreignObject>` atau `<filter>` raster).
+Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** secara lengkap dari **Splash Screen**, **Onboarding**, **Login / Daftar**, **Syarat & Ketentuan (ToS)**, hingga **Profil & Privasi** dalam format **SVG terstruktur** yang siap di-import dan di-slice di **Figma** maupun **FigCraft** (seluruh komponen memakai grup `<g id="...">` terpisah, bentuk vektor murni, dan elemen `<text>` hidup yang tetap bisa diedit tanpa `<foreignObject>` atau `<filter>` raster).
 
-Tema visual mengikuti gaya **clean airy shadcn + CaloriCam/Health Dashboard** berpadu palet resmi **Matcha Emerald seporsee** (`assets/brand/color-palette.txt`), dengan verifikasi kontras **WCAG 2.1 AA** (`>= 4.5:1` teks normal dan `>= 3.0:1` elemen grafis), target sentuh mobile minimal `44px`, pemakaian aset logo resmi `assets/brand/svg/seporsee-monogram.svg` dan `seporsee-wordmark-forest.svg`, serta bahasa antarmuka Bahasa Indonesia (`id-ID`, `Asia/Jakarta`).
+Tema visual mengikuti gaya **clean airy minimalist (shadcn + Health Dashboard + Vertical Stepper + Flex Duo Icons)** berpadu palet resmi **Matcha Emerald seporsee** (`assets/brand/color-palette.txt`), dengan aset ikon & logo resmi dari [Aset brand](../brand/README.md) (`seporsee-app-icon-freshmint.svg`, `seporsee-wordmark-forest.svg`), verifikasi kontras **WCAG 2.1 AA** (`>= 4.5:1` teks normal dan `>= 3.0:1` elemen grafis), target sentuh mobile minimal `44px`, serta bahasa antarmuka Bahasa Indonesia (`id-ID`, `Asia/Jakarta`).
 
 ## Struktur Folder
 
@@ -15,26 +15,36 @@ Tema visual mengikuti gaya **clean airy shadcn + CaloriCam/Health Dashboard** be
 - **Jumlah Tab Ganjil (5 Tab — Beranda, Asisten, Scan, Riwayat, Profil):** Tombol **Scan** berada di tengah dengan siluet dock menonjol ke atas. Tab non-tengah yang tidak aktif hanya menampilkan ikon; ketika diklik/aktif, pill memanjang menampilkan **Ikon + Teks**.
 - **Jumlah Tab Genap (4 Tab):** Bentuk dock datar tanpa tonjolan tengah. Hanya tab yang diklik/aktif yang memunculkan **Ikon + Teks** di dalam pill; tab lainnya menampilkan ikon saja.
 
-## Peta Proses Bertahap
+## Peta Lengkap Alur Layar (00–15)
 
-### Tahap 1 — Fondasi Komponen & Layar Inti (Selesai)
+### Sistem Desain & Komponen
 | File | Ukuran | Cakupan |
 | --- | --- | --- |
-| `svg/00-design-system-and-components.svg` | `1440x1720` | Token warna teraudit WCAG AA (`Alabaster Canvas`, `Pure Surface`, `Accent Lime`, `Soft Sage`, `Matcha Emerald`, `Deep Forest`), 5 state navbar ganjil + 2 state navbar genap, 16 ikon vektor `24x24`, tombol `>= 44px`, visualisasi **radial tick gauge** & **dot-matrix makro**, dialog konfirmasi risiko tinggi, toast Urungkan, dan skala tipografi. |
-| `svg/01-beranda.svg` | `390x844` | Menu **Beranda** (PRD §6): header sapaan, Primary Scan Card, Ask AI shortcut, Aksi Cepat AI, Pemindaian Terbaru, Wawasan Belajar Gizi, navbar ganjil (`Beranda` aktif). |
-| `svg/02-asisten.svg` | `390x844` | Menu **Asisten** (PRD §7): header Asisten Gizi, chip konteks, tabel perbandingan nutrisi, catatan edukasi/alergi, kartu Sumber Informasi TKPI, composer chat + Voice Mode, navbar ganjil (`Asisten` aktif). |
-| `svg/03-scan-kamera.svg` | `390x844` | Menu **Scan Kamera** (PRD §9.1–9.3): viewfinder makanan campuran, pemilih mode (`Food Scanner`, `Label Gizi`, `Barcode`), tombol galeri/shutter/manual, navbar ganjil (`Scan` tengah menonjol & aktif). |
+| `svg/00-design-system-and-components.svg` | `1440x1860` | Token warna teraudit WCAG AA, brand header resmi (`seporsee-app-icon-freshmint` & `seporsee-wordmark-forest`), 5 state navbar ganjil + 2 state navbar genap, **24 ikon Flex Duo seragam**, form input berlabel, **radial tick gauge**, **dot-matrix makro**, slider target, dialog risiko tinggi, toast Urungkan, & peta lengkap layar. |
 
-### Tahap 2 — Alur Scan Lanjutan & Koreksi (Selesai)
+### Tahap 1 — Splash, Onboarding, Auth, & Syarat Ketentuan (ToS)
 | File | Ukuran | Cakupan |
 | --- | --- | --- |
-| `svg/04-scan-konfirmasi-porsi.svg` | `390x844` | Konfirmasi kandidat, pemisahan komponen makanan, koreksi porsi & metode pengolahan (PRD §9.4–9.5). |
-| `svg/05-scan-hasil-estimasi.svg` | `390x844` | Detail estimasi gizi dengan **radial tick gauge**, **dot-matrix makro** 3 kolom (`Karbo`, `Lemak`, `Protein`), 2 kartu metrik vertikal (*Serat pangan* & *Natrium*), rentang ketidakpastian, sumber TKPI Kemenkes RI, tombol `Tanya AI`, `Simpan riwayat`, & `+ Catat jurnal` (PRD §9.6–9.7). |
-| `svg/06-scan-label-dan-barcode.svg` | `390x844` | Konfirmasi OCR label pangan kemasan, edit nilai gizi per baris, perbandingan 1 sajian vs 1 kemasan, & hasil katalog barcode (PRD §9.8–9.9). |
+| `svg/01-splash-screen.svg` | `390x844` | **Splash Screen**: latar gradasi Fresh Mint lembut, App Icon & Wordmark resmi `seporsee`, tagline, progress bar halus, dan keterangan acuan TKPI Kemenkes RI. |
+| `svg/02-onboarding-scan.svg` | `390x844` | **Onboarding 1 dari 3**: indikator progres pill, tombol `Lewati`, ilustrasi piring nutrisi bersih, pengenalan pemindaian & koreksi porsi fleksibel. |
+| `svg/03-onboarding-asisten-privasi.svg` | `390x844` | **Onboarding 3 dari 3**: *vertical stepper* bersih berisi 3 janji utama (estimasi transparan non-diagnosis, Asisten AI & Voice Mode berbasis TKPI, serta kontrol privasi & hapus data). |
+| `svg/04-login-masuk.svg` | `390x844` | **Login / Masuk**: logo resmi `seporsee`, form email & kata sandi berlabel jelas, tombol `Masuk`, **Lanjutkan dengan Google**, `Mode Tamu`, serta tautan daftar & ToS. |
+| `svg/05-daftar-akun.svg` | `390x844` | **Daftar Akun Baru**: registrasi ringkas (nama panggilan, email, kata sandi + checklist validasi inline), kotak centang persetujuan **Syarat & Ketentuan + Privasi**, & opsi Google. |
+| `svg/06-syarat-ketentuan-dan-privasi.svg` | `390x844` | **Syarat & Ketentuan (ToS) + Kebijakan Privasi**: tab `Syarat & Ketentuan | Kebijakan Privasi`, poin edukasi non-medis, sifat estimasi TKPI/OCR, perlindungan data alergi & audio suara, serta footer `Setuju & Lanjutkan`. |
 
-### Tahap 3 — Voice Mode, Riwayat, & Profil (Selesai)
+### Tahap 2 — Beranda, Asisten, & Alur Scan Bertahap
 | File | Ukuran | Cakupan |
 | --- | --- | --- |
-| `svg/07-voice-mode.svg` | `390x844` | Antarmuka Voice Mode bergiliran: indikator *Listening*, gelombang suara, transkrip ucapan, kontrol privasi mikrofon, & tombol `Hentikan` / `Chat Teks` (PRD §8). |
-| `svg/08-riwayat.svg` | `390x844` | Aktivitas terfilter (`Semua`, `Scan`, `Jurnal`), kartu opsional Food Journal + ringkasan, serta label tipe aktivitas yang terpisah (PRD §10). |
-| `svg/09-profil-dan-onboarding.svg` | `390x844` | Progressive profiling (alergi, intoleransi, preferensi diet & gaya belajar), toggle Food Journal, & akses hapus akun berjenjang sesuai UI Guidelines (PRD §11). |
+| `svg/07-beranda.svg` | `390x844` | Menu **Beranda** (PRD §6): top fade Fresh Mint, ikon aplikasi resmi, hero `Kenali makananmu`, ask bar Asisten + Voice, chip cepat Flex Duo (`Bandingkan`, `Susun menu`, `Cek label`), ringkasan harian *radial tick + dot matrix*, & pemindaian terbaru. |
+| `svg/08-asisten.svg` | `390x844` | Menu **Asisten AI** (PRD §7): chip topik, tabel perbandingan Tempe Goreng vs Rebus per 100 g, catatan alergi kedelai & non-ahli gizi, sumber terverifikasi TKPI Kemenkes RI, serta composer chat + Voice. |
+| `svg/09-scan-kamera.svg` | `390x844` | Menu **Scan Kamera** (PRD §9.1–9.3): viewfinder gelap fokus, panduan sudut Lime, kandidat awal, pemilih `Food Scanner | Label Gizi | Barcode`, kontrol `Galeri`, `Shutter`, `Manual`, & navbar `Scan` tengah aktif. |
+| `svg/10-scan-konfirmasi-porsi.svg` | `390x844` | **Konfirmasi & Koreksi Porsi** (PRD §9.4–9.5): stepper 3 tahap (`Foto -> Koreksi Porsi -> Estimasi`), kandidat utama + `Ubah`, daftar komponen per baris, ukuran porsi (`Kecil | Sedang | Besar | Gram`), metode olah, & CTA `Hitung Estimasi Gizi`. |
+| `svg/11-scan-hasil-estimasi.svg` | `390x844` | **Hasil Estimasi Gizi** (PRD §9.6–9.7): *radial tick gauge* (`~540 kkal`, rentang `490–595 kkal`), **dot-matrix makro** 3 kolom (`Karbo`, `Lemak`, `Protein`), 2 kartu metrik vertikal (*Serat pangan* & *Natrium*), dasar perhitungan TKPI Kemenkes RI, & CTA aksi. |
+| `svg/12-scan-label-dan-barcode.svg` | `390x844` | **Hasil OCR Label & Barcode** (PRD §9.8–9.9): kecocokan katalog EAN-13, banner kuning verifikasi OCR, tabel nilai gizi editable per baris, perbandingan 1 sajian vs 1 kemasan (Permenkes/BPOM), & aksi konfirmasi. |
+
+### Tahap 3 — Voice Mode, Riwayat Timeline, & Profil Privasi
+| File | Ukuran | Cakupan |
+| --- | --- | --- |
+| `svg/13-voice-mode.svg` | `390x844` | **Voice Mode Bergiliran** (PRD §8): status *Mendengarkan...*, gelombang audio, transkrip langsung ucapan pengguna, indikator *"audio tidak disimpan permanen"*, kontrol `Bisukan`, `Hentikan`, & `Chat teks`. |
+| `svg/14-riwayat.svg` | `390x844` | Menu **Riwayat & Food Journal Opsional** (PRD §10): filter `Semua | Scan | Jurnal`, ringkasan jurnal dengan *target range bar* & kapsul 7 hari, serta *vertical timeline* memisahkan tegas badge `Catatan jurnal` dan `Hasil scan`. |
+| `svg/15-profil-dan-privasi.svg` | `390x844` | Menu **Profil & Privasi** (PRD §11): personalisasi bertahap opsional, alergi & intoleransi sensitif, preferensi diet & belajar, toggle Food Journal, tautan *Syarat & Ketentuan / Kebijakan Privasi*, kelola data, & `Hapus Akun & Seluruh Data`. |

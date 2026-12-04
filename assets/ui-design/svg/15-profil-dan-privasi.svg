@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
+  <title>seporsee Android - Profil, Preferensi &amp; Privasi</title>
+  <defs>
+    <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4E7A4" />
+      <stop offset="48%" stop-color="#8CCBA7" />
+      <stop offset="100%" stop-color="#2F9B76" />
+    </linearGradient>
+    <linearGradient id="greenDepthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B9877" />
+      <stop offset="100%" stop-color="#124F40" />
+    </linearGradient>
+    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DDF0E5" />
+      <stop offset="52%" stop-color="#EEF6F1" />
+      <stop offset="100%" stop-color="#F7F8FA" />
+    </linearGradient>
+    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2F4EA" />
+      <stop offset="65%" stop-color="#F4F9F6" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+  </defs>
+  <g id="Screen/Profil">
+    <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F7F8FA" />
+  <g id="System/StatusBar" transform="translate(0 0)">
+    <text x="24" y="29" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">12:30</text>
+    <g id="StatusIcons" transform="translate(302 17)">
+      <rect x="0" y="7" width="3" height="5" rx="1" fill="#122620" />
+      <rect x="5" y="5" width="3" height="7" rx="1" fill="#122620" />
+      <rect x="10" y="3" width="3" height="9" rx="1" fill="#122620" />
+      <rect x="15" y="1" width="3" height="11" rx="1" fill="#122620" opacity="0.35" />
+      <path d="M24 9C26.5 6.5 30.5 6.5 33 9M26 11C27.5 9.5 29.5 9.5 31 11" fill="none" stroke="#122620" stroke-width="1.6" stroke-linecap="round" />
+      <rect x="38" y="2" width="22" height="10" rx="2.5" fill="none" stroke="#122620" stroke-width="1.4" />
+      <rect x="40" y="4" width="15" height="6" rx="1.2" fill="#122620" />
+      <rect x="61" y="5" width="2" height="4" rx="1" fill="#122620" />
+    </g>
+  </g>
+
+    <g id="Header/Profil" transform="translate(20 48)">
+      <circle cx="24" cy="24" r="24" fill="#144D3D" />
+      <text x="24" y="30" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">R</text>
+      <text x="60" y="21" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#122620">Rafi</text>
+      <text x="60" y="39" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#52635D">Dewasa (19–29), Indonesia (Asia/Jakarta)</text>
+      <g id="Btn/Ubah-Profil" transform="translate(282 6)">
+      <rect x="0" y="0" width="68" height="36" rx="18" fill="#E9F4EE" />
+      
+      <text x="34.0" y="22.2" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Ubah</text>
+    </g>
+    </g>
+
+    <g id="Banner/Progressive-Profiling" transform="translate(20 110)">
+      <rect x="0" y="0" width="350" height="54" rx="16" fill="#E9F4EE" />
+      <text x="16" y="23" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#122620">Personalisasi bertahap (opsional)</text>
+      <text x="16" y="40" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#52635D">Lengkapi alergi atau gaya belajar kapan saja saat perlu.</text>
+    </g>
+
+    <g id="Card/Alergi-Intoleransi" transform="translate(20 176)">
+      <rect x="0" y="0" width="350" height="148" rx="22" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+      <text x="16" y="26" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#122620">Alergi dan intoleransi</text>
+      <text x="334" y="26" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1B6B58" text-anchor="end">+ Kelola</text>
+      <text x="16" y="48" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#52635D">Alergi makanan (data sensitif)</text>
+      <rect x="16" y="58" width="112" height="28" rx="14" fill="#FEE2E2" />
+      <text x="72" y="76" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#991B1B" text-anchor="middle">Kacang tanah</text>
+      <rect x="136" y="58" width="98" height="28" rx="14" fill="#FEE2E2" />
+      <text x="185" y="76" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#991B1B" text-anchor="middle">Krustasea</text>
+      <text x="16" y="106" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#52635D">Intoleransi</text>
+      <rect x="16" y="114" width="84" height="26" rx="13" fill="#FEF3C7" />
+      <text x="58" y="131" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#7C2D12" text-anchor="middle">Laktosa</text>
+      <text x="112" y="131" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#52635D">Hanya konteks relevan dikirim ke AI</text>
+    </g>
+
+    <g id="Card/Preferensi-Gizi" transform="translate(20 336)">
+      <rect x="0" y="0" width="350" height="156" rx="22" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+      <text x="16" y="26" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#122620">Preferensi diet dan belajar</text>
+      <text x="16" y="54" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#122620">Preferensi diet</text>
+      <text x="334" y="54" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1B6B58" text-anchor="end">Kurangi gula</text>
+      <line x1="16" y1="68" x2="334" y2="68" stroke="#E8ECEF" stroke-width="1" />
+      <text x="16" y="90" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#122620">Gaya penjelasan AI</text>
+      <text x="334" y="90" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1B6B58" text-anchor="end">Sederhana</text>
+      <line x1="16" y1="104" x2="334" y2="104" stroke="#E8ECEF" stroke-width="1" />
+      <text x="16" y="126" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#122620">Fokus belajar</text>
+      <text x="334" y="126" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1B6B58" text-anchor="end">Pangan lokal</text>
+      <text x="16" y="144" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#52635D">Aksesibilitas: Ukuran teks Normal, TalkBack siap</text>
+    </g>
+
+    <!-- Privasi, Legal ToS & Hapus Akun (UI Interaction Guidelines) -->
+    <g id="Card/Privasi-Dan-Legal" transform="translate(20 504)">
+      <rect x="0" y="0" width="350" height="222" rx="22" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+      <text x="16" y="26" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#122620">Fitur opsional, privasi &amp; hukum</text>
+
+      <text x="16" y="54" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#122620">Aktifkan Food Journal</text>
+      <text x="16" y="70" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#52635D">Tampilkan ringkasan catatan di Beranda &amp; Riwayat</text>
+      <rect x="290" y="42" width="44" height="24" rx="12" fill="#144D3D" />
+      <circle cx="322" cy="54" r="9" fill="#FFFFFF" />
+      <line x1="16" y1="84" x2="334" y2="84" stroke="#E8ECEF" stroke-width="1" />
+
+      <text x="16" y="106" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#122620">Syarat &amp; Ketentuan dan Kebijakan Privasi</text>
+      <g id="Icon/PanahKanan" transform="translate(318 92) scale(0.8)">
+      <path d="M9 6L15 12L9 18" fill="none" stroke="#52635D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+      <line x1="16" y1="120" x2="334" y2="120" stroke="#E8ECEF" stroke-width="1" />
+
+      <text x="16" y="142" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#122620">Kelola foto dan riwayat tersimpan</text>
+      <g id="Icon/PanahKanan" transform="translate(318 128) scale(0.8)">
+      <path d="M9 6L15 12L9 18" fill="none" stroke="#52635D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+      <g id="Btn/Hapus-Akun" transform="translate(16 162)">
+      <rect x="0" y="0" width="318" height="44" rx="22" fill="#FEE2E2" />
+      
+      <text x="159.0" y="26.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#991B1B" text-anchor="middle">Hapus Akun &amp; Seluruh Data</text>
+    </g>
+    </g>
+
+  <g id="Component/Navbar-Odd-5Tab" transform="translate(16 738)">
+    <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+        <g id="NavItem/Beranda-Inactive" transform="translate(36 44)">
+      <g id="Icon/Beranda" transform="translate(0 0) scale(0.86)">
+      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#CDE8D8" fill-opacity="0" stroke="#52635D" stroke-width="1.8" stroke-linejoin="round" />
+    </g>
+    </g>
+    <g id="NavItem/Asisten-Inactive" transform="translate(98 44)">
+      <g id="Icon/Asisten" transform="translate(0 0) scale(0.86)">
+      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#CDE8D8" fill-opacity="0" stroke="#52635D" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#52635D" />
+    </g>
+    </g>
+    <g id="NavItem/Riwayat-Inactive" transform="translate(234 44)">
+      <g id="Icon/Riwayat" transform="translate(0 0) scale(0.86)">
+      <circle cx="12" cy="12" r="8.2" fill="#CDE8D8" fill-opacity="0" stroke="#52635D" stroke-width="1.8" />
+      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#52635D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    </g>
+    <g id="NavItem/Profil-Active" transform="translate(260 35)">
+      <rect x="0" y="0" width="88" height="38" rx="19" fill="#E9F4EE" />
+      <g id="Icon/Profil" transform="translate(12 9) scale(0.82)">
+      <circle cx="12" cy="8" r="3.6" fill="#CDE8D8" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.8" />
+      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" />
+    </g>
+      <text x="36" y="23.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#144D3D">Profil</text>
+    </g>
+    <g id="NavItem/Scan-Center-Protruding">
+      <circle cx="179" cy="36" r="28" fill="#FFFFFF" />
+      <circle cx="179" cy="36" r="24" fill="#144D3D" />
+      <g id="Icon/Scan" transform="translate(167 24)">
+      <rect x="7" y="7" width="10" height="10" rx="3" fill="#2B9877" fill-opacity="0" />
+      <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+    </g>
+      
+    </g>
+  </g>
+  </g>
+</svg>

@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
+  <title>seporsee Android - Konfirmasi &amp; Koreksi Porsi</title>
+  <defs>
+    <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4E7A4" />
+      <stop offset="48%" stop-color="#8CCBA7" />
+      <stop offset="100%" stop-color="#2F9B76" />
+    </linearGradient>
+    <linearGradient id="greenDepthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B9877" />
+      <stop offset="100%" stop-color="#124F40" />
+    </linearGradient>
+    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DDF0E5" />
+      <stop offset="52%" stop-color="#EEF6F1" />
+      <stop offset="100%" stop-color="#F7F8FA" />
+    </linearGradient>
+    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2F4EA" />
+      <stop offset="65%" stop-color="#F4F9F6" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+  </defs>
+  <g id="Screen/Scan-Konfirmasi-Porsi">
+    <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F7F8FA" />
+  <g id="System/StatusBar" transform="translate(0 0)">
+    <text x="24" y="29" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">12:30</text>
+    <g id="StatusIcons" transform="translate(302 17)">
+      <rect x="0" y="7" width="3" height="5" rx="1" fill="#122620" />
+      <rect x="5" y="5" width="3" height="7" rx="1" fill="#122620" />
+      <rect x="10" y="3" width="3" height="9" rx="1" fill="#122620" />
+      <rect x="15" y="1" width="3" height="11" rx="1" fill="#122620" opacity="0.35" />
+      <path d="M24 9C26.5 6.5 30.5 6.5 33 9M26 11C27.5 9.5 29.5 9.5 31 11" fill="none" stroke="#122620" stroke-width="1.6" stroke-linecap="round" />
+      <rect x="38" y="2" width="22" height="10" rx="2.5" fill="none" stroke="#122620" stroke-width="1.4" />
+      <rect x="40" y="4" width="15" height="6" rx="1.2" fill="#122620" />
+      <rect x="61" y="5" width="2" height="4" rx="1" fill="#122620" />
+    </g>
+  </g>
+
+    <!-- Header -->
+    <g id="Header/Konfirmasi" transform="translate(20 48)">
+      <g id="Btn/Kembali">
+        <circle cx="22" cy="22" r="20" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+        <g id="Icon/Kembali" transform="translate(12 12) scale(0.84)">
+      <path d="M15 5L8 12L15 19" fill="none" stroke="#122620" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+      </g>
+      <text x="52" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#122620">Konfirmasi makanan</text>
+      <text x="52" y="36" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#52635D">Langkah 2 dari 3, cek bahan &amp; porsi</text>
+      <g id="Btn/Foto-Ulang" transform="translate(262 4)">
+      <rect x="0" y="0" width="88" height="36" rx="18" fill="#FFFFFF" stroke="#D2DBD6" stroke-width="1" />
+      
+      <text x="44.0" y="22.2" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Foto ulang</text>
+    </g>
+    </g>
+
+    <!-- Horizontal 3-Step Pill Tracker (Ref 1 inspired!) -->
+    <g id="Stepper/Scan-Flow" transform="translate(20 100)">
+      <rect x="0" y="0" width="350" height="36" rx="18" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+      <circle cx="22" cy="18" r="10" fill="#E9F4EE" />
+      <path d="M18 18.2L20.8 21L26 15.8" fill="none" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="38" y="22" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#52635D">Foto</text>
+      <line x1="74" y1="18" x2="106" y2="18" stroke="#2F9B76" stroke-width="2" />
+      <rect x="114" y="5" width="112" height="26" rx="13" fill="#144D3D" />
+      <text x="170" y="22" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2. Koreksi Porsi</text>
+      <line x1="234" y1="18" x2="264" y2="18" stroke="#D2DBD6" stroke-width="2" />
+      <circle cx="278" cy="18" r="10" fill="#F1F4F6" />
+      <text x="278" y="22" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#52635D" text-anchor="middle">3</text>
+      <text x="294" y="22" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#52635D">Estimasi</text>
+    </g>
+
+    <!-- Kandidat Terdeteksi Card -->
+    <g id="Card/Kandidat-Utama" transform="translate(20 148)">
+      <rect x="0" y="0" width="350" height="96" rx="22" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+      <g transform="translate(14 14)">
+        <rect x="0" y="0" width="68" height="68" rx="16" fill="#182A23" />
+        <circle cx="34" cy="34" r="24" fill="#FAF8F2" />
+        <circle cx="26" cy="28" r="8" fill="#FFFFFF" stroke="#E5E2D8" stroke-width="1" />
+        <circle cx="42" cy="27" r="7" fill="#C97938" />
+        <ellipse cx="32" cy="43" rx="10" ry="6" fill="#46966E" />
+        <circle cx="45" cy="42" r="4" fill="#D1493B" />
+      </g>
+      <rect x="94" y="14" width="164" height="22" rx="11" fill="#E9F4EE" />
+      <text x="176" y="29" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1B6B58" text-anchor="middle">Kandidat utama, 86% yakin</text>
+      <g id="Btn/Ubah-Kandidat" transform="translate(270 12)">
+      <rect x="0" y="0" width="66" height="36" rx="18" fill="#E9F4EE" />
+      
+      <text x="33.0" y="22.2" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Ubah</text>
+    </g>
+      <text x="94" y="59" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#122620">Nasi Ayam Goreng &amp; Tumis</text>
+      <text x="94" y="79" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#52635D">Alternatif: Nasi Ayam Bakar</text>
+    </g>
+
+    <!-- Komponen Terdeteksi (Order Status soft-mint active feel!) -->
+    <g id="Section/Komponen-Makanan" transform="translate(20 260)">
+      <text x="0" y="15" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#122620">Komponen terdeteksi</text>
+      <text x="350" y="15" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1B6B58" text-anchor="end">+ Tambah bahan</text>
+
+      <rect x="0" y="26" width="350" height="196" rx="22" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+      <g id="Row/Komponen-1" transform="translate(16 40)">
+        <circle cx="8" cy="14" r="6" fill="#E5E2D8" />
+        <text x="24" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">Nasi Putih</text>
+        <text x="282" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1B6B58" text-anchor="end">1 centong (~100 g)</text>
+        <g id="Icon/Edit" transform="translate(294 4) scale(0.78)">
+      <path d="M15.5 4.5L19.5 8.5L9 19H5V15L15.5 4.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#52635D" stroke-width="1.8" stroke-linejoin="round" />
+    </g>
+      </g>
+      <line x1="16" y1="74" x2="334" y2="74" stroke="#E8ECEF" stroke-width="1" />
+      <g id="Row/Komponen-2" transform="translate(16 88)">
+        <circle cx="8" cy="14" r="6" fill="#C97938" />
+        <text x="24" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">Ayam Goreng (Paha)</text>
+        <text x="282" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1B6B58" text-anchor="end">1 potong (~85 g)</text>
+        <g id="Icon/Edit" transform="translate(294 4) scale(0.78)">
+      <path d="M15.5 4.5L19.5 8.5L9 19H5V15L15.5 4.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#52635D" stroke-width="1.8" stroke-linejoin="round" />
+    </g>
+      </g>
+      <line x1="16" y1="122" x2="334" y2="122" stroke="#E8ECEF" stroke-width="1" />
+      <g id="Row/Komponen-3" transform="translate(16 136)">
+        <circle cx="8" cy="14" r="6" fill="#46966E" />
+        <text x="24" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">Tumis Kangkung</text>
+        <text x="282" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1B6B58" text-anchor="end">1/2 mangkuk (~60 g)</text>
+        <g id="Icon/Edit" transform="translate(294 4) scale(0.78)">
+      <path d="M15.5 4.5L19.5 8.5L9 19H5V15L15.5 4.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#52635D" stroke-width="1.8" stroke-linejoin="round" />
+    </g>
+      </g>
+      <line x1="16" y1="170" x2="334" y2="170" stroke="#E8ECEF" stroke-width="1" />
+      <g id="Row/Komponen-4" transform="translate(16 184)">
+        <circle cx="8" cy="14" r="6" fill="#D1493B" />
+        <text x="24" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">Sambal Terasi</text>
+        <text x="282" y="18" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1B6B58" text-anchor="end">1 sdm (~15 g)</text>
+        <g id="Icon/Edit" transform="translate(294 4) scale(0.78)">
+      <path d="M15.5 4.5L19.5 8.5L9 19H5V15L15.5 4.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#52635D" stroke-width="1.8" stroke-linejoin="round" />
+    </g>
+      </g>
+    </g>
+
+    <!-- Ukuran Porsi & Metode Pengolahan -->
+    <g id="Section/Porsi-Metode" transform="translate(20 496)">
+      <text x="0" y="15" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#122620">Sesuaikan porsi &amp; pengolahan</text>
+      <g transform="translate(0 26)">
+        <rect x="0" y="0" width="80" height="44" rx="14" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+        <text x="40" y="26.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#122620" text-anchor="middle">Kecil</text>
+        <rect x="88" y="0" width="86" height="44" rx="14" fill="#144D3D" />
+        <text x="131" y="26.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Sedang</text>
+        <rect x="182" y="0" width="80" height="44" rx="14" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+        <text x="222" y="26.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#122620" text-anchor="middle">Besar</text>
+        <rect x="270" y="0" width="80" height="44" rx="14" fill="#E9F4EE" />
+        <text x="310" y="26.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#144D3D" text-anchor="middle">Gram</text>
+      </g>
+      <g transform="translate(0 82)">
+        <rect x="0" y="0" width="84" height="38" rx="19" fill="#144D3D" />
+        <text x="42" y="23" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Digoreng</text>
+        <rect x="92" y="0" width="78" height="38" rx="19" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+        <text x="131" y="23" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Direbus</text>
+        <rect x="178" y="0" width="90" height="38" rx="19" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+        <text x="223" y="23" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Dipanggang</text>
+        <rect x="276" y="0" width="74" height="38" rx="19" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
+        <text x="313" y="23" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Ditumis</text>
+      </g>
+      <text x="0" y="142" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#52635D">Gram dari foto hanya perkiraan. Ketuk "Ubah" untuk ganti kandidat.</text>
+    </g>
+
+    <!-- Bottom Sticky CTA -->
+    <g id="Footer/Konfirmasi-CTA" transform="translate(0 726)">
+      <rect x="0" y="0" width="390" height="118" fill="#FFFFFF" />
+      <line x1="0" y1="0" x2="390" y2="0" stroke="#E8ECEF" stroke-width="1" />
+      <g id="Btn/Hitung-Estimasi" transform="translate(20 20)">
+      <rect x="0" y="0" width="350" height="48" rx="24" fill="#144D3D" />
+      
+      <text x="175.0" y="28.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Hitung Estimasi Gizi</text>
+    </g>
+      <text x="195" y="92" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#52635D" text-anchor="middle">Dihitung dari tabel komposisi pangan terkurasi</text>
+    </g>
+  </g>
+</svg>
