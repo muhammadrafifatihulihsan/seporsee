@@ -31,6 +31,19 @@ Pisahkan perubahan yang bisa ditinjau dan diverifikasi sendiri. Misalnya, buat c
 
 Gunakan identitas Git kontributor manusia. Tambahkan trailer `Co-authored-by` untuk @muhammadrafifatihulihsan hanya pada commit yang benar-benar ditulis bersama, dengan nama dan email GitHub yang ia konfirmasi. Mintalah review dengan CODEOWNERS dan catat kontribusi review di PR. Dilarang menambah trailer co-author untuk agen AI.
 
+## Cek worktree sebelum menutup tugas
+
+Jalankan perintah berikut ketika mulai dan setelah commit terakhir untuk setiap tugas. Jalankan dari worktree yang dipakai untuk tugas tersebut.
+
+```bash
+git status --porcelain=v1 --untracked-files=all
+git log -1 --oneline
+```
+
+Tandai tugas selesai hanya setelah pemeriksaan yang relevan lulus, perubahan tugas sudah di-commit secara lokal, dan perintah status keluar dengan kode 0 tanpa keluaran. Laporkan SHA commit terakhir dan hasil cek status. Status bersih tetap bisa diperoleh sebelum push.
+
+Jika worktree sudah berisi perubahan milik pengguna atau tugas lain, pertahankan file tersebut dan gunakan worktree bersih yang sesuai bila tersedia. Jika tidak bisa, laporkan kondisi yang menghalangi penutupan tugas. Jangan pindahkan, hapus, sembunyikan, atau ikut commit perubahan lain demi mengosongkan status. GitHub memeriksa commit yang sudah dikirim. Kebersihan worktree diperiksa secara lokal.
+
 ## Pulihkan clone sebelum penataan ulang branch
 
 1. Pertahankan folder clone lama. Cek perubahan dengan `git status --short --branch` dan catat SHA commit pekerjaan yang masih diperlukan dengan `git log --oneline`.
