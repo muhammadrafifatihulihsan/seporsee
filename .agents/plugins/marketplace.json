@@ -1,0 +1,164 @@
+{
+  "name": "seporsee",
+  "interface": {
+    "displayName": "SEPORSEE Project"
+  },
+  "plugins": [
+    {
+      "name": "agent-skills",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/agent-skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "audit-context-building",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/audit-context-building"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "dart-flutter",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/dart-flutter"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "differential-review",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/differential-review"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "flutter-skills",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/flutter-skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ponytail",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/ponytail"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "property-based-testing",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/property-based-testing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "semgrep-rule-creator",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/semgrep-rule-creator"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "sharp-edges",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/sharp-edges"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "spec-to-code-compliance",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/spec-to-code-compliance"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "static-analysis",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/static-analysis"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "superpowers",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/superpowers"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "supply-chain-risk-auditor",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/supply-chain-risk-auditor"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
