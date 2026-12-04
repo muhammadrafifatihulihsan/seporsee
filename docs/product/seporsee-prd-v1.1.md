@@ -1717,12 +1717,10 @@ Hal berikut tidak boleh dianggap final sebelum riset dan diskusi tim.
 
 ## 25.1 Product decisions
 
--   Nama brand dan aplikasi.
 -   Target pengguna prioritas.
 -   Segmentasi pasar.
 -   Model bisnis.
 -   Fitur premium jika ada.
--   Bahasa awal aplikasi.
 -   Cakupan makanan pada peluncuran.
 -   Apakah aplikasi membutuhkan akun sebelum scan.
 -   Kebijakan penyimpanan foto.
