@@ -22,12 +22,16 @@ Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** 
 | `svg/02-asisten.svg` | `390x844` | Menu **Asisten** (PRD §7): header Asisten Gizi, chip konteks, tabel perbandingan nutrisi, catatan edukasi/alergi, kartu Sumber Informasi TKPI, composer chat + Voice Mode, navbar ganjil (`Asisten` aktif). |
 | `svg/03-scan-kamera.svg` | `390x844` | Menu **Scan Kamera** (PRD §9.1–9.3): viewfinder makanan campuran, pemilih mode (`Food Scanner`, `Label Gizi`, `Barcode`), tombol galeri/shutter/manual, navbar ganjil (`Scan` tengah menonjol & aktif). |
 
-### Tahap 2 — Alur Scan Lanjutan & Koreksi (Rencana Berikutnya)
-- `04-scan-konfirmasi-porsi.svg` — Konfirmasi kandidat, pemisahan komponen makanan, koreksi porsi & metode pengolahan (PRD §9.4–9.5).
-- `05-scan-hasil-estimasi.svg` — Detail estimasi gizi, rentang ketidakpastian, sumber data, tombol `Tanya AI`, `Simpan`, & `Tambah ke Jurnal` (PRD §9.6–9.7).
-- `06-scan-label-dan-barcode.svg` — Konfirmasi OCR label pangan kemasan dan hasil katalog barcode (PRD §9.8–9.9).
+### Tahap 2 — Alur Scan Lanjutan & Koreksi (Selesai)
+| File | Ukuran | Cakupan |
+| --- | --- | --- |
+| `svg/04-scan-konfirmasi-porsi.svg` | `390x844` | Konfirmasi kandidat, pemisahan komponen makanan, koreksi porsi & metode pengolahan (PRD §9.4–9.5). |
+| `svg/05-scan-hasil-estimasi.svg` | `390x844` | Detail estimasi gizi, rentang ketidakpastian, sumber TKPI, tombol `Tanya AI`, `Simpan ke Riwayat`, & `Tambah ke Jurnal` (PRD §9.6–9.7). |
+| `svg/06-scan-label-dan-barcode.svg` | `390x844` | Konfirmasi OCR label pangan kemasan, edit nilai gizi per baris, perbandingan 1 sajian vs 1 kemasan, & hasil katalog barcode (PRD §9.8–9.9). |
 
-### Tahap 3 — Voice Mode, Riwayat, & Profil (Rencana Lanjutan)
-- `07-voice-mode.svg` — Antarmuka Voice Mode bergiliran: indikator *Listening / Processing / Speaking*, gelombang suara, transkrip, dan kontrol privasi mikrofon (PRD §8).
-- `08-riwayat.svg` — Aktivitas terfilter (`Semua`, `Scan`, `Jurnal`), Food Journal opsional, dan Ringkasan Nutrisi (PRD §10).
-- `09-profil-dan-onboarding.svg` — Progressive profiling (first-time setup, alergi, intoleransi, preferensi diet/belajar) dan dialog konfirmasi hapus akun (PRD §11 & UI Guidelines).
+### Tahap 3 — Voice Mode, Riwayat, & Profil (Selesai)
+| File | Ukuran | Cakupan |
+| --- | --- | --- |
+| `svg/07-voice-mode.svg` | `390x844` | Antarmuka Voice Mode bergiliran: indikator *Listening*, gelombang suara, transkrip ucapan, kontrol privasi mikrofon, & tombol `Hentikan` / `Chat Teks` (PRD §8). |
+| `svg/08-riwayat.svg` | `390x844` | Aktivitas terfilter (`Semua`, `Scan`, `Jurnal`), kartu opsional Food Journal + ringkasan, serta label tipe aktivitas yang terpisah (PRD §10). |
+| `svg/09-profil-dan-onboarding.svg` | `390x844` | Progressive profiling (alergi, intoleransi, preferensi diet & gaya belajar), toggle Food Journal, & akses hapus akun berjenjang sesuai UI Guidelines (PRD §11). |

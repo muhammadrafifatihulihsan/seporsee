@@ -591,18 +591,18 @@
       <!-- Mini Screen Index Map -->
       <g id="Group/Stage-Map" transform="translate(1060 38)">
         <rect x="0" y="0" width="284" height="250" rx="20" fill="#144D3D" />
-        <text x="20" y="30" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#D4E7A4">Peta Proses Desain Bertahap</text>
-        <text x="20" y="58" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Tahap 1 (Aktif)</text>
+        <text x="20" y="30" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#D4E7A4">Peta Proses Desain (Lengkap)</text>
+        <text x="20" y="58" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Tahap 1 — Fondasi &amp; Inti ✓</text>
         <text x="20" y="76" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• 00 Design System &amp; Navbar</text>
         <text x="20" y="93" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• 01 Beranda, 02 Asisten, 03 Scan</text>
 
-        <text x="20" y="128" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#B9D9C5">Tahap 2 (Berikutnya)</text>
-        <text x="20" y="146" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• Konfirmasi &amp; Koreksi Porsi</text>
-        <text x="20" y="163" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• Hasil Estimasi, OCR Label, Barcode</text>
+        <text x="20" y="126" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Tahap 2 — Alur Scan ✓</text>
+        <text x="20" y="144" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• 04 Konfirmasi &amp; Koreksi Porsi</text>
+        <text x="20" y="161" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• 05 Hasil, 06 OCR Label &amp; Barcode</text>
 
-        <text x="20" y="198" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#B9D9C5">Tahap 3 (Lanjutan)</text>
-        <text x="20" y="216" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• Voice Mode, Riwayat &amp; Jurnal</text>
-        <text x="20" y="233" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• Progressive Profiling &amp; Profil</text>
+        <text x="20" y="194" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Tahap 3 — Suara, Riwayat, Profil ✓</text>
+        <text x="20" y="212" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• 07 Voice Mode, 08 Riwayat &amp; Jurnal</text>
+        <text x="20" y="229" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#DCEBE1">• 09 Profil &amp; Progressive Profiling</text>
       </g>
     </g>
 
