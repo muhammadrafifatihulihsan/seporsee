@@ -23,18 +23,9 @@
   </defs>
   <g id="Screen/Onboarding-1">
     <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F7F8FA" />
-  <g id="System/StatusBar" transform="translate(0 0)">
-    <text x="24" y="29" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">12:30</text>
-    <g id="StatusIcons" transform="translate(302 17)">
-      <rect x="0" y="7" width="3" height="5" rx="1" fill="#122620" />
-      <rect x="5" y="5" width="3" height="7" rx="1" fill="#122620" />
-      <rect x="10" y="3" width="3" height="9" rx="1" fill="#122620" />
-      <rect x="15" y="1" width="3" height="11" rx="1" fill="#122620" opacity="0.35" />
-      <path d="M24 9C26.5 6.5 30.5 6.5 33 9M26 11C27.5 9.5 29.5 9.5 31 11" fill="none" stroke="#122620" stroke-width="1.6" stroke-linecap="round" />
-      <rect x="38" y="2" width="22" height="10" rx="2.5" fill="none" stroke="#122620" stroke-width="1.4" />
-      <rect x="40" y="4" width="15" height="6" rx="1.2" fill="#122620" />
-      <rect x="61" y="5" width="2" height="4" rx="1" fill="#122620" />
-    </g>
+  <g id="SafeArea/System-Insets">
+    <rect id="SafeArea/Top-48dp" x="0" y="0" width="390" height="48" fill="none" />
+    <rect id="SafeArea/Bottom-34dp" x="0" y="810" width="390" height="34" fill="none" />
   </g>
 
     <!-- Top Progress & Skip -->
@@ -45,7 +36,7 @@
       <g id="Btn/Lewati" transform="translate(254 0)">
       <rect x="0" y="0" width="88" height="34" rx="17" fill="#F1F4F6" />
       
-      <text x="44.0" y="21.2" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Lewati</text>
+      <text x="44.0" y="21.2" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="middle">Lewati</text>
     </g>
     </g>
 
@@ -68,21 +59,21 @@
       <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" />
       <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" />
     </g>
-        <text x="50" y="27" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#122620">Estimasi ~540 kkal</text>
-        <text x="50" y="45" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#52635D">Porsi &amp; bahan bisa dikoreksi dulu</text>
+        <text x="50" y="27" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#122620">Estimasi ~540 kkal</text>
+        <text x="50" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#52635D">Porsi &amp; bahan bisa dikoreksi dulu</text>
       </g>
     </g>
 
     <!-- Editorial Copy -->
     <g id="Content/Onboarding-Copy" transform="translate(24 470)">
       <rect x="0" y="0" width="128" height="26" rx="13" fill="#E9F4EE" />
-      <text x="64" y="17" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1B6B58" text-anchor="middle">Langkah 1 dari 3</text>
+      <text x="64" y="17" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#1B6B58" text-anchor="middle">Langkah 1 dari 3</text>
 
-      <text x="0" y="58" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#122620">Foto makananmu,</text>
-      <text x="0" y="88" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#122620">pahami gizinya lebih jelas</text>
+      <text x="0" y="58" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="800" fill="#122620">Foto makananmu,</text>
+      <text x="0" y="88" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="800" fill="#122620">pahami gizinya lebih jelas</text>
 
-      <text x="0" y="122" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#52635D">Kenali perkiraan kalori, makro, dan label kemasan</text>
-      <text x="0" y="142" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#52635D">secara transparan dengan acuan data TKPI resmi.</text>
+      <text x="0" y="122" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="400" fill="#52635D">Kenali perkiraan kalori, makro, dan label kemasan</text>
+      <text x="0" y="142" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="400" fill="#52635D">secara transparan dengan acuan data TKPI resmi.</text>
     </g>
 
     <!-- Actions -->
@@ -90,12 +81,12 @@
       <g id="Btn/Lanjut" transform="translate(0 0)">
       <rect x="0" y="0" width="342" height="48" rx="24" fill="#144D3D" />
       
-      <text x="171.0" y="28.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Lanjut</text>
+      <text x="171.0" y="28.6" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Lanjut</text>
     </g>
       <g id="Btn/Sudah-Punya-Akun" transform="translate(0 58)">
       <rect x="0" y="0" width="342" height="46" rx="23" fill="#FFFFFF" stroke="#D2DBD6" stroke-width="1" />
       
-      <text x="171.0" y="27.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620" text-anchor="middle">Sudah punya akun? Masuk</text>
+      <text x="171.0" y="27.6" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#122620" text-anchor="middle">Sudah punya akun? Masuk</text>
     </g>
     </g>
   </g>

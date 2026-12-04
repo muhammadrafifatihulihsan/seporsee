@@ -24,18 +24,9 @@
   <g id="Screen/Beranda">
     <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F7F8FA" />
     <rect id="Hero-Air-Fade" x="0" y="0" width="390" height="270" fill="url(#heroAirGradient)" />
-  <g id="System/StatusBar" transform="translate(0 0)">
-    <text x="24" y="29" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">12:30</text>
-    <g id="StatusIcons" transform="translate(302 17)">
-      <rect x="0" y="7" width="3" height="5" rx="1" fill="#122620" />
-      <rect x="5" y="5" width="3" height="7" rx="1" fill="#122620" />
-      <rect x="10" y="3" width="3" height="9" rx="1" fill="#122620" />
-      <rect x="15" y="1" width="3" height="11" rx="1" fill="#122620" opacity="0.35" />
-      <path d="M24 9C26.5 6.5 30.5 6.5 33 9M26 11C27.5 9.5 29.5 9.5 31 11" fill="none" stroke="#122620" stroke-width="1.6" stroke-linecap="round" />
-      <rect x="38" y="2" width="22" height="10" rx="2.5" fill="none" stroke="#122620" stroke-width="1.4" />
-      <rect x="40" y="4" width="15" height="6" rx="1.2" fill="#122620" />
-      <rect x="61" y="5" width="2" height="4" rx="1" fill="#122620" />
-    </g>
+  <g id="SafeArea/System-Insets">
+    <rect id="SafeArea/Top-48dp" x="0" y="0" width="390" height="48" fill="none" />
+    <rect id="SafeArea/Bottom-34dp" x="0" y="810" width="390" height="34" fill="none" />
   </g>
 
     <!-- Top Brand Bar (Official FreshMint Icon + Wordmark) -->
@@ -56,10 +47,10 @@
         <path id="wordmark-letter-8" d="M 986.85,122.32 C 990.60,120.07 995.02,120.08 999.26,120.18 C 1000.84,120.21 1002.43,120.24 1004.01,120.25 C 1008.81,120.28 1013.61,120.20 1018.41,120.22 C 1024.77,120.24 1031.13,120.35 1037.50,120.36 C 1039.52,120.36 1041.54,120.35 1043.57,120.33 C 1048.24,120.29 1053.59,120.09 1057.08,116.49 C 1060.65,112.79 1060.70,106.57 1060.13,101.79 C 1058.62,89.24 1050.70,78.32 1040.25,71.51 C 1026.41,62.49 1007.99,60.00 992.54,66.24 C 981.86,70.56 972.87,78.77 967.14,88.73 C 963.53,95.01 961.21,102.05 960.66,109.29 C 959.30,127.27 968.42,146.28 983.40,156.35 C 992.73,162.63 1004.18,165.21 1015.33,164.73 C 1023.32,164.38 1031.28,162.49 1038.52,159.06 C 1042.01,157.41 1045.35,155.38 1048.16,152.70 C 1051.47,149.53 1055.23,144.23 1054.62,139.39 C 1053.91,133.66 1046.27,129.85 1041.04,131.51 C 1037.74,132.55 1035.18,135.18 1032.60,137.35 C 1030.15,139.42 1027.49,141.17 1024.50,142.36 C 1014.99,146.16 1003.66,144.24 995.43,138.32 C 990.20,134.55 986.42,128.99 986.85,122.32 Z M 1035.25,101.11 C 1027.56,102.62 1019.67,102.41 1011.87,102.34 C 1003.97,102.26 996.07,102.31 988.18,101.89 C 988.37,99.52 988.97,97.18 990.00,95.04 C 991.70,91.50 994.49,88.58 997.81,86.50 C 1006.30,81.17 1017.70,81.35 1026.02,86.96 C 1029.05,89.00 1031.59,91.75 1033.26,95.01 C 1034.25,96.92 1034.91,98.99 1035.25,101.11 Z" />
       </g>
     </g>
-      <text x="44" y="38" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">Selamat siang, Rafi</text>
+      <text x="44" y="38" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#122620">Selamat siang, Rafi</text>
       <g id="Avatar/User" transform="translate(310 2)">
         <circle cx="20" cy="20" r="20" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
-        <text x="20" y="25" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#144D3D" text-anchor="middle">R</text>
+        <text x="20" y="25" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#144D3D" text-anchor="middle">R</text>
       </g>
     </g>
 
@@ -67,16 +58,16 @@
     <g id="Card/Hero-Scan" transform="translate(20 102)">
       <rect x="0" y="0" width="350" height="162" rx="24" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
       <rect x="18" y="16" width="150" height="24" rx="12" fill="#E9F4EE" />
-      <text x="93" y="32" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1B6B58" text-anchor="middle">Pemindai Makanan AI</text>
-      <text x="18" y="66" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#122620">Kenali makananmu</text>
-      <text x="18" y="86" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#52635D">Estimasi gizi berbasis TKPI &amp; pedoman resmi</text>
+      <text x="93" y="32" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#1B6B58" text-anchor="middle">Pemindai Makanan AI</text>
+      <text x="18" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#122620">Kenali makananmu</text>
+      <text x="18" y="86" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#52635D">Estimasi gizi berbasis TKPI &amp; pedoman resmi</text>
       <g id="Btn/Scan-Makanan" transform="translate(18 102)">
       <rect x="0" y="0" width="198" height="44" rx="22" fill="#144D3D" />
       <g id="Icon/Kamera" transform="translate(42.5 12.6) scale(0.78)">
       <path d="M4 8C4 6.9 4.9 6 6 6H8.2L9.6 4.2H14.4L15.8 6H18C19.1 6 20 6.9 20 8V17.5C20 18.6 19.1 19.5 18 19.5H6C4.9 19.5 4 18.6 4 17.5V8Z" fill="#CDE8D8" fill-opacity="0" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" />
       <circle cx="12" cy="12.5" r="3.4" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.8" />
     </g>
-      <text x="68.2" y="26.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="start">Scan Makanan</text>
+      <text x="68.2" y="26.6" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="start">Scan Makanan</text>
     </g>
       <g id="Btn/Galeri" transform="translate(224 102)">
       <rect x="0" y="0" width="108" height="44" rx="22" fill="#E9F4EE" />
@@ -85,7 +76,7 @@
       <circle cx="9" cy="9.2" r="1.4" fill="#122620" />
       <path d="M5.5 16.5L10.2 12L13.4 14.8L16 12.6L18.5 16.5" fill="none" stroke="#122620" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-      <text x="46.0" y="26.2" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="start">Galeri</text>
+      <text x="46.0" y="26.2" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#122620" text-anchor="start">Galeri</text>
     </g>
     </g>
 
@@ -97,7 +88,7 @@
       <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.8" stroke-linejoin="round" />
       <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#144D3D" />
     </g>
-      <text x="50" y="30.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#52635D">Tanya sesuatu tentang makanan dan gizi...</text>
+      <text x="50" y="30.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="500" fill="#52635D">Tanya sesuatu tentang makanan dan gizi...</text>
       <g id="Btn/Voice-Shortcut" transform="translate(304 6)">
         <circle cx="20" cy="20" r="18" fill="#E9F4EE" />
         <g id="Icon/Mikrofon" transform="translate(10 10) scale(0.84)">
@@ -109,7 +100,7 @@
 
     <!-- Quick Actions (Flex Duo Pills) -->
     <g id="Section/Aksi-Cepat" transform="translate(20 346)">
-      <text x="0" y="15" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#122620">Aksi cepat</text>
+      <text x="0" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#122620">Aksi cepat</text>
       <g transform="translate(0 25)">
         <g id="Chip/Bandingkan" transform="translate(0 0)">
           <rect x="0" y="0" width="111" height="44" rx="16" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
@@ -117,7 +108,7 @@
       <rect x="3.8" y="5" width="7" height="14" rx="2.2" fill="#CDE8D8" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.8" />
       <rect x="13.2" y="5" width="7" height="14" rx="2.2" fill="none" stroke="#144D3D" stroke-width="1.8" />
     </g>
-          <text x="34" y="26.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620">Bandingkan</text>
+          <text x="34" y="26.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#122620">Bandingkan</text>
         </g>
 
         <g id="Chip/SusunMenu" transform="translate(119 0)">
@@ -126,7 +117,7 @@
       <circle cx="12" cy="12" r="8.2" fill="#CDE8D8" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.8" />
       <circle cx="12" cy="12" r="3.6" fill="#FFFFFF" stroke="#144D3D" stroke-width="1.6" />
     </g>
-          <text x="34" y="26.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620">Susun menu</text>
+          <text x="34" y="26.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#122620">Susun menu</text>
         </g>
 
         <g id="Chip/CekLabel" transform="translate(239 0)">
@@ -137,7 +128,7 @@
       <line x1="8" y1="12.5" x2="16" y2="12.5" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" />
       <line x1="8" y1="16.5" x2="13" y2="16.5" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" />
     </g>
-          <text x="34" y="26.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620">Cek label</text>
+          <text x="34" y="26.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#122620">Cek label</text>
         </g>
       </g>
     </g>
@@ -145,8 +136,8 @@
     <!-- Clean Today's Nutrition Card (Ref 0 Radial Tick + Dot Matrix Signature!) -->
     <g id="Card/Ringkasan-Gizi" transform="translate(20 430)">
       <rect x="0" y="0" width="350" height="160" rx="22" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
-      <text x="16" y="24" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#122620">Jurnal gizi dicatat hari ini</text>
-      <text x="334" y="24" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58" text-anchor="end">Opsional &gt;</text>
+      <text x="16" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#122620">Jurnal gizi dicatat hari ini</text>
+      <text x="334" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58" text-anchor="end">Opsional &gt;</text>
 
       <g id="Gauge/Beranda">
             <line x1="42.8" y1="113.2" x2="38.5" y2="117.5" stroke="#1B6B58" stroke-width="2.5" stroke-linecap="round" />
@@ -177,12 +168,12 @@
       <line x1="91.2" y1="104.7" x2="96.6" y2="107.2" stroke="#DCE5DF" stroke-width="2.5" stroke-linecap="round" />
       <line x1="88.6" y1="109.2" x2="93.5" y2="112.6" stroke="#DCE5DF" stroke-width="2.5" stroke-linecap="round" />
       <line x1="85.2" y1="113.2" x2="89.5" y2="117.5" stroke="#DCE5DF" stroke-width="2.5" stroke-linecap="round" />
-      <text x="64" y="96" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#122620" text-anchor="middle">~735</text>
-      <text x="64" y="112" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#52635D" text-anchor="middle">kkal</text>
+      <text x="64" y="96" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="800" fill="#122620" text-anchor="middle">~735</text>
+      <text x="64" y="112" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#52635D" text-anchor="middle">kkal</text>
     </g>
       <g id="Macro/Beranda-Karbo" transform="translate(136 46)">
       <circle cx="4" cy="6" r="3.5" fill="#D97706" />
-      <text x="12" y="10" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400E">~78 g</text>
+      <text x="12" y="10" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#92400E">~78 g</text>
             <circle cx="3" cy="22" r="2.6" fill="#D97706" fill-opacity="0.18" />
       <circle cx="12" cy="22" r="2.6" fill="#D97706" fill-opacity="0.18" />
       <circle cx="21" cy="22" r="2.6" fill="#D97706" fill-opacity="0.18" />
@@ -213,11 +204,11 @@
       <circle cx="30" cy="58" r="2.6" fill="#D97706" fill-opacity="1" />
       <circle cx="39" cy="58" r="2.6" fill="#D97706" fill-opacity="1" />
       <circle cx="48" cy="58" r="2.6" fill="#D97706" fill-opacity="1" />
-      <text x="0" y="75" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#52635D">Karbo</text>
+      <text x="0" y="75" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="#52635D">Karbo</text>
     </g>
       <g id="Macro/Beranda-Lemak" transform="translate(206 46)">
       <circle cx="4" cy="6" r="3.5" fill="#E15B78" />
-      <text x="12" y="10" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#9F1239">~28 g</text>
+      <text x="12" y="10" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#9F1239">~28 g</text>
             <circle cx="3" cy="22" r="2.6" fill="#E15B78" fill-opacity="0.18" />
       <circle cx="12" cy="22" r="2.6" fill="#E15B78" fill-opacity="0.18" />
       <circle cx="21" cy="22" r="2.6" fill="#E15B78" fill-opacity="0.18" />
@@ -248,11 +239,11 @@
       <circle cx="30" cy="58" r="2.6" fill="#E15B78" fill-opacity="1" />
       <circle cx="39" cy="58" r="2.6" fill="#E15B78" fill-opacity="1" />
       <circle cx="48" cy="58" r="2.6" fill="#E15B78" fill-opacity="1" />
-      <text x="0" y="75" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#52635D">Lemak</text>
+      <text x="0" y="75" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="#52635D">Lemak</text>
     </g>
       <g id="Macro/Beranda-Prot" transform="translate(276 46)">
       <circle cx="4" cy="6" r="3.5" fill="#1B6B58" />
-      <text x="12" y="10" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#144D3D">~39 g</text>
+      <text x="12" y="10" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#144D3D">~39 g</text>
             <circle cx="3" cy="22" r="2.6" fill="#1B6B58" fill-opacity="0.18" />
       <circle cx="12" cy="22" r="2.6" fill="#1B6B58" fill-opacity="0.18" />
       <circle cx="21" cy="22" r="2.6" fill="#1B6B58" fill-opacity="0.18" />
@@ -283,15 +274,15 @@
       <circle cx="30" cy="58" r="2.6" fill="#1B6B58" fill-opacity="1" />
       <circle cx="39" cy="58" r="2.6" fill="#1B6B58" fill-opacity="1" />
       <circle cx="48" cy="58" r="2.6" fill="#1B6B58" fill-opacity="1" />
-      <text x="0" y="75" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#52635D">Protein</text>
+      <text x="0" y="75" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="#52635D">Protein</text>
     </g>
     </g>
 
     <!-- Pemindaian Terbaru & Insight Ringkas -->
-    <g id="Section/Recent-Scan" transform="translate(20 604)">
+    <g id="Section/Recent-Scan" transform="translate(20 596)">
       <rect x="0" y="0" width="350" height="118" rx="20" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
-      <text x="16" y="24" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#122620">Pemindaian terbaru</text>
-      <text x="334" y="24" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58" text-anchor="end">Lihat semua</text>
+      <text x="16" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#122620">Pemindaian terbaru</text>
+      <text x="334" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58" text-anchor="end">Lihat semua</text>
 
       <g id="Row/Recent-1" transform="translate(16 38)">
         <rect x="0" y="0" width="36" height="36" rx="11" fill="#E9F4EE" />
@@ -300,25 +291,25 @@
       <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" />
       <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#144D3D" stroke-width="1.8" stroke-linecap="round" />
     </g>
-        <text x="48" y="15" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#122620">Nasi Ayam Goreng &amp; Tumis</text>
-        <text x="48" y="31" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#52635D">Hari ini, 12:05 WIB, estimasi ~540 kkal</text>
+        <text x="48" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#122620">Nasi Ayam Goreng &amp; Tumis</text>
+        <text x="48" y="31" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="500" fill="#52635D">Hari ini, 12:05 WIB, estimasi ~540 kkal</text>
         <g id="Icon/PanahKanan" transform="translate(302 8) scale(0.8)">
       <path d="M9 6L15 12L9 18" fill="none" stroke="#52635D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
       </g>
 
       <line x1="16" y1="82" x2="334" y2="82" stroke="#E8ECEF" stroke-width="1" />
-      <text x="16" y="102" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58">Wawasan: Bandingkan goreng vs rebus untuk hemat lemak</text>
+      <text x="16" y="102" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58">Wawasan: Bandingkan goreng vs rebus untuk hemat lemak</text>
     </g>
 
-  <g id="Component/Navbar-Odd-5Tab" transform="translate(16 738)">
+  <g id="Component/Navbar-Odd-5Tab" transform="translate(16 728)">
     <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
         <g id="NavItem/Beranda-Active" transform="translate(4 35)">
       <rect x="0" y="0" width="96" height="38" rx="19" fill="#E9F4EE" />
       <g id="Icon/Beranda" transform="translate(12 9) scale(0.82)">
       <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#CDE8D8" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.8" stroke-linejoin="round" />
     </g>
-      <text x="36" y="23.5" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#144D3D">Beranda</text>
+      <text x="36" y="23.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#144D3D">Beranda</text>
     </g>
     <g id="NavItem/Asisten-Inactive" transform="translate(104 44)">
       <g id="Icon/Asisten" transform="translate(0 0) scale(0.86)">

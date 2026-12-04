@@ -23,18 +23,9 @@
   </defs>
   <g id="Screen/Daftar-Akun">
     <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#F7F8FA" />
-  <g id="System/StatusBar" transform="translate(0 0)">
-    <text x="24" y="29" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620">12:30</text>
-    <g id="StatusIcons" transform="translate(302 17)">
-      <rect x="0" y="7" width="3" height="5" rx="1" fill="#122620" />
-      <rect x="5" y="5" width="3" height="7" rx="1" fill="#122620" />
-      <rect x="10" y="3" width="3" height="9" rx="1" fill="#122620" />
-      <rect x="15" y="1" width="3" height="11" rx="1" fill="#122620" opacity="0.35" />
-      <path d="M24 9C26.5 6.5 30.5 6.5 33 9M26 11C27.5 9.5 29.5 9.5 31 11" fill="none" stroke="#122620" stroke-width="1.6" stroke-linecap="round" />
-      <rect x="38" y="2" width="22" height="10" rx="2.5" fill="none" stroke="#122620" stroke-width="1.4" />
-      <rect x="40" y="4" width="15" height="6" rx="1.2" fill="#122620" />
-      <rect x="61" y="5" width="2" height="4" rx="1" fill="#122620" />
-    </g>
+  <g id="SafeArea/System-Insets">
+    <rect id="SafeArea/Top-48dp" x="0" y="0" width="390" height="48" fill="none" />
+    <rect id="SafeArea/Bottom-34dp" x="0" y="810" width="390" height="34" fill="none" />
   </g>
 
     <!-- Top Back -->
@@ -46,12 +37,12 @@
     </g>
       </g>
       <rect x="260" y="9" width="90" height="26" rx="13" fill="#E9F4EE" />
-      <text x="305" y="26" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1B6B58" text-anchor="middle">Langkah 1 / 2</text>
+      <text x="305" y="26" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#1B6B58" text-anchor="middle">Langkah 1 / 2</text>
     </g>
 
     <g id="Header/Register-Title" transform="translate(24 106)">
-      <text x="0" y="24" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#122620">Buat akun seporsee</text>
-      <text x="0" y="46" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#52635D">Cukup data dasar dulu, preferensi gizi diisi nanti</text>
+      <text x="0" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="800" fill="#122620">Buat akun seporsee</text>
+      <text x="0" y="46" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="400" fill="#52635D">Cukup data dasar dulu, preferensi gizi diisi nanti</text>
     </g>
 
     <!-- Form Card -->
@@ -59,33 +50,33 @@
       <rect x="0" y="0" width="342" height="444" rx="24" fill="#FFFFFF" stroke="#E8ECEF" stroke-width="1" />
 
       <g id="Input/Nama" transform="translate(20 20)">
-      <text x="2" y="13" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620">Nama panggilan</text>
+      <text x="2" y="13" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#122620">Nama panggilan</text>
       <rect x="0" y="21" width="302" height="48" rx="14" fill="#FFFFFF" stroke="#D2DBD6" stroke-width="1" />
       <g id="Icon/Profil" transform="translate(14 34) scale(0.84)">
       <circle cx="12" cy="8" r="3.6" fill="#CDE8D8" fill-opacity="0.85" stroke="#1B6B58" stroke-width="1.8" />
       <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#1B6B58" stroke-width="1.8" stroke-linecap="round" />
     </g>
-      <text x="44" y="49" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#122620">Rafi Pradipta</text>
+      <text x="44" y="49" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="500" fill="#122620">Rafi Pradipta</text>
       
     </g>
       <g id="Input/Email" transform="translate(20 102)">
-      <text x="2" y="13" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620">Alamat email</text>
+      <text x="2" y="13" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#122620">Alamat email</text>
       <rect x="0" y="21" width="302" height="48" rx="14" fill="#FFFFFF" stroke="#D2DBD6" stroke-width="1" />
       <g id="Icon/Email" transform="translate(14 34) scale(0.84)">
       <rect x="4" y="5.5" width="16" height="13" rx="3" fill="#CDE8D8" fill-opacity="0.85" stroke="#1B6B58" stroke-width="1.8" />
       <path d="M5 7L12 12.5L19 7" fill="none" stroke="#1B6B58" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-      <text x="44" y="49" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#122620">rafi.pradipta@contoh.id</text>
+      <text x="44" y="49" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="500" fill="#122620">rafi.pradipta@contoh.id</text>
       
     </g>
       <g id="Input/Password" transform="translate(20 184)">
-      <text x="2" y="13" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#122620">Kata sandi</text>
+      <text x="2" y="13" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#122620">Kata sandi</text>
       <rect x="0" y="21" width="302" height="48" rx="14" fill="#FFFFFF" stroke="#D2DBD6" stroke-width="1" />
       <g id="Icon/Kunci" transform="translate(14 34) scale(0.84)">
       <rect x="5.5" y="10" width="13" height="10" rx="3" fill="#CDE8D8" fill-opacity="0.85" stroke="#1B6B58" stroke-width="1.8" />
       <path d="M8.5 10V7.5C8.5 5.57 10.07 4 12 4C13.93 4 15.5 5.57 15.5 7.5V10" fill="none" stroke="#1B6B58" stroke-width="1.8" stroke-linecap="round" />
     </g>
-      <text x="44" y="49" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#122620">••••••••••••</text>
+      <text x="44" y="49" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="500" fill="#122620">••••••••••••</text>
       <g id="Icon/LihatSandi" transform="translate(266 34) scale(0.84)">
       <path d="M3.5 12C5.3 8.2 8.4 6.5 12 6.5C15.6 6.5 18.7 8.2 20.5 12C18.7 15.8 15.6 17.5 12 17.5C8.4 17.5 5.3 15.8 3.5 12Z" fill="#CDE8D8" fill-opacity="0" stroke="#52635D" stroke-width="1.8" stroke-linejoin="round" />
       <circle cx="12" cy="12" r="2.6" fill="#FFFFFF" stroke="#52635D" stroke-width="1.6" />
@@ -98,12 +89,12 @@
       <circle cx="12" cy="12" r="8.5" fill="#CDE8D8" fill-opacity="0.85" stroke="#1B6B58" stroke-width="1.8" />
       <path d="M8.5 12.2L10.8 14.5L15.5 9.6" fill="none" stroke="#1B6B58" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-        <text x="22" y="13" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58">Minimal 8 karakter</text>
+        <text x="22" y="13" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58">Minimal 8 karakter</text>
         <g id="Icon/Ceklis" transform="translate(148 0) scale(0.72)">
       <circle cx="12" cy="12" r="8.5" fill="#CDE8D8" fill-opacity="0.85" stroke="#1B6B58" stroke-width="1.8" />
       <path d="M8.5 12.2L10.8 14.5L15.5 9.6" fill="none" stroke="#1B6B58" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-        <text x="170" y="13" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58">Huruf &amp; angka terpenuhi</text>
+        <text x="170" y="13" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#1B6B58">Huruf &amp; angka terpenuhi</text>
       </g>
 
       <!-- Explicit ToS Agreement Checkbox -->
@@ -111,14 +102,14 @@
       <g id="Checkbox/ToS" transform="translate(30 306)">
       <rect x="0" y="2" width="22" height="22" rx="7" fill="#144D3D" stroke="#144D3D" stroke-width="1.4" />
       <path d="M5.5 11.2L9.2 14.8L16.5 7.4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      <text x="34" y="16" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#122620">Saya menyetujui Syarat &amp; Ketentuan</text>
-      <text x="34" y="34" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#52635D">serta Kebijakan Privasi penggunaan data gizi.</text>
+      <text x="34" y="16" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#122620">Saya menyetujui Syarat &amp; Ketentuan</text>
+      <text x="34" y="34" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="400" fill="#52635D">serta Kebijakan Privasi penggunaan data gizi.</text>
     </g>
 
       <g id="Btn/Buat-Akun" transform="translate(20 376)">
       <rect x="0" y="0" width="302" height="48" rx="24" fill="#144D3D" />
       
-      <text x="151.0" y="28.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Buat Akun Sekarang</text>
+      <text x="151.0" y="28.6" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Buat Akun Sekarang</text>
     </g>
     </g>
 
@@ -133,10 +124,10 @@
       <path d="M9.6 12.5C9.5 12.2 9.4 11.9 9.4 11.6C9.4 11.3 9.5 11 9.6 10.7V9H7.5C7 9.9 6.8 10.7 6.8 11.6C6.8 12.5 7 13.4 7.5 14.2L9.6 12.5Z" fill="#FBBC05" />
       <path d="M12 9C12.7 9 13.3 9.2 13.8 9.7L15.2 8.3C14.4 7.5 13.3 7.1 12 7.1C10 7.1 8.3 8 7.5 9.5L9.6 11.1C10 10.1 10.9 9 12 9Z" fill="#EA4335" />
     </g>
-      <text x="89.2" y="28.6" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#122620" text-anchor="start">Daftar cepat dengan Google</text>
+      <text x="89.2" y="28.6" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" fill="#122620" text-anchor="start">Daftar cepat dengan Google</text>
     </g>
-      <text x="171" y="82" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#52635D" text-anchor="middle">Sudah terdaftar? <tspan font-weight="700" fill="#144D3D">Masuk ke akun</tspan></text>
-      <text x="171" y="114" font-family="Inter, Plus Jakarta Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1B6B58" text-anchor="middle">Baca ringkasan Syarat &amp; Ketentuan sebelum daftar</text>
+      <text x="171" y="82" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="500" fill="#52635D" text-anchor="middle">Sudah terdaftar? <tspan font-weight="700" fill="#144D3D">Masuk ke akun</tspan></text>
+      <text x="171" y="114" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#1B6B58" text-anchor="middle">Baca ringkasan Syarat &amp; Ketentuan sebelum daftar</text>
     </g>
   </g>
 </svg>

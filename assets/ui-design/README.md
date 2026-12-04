@@ -2,13 +2,19 @@
 
 Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** secara lengkap dari **Splash Screen**, **Onboarding**, **Login / Daftar**, **Syarat & Ketentuan (ToS)**, hingga **Profil & Privasi** dalam format **SVG terstruktur** yang siap di-import dan di-slice di **Figma** maupun **FigCraft** (seluruh komponen memakai grup `<g id="...">` terpisah, bentuk vektor murni, dan elemen `<text>` hidup yang tetap bisa diedit tanpa `<foreignObject>` atau `<filter>` raster).
 
-Tema visual mengikuti gaya **clean airy minimalist (shadcn + Health Dashboard + Vertical Stepper + Flex Duo Icons)** berpadu palet resmi **Matcha Emerald seporsee** (`assets/brand/color-palette.txt`), dengan aset ikon & logo resmi dari [Aset brand](../brand/README.md) (`seporsee-app-icon-freshmint.svg`, `seporsee-wordmark-forest.svg`), verifikasi kontras **WCAG 2.1 AA** (`>= 4.5:1` teks normal dan `>= 3.0:1` elemen grafis), target sentuh mobile minimal `44px`, serta bahasa antarmuka Bahasa Indonesia (`id-ID`, `Asia/Jakarta`).
+Tema visual mengikuti gaya **clean airy minimalist (shadcn + Health Dashboard + Vertical Stepper + Flex Duo Icons)** berpadu palet resmi **Matcha Emerald seporsee** (`assets/brand/color-palette.txt`), dengan aset ikon & logo resmi dari [Aset brand](../brand/README.md) (`seporsee-app-icon-freshmint.svg`, `seporsee-wordmark-forest.svg`), tipografi resmi **Plus Jakarta Sans** (lisensi **SIL Open Font License 1.1**), arsitektur **Edge-to-Edge Safe Area** (`48dp` atas & `34dp` gesture bawah tanpa status bar palsu), verifikasi kontras **WCAG 2.1 AA** (`>= 4.5:1` teks normal dan `>= 3.0:1` elemen grafis), target sentuh mobile minimal `44px`, serta bahasa antarmuka Bahasa Indonesia (`id-ID`, `Asia/Jakarta`).
 
 ## Struktur Folder
 
 - `svg/` — File master desain vektor per halaman dan sistem komponen (siap import Figma/FigCraft).
-- `preview/` — Render PNG resolusi tinggi untuk tinjauan cepat.
+- `preview/` — Render PNG resolusi tinggi (`Plus Jakarta Sans` ter-embed) untuk tinjauan cepat.
+- `fonts/` — Bundel font resmi `PlusJakartaSans[wght].ttf` beserta teks lisensi `OFL.txt` (**SIL Open Font License 1.1**).
 - [Aset ilustrasi & foto fixture](../illustrations/README.md) — Foto makanan dan kemasan sintetis pendukung skenario scan/OCR.
+
+## Tipografi & Safe Area
+
+- **Tipografi tetap:** `Plus Jakarta Sans` (karya Tokotype Indonesia, lisensi terbuka **SIL OFL 1.1** — bebas pakai secara komersial maupun distribusi Play Store tanpa font generik/slop).
+- **Safe Area Android:** Seluruh desain menggunakan kanvas `390x844` bebas status bar tiruan (tanpa jam, baterai, atau ikon sinyal palsu), menyisakan **48dp area aman atas** dan **30dp–34dp area aman gesture bawah** di setiap layar (`<g id="SafeArea/System-Insets">`).
 
 ## Aturan Bottom Navigation
 
@@ -25,7 +31,7 @@ Tema visual mengikuti gaya **clean airy minimalist (shadcn + Health Dashboard + 
 ### Tahap 1 — Splash, Onboarding, Auth, & Syarat Ketentuan (ToS)
 | File | Ukuran | Cakupan |
 | --- | --- | --- |
-| `svg/01-splash-screen.svg` | `390x844` | **Splash Screen**: latar gradasi Fresh Mint lembut, App Icon & Wordmark resmi `seporsee`, tagline, progress bar halus, dan keterangan acuan TKPI Kemenkes RI. |
+| `svg/01-splash-screen.svg` | `390x844` | **Splash Screen**: latar gradasi Fresh Mint lembut, App Icon & Wordmark resmi `seporsee`, slogan **Kenali makananmu, pahami gizimu.**, dan loading bar minimalis di dalam Safe Area bawah tanpa teks tambahan. |
 | `svg/02-onboarding-scan.svg` | `390x844` | **Onboarding 1 dari 3**: indikator progres pill, tombol `Lewati`, ilustrasi piring nutrisi bersih, pengenalan pemindaian & koreksi porsi fleksibel. |
 | `svg/03-onboarding-asisten-privasi.svg` | `390x844` | **Onboarding 3 dari 3**: *vertical stepper* bersih berisi 3 janji utama (estimasi transparan non-diagnosis, Asisten AI & Voice Mode berbasis TKPI, serta kontrol privasi & hapus data). |
 | `svg/04-login-masuk.svg` | `390x844` | **Login / Masuk**: logo resmi `seporsee`, form email & kata sandi berlabel jelas, tombol `Masuk`, **Lanjutkan dengan Google**, `Mode Tamu`, serta tautan daftar & ToS. |
