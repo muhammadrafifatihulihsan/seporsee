@@ -149,7 +149,9 @@ The [team Git workflow](team-git.md) documents the shared instruction entry poin
 
 Task closure now requires a successful, empty `git status --porcelain=v1 --untracked-files=all` in the task worktree after the last local commit. The [team workflow](team-git.md#cek-worktree-sebelum-menutup-tugas) describes how to preserve edits that belong to other work.
 
-An active repository ruleset reserves merges into `development` for repository admins through PRs. `main` uses the same access model. The required route check and conversation resolution remain enforced, and CODEOWNERS requests maintainer review. The minimum formal approvals is zero so the maintainer can merge their own PR.
+An active repository ruleset reserves merges into `development` for the repository owner through PRs. `main` uses the same access model. The required route check and conversation resolution remain enforced, and CODEOWNERS requests maintainer review. The minimum formal approvals is zero so the maintainer can merge their own PR.
+
+The shared agent policy now calls for on-demand setup of missing, required skills from approved sources. Existing repo skills are used directly. See the [agent setup workflow](development-workflow.md#alat-agen) and [co-author guidance](team-git.md#atribusi-commit).
 
 Git checkout keeps LF line endings for tracked shell scripts through `.gitattributes`. The seporsee Playwright skill explicitly directs readers to the pnpm command from the repository root.
 

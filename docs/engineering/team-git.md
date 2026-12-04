@@ -29,7 +29,15 @@ Periksa tahap kerja dengan `git diff`, jalankan pemeriksaan terkait, stage jalur
 
 Pisahkan perubahan yang bisa ditinjau dan diverifikasi sendiri. Misalnya, buat commit terpisah untuk impor paket skill dari upstream, perubahan kebijakan GitHub, dan pembaruan dokumentasi produk. Sertakan tes, migrasi, atau dokumentasi yang diperlukan agar perubahan terkait tetap utuh dalam commit yang sama.
 
-Gunakan identitas Git kontributor manusia. Tambahkan trailer `Co-authored-by` untuk @muhammadrafifatihulihsan hanya pada commit yang benar-benar ditulis bersama, dengan nama dan email GitHub yang ia konfirmasi. Mintalah review dengan CODEOWNERS dan catat kontribusi review di PR. Dilarang menambah trailer co-author untuk agen AI.
+## Atribusi commit
+
+Gunakan identitas Git kontributor manusia. Jika Rafi ikut menulis perubahan yang masuk ke commit, tambahkan trailer berikut pada commit tersebut. Pisahkan trailer dari isi pesan commit dengan satu baris kosong.
+
+```text
+Co-authored-by: Rafi <238450311+muhammadrafifatihulihsan@users.noreply.github.com>
+```
+
+Gunakan kode dan dokumen yang ditulis bersama sebagai dasar atribusi. Catat masukan yang sebatas review atau persetujuan di PR. Dilarang menambah trailer co-author untuk agen AI. [Panduan atribusi GitHub](https://docs.github.com/en/pull-requests/how-tos/commit-changes/creating-a-commit-with-multiple-authors)
 
 ## Cek worktree sebelum menutup tugas
 
@@ -58,7 +66,7 @@ Buka [AGENTS.md](../../AGENTS.md) untuk aturan kerja dan [alur pengembangan](dev
 
 ## Proteksi GitHub
 
-- `main` adalah default. Di `main` dan `development`, satu ruleset membatasi hak perubahan branch untuk admin. Ruleset terpisah tanpa pengecualian admin mewajibkan PR, pemeriksaan `PR branch route`, dan penyelesaian percakapan review. Ruleset tersebut juga melarang force push dan penghapusan.
+- `main` adalah default. Di `main` dan `development`, satu ruleset membatasi hak perubahan branch ke akun Rafi. Ruleset terpisah tanpa pengecualian admin mewajibkan PR, pemeriksaan `PR branch route`, dan penyelesaian percakapan review. Ruleset tersebut juga melarang force push dan penghapusan.
 - `CODEOWNERS` meminta review Rafi pada PR kontributor. Rafi meninjau kontribusi sebelum merge. Jumlah persetujuan formal minimum adalah nol agar Rafi dapat menggabungkan PR buatannya sendiri setelah pemeriksaan wajib lulus. [Panduan ruleset GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
 - Pemeriksaan arah PR memakai metadata event. Required check menahan merge ketika base dan head tidak sesuai. GitHub masih dapat menerima pembukaan PR dengan base yang keliru. Tinjau perubahan workflow sebelum memberi persetujuan, karena PR dapat mengubah workflow yang dijalankannya.
 - Hak Write di repo personal memberi akses push umum pada branch yang tidak dilindungi. Kepemilikan branch kerja mengikuti tabel di atas. Pemeriksaan PR dari `rafi` juga memverifikasi akun pembuat PR.
