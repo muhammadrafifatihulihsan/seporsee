@@ -1,0 +1,38 @@
+# seporsee
+
+This file is the shared instruction source for agents working on seporsee. Use the [product blueprint and PRD v1.1](docs/product/seporsee-prd-v1.1.md) for product context. Confirm unresolved product decisions that materially affect correctness before implementing them. Setup work covers agent tooling and specifications. Product implementation starts under a separate request.
+
+## Agent tools
+
+- Start from the repository root and read this file. If your client does not discover these instructions automatically, direct it to the root `AGENTS.md`.
+- Use standalone skill instructions in `.agents/skills/<name>/SKILL.md`. For a skill bundled with a plugin, locate it in `.agents/plugins/packages/<plugin>/skills/<name>/SKILL.md`. Read the relevant skill and any referenced files its workflow requires.
+- Keep shared project instructions here and reusable agent tooling in `.agents/`. Read the relevant skill directly when the client does not discover it. If a client needs its own configuration or an instruction bridge, keep it local and add its path to `.gitignore` before creating it if the path is not already covered. Never duplicate project rules in client-specific files.
+- Prefer official Flutter and Dart skills for SDK work, Addy Osmani skills for general delivery workflows, and the project copy of OpenAI Playwright for browser automation. See the [bootstrap audit](docs/engineering/bootstrap-audit.md) for the inventory.
+
+## Engineering workflow
+
+- Write the product name as `seporsee` in user-facing copy. Use the [documentation index](docs/README.md) to locate specifications, verification commands, and module entry points.
+- Check `git status --short --branch` and the assigned branch before editing. Rafi, Melia, and Hasan push to `rafi`, `melia`, and `hasan` respectively, then open PRs into `development`. Only the maintainer opens promotion PRs from `development` into `main`. After bootstrap, both integration branches accept changes through PRs.
+- After each verified logical unit, stage only the task's files, inspect the staged diff, and commit locally before continuing. Local commits are part of authorized implementation work. Keep unrelated edits and incomplete work out of each commit. Push or open PRs only when authorized. Commit under the human contributor's Git identity. Never add an AI co-author. Credit the maintainer as co-author only for substantive joint authorship, using their confirmed GitHub-linked email.
+- Document public interfaces, domain invariants, units, and non-obvious constraints close to the code. Use descriptive identifiers and update the documentation index when adding or moving an entry point.
+- Inspect the relevant files and conventions before proposing changes. Use relevant verified skills for substantive work and OpenSpec for significant features, architecture changes, and behavior changes.
+- Consult primary documentation for frameworks, packages, and commands. Keep changes small, reversible, and verifiable. Record commands and actual results. Preserve assertions, warnings, and quality thresholds when fixing failures.
+- Update the relevant documentation in the same change. Keep the bootstrap audit current when agent rules, skills, plugins, hooks, or MCP configuration change. Update the matching spec, workflow, or product documentation when a change affects behavior, setup, or verification.
+- Keep module boundaries and API contracts explicit. Isolate domain logic from UI where practical. Share packages and introduce abstractions when there is concrete reuse. Cover loading, failure, and recovery in user flows.
+- Preserve user files and get explicit approval before destructive actions. Keep credentials, private keys, tokens, and real customer data out of version control.
+
+## Language and locale
+
+Use natural Bahasa Indonesia for product UI, onboarding, validation, notifications, emails, and backend-generated user messages. Use `id-ID` and `Rp` where applicable. Use `Asia/Jakarta` as the default business time zone and preserve the user's time zone where relevant. Keep code and API identifiers stable. Maintain approved terminology in `docs/product/glossary.md` once terms are agreed. See the [language and locale policy](docs/product/language-and-locale-policy.md).
+
+## Node.js, TypeScript, Flutter, and Dart
+
+- Use pnpm exclusively for Node.js and TypeScript. Use one root `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, and shared dependency installation. Run installs from the root. Declare JS and TS apps and libraries as workspace members and use the workspace protocol for internal dependencies.
+- Keep Flutter and Dart dependency management in Pub and its own manifests. Review the [monorepo dependency policy](docs/engineering/monorepo-dependency-policy.md) before creating the workspace.
+- After editing implementation code in a Dart file under `lib/`, find the relevant running app with Dart MCP using `dtd`, `list_running_apps`, or `vm_service`. Use `hot_reload` for UI and simple method changes. Use `hot_restart` for changes to core logic, state initialization, global or static state, or `main()`. Skip this check for files outside `lib/`, edits limited to comments, documentation, or whitespace, and when no relevant app is running. [Official Flutter rule](https://github.com/flutter/agent-plugins/blob/main/rules/flutter-hot-reload.md)
+
+## Security, testing, and delivery
+
+- Follow the [security baseline](docs/engineering/security-baseline.md). Validate external inputs server side, enforce least privilege, and threat-model sensitive features.
+- Add tests at the right boundaries for behavior changes. Cover unit, integration, and critical end-to-end flows, including validation failures, authorization, locale formatting, accessibility, and responsive behavior where applicable. Use Flutter widget tests when appropriate. Keep tests deterministic and independent of production services.
+- Use descriptive, atomic commits and pull requests with review. Run applicable [quality gates](docs/engineering/quality-gates.md) before delivery. Update documentation for behavior or architecture changes and plan rollback and migration safety. Get explicit approval before rewriting shared history.
