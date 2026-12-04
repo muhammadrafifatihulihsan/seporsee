@@ -151,6 +151,8 @@ Task closure now requires a successful, empty `git status --porcelain=v1 --untra
 
 An active repository ruleset reserves merges into `development` for repository admins through PRs. `main` uses the same access model. The required route check and conversation resolution remain enforced, and CODEOWNERS requests maintainer review. The minimum formal approvals is zero so the maintainer can merge their own PR.
 
+Git checkout keeps LF line endings for tracked shell scripts through `.gitattributes`. The seporsee Playwright skill explicitly directs readers to the pnpm command from the repository root.
+
 The client-neutral layout check verified eight representative paths with `git check-ignore --no-index`, including local Codex, Claude, Gemini, Cursor, and Copilot configuration. The workflow's Bash policy passed 12 route cases, including both the accepted and rejected `rafi` author cases. A local Markdown link check resolved 57 paths, and `openspec.cmd list --json` returned an empty change list.
 
 The owner authorized rewriting the initial bootstrap commit into 21 reviewable commits. Their author dates were assigned evenly across 2–4 December 2026 WIB for the reorganized history. The committer dates record when the commits were rewritten.
