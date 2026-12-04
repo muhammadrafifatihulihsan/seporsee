@@ -18,12 +18,15 @@ Repositori ini berada pada tahap persiapan pengembangan. PRD v1.1, OpenSpec, dan
 | Melihat status alat, skill, plugin, dan MCP | [Audit bootstrap](docs/engineering/bootstrap-audit.md) |
 | Mengusulkan perubahan spesifikasi | [Konfigurasi OpenSpec](openspec/config.yaml) |
 
-Dari root repositori, gunakan perintah berikut untuk mengecek OpenSpec dan melihat daftar perubahan.
+Dari root repositori, periksa branch aktif dan cek apakah OpenSpec membaca workspace.
 
-```text
+```bash
+git status --short --branch
 openspec --version
-openspec list
+openspec list --json
 ```
+
+Di Windows, gunakan `openspec.cmd` jika PowerShell memblokir launcher `.ps1`. Daftar perubahan kosong adalah hasil yang valid. Untuk pekerjaan browser, jalankan `pnpm dlx @playwright/cli --help` dari root sebelum memakai CLI.
 
 ## Komunitas
 

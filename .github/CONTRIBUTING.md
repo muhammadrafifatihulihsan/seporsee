@@ -4,7 +4,7 @@ Mulai dari [README](../README.md) dan [PRD SEPORSEE v1.1](../docs/product/sepors
 
 ## Branch dan pull request
 
-Rafi bekerja di `rafi`, Melia di `melia`, dan Hasan di `hasan`. Push ke branch sendiri, lalu pilih `development` sebagai base PR. Rafi mempromosikan `development` ke `main` lewat PR. Buat commit lokal setelah tiap perubahan yang sudah diverifikasi. Ikuti [panduan kolaborasi](../docs/engineering/team-git.md) untuk sinkronisasi, review, dan atribusi.
+Rafi bekerja di `rafi`, Melia di `melia`, dan Hasan di `hasan`. Push ke branch sendiri, lalu pilih `development` sebagai base PR. Rafi meninjau dan menggabungkan PR kontribusi ke `development`, lalu mempromosikan `development` ke `main` lewat PR. Buat commit lokal setelah tiap perubahan yang sudah diverifikasi. Ikuti [panduan kolaborasi](../docs/engineering/team-git.md) untuk sinkronisasi, review, dan atribusi.
 
 ## Mengusulkan perubahan
 
