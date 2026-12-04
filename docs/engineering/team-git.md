@@ -31,6 +31,19 @@ Pisahkan perubahan yang bisa ditinjau dan diverifikasi sendiri. Misalnya, buat c
 
 Gunakan identitas Git kontributor manusia. Tambahkan trailer `Co-authored-by` untuk @muhammadrafifatihulihsan hanya pada commit yang benar-benar ditulis bersama, dengan nama dan email GitHub yang ia konfirmasi. Mintalah review dengan CODEOWNERS dan catat kontribusi review di PR. Dilarang menambah trailer co-author untuk agen AI.
 
+## Cek worktree sebelum menutup tugas
+
+Jalankan perintah berikut ketika mulai dan setelah commit terakhir untuk setiap tugas. Jalankan dari worktree yang dipakai untuk tugas tersebut.
+
+```bash
+git status --porcelain=v1 --untracked-files=all
+git log -1 --oneline
+```
+
+Tandai tugas selesai hanya setelah pemeriksaan yang relevan lulus, perubahan tugas sudah di-commit secara lokal, dan perintah status keluar dengan kode 0 tanpa keluaran. Laporkan SHA commit terakhir dan hasil cek status. Status bersih tetap bisa diperoleh sebelum push.
+
+Jika worktree sudah berisi perubahan milik pengguna atau tugas lain, pertahankan file tersebut dan gunakan worktree bersih yang sesuai bila tersedia. Jika tidak bisa, laporkan kondisi yang menghalangi penutupan tugas. Jangan pindahkan, hapus, sembunyikan, atau ikut commit perubahan lain demi mengosongkan status. GitHub memeriksa commit yang sudah dikirim. Kebersihan worktree diperiksa secara lokal.
+
 ## Pulihkan clone sebelum penataan ulang branch
 
 1. Pertahankan folder clone lama. Cek perubahan dengan `git status --short --branch` dan catat SHA commit pekerjaan yang masih diperlukan dengan `git log --oneline`.
@@ -45,9 +58,8 @@ Buka [AGENTS.md](../../AGENTS.md) untuk aturan kerja dan [alur pengembangan](dev
 
 ## Proteksi GitHub
 
-- Pertahankan `main` sebagai default. Lindungi `main` dan `development` dengan kewajiban PR, larangan force push dan penghapusan, serta required status check `PR branch route`. Pilih pemeriksaan setelah GitHub mencatat eksekusi pertama.
-- Wajibkan satu persetujuan code owner di `development` dan batalkan persetujuan lama ketika ada commit baru. Biarkan jumlah persetujuan minimum di `main` nol selama pemilik adalah satu-satunya reviewer dan pembuat PR promosi.
-- PR yang dibuka Rafi dari `rafi` memerlukan code owner kedua yang punya akses Write dan tercantum di `CODEOWNERS`. GitHub tidak mengizinkan penulis menyetujui PR sendiri. [Dokumentasi review GitHub](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)
+- `main` adalah default. Di `main` dan `development`, satu ruleset membatasi hak perubahan branch untuk admin. Ruleset terpisah tanpa pengecualian admin mewajibkan PR, pemeriksaan `PR branch route`, dan penyelesaian percakapan review. Ruleset tersebut juga melarang force push dan penghapusan.
+- `CODEOWNERS` meminta review Rafi pada PR kontributor. Rafi meninjau kontribusi sebelum merge. Jumlah persetujuan formal minimum adalah nol agar Rafi dapat menggabungkan PR buatannya sendiri setelah pemeriksaan wajib lulus. [Panduan ruleset GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
 - Pemeriksaan arah PR memakai metadata event. Required check menahan merge ketika base dan head tidak sesuai. GitHub masih dapat menerima pembukaan PR dengan base yang keliru. Tinjau perubahan workflow sebelum memberi persetujuan, karena PR dapat mengubah workflow yang dijalankannya.
 - Hak Write di repo personal memberi akses push umum pada branch yang tidak dilindungi. Kepemilikan branch kerja mengikuti tabel di atas. Pemeriksaan PR dari `rafi` juga memverifikasi akun pembuat PR.
 - Instruksi agen mengatur kapan harus membuat commit lokal. GitHub dapat memeriksa commit yang dikirim dan review PR, sementara keputusan membuat commit di komputer kontributor berada di sesi kerja mereka.

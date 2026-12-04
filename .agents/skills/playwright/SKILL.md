@@ -6,7 +6,7 @@ description: "Use when the task requires automating a real browser from the term
 
 # Playwright CLI Skill
 
-Drive a real browser from the terminal using `playwright-cli`. Prefer the bundled wrapper script so the CLI works even when it is not globally installed.
+Drive a real browser from the terminal using `playwright-cli`. In seporsee, verify `pnpm --version`, then run `pnpm dlx @playwright/cli --help` from the repository root. Use `pnpm dlx @playwright/cli` wherever the examples below invoke the CLI or its wrapper. This replaces the upstream npm prerequisites, install steps, and wrapper path for this repo.
 Treat this skill as CLI-first automation. Do not pivot to `@playwright/test` unless the user explicitly asks for test files.
 
 ## Prerequisite check (required)

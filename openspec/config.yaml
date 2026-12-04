@@ -1,5 +1,12 @@
 schema: spec-driven
 
+context: |
+  seporsee is an Android-first food recognition and nutrition estimation project.
+  Use Bahasa Indonesia and id-ID for user-facing copy, and Asia/Jakarta for business time.
+  Let users correct food identification and portion before treating estimates as confirmed.
+  Use synthetic fixtures and avoid committing user photos, health data, or credentials.
+  Keep unresolved product and stack decisions explicit. See docs/product/seporsee-prd-v1.1.md.
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
