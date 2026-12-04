@@ -16,10 +16,10 @@ Contoh untuk Melia. Ganti `melia` dengan `hasan` atau `rafi` sesuai pemilik bran
 git clone https://github.com/muhammadrafifatihulihsan/seporsee.git
 cd seporsee
 git switch melia
-git fetch origin
-git merge origin/development
 git status --short --branch
 ```
+
+Untuk clone yang sudah memakai riwayat terbaru, jalankan `git fetch --prune origin` lalu `git merge --ff-only origin/melia` sebelum menggabungkan `origin/development` ke branch kerja. Ganti `melia` sesuai branch aktif. Jika Git melaporkan divergensi setelah pemilik menata ulang branch, ikuti langkah pemulihan di bawah.
 
 Pada awal sesi agen, minta agen membaca `AGENTS.md`, menyebut branch aktif dan tujuan PR, lalu membaca spesifikasi dan skill terkait. Contoh instruksi pembuka:
 
@@ -30,6 +30,14 @@ Periksa tahap kerja dengan `git diff`, jalankan pemeriksaan terkait, stage jalur
 Pisahkan perubahan yang bisa ditinjau dan diverifikasi sendiri. Misalnya, buat commit terpisah untuk impor paket skill dari upstream, perubahan kebijakan GitHub, dan pembaruan dokumentasi produk. Sertakan tes, migrasi, atau dokumentasi yang diperlukan agar perubahan terkait tetap utuh dalam commit yang sama.
 
 Gunakan identitas Git kontributor manusia. Tambahkan trailer `Co-authored-by` untuk @muhammadrafifatihulihsan hanya pada commit yang benar-benar ditulis bersama, dengan nama dan email GitHub yang ia konfirmasi. Mintalah review dengan CODEOWNERS dan catat kontribusi review di PR. Dilarang menambah trailer co-author untuk agen AI.
+
+## Pulihkan clone sebelum penataan ulang branch
+
+1. Pertahankan folder clone lama. Cek perubahan dengan `git status --short --branch` dan catat SHA commit pekerjaan yang masih diperlukan dengan `git log --oneline`.
+2. Dari luar folder clone lama, jalankan `git clone https://github.com/muhammadrafifatihulihsan/seporsee.git seporsee-baru`. Masuk ke `seporsee-baru` dan pindah ke branch yang ditugaskan.
+3. Jika ada pekerjaan yang perlu dibawa, gunakan perubahan tugas itu saja. Pindahkan edit yang belum di-commit secara selektif. Untuk commit lokal, tambahkan clone lama sebagai remote lokal, fetch, lalu cherry-pick SHA commit tugas satu per satu. Tinjau diff dan jalankan pemeriksaan sebelum push.
+
+Gunakan clone baru untuk pekerjaan berikutnya agar riwayat bootstrap lama tetap terpisah. Jika muncul konflik ketika memindahkan pekerjaan, selesaikan di branch kerja milikmu.
 
 ## Aturan bersama dan pengaturan klien
 
