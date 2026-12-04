@@ -11,6 +11,8 @@ Jelaskan perubahan dan alasannya. Tautkan issue atau perubahan OpenSpec jika ada
 
 Cantumkan perintah yang dijalankan, hasilnya, dan pemeriksaan yang masih tertunda.
 
+Untuk perubahan UI, catat pemeriksaan yang berlaku pada bagian **Bukti review** di `docs/engineering/ui-interaction-guidelines.md`.
+
 ## Dokumentasi dan dampak
 
 Tautkan dokumentasi yang diperbarui. Catat dampak terhadap privasi, kompatibilitas, atau migrasi jika relevan.
