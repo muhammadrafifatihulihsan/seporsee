@@ -10,5 +10,6 @@
 | Tooltip, dialog, konfirmasi, dan pemulihan tindakan | [Pedoman interaksi UI](engineering/ui-interaction-guidelines.md) |
 | Batas keamanan dan pengelolaan dependensi | [Baseline keamanan](engineering/security-baseline.md), [kebijakan monorepo](engineering/monorepo-dependency-policy.md) |
 | Spesifikasi perubahan | [Konfigurasi OpenSpec](../openspec/config.yaml) |
+| Aset logo, ikon, dan palet warna | [Aset brand](../assets/brand/README.md) |
 
 Saat modul aplikasi pertama ditambahkan, catat jalur entry point, tanggung jawab modul, lokasi kontrak dan tes, serta perintah verifikasinya. Perbarui baris terkait ketika jalur atau perintah berubah.

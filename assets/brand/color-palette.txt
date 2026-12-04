@@ -1,0 +1,14 @@
+SEPORSEE - MATCHA EMERALD COLOR SYSTEM
+
+Matcha Emerald: #207B65
+Deep Forest: #144D3D
+Fresh Mint: #B9D9C5
+Soft Sage: #DCEBE1
+Warm Cream: #F8F7F1
+Ink Green: #183F35
+Accent Lime: #D4E7A4
+
+Gradient 01 - Green Depth: #2B9877 -> #124F40
+Gradient 02 - Fresh Mint: #D4E7A4 -> #2F9B76
+
+Recommendation: use the deep green gradient for digital backgrounds and app surfaces; use cream for the primary wordmark on dark backgrounds. Keep the logo shape and letterforms unchanged.
