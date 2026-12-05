@@ -1,8 +1,10 @@
 # Bootstrap audit
 
-**PARTIAL** · Inventory and repository layout rechecked 2026-12-04 WIB
+**PARTIAL** · Backend skill inventory rechecked 2026-12-06 WIB
 
-17 of 18 required upstream sources verified. The baseline contains 164 upstream skill files, with 41 standalone skills and 123 skills in 13 native plugin packages. The repository also has one project-authored backend skill added on 2026-12-06 WIB.
+17 of 18 original bootstrap sources were verified. The initial baseline contained 164 upstream skill files, with 41 standalone skills and 123 skills in 13 native plugin packages. The repository also has a project-authored backend skill.
+
+The [backend readiness inventory](skill-inventory.md) adds a separate review of 13 sources. It verifies 148 bundles, including 41 existing plugin skills, 93 new tracked skills and variants, and 14 workspace-only skills. Install the workspace-only copies and verify supporting files with `python -B .agents/verify-skills.py --install-local`. Cloudflare Security Audit remains excluded for its exploit reproduction workflow. Use the defensive review guidance in the inventory.
 
 During the initial audit, Git 2.56.0.windows.2 reported `main` with no commits and no remotes. The owner approved local Git initialization and confirmed the PRD as the product reference.
 
@@ -63,7 +65,7 @@ For project sources, each name resolves to `.agents/skills/<name>/SKILL.md`. Ope
 | [openai/skills](https://github.com/openai/skills) | `49f948faa9258a0c61caceaf225e179651397431` | `playwright` |
 | seporsee project | 2026-12-06 WIB | [`seporsee-backend`](../../.agents/skills/seporsee-backend/SKILL.md). Validated as a local skill and referenced by AGENTS.md. |
 
-The backend skill routes to the vendored security, testing, review, API design, and delivery skills already present. RanahRasa's engineering skill was inspected for the Flutter–Fastify handoff. The bikinportofoliomu SaaS workspace was inspected for database and verification skills. The [official Supabase PostgreSQL skill](https://github.com/supabase/agent-skills/tree/main/skills/supabase-postgres-best-practices) found via [skills.sh](https://www.skills.sh/supabase/agent-skills/supabase-postgres-best-practices) is linked as an upstream reference. The new project skill is tracked directly in Git; the upstream installation lock remains for imported skills.
+The backend skill routes to API design, testing, and delivery skills. RanahRasa's engineering skill was inspected for the Flutter–Fastify handoff. The bikinportofoliomu SaaS workspace was inspected for database and verification skills. The [official Supabase PostgreSQL skill](../../.agents/skills/supabase-postgres-best-practices/SKILL.md) is installed and pinned with its supporting references. The previous CLI lock still records the earlier imports.
 
 The [backend skill](../../.agents/skills/seporsee-backend/SKILL.md) and [AGENTS.md](../../AGENTS.md) route endpoint work through Swagger/OpenAPI, automated security and contract checks, and [manual acceptance per operation](backend/api-testing.md).
 

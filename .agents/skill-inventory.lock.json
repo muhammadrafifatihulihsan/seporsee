@@ -1,0 +1,1307 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "repository": "martinffx/typescript-skills",
+      "revision": "f7f537994e36b54de699c6009b2ed5ad22bd0001",
+      "scope": "TypeScript APIs, Fastify, builds and tests",
+      "catalogCount": 8,
+      "license": "MIT",
+      "skills": [
+        {
+          "name": "typescript-api-design",
+          "sourcePath": "skills/typescript-api-design",
+          "destination": ".agents/skills/typescript-api-design",
+          "mode": "tracked",
+          "fileCount": 2,
+          "sha256": "0389d540b00ad4434cb23d38e0f3e16e036c15fc3b8666d875a39ca3395f49c0"
+        },
+        {
+          "name": "typescript-build-tools",
+          "sourcePath": "skills/typescript-build-tools",
+          "destination": ".agents/skills/typescript-build-tools",
+          "mode": "tracked",
+          "fileCount": 7,
+          "sha256": "1fa0072ab311ad1f682d513aa3de9f020cf634ee7734bce2d57c1e21dafa4802"
+        },
+        {
+          "name": "typescript-fastify",
+          "sourcePath": "skills/typescript-fastify",
+          "destination": ".agents/skills/typescript-fastify",
+          "mode": "tracked",
+          "fileCount": 3,
+          "sha256": "74299da01a574105e1538ffb6a42bfb5d6a2c8775ac641ee4aa8ab00144430ef"
+        },
+        {
+          "name": "typescript-functional-patterns",
+          "sourcePath": "skills/typescript-functional-patterns",
+          "destination": ".agents/skills/typescript-functional-patterns",
+          "mode": "tracked",
+          "fileCount": 5,
+          "sha256": "53d68c73357dbb43e772a212688e696bb245c095905db7571a0bf86060716936"
+        },
+        {
+          "name": "typescript-testing",
+          "sourcePath": "skills/typescript-testing",
+          "destination": ".agents/skills/typescript-testing",
+          "mode": "tracked",
+          "fileCount": 4,
+          "sha256": "652099d13699072f7c342cd32bc0d58b6a8096716e3566d8d33f9846462d9b77"
+        }
+      ]
+    },
+    {
+      "repository": "alexanderguy/skills",
+      "revision": "2e2c1f57a6072a9124e50f89a3a8c1f9b276ff92",
+      "scope": "TypeScript conventions, triage and review",
+      "catalogCount": 16,
+      "license": "MIT stated in README; workspace-only distribution",
+      "skills": [
+        {
+          "name": "bug-triage",
+          "sourcePath": "skills/bug-triage",
+          "destination": ".agents/local-skills/alexanderguy--skills/bug-triage",
+          "mode": "local",
+          "fileCount": 1,
+          "sha256": "6279530aeba02fa893fa5a61db05d6f9b41cf7b7585b4bc0a08bef5392c8ae71"
+        },
+        {
+          "name": "code-review",
+          "sourcePath": "skills/code-review",
+          "destination": ".agents/local-skills/alexanderguy--skills/code-review",
+          "mode": "local",
+          "fileCount": 1,
+          "sha256": "54e8f45add275ddaf59f44d0c70222f2735cffd260099653b7b707d8be8680cf"
+        },
+        {
+          "name": "philosophy",
+          "sourcePath": "skills/philosophy",
+          "destination": ".agents/local-skills/alexanderguy--skills/philosophy",
+          "mode": "local",
+          "fileCount": 1,
+          "sha256": "b43105188178e36e324b63ec0d87c6fbb3a5f0be8b6ca1b61855440beaa18a74"
+        },
+        {
+          "name": "style",
+          "sourcePath": "skills/style",
+          "destination": ".agents/local-skills/alexanderguy--skills/style",
+          "mode": "local",
+          "fileCount": 1,
+          "sha256": "88beed5c5f23b2bc7983dbdcda4e7a842764e607197efe908cb28daabfbf61d1"
+        },
+        {
+          "name": "typescript",
+          "sourcePath": "skills/typescript",
+          "destination": ".agents/local-skills/alexanderguy--skills/typescript",
+          "mode": "local",
+          "fileCount": 1,
+          "sha256": "6fc736ace6e81611dd43008773f2ab8d53c9ddf5c5f4bc4e5cb6bed14db5d3b6"
+        }
+      ]
+    },
+    {
+      "repository": "btseee/clean-code-skills",
+      "revision": "49b1354be3ec9d0158c99b1c1c9bc1f833133640",
+      "scope": "Clean code and focused refactoring",
+      "catalogCount": 1,
+      "license": "MIT",
+      "skills": [
+        {
+          "name": "clean-code",
+          "sourcePath": "skills/clean-code",
+          "destination": ".agents/skills/clean-code",
+          "mode": "tracked",
+          "fileCount": 101,
+          "sha256": "cc8baed9320fb571ec9b4ae323dedb216f6015b1b594d0cf2482bafb636a825c"
+        }
+      ]
+    },
+    {
+      "repository": "agentpatterns-ai/skills",
+      "revision": "912fce0b07a2aea69bf958dcde3e9bea4e6b4acb",
+      "scope": "Defensive code, CI, skill and verification review",
+      "catalogCount": 24,
+      "license": "Copy/install documented; no redistribution license found",
+      "skills": [
+        {
+          "name": "audit-github-actions-security",
+          "sourcePath": "audit-github-actions-security",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-github-actions-security",
+          "mode": "local",
+          "fileCount": 2,
+          "sha256": "9e0be924191183a87fd1fc959eb9f9610b27f0a20a454ad99b68dfa14c405a0b"
+        },
+        {
+          "name": "audit-instruction-file",
+          "sourcePath": "audit-instruction-file",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-instruction-file",
+          "mode": "local",
+          "fileCount": 2,
+          "sha256": "f7591bd791fb565cacb10696c01a134ee52519abb0f2b57574bc7a0e015bb04d"
+        },
+        {
+          "name": "audit-memory-retrieval-integrity",
+          "sourcePath": "audit-memory-retrieval-integrity",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-memory-retrieval-integrity",
+          "mode": "local",
+          "fileCount": 2,
+          "sha256": "123ae82281f3008927812895c73ad7c89d1ec60da759be9f73faec1ce53df280"
+        },
+        {
+          "name": "audit-secret-exposure",
+          "sourcePath": "audit-secret-exposure",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-secret-exposure",
+          "mode": "local",
+          "fileCount": 2,
+          "sha256": "b2560c2d2973e3fc826e888a91d73314ba6d35bcf4d87d02bbaa19f00710d7e1"
+        },
+        {
+          "name": "audit-skill-quality",
+          "sourcePath": "audit-skill-quality",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-skill-quality",
+          "mode": "local",
+          "fileCount": 2,
+          "sha256": "3c8d6bb2afb328eb8769d0ffcfa287297ca82b54200f3bd8e5a879e9e5d4c52f"
+        },
+        {
+          "name": "audit-verification-gates",
+          "sourcePath": "audit-verification-gates",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-verification-gates",
+          "mode": "local",
+          "fileCount": 2,
+          "sha256": "e71639280d59197c9cb637516dd33e7817365e6059cd771d1346f2089b1ebd24"
+        },
+        {
+          "name": "conflicting-instruction-detector",
+          "sourcePath": "conflicting-instruction-detector",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/conflicting-instruction-detector",
+          "mode": "local",
+          "fileCount": 2,
+          "sha256": "eacf3cff49297f22202d92f613194a1b7855d26044f4a3bc663555e7ba44bc83"
+        },
+        {
+          "name": "review-code",
+          "sourcePath": "review-code",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/review-code",
+          "mode": "local",
+          "fileCount": 3,
+          "sha256": "5417a3a75e7dce3faeb0fbb68493bf7332a6402ac02fb06749fd98692fe280c7"
+        },
+        {
+          "name": "write-tests",
+          "sourcePath": "write-tests",
+          "destination": ".agents/local-skills/agentpatterns-ai--skills/write-tests",
+          "mode": "local",
+          "fileCount": 2,
+          "sha256": "3a177ba195ca5347c089641caded89085647e917342511abea036c8745e09b3a"
+        }
+      ]
+    },
+    {
+      "repository": "supabase/agent-skills",
+      "revision": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "scope": "PostgreSQL design and Supabase deployment",
+      "catalogCount": 2,
+      "license": "MIT",
+      "skills": [
+        {
+          "name": "supabase",
+          "sourcePath": "skills/supabase",
+          "destination": ".agents/skills/supabase",
+          "mode": "tracked",
+          "fileCount": 4,
+          "sha256": "a5f461e428839907c2bf03bb5adfd5f7642ecf2105644ae00b0a90f73e55175b"
+        },
+        {
+          "name": "supabase-postgres-best-practices",
+          "sourcePath": "skills/supabase-postgres-best-practices",
+          "destination": ".agents/skills/supabase-postgres-best-practices",
+          "mode": "tracked",
+          "fileCount": 36,
+          "sha256": "d91704aad316b865a244ff5f1c98d5cec9756eb53d80e2b6c71d8470575224a3"
+        }
+      ]
+    },
+    {
+      "repository": "cloudflare/skills",
+      "revision": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+      "scope": "R2, Cloudflare CLI and private access operations",
+      "catalogCount": 24,
+      "license": "Apache-2.0",
+      "skills": [
+        {
+          "name": "cf-cli",
+          "sourcePath": "skills/cf-cli",
+          "destination": ".agents/skills/cf-cli",
+          "mode": "tracked",
+          "fileCount": 2,
+          "sha256": "7b58a9b4556933471a56503305c44c7eb2b371fb7528879380045c3894d3351e"
+        },
+        {
+          "name": "cloudflare",
+          "sourcePath": "skills/cloudflare",
+          "destination": ".agents/skills/cloudflare",
+          "mode": "tracked",
+          "fileCount": 130,
+          "sha256": "583ee33be0fb2f348aadd52d9c825e407fb86785ae190ef5d822174c2cd6d1bc"
+        },
+        {
+          "name": "cloudflare-one",
+          "sourcePath": "skills/cloudflare-one",
+          "destination": ".agents/skills/cloudflare-one",
+          "mode": "tracked",
+          "fileCount": 2,
+          "sha256": "66106e34da5355b75990e346a7899aad4046b2fd8b135011f6261ac2068687d5"
+        }
+      ]
+    },
+    {
+      "repository": "resend/resend-skills",
+      "revision": "7135798c12daeed1ac05b0f3be6377188b2f24bd",
+      "scope": "Transactional email, deliverability and Resend",
+      "catalogCount": 5,
+      "license": "MIT",
+      "skills": [
+        {
+          "name": "email-best-practices",
+          "sourcePath": "skills/email-best-practices",
+          "destination": ".agents/skills/email-best-practices",
+          "mode": "tracked",
+          "fileCount": 12,
+          "sha256": "4af5befbda985f771625eea391562be2ddc9a998dff3cb7619ab01b381e7e4da"
+        },
+        {
+          "name": "resend",
+          "sourcePath": "skills/resend",
+          "destination": ".agents/skills/resend",
+          "mode": "tracked",
+          "fileCount": 23,
+          "sha256": "c13a83fd9a73b6919a5c5ec83e92045ec0fbf0ebc95536330b93d2ff7e610317"
+        },
+        {
+          "name": "resend-cli",
+          "sourcePath": "skills/resend-cli",
+          "destination": ".agents/skills/resend-cli",
+          "mode": "tracked",
+          "fileCount": 19,
+          "sha256": "2d23cc71c428e415bd974ede9c83f31c075a88dc33c5ec3f48354a43d1d6ff8d"
+        }
+      ]
+    },
+    {
+      "repository": "zakariaf/Flutter-Skills",
+      "revision": "e073e5ea10c963d2c52ab1e423bd314c28a56154",
+      "scope": "Flutter conventions, Android UX, lifecycle and QA",
+      "catalogCount": 40,
+      "license": "MIT",
+      "skills": [
+        {
+          "name": "accessibility-as-code",
+          "sourcePath": "skills/accessibility-as-code",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/accessibility-as-code",
+          "mode": "variant",
+          "fileCount": 1,
+          "sha256": "9100cb42d1ed1151262a59b7a935016bad202b6172f92c4fa865aa8bc2bde408"
+        },
+        {
+          "name": "adaptive-layout",
+          "sourcePath": "skills/adaptive-layout",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/adaptive-layout",
+          "mode": "variant",
+          "fileCount": 6,
+          "sha256": "5624c981039aee1e11d1760949fd82c207fcf974b763daefe31058c7508ed52c"
+        },
+        {
+          "name": "app-startup-and-bootstrap",
+          "sourcePath": "skills/app-startup-and-bootstrap",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/app-startup-and-bootstrap",
+          "mode": "variant",
+          "fileCount": 1,
+          "sha256": "8c0a47bee2e58a55f7b677e701adee22fd4ea00941208221360fcfd6ae495b7a"
+        },
+        {
+          "name": "async-safety",
+          "sourcePath": "skills/async-safety",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/async-safety",
+          "mode": "variant",
+          "fileCount": 1,
+          "sha256": "834641fd1ca52ff7ddfba8dc49c01c91906f1d8ddcd90b114e8a409172360427"
+        },
+        {
+          "name": "ci-pipeline-and-gates",
+          "sourcePath": "skills/ci-pipeline-and-gates",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/ci-pipeline-and-gates",
+          "mode": "variant",
+          "fileCount": 6,
+          "sha256": "192c632893b5bdf9cf8df2f9339133b470a834149a432394155481072582614a"
+        },
+        {
+          "name": "dart3-idioms-and-coding-standards",
+          "sourcePath": "skills/dart3-idioms-and-coding-standards",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/dart3-idioms-and-coding-standards",
+          "mode": "variant",
+          "fileCount": 8,
+          "sha256": "f8aeed356688be6112f2b3b6ff4fdbfd443b663548ce466a3d835870fb94db3b"
+        },
+        {
+          "name": "dartdoc-conventions",
+          "sourcePath": "skills/dartdoc-conventions",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/dartdoc-conventions",
+          "mode": "variant",
+          "fileCount": 1,
+          "sha256": "fa09f5b72b92767db48af79d5d45c6f497d31544e4dd80d8dae6c932d732d905"
+        },
+        {
+          "name": "dependency-hygiene",
+          "sourcePath": "skills/dependency-hygiene",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/dependency-hygiene",
+          "mode": "variant",
+          "fileCount": 7,
+          "sha256": "9973fb09427992f527989446525f703fb1a1a0adef5a3a7330ddfb645e7d0d03"
+        },
+        {
+          "name": "design-review-workflow",
+          "sourcePath": "skills/design-review-workflow",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/design-review-workflow",
+          "mode": "variant",
+          "fileCount": 1,
+          "sha256": "4979e79b1b0bfd027b6cb3ec167d0450785dd8dc520cbe7085217b5f8a9e71ea"
+        },
+        {
+          "name": "design-system-structure",
+          "sourcePath": "skills/design-system-structure",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/design-system-structure",
+          "mode": "variant",
+          "fileCount": 10,
+          "sha256": "1faabaa5eb5684ea422feea7148c1e404585485bedb286f9e00f0f7635f53007"
+        },
+        {
+          "name": "error-handling-typed-results",
+          "sourcePath": "skills/error-handling-typed-results",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/error-handling-typed-results",
+          "mode": "variant",
+          "fileCount": 9,
+          "sha256": "a63cfab28af2cf070eee09b209d94402acc101ccc8808160a6f6de19d1583878"
+        },
+        {
+          "name": "flutter-architecture",
+          "sourcePath": "skills/flutter-architecture",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/flutter-architecture",
+          "mode": "variant",
+          "fileCount": 7,
+          "sha256": "37817a8f1825c13f3fed871ae6876588f7d8e5c186f177254d76ab7f4e3a7fa6"
+        },
+        {
+          "name": "flutter-conventions-index",
+          "sourcePath": "skills/flutter-conventions-index",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/flutter-conventions-index",
+          "mode": "variant",
+          "fileCount": 1,
+          "sha256": "ac19d037251b4daa34be8266303cfd94ae7f87ccf5d450dcc7b8ac8032ffdf11"
+        },
+        {
+          "name": "flutter-performance",
+          "sourcePath": "skills/flutter-performance",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/flutter-performance",
+          "mode": "variant",
+          "fileCount": 1,
+          "sha256": "6c25e79cf88f6b78ed762c25fff3205897ee6b02b2c92da30459c4068378577f"
+        },
+        {
+          "name": "forms-and-input",
+          "sourcePath": "skills/forms-and-input",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/forms-and-input",
+          "mode": "variant",
+          "fileCount": 6,
+          "sha256": "d9677d74384496ee5fc3a69a4fd51ffabb67df0c0e5cdbbab76bc87c074140a8"
+        },
+        {
+          "name": "i18n-rtl-l10n",
+          "sourcePath": "skills/i18n-rtl-l10n",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/i18n-rtl-l10n",
+          "mode": "variant",
+          "fileCount": 10,
+          "sha256": "a634368d04dcf9f9c5b7ffbd80dbecdb898ddee72976bd9ca690c9dca10a3442"
+        },
+        {
+          "name": "lint-and-style-config",
+          "sourcePath": "skills/lint-and-style-config",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/lint-and-style-config",
+          "mode": "variant",
+          "fileCount": 7,
+          "sha256": "17a64617797e76000d93e5ea5402cf65c48e7e601b0944172693bc3d98d308ae"
+        },
+        {
+          "name": "naming-conventions",
+          "sourcePath": "skills/naming-conventions",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/naming-conventions",
+          "mode": "variant",
+          "fileCount": 1,
+          "sha256": "7fe9d46700129e01dbab3cd5389b1e00fa63acfedbe70d214d8184e90f3b570b"
+        },
+        {
+          "name": "navigation-and-routing",
+          "sourcePath": "skills/navigation-and-routing",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/navigation-and-routing",
+          "mode": "variant",
+          "fileCount": 8,
+          "sha256": "c641752c0c6cd87e145cfa34c50067d80dd339b85e868535eb85d6fd369e65d5"
+        },
+        {
+          "name": "project-structure-and-packages",
+          "sourcePath": "skills/project-structure-and-packages",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/project-structure-and-packages",
+          "mode": "variant",
+          "fileCount": 8,
+          "sha256": "29f8b0b90aa0164fd5742334042ed9fe0e2427797eeb22df54f7f6a5f0855cab"
+        },
+        {
+          "name": "release-and-store-shipping",
+          "sourcePath": "skills/release-and-store-shipping",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/release-and-store-shipping",
+          "mode": "variant",
+          "fileCount": 7,
+          "sha256": "f919974cd8f0fc070352a022d5ced890c9fd93bdaf72f56ce21ca4f7d27a5fc8"
+        },
+        {
+          "name": "service-boundary-and-native",
+          "sourcePath": "skills/service-boundary-and-native",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/service-boundary-and-native",
+          "mode": "variant",
+          "fileCount": 8,
+          "sha256": "24f56bc223a757a22c4b3bece264e16dc5b7e42bb4aeeb275c091ac5275de405"
+        },
+        {
+          "name": "state-management-riverpod",
+          "sourcePath": "skills/state-management-riverpod",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/state-management-riverpod",
+          "mode": "variant",
+          "fileCount": 7,
+          "sha256": "de01f22ebde12d446a811130caaddc101f9c80a1dbdeb2e6236ce47627e03923"
+        },
+        {
+          "name": "testing-strategy",
+          "sourcePath": "skills/testing-strategy",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/testing-strategy",
+          "mode": "variant",
+          "fileCount": 9,
+          "sha256": "c8922d9fb19f1eb8ca23ce8f682226eecb9e324d326064173d8841802e3442bd"
+        },
+        {
+          "name": "ui-states-and-feedback",
+          "sourcePath": "skills/ui-states-and-feedback",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/ui-states-and-feedback",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "de4ec864181f601509ff56772ae6883705b09a9e7770bc85523d67c9b5887fe7"
+        },
+        {
+          "name": "value-objects-money-and-units",
+          "sourcePath": "skills/value-objects-money-and-units",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/value-objects-money-and-units",
+          "mode": "variant",
+          "fileCount": 8,
+          "sha256": "44fc97b4452496d6f603153a5a3f96fab9e377b31feb4a533ffcd24ce206ee28"
+        },
+        {
+          "name": "widget-composition",
+          "sourcePath": "skills/widget-composition",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/widget-composition",
+          "mode": "variant",
+          "fileCount": 7,
+          "sha256": "0777448aad3b6a1e027995c51faf090e20b8fec0db241d58ad2142e9be719e81"
+        },
+        {
+          "name": "widget-golden-and-a11y-testing",
+          "sourcePath": "skills/widget-golden-and-a11y-testing",
+          "destination": ".agents/skill-variants/zakariaf--flutter-skills/widget-golden-and-a11y-testing",
+          "mode": "variant",
+          "fileCount": 9,
+          "sha256": "4c2d2ea042c5f6c3860f190b365e1b30bf545e467e8fc46cc5901888dd51b48d"
+        }
+      ]
+    },
+    {
+      "repository": "thienqo/flutter-skills",
+      "revision": "af9552b4f24d52c171eac6287b31500965a5b008",
+      "scope": "Pinned Flutter platform and engineering references",
+      "catalogCount": 41,
+      "license": "See existing plugin LICENSE",
+      "skills": [
+        {
+          "name": "dart-concurrency",
+          "sourcePath": "skills/dart-concurrency",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/dart-concurrency",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "72e4f89cb08b806792b881ceb1e5ba4eec3f41ef5fd241b6deb0ef5a0ecfdfc5"
+        },
+        {
+          "name": "dart-language",
+          "sourcePath": "skills/dart-language",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/dart-language",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "874dcaff384a12db4fd27b4f89e0a6a800ea631bf06cdc6302d8bad7eae670bb"
+        },
+        {
+          "name": "flutter-accessibility",
+          "sourcePath": "skills/flutter-accessibility",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-accessibility",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "8fe0e092833d88625a3c6ba07c43228b54e87e0c074174d46a3a0ac8c3ebdb21"
+        },
+        {
+          "name": "flutter-ai-integration",
+          "sourcePath": "skills/flutter-ai-integration",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-ai-integration",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "173e2d692ba4187cbcdd7df681717f5e5440458b7531456ec62251b64cf9d99d"
+        },
+        {
+          "name": "flutter-animation",
+          "sourcePath": "skills/flutter-animation",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-animation",
+          "mode": "existing",
+          "fileCount": 2,
+          "sha256": "9293aa70338748cf8f4ef2ad5786b10ab104409799632ca792300ceed0767d72"
+        },
+        {
+          "name": "flutter-app-workflow",
+          "sourcePath": "skills/flutter-app-workflow",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-app-workflow",
+          "mode": "existing",
+          "fileCount": 5,
+          "sha256": "42bf8876f46df1a44627600027feaae4160d52910999f1922aba7c1358518b93"
+        },
+        {
+          "name": "flutter-architecture",
+          "sourcePath": "skills/flutter-architecture",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-architecture",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "5da86efab864588c20c34c0f3a506d65f40718f9cd3e66666d13f68ee757cf04"
+        },
+        {
+          "name": "flutter-authentication",
+          "sourcePath": "skills/flutter-authentication",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-authentication",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "fd87cb6804f549f540d01b7d383361ff4a7c51844efd83fc955558a590ca7ff3"
+        },
+        {
+          "name": "flutter-background-execution",
+          "sourcePath": "skills/flutter-background-execution",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-background-execution",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "ef3917a146344a13adb4323643bd15d87d54aff1be2a05fdd449be3e71395afd"
+        },
+        {
+          "name": "flutter-build-release",
+          "sourcePath": "skills/flutter-build-release",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-build-release",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "65a26f5415744b5c50d03bba8064bec0b96896ca494b5d5849313f7636c7f5fd"
+        },
+        {
+          "name": "flutter-ci-cd",
+          "sourcePath": "skills/flutter-ci-cd",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-ci-cd",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "de3ac04c468ef9190b3b543d928c24a7bc66e72732e0ae3e5b51ceb95aa145fa"
+        },
+        {
+          "name": "flutter-code-review",
+          "sourcePath": "skills/flutter-code-review",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-code-review",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "cbdc1c55494be4ed6001497acf1547af2d2013912ae8468914682b09b1f575b2"
+        },
+        {
+          "name": "flutter-dependency-upgrades",
+          "sourcePath": "skills/flutter-dependency-upgrades",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-dependency-upgrades",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "2bd006b034992dfaaf1ddb6f35b8c1eae9a9054720f5140fce31de9bb98ee1e1"
+        },
+        {
+          "name": "flutter-device-testing",
+          "sourcePath": "skills/flutter-device-testing",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-device-testing",
+          "mode": "existing",
+          "fileCount": 8,
+          "sha256": "85f38b6e64a727206116f850c8f5315ffc03929360928305e773ed63bbd77e9a"
+        },
+        {
+          "name": "flutter-figma-workflow",
+          "sourcePath": "skills/flutter-figma-workflow",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-figma-workflow",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "2bf6c263ca6005b423c5b6a229774187cf5c25e3cc4419b9f40021dd8556933b"
+        },
+        {
+          "name": "flutter-in-app-purchases",
+          "sourcePath": "skills/flutter-in-app-purchases",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-in-app-purchases",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "3515ffea3eb3966c219ceab6578f66d5026a388d31b8125ae4bf7ff026819b97"
+        },
+        {
+          "name": "flutter-localization",
+          "sourcePath": "skills/flutter-localization",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-localization",
+          "mode": "existing",
+          "fileCount": 2,
+          "sha256": "289f6dc5a59978c5a1ab67decbdfc27686a6cbda7962e63613fc3a8a04b095ea"
+        },
+        {
+          "name": "flutter-location-maps",
+          "sourcePath": "skills/flutter-location-maps",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-location-maps",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "6001a9fd91855dca37be6a0ef339c7d6e3acbea731fdd55203bfe14d1d07c85d"
+        },
+        {
+          "name": "flutter-media",
+          "sourcePath": "skills/flutter-media",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-media",
+          "mode": "existing",
+          "fileCount": 9,
+          "sha256": "e378da2d1f46dec020026a501f78a8b55297d5679e944dd4e550cb52d3fcc777"
+        },
+        {
+          "name": "flutter-navigation",
+          "sourcePath": "skills/flutter-navigation",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-navigation",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "a2e7d3580d37b507a3fcbd736e682e89c4bf5b34003df7f16fcfd4095955cf62"
+        },
+        {
+          "name": "flutter-networking",
+          "sourcePath": "skills/flutter-networking",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-networking",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "0d930c1fa4ae8b44997f56514e3d3e83bc4cc43c7fb2e9c01aba1742b249f163"
+        },
+        {
+          "name": "flutter-notifications",
+          "sourcePath": "skills/flutter-notifications",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-notifications",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "866e91787d7f41cb7b06a5845773f0abd909ffe372cd45c3196c2c255e290032"
+        },
+        {
+          "name": "flutter-observability",
+          "sourcePath": "skills/flutter-observability",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-observability",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "a566b38f88b0e6bbe26af8868d66824b0269af74e39d4ee19e12a04c64c3ab96"
+        },
+        {
+          "name": "flutter-openapi-client",
+          "sourcePath": "skills/flutter-openapi-client",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-openapi-client",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "440e1ce68aaddb6a48ec293965e3d952c05912190a6db4064f0ef6f322400768"
+        },
+        {
+          "name": "flutter-package-development",
+          "sourcePath": "skills/flutter-package-development",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-package-development",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "02c8733e37a7e1de20e2db475440b5911e5319cce3938391021a9852ed8345a2"
+        },
+        {
+          "name": "flutter-payments-checkout",
+          "sourcePath": "skills/flutter-payments-checkout",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-payments-checkout",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "48362fed6f2986fc9637bbcb6a95a0e1e308e6844f41d8d8e5b8958be2b2da52"
+        },
+        {
+          "name": "flutter-performance",
+          "sourcePath": "skills/flutter-performance",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-performance",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "0872cedb0a315b3a5dd483d57549c2e5d3e7049a0d447bfca56a00b9b84d654a"
+        },
+        {
+          "name": "flutter-persistence",
+          "sourcePath": "skills/flutter-persistence",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-persistence",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "92bd82ee9f7ab398222b47a12253251a3bea0eb3fcf6c2fb12f6569abb53d102"
+        },
+        {
+          "name": "flutter-platform-integration",
+          "sourcePath": "skills/flutter-platform-integration",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-platform-integration",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "b69c94d404b15395626f93aa150ebf9ed3ac817862a17560c78057b443ee2c56"
+        },
+        {
+          "name": "flutter-product-analytics",
+          "sourcePath": "skills/flutter-product-analytics",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-product-analytics",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "10e7a7eed430c92132cbe8bea77e9e7e838c08db2d5e0312dcc8bca233f72b0e"
+        },
+        {
+          "name": "flutter-remote-config",
+          "sourcePath": "skills/flutter-remote-config",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-remote-config",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "8fd547e30e4b78f820a1b9e5521d337f69dd27412f5d1b720dfeb4f9a0b494f8"
+        },
+        {
+          "name": "flutter-responsive-layout",
+          "sourcePath": "skills/flutter-responsive-layout",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-responsive-layout",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "76906865969f00327c885a1f9b813a8f67c2a9d0c52bd7f037e775e030b0138e"
+        },
+        {
+          "name": "flutter-runtime-debugging",
+          "sourcePath": "skills/flutter-runtime-debugging",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-runtime-debugging",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "eecf5fdd7d44f5019bc41a4302e6a9ec90205697d973c8c80496f1d74b3ecf27"
+        },
+        {
+          "name": "flutter-security",
+          "sourcePath": "skills/flutter-security",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-security",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "ea9c6160ff97580e8a994028ad1ee65021eb2d26e3e14994f747893c849e7495"
+        },
+        {
+          "name": "flutter-state-management",
+          "sourcePath": "skills/flutter-state-management",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-state-management",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "8e54c5fb9a36315dd7aeb88effe23f223ccf05fe59c271e83bc85fc6c96cc636"
+        },
+        {
+          "name": "flutter-testing",
+          "sourcePath": "skills/flutter-testing",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-testing",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "38950d5a2fdf3c194338c8681af03ce54a2ad81e00640fdc9b6c8cc98c105520"
+        },
+        {
+          "name": "flutter-text-rendering",
+          "sourcePath": "skills/flutter-text-rendering",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-text-rendering",
+          "mode": "existing",
+          "fileCount": 2,
+          "sha256": "32ed38fdac5a7a1dd9a4ec871764d8b4606879120c0fdd6622e3754ce44ebe41"
+        },
+        {
+          "name": "flutter-ui-design",
+          "sourcePath": "skills/flutter-ui-design",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-ui-design",
+          "mode": "existing",
+          "fileCount": 7,
+          "sha256": "6051a1bbacea3e224b42d5db30b41b48410d2d7a4ac5a4aeea9a8b8f1f0c7dc1"
+        },
+        {
+          "name": "flutter-ui-patterns",
+          "sourcePath": "skills/flutter-ui-patterns",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-ui-patterns",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "597d404c6898a601cbef53a718b48056ad3c2786f7fc01de51e28dc89ad1496b"
+        },
+        {
+          "name": "flutter-visual-effects",
+          "sourcePath": "skills/flutter-visual-effects",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-visual-effects",
+          "mode": "existing",
+          "fileCount": 3,
+          "sha256": "ec9435ad461a5ead0c783fd4d9b37a7d39ba088a6bad6eae01ea118f5171fd04"
+        },
+        {
+          "name": "flutter-webview",
+          "sourcePath": "skills/flutter-webview",
+          "destination": ".agents/plugins/packages/flutter-skills/skills/flutter-webview",
+          "mode": "existing",
+          "fileCount": 4,
+          "sha256": "9dcbc3dc114e24780e126bf1f042fc9cd535f856037c489740765691f416391b"
+        }
+      ],
+      "reviewedRevision": "a696db8a7768d37c47a3f7d63d8dbf083ddc8b47"
+    },
+    {
+      "repository": "laith-alskaf/awesome-flutter-ai-skills",
+      "revision": "7f2d1f41435ba1df2a0847b1665137a580e504f9",
+      "scope": "Flutter architecture, Android features, data, review and QA",
+      "catalogCount": 55,
+      "license": "MIT",
+      "skills": [
+        {
+          "name": "flutter-accessibility",
+          "sourcePath": "skills/ui-styling/flutter-accessibility",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-accessibility",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "54fdefc93e17498b78fec603562242ceea7545980f059559bcc4810baf41da03"
+        },
+        {
+          "name": "flutter-api-contract-evolution",
+          "sourcePath": "skills/data-networking/flutter-api-contract-evolution",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-api-contract-evolution",
+          "mode": "variant",
+          "fileCount": 4,
+          "sha256": "28bcecf453b3f0ca2313094baff8ce1e36dcd01a8e1ceb07f2aa3aa0d396d736"
+        },
+        {
+          "name": "flutter-api-integration",
+          "sourcePath": "skills/data-networking/flutter-api-integration",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-api-integration",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "c4e88475f88f0457e3d668f75926b63bfa8e0ee4fb2be771a7bd36e70834fbca"
+        },
+        {
+          "name": "flutter-app-size",
+          "sourcePath": "skills/performance-maintenance/flutter-app-size",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-app-size",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "450ecdb62c32d513d6c5e0342026ef773f15a753d67fe0ae8c97225f68cbee6d"
+        },
+        {
+          "name": "flutter-bug-fixing",
+          "sourcePath": "skills/performance-maintenance/flutter-bug-fixing",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-bug-fixing",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "093464996911fc991530dead966ba9841b3d809d014f54db8bbe118c272e28ad"
+        },
+        {
+          "name": "flutter-build-screen",
+          "sourcePath": "skills/ui-styling/flutter-build-screen",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-build-screen",
+          "mode": "variant",
+          "fileCount": 5,
+          "sha256": "804abb9ef2ff6fca023a4a22e4c2ed3a78b0904b3805ccdc7fcf448dc26e586a"
+        },
+        {
+          "name": "flutter-ci-cd",
+          "sourcePath": "skills/workflows-devops/flutter-ci-cd",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-ci-cd",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "069b219dc04a8a35d07fa610b252906a668fa772907f87f26167ad021043ede1"
+        },
+        {
+          "name": "flutter-clean-architecture",
+          "sourcePath": "skills/core-architecture/flutter-clean-architecture",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-clean-architecture",
+          "mode": "variant",
+          "fileCount": 8,
+          "sha256": "304d9824a3c84607a4e77c251e3976ecfa7d79d2d5987477b2aaef980cc2695f"
+        },
+        {
+          "name": "flutter-code-review",
+          "sourcePath": "skills/workflows-devops/flutter-code-review",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-code-review",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "43a27ba333d75a2e6e2524914ea2a1b5b3f0ef72db9d107b6cdf3e3280669996"
+        },
+        {
+          "name": "flutter-create-feature",
+          "sourcePath": "skills/workflows-devops/flutter-create-feature",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-create-feature",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "b32354d41f85565875adbd361dbe6d3cdadd94256a370144fc4fbaf7b096c93f"
+        },
+        {
+          "name": "flutter-debugging",
+          "sourcePath": "skills/performance-maintenance/flutter-debugging",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-debugging",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "d4c45f6b327b551fcef5d5f5a2723edcc5e517ebb2c940fbf7110775735dad70"
+        },
+        {
+          "name": "flutter-dependency-injection",
+          "sourcePath": "skills/core-architecture/flutter-dependency-injection",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-dependency-injection",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "88094b09541c0bd90243421a6386cbdbcdf6245bd916757cf1f745d2e32adb79"
+        },
+        {
+          "name": "flutter-dependency-upgrade",
+          "sourcePath": "skills/workflows-devops/flutter-dependency-upgrade",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-dependency-upgrade",
+          "mode": "variant",
+          "fileCount": 4,
+          "sha256": "966650335d476f876927155a81dc5e7a13f8394dfd166345f2a66341e356567a"
+        },
+        {
+          "name": "flutter-design-system-theming",
+          "sourcePath": "skills/ui-styling/flutter-design-system-theming",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-design-system-theming",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "8cfb3fcf136a5704e16367df30652ca384c83417ff8f324e4be9464ea0868cac"
+        },
+        {
+          "name": "flutter-domain-modeling",
+          "sourcePath": "skills/core-architecture/flutter-domain-modeling",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-domain-modeling",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "b93702d27d78bf780ac4cd6b06bf12ee0dbcf7cd98cefb7f6560f8f4b13f9315"
+        },
+        {
+          "name": "flutter-error-handling",
+          "sourcePath": "skills/quality-testing-security/flutter-error-handling",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-error-handling",
+          "mode": "variant",
+          "fileCount": 4,
+          "sha256": "3bdffb7dafe07fdf5fd4d26ae2a1eb64bb5b6fede31c1420672a7c1ce891e247"
+        },
+        {
+          "name": "flutter-feature-first",
+          "sourcePath": "skills/core-architecture/flutter-feature-first",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-feature-first",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "84dc5846208690ce1872ae372317d56072d176a9885b93d58c81daa5479a2240"
+        },
+        {
+          "name": "flutter-feature-planner",
+          "sourcePath": "skills/workflows-devops/flutter-feature-planner",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-feature-planner",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "20a521ce3a2db0b9a83dd942cbb5aae5beab1f3cb348be2891e134d5647dad6b"
+        },
+        {
+          "name": "flutter-generate-tests",
+          "sourcePath": "skills/quality-testing-security/flutter-generate-tests",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-generate-tests",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "462c2793ef5afe1b98c81cd52410bb3c3a3d5e7305dc30ee17c4648c6fa6b26d"
+        },
+        {
+          "name": "flutter-git",
+          "sourcePath": "skills/workflows-devops/flutter-git",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-git",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "5f98b33b0fc92e3ecce56fdd5146f5fd9ecb08ad82d4d8d0ca913b5eb31f2dcb"
+        },
+        {
+          "name": "flutter-golden-testing",
+          "sourcePath": "skills/quality-testing-security/flutter-golden-testing",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-golden-testing",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "feaec60502e22c673762bfcd6f2a63c1c664ec0f950a54362f81f060c674c400"
+        },
+        {
+          "name": "flutter-integration-testing",
+          "sourcePath": "skills/quality-testing-security/flutter-integration-testing",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-integration-testing",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "8651cbbb3f7fd54af7a8333b347793a6f917f0fe724b0fb646abd3c4c5c83d6d"
+        },
+        {
+          "name": "flutter-local-database",
+          "sourcePath": "skills/data-networking/flutter-local-database",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-local-database",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "6a2311da6576ea3d2c1993c4453647e85e4a28d6b95d7470e5a2736bfa5daae7"
+        },
+        {
+          "name": "flutter-localization",
+          "sourcePath": "skills/ui-styling/flutter-localization",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-localization",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "0864ed72fa5cc46d15c0338765eeafce4fa5f1f823a6927f7960a6c6016000ff"
+        },
+        {
+          "name": "flutter-logging",
+          "sourcePath": "skills/performance-maintenance/flutter-logging",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-logging",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "93ef79af7c1bc7ca8641f689d91ac307b0f683fd9d761251901467cd4afcb581"
+        },
+        {
+          "name": "flutter-media-hardware",
+          "sourcePath": "skills/performance-maintenance/flutter-media-hardware",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-media-hardware",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "b2a0041845591f59a17212c284a8eb739c503fca004b7f68f0befb3ddbb03389"
+        },
+        {
+          "name": "flutter-micro-interactions-ux",
+          "sourcePath": "skills/ui-styling/flutter-micro-interactions-ux",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-micro-interactions-ux",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "001ba159b84fc54cb932b49286df734f17e1e0754fc8bce86a30f2565e3ea966"
+        },
+        {
+          "name": "flutter-performance",
+          "sourcePath": "skills/performance-maintenance/flutter-performance",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-performance",
+          "mode": "variant",
+          "fileCount": 6,
+          "sha256": "90d56aaff2e957d1b11e67909ced49bbab6d62d3bd3972357728783a169d4c59"
+        },
+        {
+          "name": "flutter-production-readiness",
+          "sourcePath": "skills/workflows-devops/flutter-production-readiness",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-production-readiness",
+          "mode": "variant",
+          "fileCount": 9,
+          "sha256": "5a82327b7cb912823e64a30da3ce9cf5de8ae80ad744acbc144310776f0ccb28"
+        },
+        {
+          "name": "flutter-refactoring",
+          "sourcePath": "skills/performance-maintenance/flutter-refactoring",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-refactoring",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "135a9c460190490a5059cd0170da18c6153e674adeda70e5bca526eb80250f58"
+        },
+        {
+          "name": "flutter-release",
+          "sourcePath": "skills/workflows-devops/flutter-release",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-release",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "a3cf6d4412db743b69059e94a5e919eedf1f2fbb114cfa673f4de2122b1ab449"
+        },
+        {
+          "name": "flutter-repository-pattern",
+          "sourcePath": "skills/core-architecture/flutter-repository-pattern",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-repository-pattern",
+          "mode": "variant",
+          "fileCount": 4,
+          "sha256": "fbcf5d1af7439ff70ffdccd345db3e8900a3be8781a554cf127d538ad8cd0535"
+        },
+        {
+          "name": "flutter-responsive-design",
+          "sourcePath": "skills/ui-styling/flutter-responsive-design",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-responsive-design",
+          "mode": "variant",
+          "fileCount": 2,
+          "sha256": "836d45909655f3b249ed9f0b253e985236b6f1fa86ced9374f0e49763b350574"
+        },
+        {
+          "name": "flutter-riverpod",
+          "sourcePath": "skills/state-management/flutter-riverpod",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-riverpod",
+          "mode": "variant",
+          "fileCount": 4,
+          "sha256": "9a2685c56f436eae68d9ed5d6561f17e298dadb5cb921dd2b276b4f358e85666"
+        },
+        {
+          "name": "flutter-routing",
+          "sourcePath": "skills/core-architecture/flutter-routing",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-routing",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "52fd9c751a52ddd30b0eca5eb2f61d6e0d5d4336a76bc19d1aac1d5e0fb46fd9"
+        },
+        {
+          "name": "flutter-security",
+          "sourcePath": "skills/quality-testing-security/flutter-security",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-security",
+          "mode": "variant",
+          "fileCount": 4,
+          "sha256": "5bfa81324584685057f4e8b7c4923ccdcad244c195e96a10098eca797452da7a"
+        },
+        {
+          "name": "flutter-ui-engineering",
+          "sourcePath": "skills/ui-styling/flutter-ui-engineering",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-ui-engineering",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "8f973c4e34e65bc879714f35191678d20a28f92029553853fcbcf2f4c870a9ab"
+        },
+        {
+          "name": "flutter-unit-testing",
+          "sourcePath": "skills/quality-testing-security/flutter-unit-testing",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-unit-testing",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "94b376d0b16d51f731c4e6f1c63d63707f2e307f7b00f91bf744a841a0ad761c"
+        },
+        {
+          "name": "flutter-widget-testing",
+          "sourcePath": "skills/quality-testing-security/flutter-widget-testing",
+          "destination": ".agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-widget-testing",
+          "mode": "variant",
+          "fileCount": 3,
+          "sha256": "812b05de89a84f9af0d530079402d821a8f13a72305a41b07dbd0223b097b844"
+        }
+      ]
+    },
+    {
+      "repository": "miqdadbadjuber/anti-slop",
+      "revision": "80ff9f6b59470c45bc1766d00e32c941449c97b8",
+      "scope": "Focused review of code, Indonesian copy and Android UI",
+      "catalogCount": 7,
+      "license": "MIT",
+      "skills": [
+        {
+          "name": "antislop",
+          "sourcePath": "skills/antislop",
+          "destination": ".agents/skills/antislop",
+          "mode": "tracked",
+          "fileCount": 2,
+          "sha256": "643bf57d770f2f23683e65d292e122215eb1b20e87a1bc90dd61af4c5a53720e"
+        },
+        {
+          "name": "antislop-code",
+          "sourcePath": "skills/antislop-code",
+          "destination": ".agents/skills/antislop-code",
+          "mode": "tracked",
+          "fileCount": 1,
+          "sha256": "1d7a1a0237a90c5c94714b8dfc2055154caeb28f92caf03ed1335942abcf2f53"
+        },
+        {
+          "name": "antislop-copywriting",
+          "sourcePath": "skills/antislop-copywriting",
+          "destination": ".agents/skills/antislop-copywriting",
+          "mode": "tracked",
+          "fileCount": 1,
+          "sha256": "ecc849c2406b270cca67896000f38fe9f9cafc1a2807b298954b7acb73c65273"
+        },
+        {
+          "name": "antislop-layoutmobile",
+          "sourcePath": "skills/antislop-layoutmobile",
+          "destination": ".agents/skills/antislop-layoutmobile",
+          "mode": "tracked",
+          "fileCount": 1,
+          "sha256": "be42bb0eb8bf180d254d9949b776d514f09865b7f844d1f4dcef38870d39396a"
+        },
+        {
+          "name": "antislop-pixel",
+          "sourcePath": "skills/antislop-pixel",
+          "destination": ".agents/skills/antislop-pixel",
+          "mode": "tracked",
+          "fileCount": 12,
+          "sha256": "6cf9baed993387d479bc3415b5424b5ed996076d71018f8845cd1defaebef92d"
+        },
+        {
+          "name": "antislop-ui",
+          "sourcePath": "skills/antislop-ui",
+          "destination": ".agents/skills/antislop-ui",
+          "mode": "tracked",
+          "fileCount": 4,
+          "sha256": "6080eed879f7c2df5943368c571ab64b375502a4a033173a8d1a65a30a23dfc6"
+        }
+      ]
+    },
+    {
+      "repository": "openai/skills",
+      "revision": "49f948faa9258a0c61caceaf225e179651397431",
+      "scope": "Defensive security, PR review, CI and PDF fixtures",
+      "catalogCount": 44,
+      "license": "Per-skill licenses",
+      "skills": [
+        {
+          "name": "gh-address-comments",
+          "sourcePath": "skills/.curated/gh-address-comments",
+          "destination": ".agents/skills/gh-address-comments",
+          "mode": "tracked",
+          "fileCount": 6,
+          "sha256": "9bf17217b3b2e5c3a72fedcccd07a361b1aa893bba52810a598a93ab11ae8386"
+        },
+        {
+          "name": "gh-fix-ci",
+          "sourcePath": "skills/.curated/gh-fix-ci",
+          "destination": ".agents/skills/gh-fix-ci",
+          "mode": "tracked",
+          "fileCount": 6,
+          "sha256": "7a978956a9f9842ead2bf9dfd98dcde1f35fda7cfe365534ffe0027b83828710"
+        },
+        {
+          "name": "pdf",
+          "sourcePath": "skills/.curated/pdf",
+          "destination": ".agents/skills/pdf",
+          "mode": "tracked",
+          "fileCount": 4,
+          "sha256": "4944a28471c83b09f1aa9d57bf5065c0406b243d71615f97c41511d60ff80476"
+        },
+        {
+          "name": "security-best-practices",
+          "sourcePath": "skills/.curated/security-best-practices",
+          "destination": ".agents/skills/security-best-practices",
+          "mode": "tracked",
+          "fileCount": 13,
+          "sha256": "933332c0f2cb95adaa2eb2a464b8c923b59531d62352b33b27855d4d283ab649"
+        },
+        {
+          "name": "security-ownership-map",
+          "sourcePath": "skills/.curated/security-ownership-map",
+          "destination": ".agents/skills/security-ownership-map",
+          "mode": "tracked",
+          "fileCount": 8,
+          "sha256": "23827194fe8520e4d816c2bdebea6b48d712ed81bffcc3aeaf4513f49a235cbc"
+        },
+        {
+          "name": "security-threat-model",
+          "sourcePath": "skills/.curated/security-threat-model",
+          "destination": ".agents/skills/security-threat-model",
+          "mode": "tracked",
+          "fileCount": 5,
+          "sha256": "15f10244f53ac207f33a33ae6a6440854a911b56fab6d8d883e81206546d8f0e"
+        }
+      ]
+    },
+    {
+      "repository": "cloudflare/security-audit-skill",
+      "revision": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "scope": "Audited source excluded because it directs exploit validation and reproduction",
+      "catalogCount": 1,
+      "license": "Not installed",
+      "skills": [],
+      "exclusion": "Exploit validation and reproduction workflow. Use defensive threat modeling and configuration review instead."
+    }
+  ]
+}

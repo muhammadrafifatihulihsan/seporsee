@@ -13,6 +13,7 @@ coverage/
 /api/.local/
 
 # Shared agent instructions live in AGENTS.md and .agents/.
+/.agents/local-skills/
 .codex/
 .claude/
 .claude-plugin/
