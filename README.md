@@ -5,7 +5,7 @@
 <h1 align="center">seporsee</h1>
 
 <p align="center">
-  <strong>Aplikasi mobile untuk estimasi kandungan gizi makanan melalui pemindaian kamera dan Asisten AI berbasis pedoman terkurasi.</strong><br />
+  <strong>Seporsee: Estimasi Kandungan Gizi Makanan Berbasis Pemindai Cerdas dan Asisten AI Berlandaskan Pedoman Terkurasi Terintegrasi Mobile</strong><br />
   <em>"Kenali makananmu, pahami gizimu."</em>
 </p>
 
