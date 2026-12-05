@@ -1,6 +1,6 @@
 # Autentikasi Android dan OTP email
 
-Fastify mengelola akun dan sesi seporsee di PostgreSQL. Google menyediakan identitas untuk jalur Google. Untuk jalur email dan kata sandi, Fastify mengirim kode melalui Resend HTTPS di staging dan Mailpit di lokal.
+Fastify mengelola akun dan sesi seporsee di PostgreSQL. Google menyediakan identitas untuk jalur Google. Untuk jalur email dan kata sandi, Fastify memakai Mailpit di lokal dan Resend HTTPS di staging serta production, dengan konfigurasi pengirim dan secret terpisah.
 
 ## Google langsung dari aplikasi Android
 
@@ -18,7 +18,7 @@ OTP email dipakai untuk verifikasi saat daftar sesuai layar 04. Setelah email ak
 
 1. **Mulai daftar.** Validasi input dan persetujuan berversi. Buat akun pending dan simpan hash password dengan Argon2id. Gunakan entropi kriptografis untuk kode OTP enam digit, termasuk kemungkinan nol di depan. Verifikasi alamat membuktikan kendali pengguna atas inbox tersebut.
 2. **Buat tantangan.** Ikat kode ke ID tantangan, akun atau pendaftaran pending, alamat, dan tujuan. Simpan digest berkunci seperti HMAC dengan kunci penyimpanan terpisah. Kode enam digit mudah ditebak jika hanya disimpan sebagai hash tanpa kunci. Cegah penggunaan ulang, atur masa aktif, dan batasi percobaan. Sandi, kode, token sesi, dan digest tidak boleh keluar ke log. Raw OTP hanya masuk jalur pengiriman yang memerlukannya.
-3. **Kirim email.** Setelah transaksi pembuatan tantangan selesai, kirim dari server lewat adapter email. Mailpit menerima email sintetis di lokal. Di staging, adapter Resend mengirim melalui `POST /emails` via HTTPS. Gunakan `Idempotency-Key` yang sama untuk percobaan ulang atas pesan yang sama selama OTP masih berlaku dan payload pengiriman masih tersedia. Tindakan kirim ulang yang membuat kode baru memakai ID pesan baru. Catat status dan ID pengiriman tanpa menyertakan isi email. Jika pengiriman gagal, tampilkan pemulihan setelah jeda. Penerimaan oleh provider belum berarti pesan sampai di inbox.
+3. **Kirim email.** Setelah transaksi pembuatan tantangan selesai, kirim dari server lewat adapter email. Mailpit menerima email sintetis di lokal. Di staging dan production, adapter Resend mengirim melalui `POST /emails` via HTTPS dari alamat pengirim terverifikasi. Gunakan `Idempotency-Key` yang sama untuk percobaan ulang atas pesan yang sama selama OTP masih berlaku dan payload pengiriman masih tersedia. Tindakan kirim ulang yang membuat kode baru memakai ID pesan baru. Catat status dan ID pengiriman tanpa menyertakan isi email. Jika pengiriman gagal, tampilkan pemulihan setelah jeda. Penerimaan oleh provider belum berarti pesan sampai di inbox.
 4. **Verifikasi.** Periksa digest, masa berlaku, tujuan, alamat dan penghitung percobaan. Konsumsi tantangan serta aktifkan akun dalam transaksi, lalu terbitkan sesi. Jadikan **ubah email** dan **kirim ulang** operasi idempoten per request. Saat kode yang baru berhasil diterbitkan menurut aturan transisi, kode lama menjadi tidak berlaku. Pilihan **Gunakan akun Google** memulai jalur identitas yang terpisah dan tidak mengaktifkan tantangan lama.
 5. **Pulihkan akun.** Gunakan tantangan sekali pakai dengan tujuan terpisah. Kembalikan respons yang netral terhadap keberadaan akun. Reset sandi mencabut sesi yang terdampak. Penautan akun Google tidak boleh terjadi melalui fallback reset otomatis.
 
