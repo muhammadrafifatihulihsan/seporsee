@@ -1,8 +1,12 @@
 # Bootstrap audit
 
-**PARTIAL** · Inventory and repository layout rechecked 2026-12-04 WIB
+**PARTIAL** · Backend skill inventory rechecked 2026-12-06 WIB
 
-17 of 18 required sources verified. The SEPORSEE repository contains all 164 verified skill files: 41 standalone skills and 123 skills in 13 native plugin packages.
+17 of 18 original bootstrap sources were verified. The initial baseline contained 164 upstream skill files, with 41 standalone skills and 123 skills in 13 native plugin packages. The repository also has a project-authored backend skill.
+
+The [backend readiness inventory](skill-inventory.md) records a separate review of 13 sources and verifies 81 bundles: 41 in the pinned Flutter plugin, 26 additional tracked standalone skills, and 14 workspace-only skills. An inventory cleanup retired 67 overlapping Flutter variants and kept the official skills and pinned Flutter plugin as the primary sources. Cloudflare Security Audit remains excluded for its exploit reproduction workflow. Use the defensive review guidance in the inventory.
+
+Every agent session starts with `python -B .agents/verify-skills.py --bootstrap` from the active worktree. In the current checkout it checks 1,111 tracked skill and plugin files, then verifies the 81 pinned bundles. In a clean checkout, it installed 14 workspace-only skills, restored a missing skill file, and preserved an intentional local edit. See the [required agent startup workflow](development-workflow.md#agent-tooling).
 
 During the initial audit, Git 2.56.0.windows.2 reported `main` with no commits and no remotes. The owner approved local Git initialization and confirmed the PRD as the product reference.
 
@@ -61,6 +65,11 @@ For project sources, each name resolves to `.agents/skills/<name>/SKILL.md`. Ope
 | [flutter/agent-plugins](https://github.com/flutter/agent-plugins) | `ff6d472ee66dbed566c4500edee460c94fde0a02` | `flutter-add-integration-test`, `flutter-add-widget-preview`, `flutter-add-widget-test`, `flutter-apply-architecture-best-practices`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `flutter-implement-json-serialization`, `flutter-setup-declarative-routing`, `flutter-setup-localization`, `flutter-use-http-package` |
 | [dart-lang/skills](https://github.com/dart-lang/skills) | `20cd17cd8ffb1e4502dbc9facd5bc91f5800aac4` | `dart-add-unit-test`, `dart-build-cli-app`, `dart-collect-coverage`, `dart-fix-runtime-errors`, `dart-generate-test-mocks`, `dart-migrate-to-checks-package`, `dart-resolve-package-conflicts`, `dart-run-static-analysis`, `dart-setup-ffi-assets`, `dart-use-doc-examples`, `dart-use-ffigen`, `dart-use-path-package`, `dart-use-pattern-matching`, `dart-use-primary-constructors`, `dart-write-documentation` |
 | [openai/skills](https://github.com/openai/skills) | `49f948faa9258a0c61caceaf225e179651397431` | `playwright` |
+| seporsee project | 2026-12-06 WIB | [`seporsee-backend`](../../.agents/skills/seporsee-backend/SKILL.md). Validated as a local skill and referenced by AGENTS.md. |
+
+The backend skill routes to API design, testing, and delivery skills. RanahRasa's engineering skill was inspected for the Flutter–Fastify handoff. The bikinportofoliomu SaaS workspace was inspected for database and verification skills. The [official Supabase PostgreSQL skill](../../.agents/skills/supabase-postgres-best-practices/SKILL.md) is installed and pinned with its supporting references. The previous CLI lock still records the earlier imports.
+
+The [backend skill](../../.agents/skills/seporsee-backend/SKILL.md) and [AGENTS.md](../../AGENTS.md) route endpoint work through Swagger/OpenAPI, automated security and contract checks, and [manual acceptance per operation](backend/api-testing.md).
 
 ## Codex plugin inventory
 

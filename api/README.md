@@ -1,18 +1,23 @@
-# seporsee Backend API (`api/`)
+# seporsee backend API
 
-Direktori ini merupakan **penanda base awal backend TypeScript** di dalam pnpm monorepo **seporsee** (selaras dengan kebijakan dependensi di [kebijakan monorepo](../docs/engineering/monorepo-dependency-policy.md)).
+`api/` contains the TypeScript HTTP bootstrap in the [pnpm monorepo](../docs/engineering/monorepo-dependency-policy.md). Start implementation with the [backend handoff](../docs/engineering/backend/handoff.md), [OpenSpec design and screen map](../openspec/changes/plan-android-backend-prototype/design.md), and [task checklist](../openspec/changes/plan-android-backend-prototype/tasks.md).
 
-## Perintah Umum (Jalankan dari Root Monorepo)
+The [backend guide](../docs/engineering/backend/README.md) covers Fastify, PostgreSQL, Google authentication, email OTP, object storage and release gates. Swagger `/docs` and `/docs/json` enter the first Fastify slice with [automatic and manual coverage](../docs/engineering/backend/api-testing.md).
 
-- Install dependensi: `pnpm install`
-- Cek tipe TypeScript: `pnpm api:typecheck`
-- Build output JavaScript ke `api/dist`: `pnpm api:build`
-- Jalankan unit test: `pnpm api:test`
-- Jalankan server lokal: `pnpm api:dev` (atau `pnpm api:start` setelah build)
+## Commands from the monorepo root
 
-## Entry Point & Kontrak Awal
+| Task | Command |
+| --- | --- |
+| Install the locked dependencies | `pnpm install --frozen-lockfile` |
+| Check TypeScript | `pnpm api:typecheck` |
+| Build JavaScript into `api/dist` | `pnpm api:build` |
+| Run baseline tests | `pnpm api:test` |
+| Run local development | `pnpm api:dev` |
+| Run compiled bootstrap server | `pnpm api:start` |
 
-- Entry point server: [src/index.ts](src/index.ts)
-- Handler HTTP: [src/app.ts](src/app.ts) (`GET /` dan `GET /health`)
-- Konfigurasi runtime: [src/config/env.ts](src/config/env.ts) (zona waktu default `Asia/Jakarta`)
-- Penanda modul PRD: [src/modules/README.md](src/modules/README.md)
+## Current entry points
+
+- [Server startup](src/index.ts)
+- [HTTP handler](src/app.ts) for `GET /` and `GET /health`
+- [Runtime configuration](src/config/env.ts) with `Asia/Jakarta` by default
+- [Module boundaries](src/modules/README.md)

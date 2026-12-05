@@ -7,4 +7,4 @@
 - Add appropriate audit logging for sensitive operations and review dependencies and licenses before release.
 - Threat-model authentication, authorization, uploads, personal data, administration, and any payment workflows introduced later.
 
-Authentication, secret storage, retention, audit access, and rate-limit values remain open design decisions.
+For the seporsee backend, use the planned [authentication](backend/auth.md) and [media retention](backend/storage.md) contracts. Confirm operational rate limits, audit access, and provider retention against the [backend release gates](backend/quality.md) before running a pilot with user data.

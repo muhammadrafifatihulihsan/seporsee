@@ -1,0 +1,103 @@
+# Swagger and verification for every API operation
+
+This contract applies from the first Fastify slice. The initial HTTP server provides `GET /` and `GET /health`. App routes, OpenAPI, suites and UAT records are tracked in the [OpenSpec tasks](../../../openspec/changes/plan-android-backend-prototype/tasks.md).
+
+## Required API documentation
+
+1. Use Fastify-compatible versions of `@fastify/swagger` and `@fastify/swagger-ui`. Register the dynamic generator before routes. Use the same developer-authored JSON Schemas for validation, response serialization and OpenAPI. Set a unique stable `operationId` per method/path, auth requirements, expected success and failure status, and synthetic examples.
+2. Serve local and staging Swagger UI at `/docs` and the OpenAPI document at `/docs/json`. Direct **Try it out** to the documented test environment. Restrict staging as required. Disable production docs by default or authorize operators for UI, assets and all document exports. Disable persistent authorization for shared Swagger UI. Use obvious placeholder credentials in example data.
+3. Generate the document and validate it in CI. Reconcile registered methods/paths, documented business operations, and test mappings by `operationId`. Maintain an internal inventory and coverage for operator-only or scheduled operations. Review breaking contract changes with the Flutter callers.
+
+[Fastify OpenAPI generator](https://github.com/fastify/fastify-swagger) · [Fastify Swagger UI](https://github.com/fastify/fastify-swagger-ui) · [Fastify testing](https://fastify.dev/docs/latest/Guides/Testing/)
+
+## Required evidence per operation
+
+| Evidence | Minimum |
+| --- | --- |
+| Contract | Method/path or internal name, purpose, actor, ownership checks, request and status-specific response schemas, status codes, and example data |
+| Automatic | At least one success and each meaningful invalid input or boundary. Assert response shape and persisted effects. Exercise retry, duplicates, transaction conflicts and partial failures when applicable. |
+| Defensive | Verify missing/invalid auth, role and cross-account denial, data exposure, rates, log redaction and unsafe content according to risk. Use isolated synthetic accounts and scoped provider credentials. |
+| Manual | Record environment and commit/build, fixture preconditions, action steps, expected HTTP and visible/storage effects, actual result, evidence and fixture cleanup. |
+
+Use `node:test` and `fastify.inject()` for HTTP. Run real PostgreSQL, SeaweedFS and Mailpit for local integration. Run authorized Resend, R2, Google and DeepSeek verification in isolated staging. Restrict production smoke checks to approved safe operations.
+
+Use the following record fields when implementing an operation. Each distinct method/path and scheduled action needs its own record.
+
+```text
+operationId / internal job ID:
+Method and path / job command:
+Scope and authorized actor:
+Environment and commit or build:
+Prerequisites, synthetic fixtures, and test clock:
+Swagger or Android reproduction steps:
+Expected status, response and persisted/user-visible effect:
+Actual result, timestamp and evidence:
+Fixture cleanup and reviewer:
+```
+
+## Prototype manual coverage
+
+The implementation slice expands each group into its actual operations and fills status codes and results after execution.
+
+| Operation group | Success path | Failure or recovery |
+| --- | --- | --- |
+| Root, liveness, readiness, Swagger | Verify service and core dependencies, then open Swagger UI/JSON and invoke a fixture request. | Take one core dependency offline in test. Check readiness and unauthorized production-style documentation access. |
+| Legal, registration, OTP, address change, resend | View current legal versions, register, read Mailpit or staging inbox, verify the code and the accepted versions. | Invalid, expired, already-used and replaced challenge, send failure and cooldown. |
+| Google, password login, reset, refresh, logout | Use the release APK account picker, reset password, refresh and log out. | Cancel picker, wrong audience, account collision, neutral reset response, parallel refresh and revoked session. |
+| Profile, onboarding, allergies, preferences | Change profile and preferences, resume onboarding and toggle summary visibility. | Invalid input, skipped optional fields, exclusive no-allergies choice, another account's resources. |
+| Meal scan and confirmation | Capture or select an eligible photo, analyze, correct candidates or portion and inspect source-based values. | Food gate prevents upload, retake, provider timeout or unavailable source, stale response after edit. |
+| Nutrition-label OCR | Read label, correct fields, confirm basis and calculate per serving and package when supported. | Unreadable photo, ambiguous units, missing servings count and invalid OCR numbers. |
+| Journal create/read/edit/remove/undo/delete | Save explicitly, open and edit, remove, undo and confirm deletion when requested. | Retry same save, sync after disconnect, cross-account access and correct aggregate after a change. |
+| Media and cleanup | View authorized photos before expiry. Advance a test clock to the 10-day boundary and verify original, derivatives, local fallback and placeholder. | Other-account media, unsupported or oversized file, delayed offline save, explicit deletion and orphan cleanup after failure. |
+| Home | Check daily summary, seven-day trend, recent entries and visibility preference. | Missing versus zero values, Asia/Jakarta day rollover, retry/deduplication. |
+| Assistant and sources | Consult, compare and follow up from a saved result. Verify citations and results that remain after server media expiry. | Sparse evidence, wrong-owner reference, provider error, unsupported claims and untrusted document instructions. |
+| PDF import and account deletion | Import, review, publish and verify page references. Confirm account deletion and inspect cleanup status. | Non-operator import, corrupt PDF, deletion cancellation, retry pending deletion, and revoked sessions. |
+
+## Candidate operation inventory
+
+Use this as the initial implementation and coverage register. Paths and status codes marked by this section are proposed until they are defined in Fastify schemas. The same save ID or idempotency key must not create duplicate state. Where existence is sensitive, use the same public response for unavailable and non-owned resources. Swagger declares the response body, authentication and precise errors when each row is implemented.
+
+| Planned operation ID | Method and path or job | Expected success and manual check |
+| --- | --- | --- |
+| `getRoot` | `GET /` | 200, preserve the bootstrap health payload. |
+| `getHealth` | `GET /health` | 200 with `status`, `service`, `timeZone` and Indonesian `message`. |
+| `getReadiness` | `GET /ready` | 200 with healthy core dependencies, 503 during a controlled PostgreSQL outage. |
+| `showSwagger`, `getOpenApi` | `GET /docs`, `GET /docs/json` | 200 for authorized local/staging access. Verify production policy for both endpoints and all served assets. |
+| `getLegalVersions` | `GET /v1/legal/current` | 200 before sign-in, with terms and privacy versions and effective dates. |
+| `registerEmail` | `POST /v1/auth/register` | 202, create a pending challenge and receive one message at the submitted inbox. |
+| `verifyEmail` | `POST /v1/auth/email/verify` | 200, activate and issue a session after consuming the OTP exactly once. |
+| `resendEmailCode` | `POST /v1/auth/email/resend` | 202 after the cooldown, with retry timing and an invalidated predecessor. |
+| `changePendingEmail` | `PATCH /v1/auth/email/address` | 202, send to the replacement address and disable verification with the old code. |
+| `createGoogleChallenge` | `POST /v1/auth/google/challenges` | 201 with a short-lived sign-in challenge. Verify the nonce is consumed on successful exchange. |
+| `signInGoogle` | `POST /v1/auth/google` | 200 from the verified native picker, with legal acceptance or a required account-linking confirmation before activation. |
+| `linkGoogleIdentity` | `POST /v1/auth/google/links` | 200 from an existing verified account plus a validated Google challenge. Verify the link survives logout and cannot be claimed by a second account. |
+| `signInPassword` | `POST /v1/auth/login` | 200 for verified credentials. Test a generic invalid-credentials response. |
+| `requestPasswordReset` | `POST /v1/auth/password/reset-requests` | 202 with a neutral response. Delivery happens only for an eligible account. |
+| `confirmPasswordReset` | `POST /v1/auth/password/resets` | 204 after consuming the reset challenge and revoking affected sessions. |
+| `refreshSession` | `POST /v1/auth/refresh` | 200 with a rotated token set. Reusing the predecessor follows the session security policy. |
+| `logout` | `POST /v1/auth/logout` | 204 and the old session no longer authorizes reads. |
+| `getCurrentAccount` | `GET /v1/me` | 200 with owner preferences and onboarding state. |
+| `updateProfile` | `PATCH /v1/me/profile` | 200 with updated identity. Verify allowed fields only. |
+| `updatePreferences` | `PATCH /v1/me/preferences` | 200 with resulting progress, allergy and summary state. |
+| `requestAccountDeletion` | `DELETE /v1/me` | 202 after re-verification and final confirmation. Check session revocation and eventual cleanup. |
+| `getAccountDeletionStatus` | `GET /v1/account-deletions/{id}` | 200 using a short-lived, single-purpose deletion receipt sent in an authorization header. Verify receipt expiry and report only pending/completed state. |
+| `createScan` | `POST /v1/scans` | 201 or 202 as defined by scan type. Observe bounded meal upload or structured label intake and the corresponding draft. |
+| `getScan` | `GET /v1/scans/{id}` | 200 for the owner, with actual revision and state. |
+| `confirmScan` | `POST /v1/scans/{id}/confirmations` | 201 with a new confirmed revision and source-backed calculation. Test a stale correction and a portion-only edit. |
+| `addJournalEntry` | `POST /v1/journal-entries` | 201 on first save and the same entry on idempotent retry. Verify original deadline. |
+| `putJournalPhoto` | `PUT /v1/journal-entries/{id}/photo` | 200 or 201 after bounded upload for the owner. The original deadline applies, including an upload racing cleanup. |
+| `listJournalEntries` | `GET /v1/journal-entries` | 200 with an owner-scoped page, stable cursor and any deletion markers needed for sync. |
+| `getJournalEntry` | `GET /v1/journal-entries/{id}` | 200 with result and media status after photo expiration. |
+| `updateJournalEntry` | `PATCH /v1/journal-entries/{id}` | 200 for a valid revision update. Verify summary recomputation and unchanged photo deadline. |
+| `removeJournalEntry` | `POST /v1/journal-entries/{id}/removals` | 200 with recoverable removal state and the deadline for undo. |
+| `restoreJournalEntry` | `POST /v1/journal-entries/{id}/restorations` | 200 once restored. Retry and verify the summary counts once. |
+| `deleteSavedResult` | `DELETE /v1/results/{id}` | 202 after confirmation, removing in-scope entries and media and applying sync markers. |
+| `getMedia` | `GET /v1/media/{id}` | Active owner media streams or receives a deadline-bound signed redirect. Compare owner vs other-account, expired and explicitly deleted requests. |
+| `deleteMedia` | `DELETE /v1/media/{id}` | 202 when deletion is scheduled, with immediate loss of new access and local sync deletion. |
+| `getHome` | `GET /v1/home` | 200 with Jakarta business date, daily summary, seven-day trend and latest entries. |
+| `createConversation` | `POST /v1/conversations` | 201 with an owner conversation and validated optional reference. |
+| `sendConversationMessage` | `POST /v1/conversations/{id}/messages` | Document 200/202 according to response mode. View the validated answer, citations or recoverable outcome. |
+| `importKnowledgeDocument` | Operator intake | Record an authorized synthetic PDF, checksum and review state. Reject excessive limits and inaccessible files. |
+| `publishKnowledgeVersion` | Operator review/publish/revoke | Show valid page references only after publish, and prove rollback and historical provenance. |
+| `cleanupMediaBatch` | Scheduled job | At an injected deadline, deny expired reads, delete objects and derivatives, and verify retry/resume after transient storage failure. |
+| `cleanupAccountBatch` | Background job | Revoke access before deleting account data. Verify progress and resume with the same deletion record. |

@@ -1,1 +1,12 @@
 *.sh text eol=lf
+
+# Preserve formatting in pinned upstream skill files.
+.agents/skills/antislop-ui/references/CORE-WEB-VITALS.md whitespace=-blank-at-eol
+.agents/skills/email-best-practices/references/deliverability.md whitespace=-blank-at-eol
+.agents/skills/email-best-practices/references/email-types.md whitespace=-blank-at-eol
+.agents/skills/security-best-practices/references/javascript-express-web-server-security.md whitespace=-blank-at-eol
+.agents/skills/security-best-practices/references/javascript-general-web-frontend-security.md whitespace=-blank-at-eol
+.agents/skills/security-best-practices/references/javascript-typescript-react-web-frontend-security.md whitespace=-blank-at-eol
+.agents/skills/security-best-practices/references/python-django-web-server-security.md whitespace=-blank-at-eol
+.agents/skills/security-threat-model/references/prompt-template.md whitespace=-blank-at-eol
+.agents/skills/supabase-postgres-best-practices/references/_contributing.md whitespace=-blank-at-eol
