@@ -4,6 +4,8 @@ The setup audit inspected each repository's tracked catalog, available README an
 
 Run `python -B .agents/verify-skills.py --install-local` from the repository root after checkout to provision the two workspace-only sources and verify every pinned bundle. Subsequent checks use `python -B .agents/verify-skills.py`. The installer downloads pinned archives, verifies selected folders before writing them, and leaves existing files intact. The two workspace-only sources remain under the ignored `.agents/local-skills/` directory.
 
+Run `python -B .agents/test_verify_skills.py` when changing the verifier. It checks reference integrity, checkout line endings, and rejected path forms.
+
 | Source | Selected / catalog | Scope and selection boundary | License handling |
 | --- | ---: | --- | --- |
 | [martinffx/typescript-skills](https://github.com/martinffx/typescript-skills/tree/f7f537994e36b54de699c6009b2ed5ad22bd0001) | 5 / 8 | TypeScript APIs, Fastify, builds and tests. React, Drizzle and other unselected stacks. | MIT |
