@@ -1,0 +1,18 @@
+# seporsee Backend API (`api/`)
+
+Direktori ini merupakan **penanda base awal backend TypeScript** di dalam pnpm monorepo **seporsee** (selaras dengan kebijakan dependensi di [kebijakan monorepo](../docs/engineering/monorepo-dependency-policy.md)).
+
+## Perintah Umum (Jalankan dari Root Monorepo)
+
+- Install dependensi: `pnpm install`
+- Cek tipe TypeScript: `pnpm api:typecheck`
+- Build output JavaScript ke `api/dist`: `pnpm api:build`
+- Jalankan unit test: `pnpm api:test`
+- Jalankan server lokal: `pnpm api:dev` (atau `pnpm api:start` setelah build)
+
+## Entry Point & Kontrak Awal
+
+- Entry point server: [src/index.ts](src/index.ts)
+- Handler HTTP: [src/app.ts](src/app.ts) (`GET /` dan `GET /health`)
+- Konfigurasi runtime: [src/config/env.ts](src/config/env.ts) (zona waktu default `Asia/Jakarta`)
+- Penanda modul PRD: [src/modules/README.md](src/modules/README.md)

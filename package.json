@@ -1,0 +1,21 @@
+{
+  "name": "seporsee-monorepo",
+  "private": true,
+  "description": "Monorepo resmi proyek seporsee: aplikasi Flutter (app/) dan penanda awal layanan backend TypeScript (api/).",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "api:dev": "pnpm --filter @seporsee/api dev",
+    "api:build": "pnpm --filter @seporsee/api build",
+    "api:typecheck": "pnpm --filter @seporsee/api typecheck",
+    "api:test": "pnpm --filter @seporsee/api test",
+    "api:start": "pnpm --filter @seporsee/api start"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
