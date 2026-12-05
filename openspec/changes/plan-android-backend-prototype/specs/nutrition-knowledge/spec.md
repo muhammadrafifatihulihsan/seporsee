@@ -1,42 +1,42 @@
-# Pengetahuan dan Evaluasi Gizi
+# Nutrition Knowledge and Evaluation
 
 ## Purpose
 
-Menyediakan referensi gizi yang terlacak dan jalur perbaikan kualitas berdasarkan koreksi serta contoh uji.
+Provide traceable nutrition references and improve quality through reviewed corrections and evaluation examples.
 
 ## ADDED Requirements
 
-### Requirement: Impor dokumen yang ditinjau
+### Requirement: Reviewed document import
 
-Sistem SHALL menyediakan jalur internal untuk menerima, mengekstrak, dan meninjau PDF. Metadata SHALL menyimpan penerbit, versi, halaman, dan status. Dokumen penjelasan yang disetujui dapat dipakai retrieval dan data komposisi yang telah diverifikasi dapat diterbitkan ke katalog terstruktur.
+The system SHALL offer internal PDF intake, extraction and review. Metadata SHALL track publisher, version, page and state. Reviewed explanatory text can enter retrieval, and verified composition data can publish to the structured catalog.
 
-#### Scenario: Dokumen belum ditinjau atau pembacaan bermasalah
-- **WHEN** PDF masuk tanpa verifikasi atau halaman tidak dapat dibaca dengan andal
-- **THEN** materi berada di tahap tinjauan dan tidak disajikan sebagai sumber aktif
+#### Scenario: Unreviewed PDF or extraction failure
+- **WHEN** the PDF has yet to be reviewed or a page cannot be read reliably
+- **THEN** the material stays in review and is excluded from active sources
 
-#### Scenario: Sumber diperbarui atau dicabut
-- **WHEN** reviewer mengganti sumber aktif atau menandai regulasi dicabut
-- **THEN** jawaban baru memakai versi yang sesuai dan versi yang lama tidak disajikan sebagai aturan terkini
-- **AND** versi sumber untuk hasil tersimpan tetap dapat ditelusuri
+#### Scenario: Replace or revoke a source
+- **WHEN** a reviewer replaces the active source or marks guidance as revoked
+- **THEN** new responses refer to the applicable version and do not present revoked content as current
+- **AND** the source version for saved results remains traceable
 
-### Requirement: Versi data katalog dan asal nilai
+### Requirement: Catalog data versions and provenance
 
-Setiap entri nutrisi SHALL mempertahankan identitas makanan, kondisi atau pengolahan yang relevan, zat gizi, satuan, basis berat atau sajian, serta versi sumber. Publikasi baru SHALL dapat ditinjau sebelum dipakai untuk hasil baru.
+Each nutrition record SHALL retain food identity, condition or preparation, nutrient, unit, weight or serving basis, and source version. The system SHALL support review of new versions before they inform new results.
 
-#### Scenario: Dua entri bernama sama memiliki kondisi berbeda
-- **WHEN** katalog berisi bahan mentah dan hidangan matang dengan nama yang mirip
-- **THEN** versi, kondisi, dan basis tetap dapat dibedakan saat menghitung atau membandingkan
+#### Scenario: Similarly named raw and cooked foods
+- **WHEN** similarly named raw and cooked foods are present in the catalog
+- **THEN** calculation and comparison distinguish their versions, condition and basis
 
-### Requirement: Evaluasi dan penggunaan ulang yang terkendali
+### Requirement: Governed evaluation and reuse
 
-Sistem SHALL mempertahankan asal kandidat model, koreksi pengguna, sumber terverifikasi, serta versi pipeline secara terpisah. Pemakaian data lintas pengguna untuk evaluasi dan pelatihan SHALL mengikuti tujuan dan dasar pemrosesan yang ditetapkan serta ketentuan retensi media.
+The system SHALL keep model candidate provenance, corrections, verified sources and pipeline versions distinct. Cross-account evaluation or training SHALL follow approved purposes and processing basis, and media retention SHALL still apply.
 
-#### Scenario: Kandidat model dikoreksi
-- **WHEN** pengguna mengganti identitas atau nilai yang dideteksi
-- **THEN** kandidat dan koreksi dapat diukur secara terpisah dengan status peninjauannya
-- **AND** tebakan mentah tidak otomatis diterbitkan sebagai fakta katalog atau RAG
+#### Scenario: Correct model candidates
+- **WHEN** the user changes a detected value or food identity
+- **THEN** the candidate and correction can be measured independently with their review states
+- **AND** a raw guess is not automatically published as catalog or RAG fact
 
-#### Scenario: Menyiapkan kumpulan evaluasi
-- **WHEN** tim mengambil contoh yang layak untuk evaluasi atau pengembangan
-- **THEN** contoh memakai data seperlunya, memiliki asal dan izin penggunaan sesuai kebijakan, dan dapat dipisahkan dari contoh untuk penyetelan
-- **AND** foto jurnal yang mencapai tenggat tidak tersalin kembali ke koleksi evaluasi
+#### Scenario: Assemble an evaluation set
+- **WHEN** the team selects suitable examples for evaluation or development
+- **THEN** examples are minimized, traceable and permitted by policy, and can be separated from tuning examples
+- **AND** journal photos that reach expiry do not get copied back into evaluation collections

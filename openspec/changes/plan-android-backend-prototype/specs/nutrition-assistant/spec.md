@@ -1,55 +1,55 @@
-# Asisten Gizi
+# Nutrition Assistant
 
 ## Purpose
 
-Menyediakan konsultasi dan perbandingan gizi terstruktur yang memakai sumber dan konteks pengguna secara proporsional.
+Provide structured education and comparison using sources and relevant user context.
 
 ## ADDED Requirements
 
-### Requirement: Konsultasi dan perbandingan
+### Requirement: Consultation and comparison
 
-Asisten SHALL menyediakan mode konsultasi dan perbandingan, menerima pesan serta lampiran yang lolos alur scan, dan melanjutkan percakapan dari pesan, hasil scan, atau entri Riwayat yang dapat diakses pengguna.
+The assistant SHALL offer consultation and comparison modes, accept messages and attachments gated by the scan flow, and continue from a message, scan result or journal entry accessible to the user.
 
-#### Scenario: Bertanya dari entri tanpa foto server
-- **WHEN** pengguna memilih Tanya AI pada entri miliknya setelah foto kedaluwarsa
-- **THEN** Asisten dapat memakai versi hasil dan data konsumsi yang dipilih tanpa mengunggah ulang foto
+#### Scenario: Ask from an entry with expired server media
+- **WHEN** an owner selects Tanya AI from an entry after photo expiry
+- **THEN** the assistant can use the selected result version and consumption details without uploading the photo again
 
-#### Scenario: Membandingkan makanan
-- **WHEN** pengguna meminta perbandingan
-- **THEN** respons menyajikan tabel dengan basis dan satuan yang sebanding atau menjelaskan perbedaan basis yang tidak dapat disetarakan
+#### Scenario: Compare foods
+- **WHEN** the user requests a comparison
+- **THEN** the response shows a table of comparable units and bases or explains why they cannot be aligned
 
-#### Scenario: Mengalami kegagalan penyedia
-- **WHEN** penyedia gagal atau respons tidak bisa digunakan
-- **THEN** aplikasi mempertahankan pesan, menyediakan percobaan ulang yang aman, dan tidak menampilkan respons yang belum tervalidasi sebagai hasil akhir
+#### Scenario: Provider failure
+- **WHEN** the provider fails or its response is unusable
+- **THEN** the app preserves the message, offers a safe retry, and withholds unvalidated content from the final result
 
-### Requirement: Personalisasi berdasarkan bukti
+### Requirement: Evidence-based personalization
 
-Asisten SHALL memakai konteks yang relevan dengan pertanyaan. Preferensi eksplisit dan permintaan terkini SHALL dipertimbangkan bersama pola jurnal yang cukup didukung. Preferensi jangka panjang yang hanya muncul dari percakapan SHALL meminta konfirmasi sebelum disimpan ke profil.
+The assistant SHALL use context relevant to the question. It SHALL account for explicit preferences and current requests alongside well-supported journal patterns. It SHALL request confirmation before adding a durable preference inferred solely from conversation to the profile.
 
-#### Scenario: Ada camilan manis yang berulang
-- **WHEN** pengguna meminta ide camilan dan jenis bercita rasa manis berulang pada catatan terbaru yang memadai
-- **THEN** Asisten dapat menawarkan pilihan yang relevan dan menyatakan bahwa konteksnya berasal dari catatan yang tersedia
+#### Scenario: Recent sweet snack pattern
+- **WHEN** the user asks for snack ideas and recent records provide sufficient evidence of repeated sweet choices
+- **THEN** the assistant can suggest relevant options and attribute the context to available records
 
-#### Scenario: Catatan kurang atau permintaan terkini berbeda
-- **WHEN** bukti kebiasaan kurang atau pengguna meminta pilihan lain
-- **THEN** Asisten meminta preferensi atau mengikuti permintaan saat ini tanpa menyatakan pola yang tidak didukung
+#### Scenario: Sparse records or a different current request
+- **WHEN** there is insufficient pattern evidence or the user requests something else
+- **THEN** the assistant asks about preferences or follows the current request without claiming an unsupported pattern
 
-#### Scenario: Pengguna menyatakan keinginan sesaat
-- **WHEN** pengguna mengatakan hari ini ingin makanan manis
-- **THEN** konteks dapat dipakai dalam konsultasi itu dan preferensi jangka panjang baru disimpan setelah persetujuan
+#### Scenario: Temporary preference
+- **WHEN** the user says they want something sweet today
+- **THEN** the assistant may use it in the current conversation and saves a long-term preference only with confirmation
 
-### Requirement: Jawaban terverifikasi dan kendali tindakan
+### Requirement: Verified responses and action control
 
-Asisten SHALL menggunakan angka serta sitasi yang disediakan sistem, menyatakan ketidakpastian, dan menerapkan batas edukasi gizi. Pengambilan data SHALL dibatasi pada akun yang sah. Respons model SHALL tidak langsung mengubah jurnal.
+The assistant SHALL use system-provided figures and citations, communicate uncertainty, and stay within nutrition education. Retrieval SHALL be scoped to the authorized account. Model responses SHALL have no direct journal mutation authority.
 
-#### Scenario: Ada alergen atau komposisi belum diketahui
-- **WHEN** kandidat memuat alergen yang tercatat atau bukti bahan tidak cukup
-- **THEN** sistem menyaring kandidat yang diketahui bermasalah dan menjelaskan keterbatasan bahan yang belum diketahui
+#### Scenario: Known allergen or unknown ingredients
+- **WHEN** a food contains a recorded allergen or its ingredients are uncertain
+- **THEN** the system filters known conflicts and explains limitations of unknown ingredients
 
-#### Scenario: Angka atau kutipan tidak didukung
-- **WHEN** respons model membawa angka atau referensi yang tidak sesuai hasil retrieval atau perhitungan
-- **THEN** sistem menyaring atau mengganti bagian tersebut sebelum ditampilkan, atau mengembalikan status yang dapat dipulihkan
+#### Scenario: Unsupported figures or citations
+- **WHEN** a model returns data inconsistent with calculation or authorized retrieval
+- **THEN** the system removes or replaces the unsupported portion before displaying it, or returns a recoverable state
 
-#### Scenario: Pesan meminta penulisan atau akses data lain
-- **WHEN** pesan, OCR, lampiran atau keluaran model mencoba membaca data akun lain atau mengubah Riwayat
-- **THEN** backend menolak akses atau mutasi tersebut dan perubahan entri tetap memerlukan tindakan pengguna yang sah
+#### Scenario: Attempted unauthorized action
+- **WHEN** a message, OCR text, attachment or model output requests another account's data or a journal mutation
+- **THEN** the backend rejects that action and changes remain subject to authorized explicit user actions
