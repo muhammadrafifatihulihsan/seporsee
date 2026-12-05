@@ -1,6 +1,6 @@
 # Autentikasi Android dan OTP email
 
-Fastify mengelola akun dan sesi seporsee di PostgreSQL. Google menyediakan identitas untuk jalur Google. Brevo atau relay SMTP menyediakan pengiriman email untuk jalur email dan kata sandi.
+Fastify mengelola akun dan sesi seporsee di PostgreSQL. Google menyediakan identitas untuk jalur Google. Untuk jalur email dan kata sandi, Fastify mengirim kode melalui Resend HTTPS di staging dan Mailpit di lokal.
 
 ## Google langsung dari aplikasi Android
 
@@ -18,13 +18,13 @@ OTP email dipakai untuk verifikasi saat daftar sesuai layar 04. Setelah email ak
 
 1. **Mulai daftar.** Validasi input dan persetujuan berversi. Buat akun pending dan simpan hash password dengan Argon2id. Gunakan entropi kriptografis untuk kode OTP enam digit, termasuk kemungkinan nol di depan. Verifikasi alamat membuktikan kendali pengguna atas inbox tersebut.
 2. **Buat tantangan.** Ikat kode ke ID tantangan, akun atau pendaftaran pending, alamat, dan tujuan. Simpan digest berkunci seperti HMAC dengan kunci penyimpanan terpisah. Kode enam digit mudah ditebak jika hanya disimpan sebagai hash tanpa kunci. Cegah penggunaan ulang, atur masa aktif, dan batasi percobaan. Sandi, kode, token sesi, dan digest tidak boleh keluar ke log. Raw OTP hanya masuk jalur pengiriman yang memerlukannya.
-3. **Kirim email.** Setelah transaksi membuat tantangan selesai, kirim dari server lewat adapter email. Mailpit menerima email sintetis di lokal. Staging dapat memakai Brevo API HTTPS. Catat status dan ID pengiriman tanpa menyertakan isi email. Jika hasil panggilan tidak pasti, pertahankan ID pengiriman/percobaan, perlakukan status sebagai belum terkonfirmasi, dan hindari retry yang dapat menggandakan email. Jika pengiriman gagal, UI memberi pemulihan yang dapat dipakai setelah jeda. Penerimaan oleh provider belum berarti pesan sampai di inbox.
+3. **Kirim email.** Setelah transaksi pembuatan tantangan selesai, kirim dari server lewat adapter email. Mailpit menerima email sintetis di lokal. Di staging, adapter Resend mengirim melalui `POST /emails` via HTTPS. Gunakan `Idempotency-Key` yang sama untuk percobaan ulang atas pesan yang sama selama OTP masih berlaku dan payload pengiriman masih tersedia. Tindakan kirim ulang yang membuat kode baru memakai ID pesan baru. Catat status dan ID pengiriman tanpa menyertakan isi email. Jika pengiriman gagal, tampilkan pemulihan setelah jeda. Penerimaan oleh provider belum berarti pesan sampai di inbox.
 4. **Verifikasi.** Periksa digest, masa berlaku, tujuan, alamat dan penghitung percobaan. Konsumsi tantangan serta aktifkan akun dalam transaksi, lalu terbitkan sesi. Jadikan **ubah email** dan **kirim ulang** operasi idempoten per request. Saat kode yang baru berhasil diterbitkan menurut aturan transisi, kode lama menjadi tidak berlaku. Pilihan **Gunakan akun Google** memulai jalur identitas yang terpisah dan tidak mengaktifkan tantangan lama.
 5. **Pulihkan akun.** Gunakan tantangan sekali pakai dengan tujuan terpisah. Kembalikan respons yang netral terhadap keberadaan akun. Reset sandi mencabut sesi yang terdampak. Penautan akun Google tidak boleh terjadi melalui fallback reset otomatis.
 
 Baseline pengujian yang dapat disetel di konfigurasi adalah **masa aktif 10 menit, kirim ulang paling cepat 60 detik, dan maksimal 5 kegagalan per tantangan**. Tambahkan batas berlapis per identitas dan asal permintaan. Simpan penghitung yang berlaku lintas replika dan jangan mengandalkan penghitung instance saja. Verifikasi aturan OTP di staging terhadap kuota, keterlambatan email, dan risiko abuse sebelum rilis. Gunakan sender yang diverifikasi. Untuk pilot, uji Gmail, Outlook, dan alamat lain yang mewakili pengguna serta periksa spam/bounce. Konfigurasi autentikasi DNS sesuai panduan penyedia.
 
-[OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) · [Brevo transactional API](https://developers.brevo.com/reference/send-transac-email) · [Autentikasi domain Brevo](https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-DMARC)
+[OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) · [Resend Email API](https://resend.com/docs/api-reference/emails/send-email) · [Idempotensi Resend](https://resend.com/docs/dashboard/emails/idempotency-keys) · [Verifikasi domain Resend](https://resend.com/docs/dashboard/domains/introduction)
 
 ## Sesi dan kendali data
 
