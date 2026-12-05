@@ -2,6 +2,8 @@
 
 Pondasi awal aplikasi klien resmi **seporsee** untuk target **Android** dan **Web** dengan arsitektur *Feature-First Clean Architecture*.
 
+Untuk integrasi prototipe Android, lihat [kontrak backend](../docs/engineering/backend/README.md), [login Google dan email OTP](../docs/engineering/backend/auth.md), serta [sinkronisasi dan retensi foto](../docs/engineering/backend/storage.md).
+
 ## Target platform
 
 - **Android:** `id.seporsee.app` (`android/app/build.gradle.kts`, Kotlin entrypoint `MainActivity.kt`)

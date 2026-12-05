@@ -16,6 +16,8 @@
 | Ilustrasi & fixture foto pangan sintetis | [Ilustrasi & fixture pangan](../assets/illustrations/README.md) |
 | Fondasi awal aplikasi Flutter (Android & Web) | [Panduan aplikasi Flutter](../app/README.md) |
 | Penanda dasar backend API (Node.js + TypeScript) | [Panduan backend API](../api/README.md) |
+| Panduan tetap backend Fastify dan PostgreSQL | [Arsitektur, auth, media, deployment, pengujian, dan skill](engineering/backend/README.md) |
+| Keputusan stack backend | [ADR 0001](decisions/0001-backend-stack.md) |
 
 ## Modul aplikasi & verifikasi awal
 

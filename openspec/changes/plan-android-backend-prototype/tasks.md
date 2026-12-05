@@ -4,12 +4,13 @@ Baca [proposal](proposal.md), [keputusan teknis dan peta layar](design.md), sert
 
 ## 1. Fondasi dan akun
 
-- [ ] 1.1 Tetapkan driver database, migrasi awal, format galat, dan struktur OpenAPI. Uji kontrak `GET /health`, validasi request, serta pemisahan sesi tidak sah dari server yang gagal.
+- [ ] 1.1 Siapkan factory Fastify, driver PostgreSQL, migrasi awal, format galat, dan skema OpenAPI. Uji kompatibilitas `GET /health`, validasi request, dan perbedaan sesi tidak sah dari server yang gagal.
 - [ ] 1.2 Sediakan dokumen legal berversi dan bukti persetujuan. Uji bahwa versi yang ditampilkan bisa dibuka sebelum masuk dan versi yang diterima tercatat ketika akun dibuat.
-- [ ] 1.3 Buat irisan daftar email, kata sandi, dan OTP. Uji verifikasi, ganti alamat, resend, OTP kedaluwarsa atau sekali pakai, pembatasan percobaan, dan retry.
-- [ ] 1.4 Tambahkan masuk Google serta penautan akun. Uji token salah audiens atau kedaluwarsa, benturan alamat, dan jalur Google tanpa OTP email seporsee.
+- [ ] 1.3 Buat irisan daftar email, password, dan pengiriman OTP ke alamat pendaftaran. Uji OTP sekali pakai, ganti alamat, resend, pembatasan percobaan, kegagalan provider, dan penerimaan email di Mailpit.
+- [ ] 1.4 Tambahkan pemilih akun Google Android serta penautan akun. Uji token salah audiens atau kedaluwarsa, replay, pembatalan pemilih akun, benturan alamat, dan jalur Google tanpa OTP email seporsee.
 - [ ] 1.5 Tambahkan pemulihan sandi, pembaruan dan pencabutan sesi. Uji pemulihan sekali pakai, login ulang, keluar, dan sesi yang telah dicabut.
 - [ ] 1.6 Sambungkan onboarding dan Profil dasar. Uji fokus jamak, langkah yang dilewati, alergi bebas, status Tidak ada, preferensi penjelasan, dan sakelar ringkasan.
+- [ ] 1.7 Catat cara menjalankan Postgres, S3 lokal, dan Mailpit melalui konfigurasi test/development. Uji startup dari konfigurasi baru serta verifikasi bucket privat dan adaptor yang dipakai.
 
 **Checkpoint.** Layar 01–09 dapat menyelesaikan daftar, masuk, dan onboarding. Verifikasi kondisi akun terlambat diverifikasi, koneksi gagal, dan persetujuan legal sesuai versi.
 
@@ -51,3 +52,4 @@ Baca [proposal](proposal.md), [keputusan teknis dan peta layar](design.md), sert
 
 - [ ] 5.1 Cocokkan seluruh baris peta layar dengan skenario. Jalankan alur akun → scan → koreksi → jurnal → Beranda/Riwayat → Asisten, termasuk jaringan putus, foto kedaluwarsa, penyimpanan ganda, dan pemulihan. Catat hasil aksesibilitas tindakan dan pesan galat.
 - [ ] 5.2 Jalankan dari root `pnpm api:typecheck`, `pnpm api:build`, dan `pnpm api:test` dengan skrip yang menjalankan suite baru. Jalankan `flutter analyze`, `flutter test`, dan smoke test Android pada bagian yang terpengaruh. Verifikasi migrasi, penghapusan otomatis, dan kontrol lintas akun. Catat perintah serta hasil yang benar-benar dijalankan.
+- [ ] 5.3 Jalankan build yang sama di staging dengan konfigurasi PostgreSQL/S3 yang dipilih. Uji pemilih Google pada APK release yang digunakan, penerimaan OTP nyata, operasi S3, job cleanup independen dari trafik, backup/restore, serta rollback sebelum memakai data pengguna nyata. Catat [bukti gerbang rilis](../../../docs/engineering/backend/quality.md#gerbang-rilis-yang-harus-punya-bukti).

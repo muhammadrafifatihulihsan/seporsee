@@ -8,10 +8,10 @@ Mengatur akses prototipe Android, persetujuan dokumen, preferensi pengguna, dan 
 
 ### Requirement: Pendaftaran dan sesi pengguna
 
-Sistem SHALL menyediakan pendaftaran email dan kata sandi dengan kode OTP email enam digit serta pendaftaran dan masuk dengan Google. Alur inti SHALL memerlukan sesi pengguna. Pendaftaran SHALL mencatat versi dokumen yang diterima pengguna melalui kedua jalur.
+Sistem SHALL menyediakan pendaftaran email dan kata sandi dengan OTP enam digit yang dikirim ke alamat email pendaftaran. Daftar dan masuk Google pada Android SHALL menggunakan pemilih akun sistem. Alur inti SHALL memerlukan sesi pengguna. Pendaftaran SHALL mencatat versi dokumen yang diterima pengguna melalui kedua jalur.
 
 #### Scenario: Mengaktifkan akun email
-- **WHEN** pengguna mendaftar dan memasukkan OTP yang sah
+- **WHEN** pengguna mendaftar dan memasukkan OTP sah yang dikirim ke alamat pendaftarannya
 - **THEN** sistem mengaktifkan akun, membuka sesi, dan mengarahkan akun baru ke onboarding
 
 #### Scenario: Mengubah alamat atau mengirim ulang OTP
@@ -19,7 +19,7 @@ Sistem SHALL menyediakan pendaftaran email dan kata sandi dengan kode OTP email 
 - **THEN** sistem membatalkan kode lama, menunjukkan alamat tujuan dan waktu kirim ulang, serta menolak kode kedaluwarsa atau percobaan di atas batas
 
 #### Scenario: Verifikasi identitas Google
-- **WHEN** pengguna menyelesaikan masuk dengan identitas Google yang sah
+- **WHEN** pengguna memilih akun pada pemilih Google Android dan server menerima token identitas yang sah
 - **THEN** sistem menyelesaikan pendaftaran atau masuk tanpa OTP email seporsee
 - **AND** benturan email dengan identitas yang belum tertaut memerlukan bukti kontrol atas akun yang sudah ada sebelum penautan
 

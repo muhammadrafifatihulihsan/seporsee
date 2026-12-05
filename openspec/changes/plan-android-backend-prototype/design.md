@@ -22,7 +22,7 @@
 
 ### 1. Batas layanan dan data
 
-Pertahankan workspace pnpm dan entry point API saat ini. Susun modul identitas/profil, scan, komposisi pangan, jurnal/media, dan Asisten/RAG di `api/src/modules/`. Gunakan database relasional untuk kepemilikan, versi hasil, dan transaksi simpan/hapus. PostgreSQL adalah default usulan. Foto berada di object storage privat; proses terjadwal menghapus objek yang mencapai tenggat. Di Flutter, simpan data entri lokal dalam penyimpanan terstruktur per akun dan foto dalam direktori privat persisten. Mulai tanpa broker eksternal, vector store terpisah, atau layanan chat tersendiri.
+Pertahankan workspace pnpm dan entry point API. Gunakan Fastify pada Node.js dengan TypeScript, PostgreSQL untuk kepemilikan, versi hasil serta transaksi simpan/hapus, dan object storage privat yang kompatibel dengan operasi S3 yang diuji. Proses terjadwal menghapus objek yang mencapai tenggat. Di Flutter, simpan data entri lokal dalam penyimpanan terstruktur per akun dan foto dalam direktori privat persisten. Mulai dengan satu layanan dan tugas cleanup yang dapat dijalankan secara independen. Ikuti [struktur modul dan kontrak](../../../docs/engineering/backend/architecture.md), [struktur object key](../../../docs/engineering/backend/storage.md), dan [runbook deployment](../../../docs/engineering/backend/deployment.md).
 
 | Data | Informasi minimum dan pemilik |
 | --- | --- |
@@ -34,7 +34,7 @@ Pertahankan workspace pnpm dan entry point API saat ini. Susun modul identitas/p
 
 ### 2. Akses dan preferensi
 
-Gunakan verifikasi Google di server melalui pustaka OIDC yang sesuai. Periksa penerbit, audiens, masa berlaku, dan identitas penyedia. Akun email menggunakan hash kata sandi khusus, OTP dan pemulihan sekali pakai, serta batas kirim dan percobaan. Hindari kebocoran keberadaan akun dari respons pemulihan. Cabut sesi saat pengguna keluar atau menghapus akun. Versi dokumen legal dapat dilihat sebelum akun dibuat. Gunakan status penyelesaian onboarding dari server untuk akun yang sudah login.
+Google Credential Manager membuka pemilih akun Android dan memberi aplikasi Google ID token untuk diverifikasi Fastify. Server memeriksa tanda tangan, penerbit, audiens, masa berlaku, dan identitas penyedia sebelum menerbitkan sesi seporsee. Untuk jalur email, Fastify membuat OTP enam digit dan mengirimkannya ke alamat pendaftaran melalui adapter email. Mailpit dipakai di lokal dan Brevo HTTPS menjadi kandidat awal staging. Akun email menggunakan Argon2id, OTP dan pemulihan sekali pakai, serta batas kirim dan percobaan. Hindari kebocoran keberadaan akun dari respons pemulihan. Cabut sesi saat pengguna keluar atau menghapus akun. Versi dokumen legal dapat dilihat sebelum akun dibuat. Gunakan status penyelesaian onboarding dari server untuk akun yang sudah login. [Panduan autentikasi selengkapnya](../../../docs/engineering/backend/auth.md)
 
 Simpan fokus sebagai pilihan jamak. Untuk kartu Profil yang hanya menampilkan satu ringkasan, gunakan fokus utama yang ditetapkan pengguna atau tampilkan ringkasan jumlah fokus. Alergi terstruktur dan bahan yang ditulis sendiri dipertahankan. Pilihan Tidak ada bersifat eksklusif. Gaya penjelasan berlaku untuk format jawaban. Sakelar Beranda hanya mengubah visibilitas ringkasan. Avatar contoh di layar 17 dapat menjadi aset lokal; versi prototipe menyediakan edit nama panggilan, alergi, dan preferensi. Perubahan email, jika diekspos, membutuhkan verifikasi ulang.
 

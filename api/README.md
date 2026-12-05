@@ -4,6 +4,8 @@ Direktori ini merupakan **penanda base awal backend TypeScript** di dalam pnpm m
 
 Rencana backend prototipe Android tersedia di [OpenSpec](../openspec/changes/plan-android-backend-prototype/proposal.md). Gunakan [rancangan teknis](../openspec/changes/plan-android-backend-prototype/design.md) dan [checklist implementasi](../openspec/changes/plan-android-backend-prototype/tasks.md) untuk mengambil pekerjaan per irisan.
 
+[Panduan backend Fastify dan PostgreSQL](../docs/engineering/backend/README.md) mencatat struktur tujuan, Google Android, OTP email, PostgreSQL, object storage, dan gerbang rilis. Perintah berikut menjalankan penanda yang sekarang tersedia.
+
 ## Perintah Umum (Jalankan dari Root Monorepo)
 
 - Install dependensi: `pnpm install`

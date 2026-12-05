@@ -29,6 +29,6 @@ Belum ada kapabilitas utama OpenSpec pada saat proposal ini disusun.
 
 ## Impact
 
-- Backend TypeScript di `api/` akan menyediakan kontrak Android. Flutter di `app/` memiliki tanggung jawab kamera, ML Kit, kompresi, dan penyimpanan lokal. Desain saat ini tetap menjadi referensi interaksi.
-- DeepSeek dipanggil dari server. Penyedia email, basis data relasional, penyimpanan media privat, dan cara menjalankan pekerjaan penghapusan dipilih pada irisan terkait.
+- Fastify dan TypeScript di `api/` menyediakan kontrak Android dengan PostgreSQL untuk data dan object storage privat kompatibel S3 untuk media. Flutter di `app/` memiliki tanggung jawab kamera, ML Kit, kompresi, dan penyimpanan lokal.
+- Google Sign-In Android menggunakan pemilih akun sistem, sedangkan Fastify memverifikasi Google ID token dan OTP email. DeepSeek dipanggil dari server. Lihat [keputusan stack](../../../docs/decisions/0001-backend-stack.md) dan [panduan backend](../../../docs/engineering/backend/README.md) untuk kontrak lingkungan.
 - Proposal ini memperbarui arah PRD v1.1 untuk prototipe Android. Ketentuan yang berubah dan hubungan layar dengan modul dicatat di [rancangan](design.md).
