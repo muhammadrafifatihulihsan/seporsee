@@ -7,7 +7,7 @@ Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** 
 - **Latar & Permukaan:** Alabaster bersih (`#FAFBF7`), permukaan kartu murni (`#FFFFFF`), aksen hangat *Warm Lime Mist* (`#F4F8E4`), dan *Sage Mint Soft* (`#E5F4EC`) secara konsisten termasuk layar kamera scan.
 - **Spektrum Gradien Logo Resmi (`freshMintGradient`):** Transisi kuning-lime hangat (`#D4E7A4`, `0%`) -> sage mint (`#8CCBA7`, `48%`) -> emerald (`#2F9B76`, `100%`) dipakai pada ikon resmi, *spline trend area*, kartu sorotan, dan aksen sekunder.
 - **Tombol CTA Primer & Hero Botanis:** Tombol primer memakai *Deep Botanical Forest* (`#1E624B -> #124333`, kontras teks `#FFFFFF` `7.23:1–11.19:1` WCAG AAA), sedangkan kartu hero Beranda memakai *Botanical Depth Gradient* (`#458062 -> #24543D`) dengan cincin cahaya lime ter-clip rapi.
-- **Tipografi, Ikon & Safe Area:** Tipografi tetap **Plus Jakarta Sans** (**SIL OFL 1.1**), **24 ikon Flex Duo** dengan ikon *Assistant* twin-sparkle dan *Scan* reticle baru berukuran proporsional, **Edge-to-Edge Safe Area** (`48dp` atas & `34dp` gestur bawah tanpa status bar palsu), verifikasi kontras **WCAG 2.1 AA**, serta Bahasa Indonesia alami (`id-ID`, `Asia/Jakarta`).
+- **Tipografi, Ikon & Safe Area:** Tipografi tetap **Plus Jakarta Sans** (**SIL OFL 1.1**), **24 ikon Flex Duo** dengan ikon *Assistant* chat-bubble bergaris bersih dan *Scan* reticle monokrom berukuran proporsional, **Edge-to-Edge Safe Area** (`48dp` atas & `34dp` gestur bawah tanpa status bar palsu), verifikasi kontras **WCAG 2.1 AA**, serta Bahasa Indonesia alami (`id-ID`, `Asia/Jakarta`).
 
 ## Struktur Folder
 
@@ -18,7 +18,7 @@ Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** 
 
 ## Aturan Bottom Navigation
 
-- **Jumlah Tab Ganjil (5 Tab — Beranda, Asisten, Scan, Riwayat, Profil):** Tombol **Scan** berada di tengah dengan orb botanis berlapis & ring cahaya Lime–Mint saat aktif (**tanpa badge teks "Scan"**). Tab non-tengah menampilkan ikon berukuran jelas dan memunculkan **Ikon + Teks** di dalam pill saat diklik/aktif.
+- **Jumlah Tab Ganjil (5 Tab — Beranda, Asisten, Scan, Riwayat, Profil):** Tombol **Scan** berada di tengah dengan tombol *Deep Botanical Forest* bersih dan hairline ring fokus emerald saat aktif (**tanpa badge teks "Scan"**). Tab non-tengah menampilkan ikon berukuran jelas dan memunculkan **Ikon + Teks** di dalam pill saat diklik/aktif.
 - **Jumlah Tab Genap (4 Tab):** Bentuk dock datar tanpa tonjolan tengah. Hanya tab yang diklik/aktif yang memunculkan **Ikon + Teks** di dalam pill; tab lainnya menampilkan ikon saja.
 
 ## Peta Lengkap Alur Layar (00–17)

@@ -162,8 +162,9 @@
       </g>
       <g id="NavItem/Asisten-Inactive" transform="translate(96 42)">
         <g id="Icon/Asisten" transform="translate(0 0) scale(1.15)">
-          <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
-          <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="none" stroke="#466057" stroke-width="1.75" stroke-linejoin="round" />
+          <path d="M4.5 7C4.5 5.34 5.84 4 7.5 4H16.5C18.16 4 19.5 5.34 19.5 7V14C19.5 15.66 18.16 17 16.5 17H9.6L5.8 19.9C5.14 20.4 4.5 19.93 4.5 19.1V7Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
+          <line x1="8.5" y1="9" x2="15.5" y2="9" stroke="#466057" stroke-width="2.0" stroke-linecap="round" />
+          <line x1="8.5" y1="12.5" x2="13.2" y2="12.5" stroke="#466057" stroke-width="2.0" stroke-linecap="round" />
         </g>
       </g>
       <g id="NavItem/Riwayat-Active" transform="translate(212 34)">
@@ -181,14 +182,11 @@
         </g>
       </g>
       <g id="NavItem/Scan-Center-Protruding">
-        <circle cx="179" cy="34" r="30" fill="#E8F5EC" stroke="#CFE5D7" stroke-width="1" />
-        <circle cx="179" cy="34" r="25" fill="url(#forestCtaGradient)" />
-        <circle cx="179" cy="34" r="21.5" fill="none" stroke="#9CE0AC" stroke-opacity="0.4" stroke-width="1" />
-        <g id="Icon/Scan" transform="translate(164.5 19.5) scale(1.2)">
-          <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
-          <circle cx="12" cy="12" r="2.6" fill="#D4E7A4" fill-opacity="0.95" stroke="#FFFFFF" stroke-width="1.4" />
-          <line x1="7" y1="12" x2="9.4" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
-          <line x1="14.6" y1="12" x2="17" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="179" cy="34" r="28" fill="#FAFBF7" />
+        <circle cx="179" cy="34" r="24" fill="url(#forestCtaGradient)" />
+        <g id="Icon/Scan" transform="translate(165 20) scale(1.16)">
+          <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+          <circle cx="12" cy="12" r="3" fill="none" stroke="#FFFFFF" stroke-width="1.85" />
         </g>
       </g>
     </g>
