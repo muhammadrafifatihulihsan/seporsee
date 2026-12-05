@@ -26,11 +26,16 @@ api/
 ## Fastify dan batas modul
 
 - Pisahkan factory aplikasi dari `listen()`. Gunakan plugin Fastify per domain. Gunakan JSON Schema request dan response sebagai kontrak dan sumber OpenAPI. Pertahankan `GET /` dan `GET /health` yang sudah digunakan untuk pengecekan fondasi. Tambahkan `GET /ready` untuk dependensi inti tanpa memanggil DeepSeek atau mengirim email setiap probe.
-- Route menerjemahkan HTTP, menjalankan autentikasi, dan memvalidasi bentuk data. Service menangani operasi bisnis, otorisasi objek, transaksi, serta pemulihan. Query PostgreSQL dan panggilan provider berada di batas modul atau adapter. Buat repository atau service saat ada tanggung jawab nyata. Dependensi antar modul memakai fungsi dan kontrak yang jelas, dengan istilah yang sama antara OpenAPI dan Flutter.
+- Route menerjemahkan HTTP, menjalankan autentikasi, dan memvalidasi bentuk data. Service menangani operasi bisnis, otorisasi objek, transaksi, serta pemulihan. Query PostgreSQL dan panggilan provider berada di batas modul atau adapter. Dependensi antar modul memakai fungsi dan kontrak yang jelas, dengan istilah yang sama antara OpenAPI dan Flutter.
+- **Wajib menjaga batas tanggung jawab.** Saat irisan bertambah, pisahkan route, schema, use case dan persistence/adapter di folder domain yang memilikinya. Contoh, alur OTP terbagi antara route/schema, service yang membuat dan memverifikasi tantangan, query PostgreSQL, dan adapter pengiriman. Buat file terpisah jika ia punya alasan berubah dan bisa diuji sendiri. Review file yang menggabungkan operasi independen atau perubahan berulang pada alasan berbeda. Hindari service pusat yang berisi semua domain, repository generik sebelum ada kebutuhan, dan pemecahan file mekanis berdasarkan jumlah baris.
 - Lakukan validasi skema secara sinkron. Pengecekan sesi, kepemilikan dan referensi DB masuk ke hook/handler atau service, setelah skema lolos. Gunakan hanya skema dari kode tepercaya. Skema respons membatasi field yang dapat keluar. Gunakan kode galat stabil dan pesan Bahasa Indonesia. Jangan kirim stack trace atau error mentah provider.
 - Batasi ukuran body termasuk stream multipart. Atur timeout, konkurensi analisis, dan backpressure berdasarkan pengujian. Gunakan log terstruktur Fastify, ID permintaan dan redaksi field sensitif. Set `trustProxy` untuk hop/proxy yang diketahui. Hentikan penerimaan request saat shutdown, beri waktu request aktif selesai, lalu tutup pool dan koneksi.
 
 [Validasi Fastify](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/) · [Rekomendasi Fastify](https://fastify.dev/docs/latest/Guides/Recommendations/) · [Kebijakan LTS Fastify](https://fastify.dev/docs/latest/Reference/LTS/)
+
+## Kontrak API dan Swagger
+
+Daftarkan `@fastify/swagger` sebelum rute bisnis agar schema rute menjadi sumber OpenAPI yang dapat diekspor. Daftarkan `@fastify/swagger-ui` dengan akses sesuai lingkungan. Setiap operasi punya `operationId` stabil dan jejak ke tes otomatis serta skenario manual. Rute workflow internal didokumentasikan untuk operator dengan akses terpisah. [Cara menguji API](api-testing.md)
 
 ## PostgreSQL
 
@@ -47,7 +52,7 @@ api/
 | --- | --- |
 | Android → Fastify | ML Kit menjadi gerbang foto hidangan di Android. Foto lolos dikompresi sebelum unggah. Klien tetap diperlakukan sebagai input tak tepercaya. |
 | Fastify → DeepSeek | DeepSeek Flash mengusulkan identitas hidangan. Backend memvalidasi kandidat, memproses koreksi dan menghitung angka dari katalog atau label terkonfirmasi. Tool Asisten memakai data milik akun dan bersifat baca. |
-| Fastify → S3 / SMTP / Google | Provider terhubung di composition root. Kredensial dan citra runtime di luar kode domain. Tes kontrak membuktikan perilaku lokal dan staging. |
+| Fastify → S3 / email / Google | Provider terhubung di composition root. Kredensial dan citra runtime di luar kode domain. S3 lokal memakai SeaweedFS, production memakai R2. Mailpit dipakai di lokal, production mengirim melalui Resend HTTPS. Tes kontrak membuktikan perilaku lokal dan staging. |
 | PDF → katalog/RAG | Operator mengimpor dokumen privat. Data perlu tinjauan dan versi sumber sebelum dipakai. PDF, OCR, dan keluaran model masuk sebagai data tak tepercaya. |
 
 [Kontrak perilaku, peta layar, dan rute kandidat](../../../openspec/changes/plan-android-backend-prototype/design.md)

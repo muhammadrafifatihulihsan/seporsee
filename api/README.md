@@ -6,6 +6,8 @@ Rencana backend prototipe Android tersedia di [OpenSpec](../openspec/changes/pla
 
 [Panduan backend Fastify dan PostgreSQL](../docs/engineering/backend/README.md) mencatat struktur tujuan, Google Android, OTP email, PostgreSQL, object storage, dan gerbang rilis. Perintah berikut menjalankan penanda yang sekarang tersedia.
 
+[Panduan Swagger dan pengujian API](../docs/engineering/backend/api-testing.md) menetapkan dokumentasi `/docs` dan `/docs/json` serta bukti tes otomatis dan manual per operasi. Keduanya masih merupakan target implementasi Fastify.
+
 ## Perintah Umum (Jalankan dari Root Monorepo)
 
 - Install dependensi: `pnpm install`

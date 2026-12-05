@@ -10,6 +10,7 @@ Backend Android dirancang memakai **TypeScript, Fastify, dan PostgreSQL**. Pandu
 | Foto scan, struktur penyimpanan, retensi, dan impor PDF | [Media dan dokumen](storage.md) |
 | Provider gratis, pengembangan lokal, konfigurasi staging, dan deployment | [Lingkungan dan deployment](deployment.md) |
 | Pengujian, code review, keamanan, dan bukti kesiapan rilis | [Verifikasi backend](quality.md) |
+| Swagger, tes otomatis per operasi, dan panduan UAT manual | [Pengujian API](api-testing.md) |
 | Cara agen mengambil tugas dan memilih skill | [Skill seporsee-backend](../../../.agents/skills/seporsee-backend/SKILL.md) |
 | Perilaku fitur, skenario penerimaan, peta 18 layar, dan urutan tugas | [Proposal](../../../openspec/changes/plan-android-backend-prototype/proposal.md) · [Rancangan](../../../openspec/changes/plan-android-backend-prototype/design.md) · [Checklist](../../../openspec/changes/plan-android-backend-prototype/tasks.md) |
 
