@@ -1,63 +1,63 @@
-# Jurnal, Riwayat, dan Beranda
+# Journal, History, and Home
 
 ## Purpose
 
-Menampilkan konsumsi yang sengaja dicatat, menjaga akses lintas perangkat, dan membatasi pemakaian storage foto server.
+Show deliberately recorded consumption, keep results accessible across devices, and limit server photo storage.
 
 ## ADDED Requirements
 
-### Requirement: Penyimpanan jurnal eksplisit
+### Requirement: Explicit journal save
 
-Sistem SHALL membuat entri konsumsi hanya setelah pengguna memilih Tambahkan ke Jurnal serta mengonfirmasi jumlah yang dimakan. Entri SHALL merekam waktu konsumsi, jenis makan, porsi, versi hasil, dan sumber. Sistem SHALL menyediakan salinan lokal dan menyinkronkan satu entri per tindakan simpan.
+The system SHALL create a consumption entry only when the user selects Tambahkan ke Jurnal and confirms consumption quantity. The entry SHALL record consumed time, meal type, portion, result version and source. The app SHALL retain a local copy and sync one entry per save action.
 
-#### Scenario: Memindai atau bertanya tanpa menyimpan
-- **WHEN** pengguna melihat hasil, mengubah detail scan, atau bertanya ke Asisten dan meninggalkan alur tanpa menambah jurnal
-- **THEN** Riwayat dan ringkasan konsumsi tidak bertambah
+#### Scenario: Scan or ask without saving
+- **WHEN** the user views a result, edits scan details, or asks the assistant and leaves without adding to the journal
+- **THEN** journal history and consumption summaries do not gain an entry
 
-#### Scenario: Koneksi putus setelah tombol simpan dipilih
-- **WHEN** catatan sudah tercatat di perangkat tetapi pengiriman belum terkonfirmasi
-- **THEN** aplikasi menyatakan status menunggu sinkronisasi, menyediakan data lokal, dan pengiriman ulang mengacu ke ID simpan yang sama
+#### Scenario: Disconnect after saving
+- **WHEN** the device has saved the entry and delivery has yet to be confirmed
+- **THEN** the app shows pending sync, makes the local entry available, and retries with the same save ID
 
-### Requirement: Riwayat dan tenggat foto
+### Requirement: Journal history and server photo deadline
 
-Server SHALL menyimpan data entri setelah foto kedaluwarsa. Foto jurnal dan turunannya di server SHALL berhenti tersedia dan dihapus pada tenggat 10 hari sejak tindakan simpan. Aplikasi SHALL mengambil foto lokal jika tersedia, lalu foto server yang masih aktif, lalu aset gambar pengganti.
+The server SHALL retain journal entry data after photo expiry. Server photos and derivatives SHALL become inaccessible at the ten-day deadline from the save action and be deleted through independently scheduled cleanup. The app SHALL prefer a local photo, then active server media, then a placeholder asset.
 
-#### Scenario: Foto kedaluwarsa pada ponsel yang menyimpan salinan
-- **WHEN** tenggat foto server terlewati dan ponsel masih memiliki foto lokal
-- **THEN** entri, foto lokal, detail hasil, dan Tanya AI tetap dapat dibuka
-- **AND** sinkronisasi kedaluwarsa tidak menghapus atau mengunggah ulang salinan lokal
+#### Scenario: Expiry on the device with a local copy
+- **WHEN** the server photo deadline passes and the device holds the local copy
+- **THEN** the entry, local image, analysis detail and assistant action stay available
+- **AND** expiry sync keeps the local photo and does not upload it again
 
-#### Scenario: Membuka entri lama di ponsel lain
-- **WHEN** pengguna yang sama membuka entri setelah foto server kedaluwarsa dan perangkat tidak menyimpan fotonya
-- **THEN** Riwayat menunjukkan gambar pengganti dan tetap menyediakan detail gizi serta konteks Tanya AI
+#### Scenario: Open an old entry on another phone
+- **WHEN** the same user opens an entry after expiry on a device without a local copy
+- **THEN** journal history shows the placeholder and still provides nutrition results and assistant context
 
-#### Scenario: Mengulang pengiriman atau mengubah data entri
-- **WHEN** operasi simpan yang sama dikirim ulang atau porsi dan waktu entri diedit
-- **THEN** sistem mempertahankan tenggat foto pertama untuk entri tersebut
+#### Scenario: Repeat a save or edit an entry
+- **WHEN** the same save operation is retried or portion and timing are edited
+- **THEN** the entry retains its original photo deadline
 
-#### Scenario: Menghapus foto lebih awal
-- **WHEN** pemilik secara eksplisit menghapus foto melalui pengelolaan data
-- **THEN** aplikasi dan server menghapus salinan foto yang dikelolanya, menyediakan gambar pengganti dan mempertahankan data entri
-- **AND** perangkat lain menghapus salinannya saat menerima perubahan
+#### Scenario: Request early photo deletion
+- **WHEN** the owner explicitly deletes the photo in data management
+- **THEN** client and server remove the photo copies in scope, show a placeholder and retain the entry data
+- **AND** synced devices remove their copies once they receive the change
 
-### Requirement: Penghapusan dan pemulihan jurnal
+### Requirement: Journal removal, undo, and permanent deletion
 
-Sistem SHALL membedakan keluarkan entri yang bisa diurungkan dan penghapusan permanen. Operasi SHALL memperbarui hasil ringkasan dan konteks Asisten.
+The system SHALL distinguish reversible removal from permanent deletion. Each operation SHALL update summary and assistant context.
 
-#### Scenario: Mengurungkan pengeluaran entri
-- **WHEN** pengguna mengeluarkan entri dari jurnal dan memilih Urungkan dalam masa pemulihan
-- **THEN** entri kembali satu kali dan kalkulasi menjumlahkannya satu kali
+#### Scenario: Undo removal
+- **WHEN** the user removes a journal entry then selects Urungkan within the recovery period
+- **THEN** the entry is restored once and counted once
 
-#### Scenario: Menghapus hasil secara permanen
-- **WHEN** pengguna menyetujui penghapusan hasil tersimpan setelah meninjau dampaknya
-- **THEN** hasil, entri dan media yang bergantung padanya terhapus sesuai cakupan yang ditampilkan
-- **AND** perangkat lain menerapkan penghapusan saat menyinkronkan data
+#### Scenario: Permanently delete a result
+- **WHEN** the user reviews the impact and confirms deletion of a saved result
+- **THEN** the result, entries and dependent media are deleted according to the displayed scope
+- **AND** other devices apply deletion on sync
 
-### Requirement: Ringkasan Beranda
+### Requirement: Home summary
 
-Sistem SHALL menyediakan ringkasan gizi hari ini, tren energi tujuh hari, dan sajian tersimpan terbaru sesuai pengaturan pengguna. Ringkasan SHALL memakai catatan konsumsi, satu kali per entri, dengan tanggal bisnis Asia/Jakarta dan perlakuan terpisah untuk nilai yang tidak diketahui.
+The system SHALL provide a current-day nutrition summary, seven-day energy trend and recent saved meals according to user settings. The summary SHALL count each entry once, use Asia/Jakarta business days, and distinguish unknown values.
 
-#### Scenario: Catatan hanya tersedia di sebagian hari
-- **WHEN** jurnal berisi entri pada sebagian hari dalam periode
-- **THEN** tren membedakan hari tanpa catatan dari nilai energi yang diketahui
-- **AND** Beranda menyatakan ringkasan bersumber dari catatan yang tersedia
+#### Scenario: Only some days contain entries
+- **WHEN** the journal contains entries for only part of the displayed period
+- **THEN** the trend distinguishes dates without entries from known energy values
+- **AND** the home screen attributes the summary to available records

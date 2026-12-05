@@ -1,60 +1,60 @@
-# Akun dan Profil
+# Account and Profile
 
 ## Purpose
 
-Mengatur akses prototipe Android, persetujuan dokumen, preferensi pengguna, dan pengelolaan data akun.
+Control Android access, legal consent, user preferences and account data.
 
 ## ADDED Requirements
 
-### Requirement: Pendaftaran dan sesi pengguna
+### Requirement: Registration and sessions
 
-Sistem SHALL menyediakan pendaftaran email dan kata sandi dengan OTP enam digit yang dikirim ke alamat email pendaftaran. Daftar dan masuk Google pada Android SHALL menggunakan pemilih akun sistem. Alur inti SHALL memerlukan sesi pengguna. Pendaftaran SHALL mencatat versi dokumen yang diterima pengguna melalui kedua jalur.
+The system SHALL provide email and password registration with a six-digit OTP delivered to the registration address. Google signup and sign-in on Android SHALL use the native account picker. Core features SHALL require a user session. Registration SHALL record accepted legal document versions for both paths.
 
-#### Scenario: Mengaktifkan akun email
-- **WHEN** pengguna mendaftar dan memasukkan OTP sah yang dikirim ke alamat pendaftarannya
-- **THEN** sistem mengaktifkan akun, membuka sesi, dan mengarahkan akun baru ke onboarding
+#### Scenario: Activate an email account
+- **WHEN** the user registers and supplies the valid OTP sent to the registration address
+- **THEN** the system activates the account, issues a session and opens onboarding
 
-#### Scenario: Mengubah alamat atau mengirim ulang OTP
-- **WHEN** pengguna mengganti alamat atau berhasil meminta kode baru setelah jeda kirim ulang
-- **THEN** sistem membatalkan kode lama, menunjukkan alamat tujuan dan waktu kirim ulang, serta menolak kode kedaluwarsa atau percobaan di atas batas
+#### Scenario: Change address or resend a code
+- **WHEN** the user changes the address or successfully requests a replacement after the cooldown
+- **THEN** the system invalidates the old code, shows the destination and resend availability, and rejects expired codes or attempts beyond the limit
 
-#### Scenario: Verifikasi identitas Google
-- **WHEN** pengguna memilih akun pada pemilih Google Android dan server menerima token identitas yang sah
-- **THEN** sistem menyelesaikan pendaftaran atau masuk tanpa OTP email seporsee
-- **AND** benturan email dengan identitas yang belum tertaut memerlukan bukti kontrol atas akun yang sudah ada sebelum penautan
+#### Scenario: Verify Google identity
+- **WHEN** the user selects an Android Google account and the server receives a valid ID token
+- **THEN** registration or sign-in succeeds without a seporsee email OTP
+- **AND** an address collision with an unlinked identity requires proof of control of the existing account before linking
 
-#### Scenario: Memulihkan akses akun
-- **WHEN** pengguna menjalankan pemulihan kata sandi dengan bukti verifikasi yang sah
-- **THEN** tautan atau kode pemulihan hanya dapat digunakan sekali dan sesi lama yang terdampak dicabut
+#### Scenario: Recover account access
+- **WHEN** the user resets a password using valid verification proof
+- **THEN** the recovery code or link works once and the system revokes affected old sessions
 
-#### Scenario: Membuka aplikasi dengan sesi yang pernah disimpan
-- **WHEN** pengguna kembali membuka aplikasi
-- **THEN** aplikasi mengikuti status sesi, email, dan onboarding yang tersedia, serta membedakan sesi kedaluwarsa dari jaringan yang sedang gagal
+#### Scenario: Open the app with a persisted session
+- **WHEN** the user opens the app again
+- **THEN** the app follows the available session, email and onboarding state and distinguishes expiry from temporary network failure
 
-### Requirement: Onboarding dan preferensi
+### Requirement: Onboarding and preferences
 
-Sistem SHALL menyediakan pengisian progresif untuk fokus gizi, alergi, gaya penjelasan, dan visibilitas ringkasan Beranda. Pengguna SHALL dapat melewati pilihan opsional dan memperbaruinya di Profil.
+The system SHALL allow progressive collection of nutrition focuses, allergies, explanation style and home summary visibility. Users SHALL be able to skip optional choices and update them in Profile.
 
-#### Scenario: Menyimpan pilihan fokus dan alergi
-- **WHEN** pengguna memilih beberapa fokus, menambah atau membuang bahan alergi sendiri, atau memilih Tidak ada
-- **THEN** sistem menyimpan semua pilihan yang sah dan membedakan belum diisi, tidak ada alergi yang dilaporkan, dan daftar alergi
+#### Scenario: Store focuses and allergies
+- **WHEN** the user selects several focuses, adds or removes a custom allergen, or selects Tidak ada
+- **THEN** the system stores all valid choices and distinguishes unanswered, no reported allergies, and a list of allergens
 
-#### Scenario: Mematikan ringkasan Beranda
-- **WHEN** pengguna mematikan ringkasan di preferensi
-- **THEN** ringkasan dan tren Beranda disembunyikan tanpa menghapus catatan atau menutup akses ke Riwayat
+#### Scenario: Hide the home summary
+- **WHEN** the user turns off the summary
+- **THEN** the app hides the summary and trend while retaining the records and access to journal history
 
-### Requirement: Kendali akun dan data
+### Requirement: Account and data controls
 
-Sistem SHALL menyediakan akses ke dokumen legal berversi, pengubahan identitas yang diizinkan, pengelolaan foto dan data, keluar, serta penghapusan akun setelah peninjauan dampak dan konfirmasi akhir.
+The system SHALL provide access to versioned legal documents, allowed identity changes, management of photos and data, logout, and account deletion after impact review and final confirmation.
 
-#### Scenario: Keluar dari akun
-- **WHEN** pengguna memilih Keluar
-- **THEN** sesi perangkat dicabut dan akun lain di perangkat tidak dapat melihat salinan lokal milik akun sebelumnya
+#### Scenario: Log out
+- **WHEN** the user chooses Keluar
+- **THEN** the system revokes the device session and other accounts on the device cannot see the previous account's local copy
 
-#### Scenario: Membatalkan penghapusan akun
-- **WHEN** pengguna membatalkan sebelum konfirmasi akhir
-- **THEN** akun dan data tetap dapat diakses seperti sebelumnya
+#### Scenario: Cancel account deletion
+- **WHEN** the user cancels before final confirmation
+- **THEN** the account and data remain available
 
-#### Scenario: Mengonfirmasi penghapusan akun
-- **WHEN** pengguna mengonfirmasi penghapusan dengan sesi yang masih sah dan verifikasi ulang yang berlaku
-- **THEN** sistem mencabut sesi, memulai penghapusan data akun beserta turunannya, dan menyatakan hasil atau status tertunda secara akurat
+#### Scenario: Confirm account deletion
+- **WHEN** the user confirms with a valid session and the required re-verification
+- **THEN** the system revokes sessions, starts account and derived-data deletion, and accurately reports completion or pending state

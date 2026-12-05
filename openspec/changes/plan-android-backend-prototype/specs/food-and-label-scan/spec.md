@@ -1,71 +1,71 @@
-# Scan Hidangan dan Label
+# Meal and Label Scan
 
 ## Purpose
 
-Menerima foto hidangan siap santap atau label gizi, lalu menghasilkan estimasi yang dapat dikoreksi dan ditelusuri.
+Accept ready-to-eat meals or nutrition labels and produce correctable, traceable nutrition results.
 
 ## ADDED Requirements
 
-### Requirement: Pemeriksaan sebelum unggah
+### Requirement: Pre-upload gate
 
-Aplikasi SHALL memeriksa foto dari kamera, galeri, dan kamera Asisten sebelum unggah. Foto SHALL masuk jalur hidangan jika pemeriksaan objek memberi sinyal makanan dan jalur label yang dipilih atau terdeteksi tidak berlaku. Bukti tabel gizi yang cukup SHALL mengarahkan foto ke jalur label. Aplikasi SHALL menahan unggahan jika kedua jalur tidak memenuhi pemeriksaan.
+The app SHALL check camera, gallery and assistant-camera photos before uploading. The meal path SHALL require a food signal and no applicable selected or detected label path. Sufficient table evidence SHALL route a photo to label OCR. The app SHALL hold the upload when neither path passes its gate.
 
-#### Scenario: Foto hidangan lolos pemeriksaan
-- **WHEN** perangkat mendeteksi objek makanan dan pengguna memilih Analisis dengan AI setelah mengisi detail
-- **THEN** aplikasi mengirim foto yang telah diperkecil dan dikompresi beserta detail yang telah ditinjau
-- **AND** model vision mengembalikan kandidat identitas dan komponen untuk diperiksa pengguna
+#### Scenario: Eligible meal image
+- **WHEN** the device detects food and the user chooses Analisis dengan AI after reviewing details
+- **THEN** the app sends the resized, compressed image and reviewed details
+- **AND** the vision model returns identity and component candidates for user review
 
-#### Scenario: Kemasan dan tabel gizi terdeteksi
-- **WHEN** teks gambar memiliki bukti tabel gizi berupa penanda struktur serta baris zat gizi dengan angka dan satuan yang sesuai
-- **THEN** aplikasi membuka hasil OCR untuk diperiksa pengguna
-- **AND** analisis label awal dapat berjalan dengan data terstruktur saja
+#### Scenario: Detect a package and nutrition table
+- **WHEN** the image contains table markings and nutrient rows with valid numbers and units
+- **THEN** the app opens the OCR result for review
+- **AND** initial label calculation can use structured data alone
 
-#### Scenario: Foto buram atau teks label penting belum terbaca
-- **WHEN** pemeriksaan tidak menemukan kecocokan atau bagian label penting masih tidak terbaca setelah pemrosesan gambar yang layak
-- **THEN** aplikasi menjelaskan cara mengambil ulang foto dan menahan unggahan analisis
+#### Scenario: Blurred or unreadable photo
+- **WHEN** neither path matches or essential label fields remain illegible after suitable preprocessing
+- **THEN** the app explains how to retake the photo and withholds its analysis upload
 
-#### Scenario: Pemeriksaan gagal dijalankan
-- **WHEN** izin kamera ditolak atau pemeriksaan perangkat belum siap
-- **THEN** aplikasi menjelaskan kondisi yang sebenarnya dan menyediakan pemulihan yang sesuai seperti galeri, mencoba ulang, atau membuka pengaturan izin
+#### Scenario: Gate unavailable
+- **WHEN** camera permission is denied or the on-device check is unready
+- **THEN** the app explains the actual state and offers applicable recovery such as gallery, retry, or permission settings
 
-### Requirement: Koreksi hidangan sebelum kalkulasi
+### Requirement: Confirm the meal before calculation
 
-Sistem SHALL mengizinkan pengguna memeriksa dan mengoreksi nama, komponen, porsi, serta cara olah sebelum memakai estimasi sebagai hasil terkonfirmasi. Porsi SHALL mendukung kecil, sedang, besar, atau gram. Dikte SHALL menghasilkan deskripsi opsional yang dapat diedit.
+The system SHALL let the user review and correct food name, components, portion and preparation before confirming an estimate. Portion entry SHALL support small, medium, large, or grams. Dictation SHALL produce an optional, editable description.
 
-#### Scenario: Mengoreksi hidangan campuran
-- **WHEN** sistem mengusulkan komponen yang salah atau melewatkan komponen yang diketahui
-- **THEN** pengguna dapat mengganti identitas atau menambah dan membuang komponen sebelum kalkulasi dikonfirmasi
+#### Scenario: Correct a mixed meal
+- **WHEN** candidates include an incorrect component or miss a known one
+- **THEN** the user can replace the identity or add and remove components before confirming the calculation
 
-#### Scenario: Dikte gagal
-- **WHEN** transkripsi tidak tersedia atau dihentikan
-- **THEN** aplikasi mempertahankan deskripsi yang sudah ada dan pengguna dapat melanjutkan dengan mengetik
+#### Scenario: Dictation fails
+- **WHEN** transcription is unavailable or stops
+- **THEN** the app preserves the existing description and allows typing
 
-#### Scenario: Mengubah porsi setelah hasil tampil
-- **WHEN** pengguna mengonfirmasi porsi baru
-- **THEN** hasil dihitung ulang dari sumber yang cocok dan perubahan diterapkan pada versi hasil yang baru
-- **AND** perubahan tersebut tidak mengubah entri jurnal yang sudah tersimpan tanpa tindakan edit pada entri itu
+#### Scenario: Edit portion after a result
+- **WHEN** the user confirms a new portion
+- **THEN** the system recalculates from a matching source and produces a new result revision
+- **AND** the result revision does not alter saved entries unless the user edits them explicitly
 
-### Requirement: Estimasi bersumber
+### Requirement: Source-backed estimates
 
-Setiap nilai gizi SHALL dapat ditelusuri ke data komposisi terstruktur, label yang telah dikoreksi pengguna, atau resep yang dapat dijelaskan. Hasil SHALL menyatakan basis satuan, porsi, asumsi, dan keterbatasan.
+Each nutrition value SHALL be traceable to structured composition data, a user-corrected label or an explainable recipe. Results SHALL show the unit basis, serving, assumptions and limits.
 
-#### Scenario: Sumber cukup untuk menghitung hidangan
-- **WHEN** entri makanan dan porsi terkonfirmasi cocok dengan catatan komposisi
-- **THEN** hasil menyediakan nilai energi, makro, dan zat gizi lain yang tersedia dengan unit dan sumbernya
-- **AND** rentang dan label kualitatif hanya ditampilkan jika dasar penilaiannya tersedia
+#### Scenario: Sufficient source match
+- **WHEN** confirmed food and portion match a composition record
+- **THEN** the result includes available energy, macronutrients and other nutrients with units and sources
+- **AND** ranges and qualitative labels appear only with supporting criteria
 
-#### Scenario: Sumber atau porsi belum memadai
-- **WHEN** suatu nilai tidak dapat dihitung dari data yang layak
-- **THEN** nilai ditandai tidak tersedia dan kelengkapan hasil dijelaskan
+#### Scenario: Insufficient source or serving
+- **WHEN** available data cannot support a calculation
+- **THEN** the system identifies the unavailable value and explains completeness
 
-### Requirement: Konfirmasi label dan basis konsumsi
+### Requirement: Label confirmation and consumption basis
 
-Sistem SHALL menyediakan koreksi per kolom atau sekaligus serta membedakan nilai per sajian, per kemasan, dan porsi yang dikonsumsi. Ringkasan per kemasan SHALL bergantung pada basis angka dan jumlah sajian yang diketahui.
+The system SHALL support individual or bulk corrections and distinguish per serving, per package, and consumed portion. Package totals SHALL depend on a known basis and servings count.
 
-#### Scenario: Menyimpan satu sajian dari kemasan berisi empat
-- **WHEN** label terkonfirmasi menunjukkan 140 kkal per sajian dan pengguna memilih satu dari empat sajian
-- **THEN** sistem dapat menunjukkan 560 kkal per kemasan dan menyimpan 140 kkal untuk konsumsi yang dipilih
+#### Scenario: Save one serving from a four-serving pack
+- **WHEN** the confirmed label shows 140 kcal per serving and the user chooses one of four servings
+- **THEN** the system can display 560 kcal per package and records 140 kcal as the chosen consumption
 
-#### Scenario: Jumlah sajian belum tersedia
-- **WHEN** jumlah sajian per kemasan tidak diketahui
-- **THEN** perhitungan per kemasan tidak tersedia dan angka sah per sajian tetap dapat ditampilkan
+#### Scenario: Unknown serving count
+- **WHEN** servings per package are unknown
+- **THEN** package calculations are unavailable and valid per-serving values remain visible
