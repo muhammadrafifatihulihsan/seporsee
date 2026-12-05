@@ -1,6 +1,6 @@
 # Desain UI/UX Aplikasi Android seporsee (SVG Sliceable)
 
-Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** secara lengkap (`00`–`17`) dalam format **SVG terstruktur** yang siap di-import dan di-slice di **Figma** maupun **FigCraft** (seluruh komponen memakai grup `<g id="...">` terpisah, bentuk vektor murni, dan elemen `<text>` hidup tanpa `<foreignObject>` atau `<filter>` raster).
+Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** secara lengkap (`00`–`16`) dalam format **SVG terstruktur** yang siap di-import dan di-slice di **Figma** maupun **FigCraft** (seluruh komponen memakai grup `<g id="...">` terpisah, bentuk vektor murni, dan elemen `<text>` hidup tanpa `<foreignObject>` atau `<filter>` raster).
 
 ## Spektrum Warna, Gradien & Sistem Ikon
 
@@ -11,7 +11,7 @@ Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** 
 
 ## Struktur Folder
 
-- `svg/` — File master desain vektor murni per halaman (`00`–`17`) siap slice di Figma/FigCraft.
+- `svg/` — File master desain vektor murni per halaman (`00`–`16`) siap slice di Figma/FigCraft.
 - `preview/` — Render PNG resolusi tinggi memakai `Plus Jakarta Sans` ter-embed (`02-getting-started.png` memadukan overlay tipografi & tombol ke `assets/illustrations/getting-started-hero.png` via komposisi transparan).
 - `fonts/` — Bundel font resmi `PlusJakartaSans[wght].ttf` beserta teks lisensi `OFL.txt` (**SIL Open Font License 1.1**).
 - [Aset ilustrasi & foto fixture](../illustrations/README.md) — Ilustrasi *Getting Started* (`getting-started-hero.png`) serta foto makanan dan kemasan sintetis.
@@ -21,12 +21,12 @@ Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** 
 - **Jumlah Tab Ganjil (5 Tab — Beranda, Asisten, Scan, Riwayat, Profil):** Tombol **Scan** berada di tengah dengan siluet dock menonjol ke atas beraksen *Deep Botanical Forest*. Tab non-tengah yang tidak aktif hanya menampilkan ikon; ketika diklik/aktif, pill lime-mint memanjang menampilkan **Ikon + Teks**.
 - **Jumlah Tab Genap (4 Tab):** Bentuk dock datar tanpa tonjolan tengah. Hanya tab yang diklik/aktif yang memunculkan **Ikon + Teks** di dalam pill; tab lainnya menampilkan ikon saja.
 
-## Peta Lengkap Alur Layar (00–17)
+## Peta Lengkap Alur Layar (00–16)
 
 ### Sistem Desain & Komponen
 | File | Ukuran | Cakupan |
 | --- | --- | --- |
-| `svg/00-design-system-and-components.svg` | `1440x1920` | Palet *Warm Lime-Mint* & gradien botanis teraudit WCAG AA, brand header resmi (`seporsee-app-icon-freshmint` & `seporsee-wordmark-forest`), 5 state navbar ganjil + 2 state navbar genap, **24 ikon Flex Duo**, input form `50px`, `mombo_stepper`, kartu pilihan personalisasi, **radial tick gauge**, **dot-matrix makro**, dialog risiko tinggi, toast Urungkan, & peta alur lengkap `01`–`17`. |
+| `svg/00-design-system-and-components.svg` | `1440x1920` | Palet *Warm Lime-Mint* & gradien botanis teraudit WCAG AA, brand header resmi (`seporsee-app-icon-freshmint` & `seporsee-wordmark-forest`), 5 state navbar ganjil + 2 state navbar genap, **24 ikon Flex Duo**, input form `50px`, `mombo_stepper`, kartu pilihan personalisasi, **radial tick gauge**, **dot-matrix makro**, dialog risiko tinggi, toast Urungkan, & peta alur lengkap `01`–`16`. |
 
 ### Tahap 1 — Splash, Getting Started, Auth, Ketentuan Hukum & Onboarding Personalisasi
 | File | Ukuran | Cakupan |
@@ -40,19 +40,18 @@ Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** 
 | `svg/07-onboarding-2-alergi.svg` | `390x844` | **Onboarding 2/3 — Alergi Makanan:** pertanyaan *"Apakah kamu punya alergi makanan?"*, chip multi-pilih alergen sehari-hari + **`+ Lainnya`** aktif yang memunculkan input & badge tulis-sendiri (`Wijen`, `Seledri`), catatan keamanan foto sederhana, & tombol `Lanjut`. |
 | `svg/08-onboarding-3-gaya-belajar.svg` | `390x844` | **Onboarding 3/3 — Gaya Belajar & Jurnal:** pilihan gaya penjelasan AI (`Ringkas & mudah dipahami` vs `Detail & lengkap`), toggle jurnal makan harian, & CTA `Mulai Gunakan seporsee` menuju **Beranda (`09`)**. |
 
-### Tahap 2 — Beranda, Asisten AI & Alur Scan Bertahap
+### Tahap 2 — Beranda, Asisten AI & Alur Scan Otomatis
 | File | Ukuran | Cakupan |
 | --- | --- | --- |
-| `svg/09-beranda.svg` | `390x844` | **Beranda:** header logo & wordmark resmi `seporsee` (bersih tanpa sapaan maupun avatar profil atas) + tombol Voice, kartu hero *Botanical Depth* (`~735 kkal`, makro, CTA `Scan Makanan` & `Galeri`), dua kartu fitur cepat (`Asisten Gizi AI` & `Label & Barcode`), grafik spline **`Tren energi mingguan`**, kartu sajian terbaru, & navbar 5 tab. |
-| `svg/10-asisten.svg` | `390x844` | **Asisten Gizi AI:** chip topik, tabel perbandingan Tempe Goreng vs Rebus per 100 g, catatan alergi & edukasi, sumber TKPI Kemenkes RI, serta composer chat + Voice. |
-| `svg/11-scan-kamera.svg` | `390x844` | **Scan Kamera:** viewfinder fokus gelap, sudut frame lime-mint, pemilih `Food Scanner \| Label Gizi \| Barcode`, kontrol `Galeri`, `Shutter`, `Manual`, & tab `Scan` tengah aktif. |
-| `svg/12-scan-konfirmasi-porsi.svg` | `390x844` | **Konfirmasi & Koreksi Porsi:** stepper `Foto -> Porsi -> Estimasi`, kandidat utama + `Ubah`, daftar komponen makanan + ikon edit, ukuran porsi & cara olah, CTA `Hitung Estimasi Gizi`. |
-| `svg/13-scan-hasil-estimasi.svg` | `390x844` | **Hasil Estimasi Gizi:** *radial tick gauge* (`~540 kkal`, rentang `490–595 kkal`), **dot-matrix makro** 3 kolom (`Karbo`, `Lemak`, `Protein`), 2 kartu metrik (*Serat pangan* & *Natrium*), sumber TKPI Kemenkes RI, & tombol aksi. |
-| `svg/14-scan-label-dan-barcode.svg` | `390x844` | **Hasil OCR Label & Barcode:** kecocokan katalog EAN-13, banner kuning verifikasi OCR, tabel nilai gizi editable, perbandingan 1 sajian vs 1 kemasan (Permenkes & PerBPOM 10/2026), & aksi konfirmasi. |
+| `svg/09-beranda.svg` | `390x844` | **Beranda:** header logo & wordmark resmi `seporsee` (bersih tanpa tombol Voice Mode maupun avatar profil atas), kartu hero *Botanical Depth* (`~735 kkal`, makro, CTA `Scan Makanan` & `Galeri`), dua kartu fitur cepat (`Asisten Gizi AI` & `Label Gizi Kemasan`), grafik spline **`Tren energi mingguan`**, kartu sajian terbaru, & navbar 5 tab. |
+| `svg/10-asisten.svg` | `390x844` | **Asisten Gizi AI:** chip topik, tabel perbandingan Tempe Goreng vs Rebus per 100 g, catatan alergi & edukasi, sumber TKPI Kemenkes RI, serta composer chat teks & gambar. |
+| `svg/11-scan-kamera.svg` | `390x844` | **Scan Kamera & Galeri:** langsung mengarah ke kamera dan galeri dengan indikator **Deteksi otomatis aktif** (membedakan objek makanan untuk diteruskan ke AI vs teks label gizi via OCR Flutter + regex), tanpa tab mode maupun input manual. |
+| `svg/12-scan-konfirmasi-porsi.svg` | `390x844` | **Detail Makanan & Porsi (1 Halaman Sebelum AI):** foto terdeteksi, pilihan **Ukuran porsi** & **Cara pengolahan**, form **Deskripsi tambahan** opsional berfitur **ikon mikrofon dikte suara** (untuk memudahkan pengguna jika malas mengetik) sebelum dikirim ke LLM lewat `Analisis dengan AI`. |
+| `svg/13-scan-hasil-estimasi.svg` | `390x844` | **Hasil Analisis AI:** *radial tick gauge* (`~540 kkal`, rentang `490–595 kkal`), **dot-matrix makro** 3 kolom (`Karbo`, `Lemak`, `Protein`), 2 kartu metrik (*Serat pangan* & *Natrium*), sumber TKPI Kemenkes RI, `Tanya AI tentang makanan ini`, & tombol **`+ Tambahkan ke Jurnal`**. |
+| `svg/14-scan-label-gizi.svg` | `390x844` | **Hasil Label Gizi (OCR):** terdeteksi otomatis lewat OCR Flutter + regex kata kunci nilai gizi, banner kuning verifikasi OCR, tabel nilai gizi editable, ringkasan 1 kemasan penuh, `Konfirmasi dan Tanya AI`, & **`+ Tambahkan ke Jurnal`**. |
 
-### Tahap 3 — Voice Mode, Riwayat Timeline & Profil Privasi
+### Tahap 3 — Riwayat Jurnal & Profil Sederhana
 | File | Ukuran | Cakupan |
 | --- | --- | --- |
-| `svg/15-voice-mode.svg` | `390x844` | **Voice Mode Bergiliran:** status *Mendengarkan...*, tombol mikrofon gradien lime-mint, gelombang audio, transkrip langsung, indikator *"Audio tidak disimpan permanen"*, & kontrol suara. |
-| `svg/16-riwayat.svg` | `390x844` | **Riwayat & Food Journal:** filter `Semua \| Scan \| Jurnal`, ringkasan jurnal dengan *target range bar* & grafik 7 hari, serta *vertical timeline* memisahkan tegas badge `Jurnal` dan `Scan`. |
-| `svg/17-profil-dan-privasi.svg` | `390x844` | **Profil, Preferensi & Privasi:** personalisasi bertahap (fokus, alergi & intoleransi, preferensi belajar), toggle Food Journal, tautan Ketentuan & kelola data, serta `Hapus Akun & Data`. |
+| `svg/15-riwayat.svg` | `390x844` | **Riwayat Jurnal:** menampilkan langsung daftar *vertical timeline* makanan yang telah ditambahkan ke jurnal (tanpa filter tab maupun kartu ringkasan harian), lengkap dengan badge waktu makan & tombol `Tanya AI` / `Detail`. |
+| `svg/16-profil.svg` | `390x844` | **Profil Saya:** kartu identitas bersih (Avatar, Nama, Email, Edit), **Alergi makanan** tanpa intoleransi maupun teks teknis, **Preferensi saya**, menu daftar ringkas (*Syarat & Ketentuan dan Privasi*, *Kelola foto & data tersimpan*, *Keluar dari akun*), serta `Hapus Akun & Data`. |

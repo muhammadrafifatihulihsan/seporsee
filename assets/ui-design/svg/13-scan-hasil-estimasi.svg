@@ -244,20 +244,17 @@
 
     <g id="Section/Hasil-Actions" transform="translate(20 568)">
       <g id="Btn/Tanya-AI" transform="translate(0 0)">
-      <rect x="0" y="0" width="350" height="48" rx="24" fill="url(#forestCtaGradient)" stroke="#1D5E49" stroke-width="1" />
-      
-      <text x="175.0" y="28.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Tanya AI tentang makanan ini</text>
-    </g>
-      <g id="Btn/Simpan-Riwayat" transform="translate(0 58)">
-      <rect x="0" y="0" width="170" height="44" rx="22" fill="#FFFFFF" stroke="#C3DACB" stroke-width="1" />
-      
-      <text x="85.0" y="26.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">Simpan riwayat</text>
-    </g>
-      <g id="Btn/Tambah-Jurnal" transform="translate(180 58)">
-      <rect x="0" y="0" width="170" height="44" rx="22" fill="url(#softLimeMintCard)" stroke="#C3DACB" stroke-width="1" />
-      
-      <text x="85.0" y="26.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="middle">+ Catat jurnal</text>
-    </g>
+        <rect x="0" y="0" width="350" height="48" rx="24" fill="url(#forestCtaGradient)" stroke="#1D5E49" stroke-width="1" />
+        <text x="175.0" y="28.9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Tanya AI tentang makanan ini</text>
+      </g>
+      <g id="Btn/Tambah-Jurnal" transform="translate(0 58)">
+        <rect x="0" y="0" width="350" height="46" rx="23" fill="url(#softLimeMintCard)" stroke="#2F9B76" stroke-width="1.2" />
+        <g id="Icon/Tambah" transform="translate(76 11) scale(0.96)">
+          <line x1="12" y1="5" x2="12" y2="19" stroke="#156348" stroke-width="2.1" stroke-linecap="round" />
+          <line x1="5" y1="12" x2="19" y2="12" stroke="#156348" stroke-width="2.1" stroke-linecap="round" />
+        </g>
+        <text x="106" y="28.0" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920" text-anchor="start">Tambahkan ke Jurnal</text>
+      </g>
     </g>
 
   <g id="Component/Navbar-Odd-5Tab" transform="translate(16 728)">

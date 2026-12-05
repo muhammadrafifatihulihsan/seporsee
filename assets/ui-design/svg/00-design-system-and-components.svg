@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1920" viewBox="0 0 1440 1920" role="img">
-  <title>seporsee Android - Sistem Desain Warm Lime-Mint (00–17)</title>
+  <title>seporsee Android - Sistem Desain Warm Lime-Mint (00–16)</title>
   <defs>
     <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#D4E7A4" />
@@ -59,7 +59,7 @@
         <path id="wordmark-letter-8" d="M 986.85,122.32 C 990.60,120.07 995.02,120.08 999.26,120.18 C 1000.84,120.21 1002.43,120.24 1004.01,120.25 C 1008.81,120.28 1013.61,120.20 1018.41,120.22 C 1024.77,120.24 1031.13,120.35 1037.50,120.36 C 1039.52,120.36 1041.54,120.35 1043.57,120.33 C 1048.24,120.29 1053.59,120.09 1057.08,116.49 C 1060.65,112.79 1060.70,106.57 1060.13,101.79 C 1058.62,89.24 1050.70,78.32 1040.25,71.51 C 1026.41,62.49 1007.99,60.00 992.54,66.24 C 981.86,70.56 972.87,78.77 967.14,88.73 C 963.53,95.01 961.21,102.05 960.66,109.29 C 959.30,127.27 968.42,146.28 983.40,156.35 C 992.73,162.63 1004.18,165.21 1015.33,164.73 C 1023.32,164.38 1031.28,162.49 1038.52,159.06 C 1042.01,157.41 1045.35,155.38 1048.16,152.70 C 1051.47,149.53 1055.23,144.23 1054.62,139.39 C 1053.91,133.66 1046.27,129.85 1041.04,131.51 C 1037.74,132.55 1035.18,135.18 1032.60,137.35 C 1030.15,139.42 1027.49,141.17 1024.50,142.36 C 1014.99,146.16 1003.66,144.24 995.43,138.32 C 990.20,134.55 986.42,128.99 986.85,122.32 Z M 1035.25,101.11 C 1027.56,102.62 1019.67,102.41 1011.87,102.34 C 1003.97,102.26 996.07,102.31 988.18,101.89 C 988.37,99.52 988.97,97.18 990.00,95.04 C 991.70,91.50 994.49,88.58 997.81,86.50 C 1006.30,81.17 1017.70,81.35 1026.02,86.96 C 1029.05,89.00 1031.59,91.75 1033.26,95.01 C 1034.25,96.92 1034.91,98.99 1035.25,101.11 Z" />
       </g>
     </g>
-      <text x="72" y="50" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#0E2920">Sistem Desain Fresh Lime-Mint &amp; Alur Lengkap (01–17)</text>
+      <text x="72" y="50" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#0E2920">Sistem Desain Fresh Lime-Mint &amp; Alur Lengkap (01–16)</text>
       <text x="1344" y="48" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#466057" text-anchor="end">Logo Gradient #D4E7A4 -&gt; #8CCBA7 -&gt; #2F9B76 · WCAG 2.1 AA · Sliceable SVG</text>
     </g>
 
@@ -812,19 +812,19 @@
 
       <g transform="translate(1060 38)">
         <rect x="0" y="0" width="284" height="316" rx="22" fill="url(#softLimeMintCard)" stroke="#C3DACB" stroke-width="1" />
-        <text x="20" y="28" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#0E2920">Urutan Resmi Layar (01–17)</text>
+        <text x="20" y="28" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#0E2920">Urutan Resmi Layar (01–16)</text>
         <text x="20" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">01 Splash Screen (Utuh)</text>
         <text x="20" y="73" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">02 Getting Started (Hero Pembuka)</text>
         <text x="20" y="92" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">03 Buat Akun &amp; 04 Login Masuk</text>
         <text x="20" y="111" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">05 Syarat, Ketentuan &amp; Privasi</text>
         <text x="20" y="130" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">06 Onboarding 1: Fokus Tujuanmu</text>
         <text x="20" y="149" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">07 Onboarding 2: Alergi (+ Lainnya)</text>
-        <text x="20" y="168" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">08 Onboarding 3: Gaya Belajar &amp; Jurnal</text>
-        <text x="20" y="187" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">09 Beranda (Botanical &amp; Twin Cards)</text>
-        <text x="20" y="206" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">10 Asisten AI &amp; 11 Scan Kamera</text>
-        <text x="20" y="225" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">12 Konfirmasi Porsi &amp; 13 Hasil Estimasi</text>
-        <text x="20" y="244" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">14 OCR Label &amp; 15 Voice Mode</text>
-        <text x="20" y="263" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">16 Riwayat &amp; 17 Profil Privasi</text>
+        <text x="20" y="168" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">08 Onboarding 3: Gaya Belajar</text>
+        <text x="20" y="187" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">09 Beranda &amp; 10 Asisten AI</text>
+        <text x="20" y="206" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">11 Scan Kamera + Galeri Otomatis</text>
+        <text x="20" y="225" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">12 Detail Porsi, Olah &amp; Deskripsi Suara</text>
+        <text x="20" y="244" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">13 Hasil Analisis &amp; 14 Label OCR</text>
+        <text x="20" y="263" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">15 Riwayat Jurnal &amp; 16 Profil</text>
       </g>
     </g>
 
@@ -842,7 +842,7 @@
       <text x="40" y="288" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">2. Onboarding Bertanya Bertahap: Langkah 1 menanyakan fokus gizi, Langkah 2 menanyakan alergi makanan (plus badge tulis sendiri '+ Lainnya'), Langkah 3 mengatur gaya AI &amp; jurnal.</text>
       <text x="40" y="312" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">3. Spektrum Gradien Logo Resmi: Mengolah transisi kuning-lime hangat (#D4E7A4) -&gt; sage mint (#8CCBA7) -&gt; forest botanical (#2F9B76 / #24543D) dengan kontras teraudit WCAG AA.</text>
       <text x="40" y="336" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">4. Kejelasan Ketentuan &amp; Privasi: Tautan pada Register &amp; Login membuka halaman Ketentuan &amp; Privasi yang memuat isi Syarat &amp; Ketentuan serta Kebijakan Privasi secara utuh.</text>
-      <text x="40" y="360" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">5. Splash Screen (01) tetap dipertahankan utuh; seluruh 00–17 memakai Plus Jakarta Sans (SIL OFL 1.1) &amp; Android Safe Area.</text>
+      <text x="40" y="360" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">5. Alur Scan Ringkas: Kamera/Galeri (11) -&gt; Deteksi Objek/OCR Regex -&gt; 1 halaman Detail Porsi &amp; Deskripsi Suara (12) -&gt; Hasil AI/OCR (13/14) + Tambahkan ke Jurnal -&gt; Riwayat (15).</text>
     </g>
   </g>
 </svg>

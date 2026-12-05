@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
+  <title>seporsee Android - Riwayat Jurnal</title>
+  <defs>
+    <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4E7A4" />
+      <stop offset="48%" stop-color="#8CCBA7" />
+      <stop offset="100%" stop-color="#2F9B76" />
+    </linearGradient>
+    <linearGradient id="lightMintCta" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9EC9E" />
+      <stop offset="52%" stop-color="#9BE0B0" />
+      <stop offset="100%" stop-color="#6DD09E" />
+    </linearGradient>
+    <linearGradient id="softLimeMintCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6F9E5" />
+      <stop offset="100%" stop-color="#E4F3EA" />
+    </linearGradient>
+    <linearGradient id="botanicalHeroCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#458062" />
+      <stop offset="55%" stop-color="#336B50" />
+      <stop offset="100%" stop-color="#24543D" />
+    </linearGradient>
+    <linearGradient id="forestCtaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E624B" />
+      <stop offset="100%" stop-color="#124333" />
+    </linearGradient>
+    <linearGradient id="greenDepthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B9877" />
+      <stop offset="100%" stop-color="#124F40" />
+    </linearGradient>
+    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EDF6D8" />
+      <stop offset="48%" stop-color="#E4F4EA" />
+      <stop offset="100%" stop-color="#FAFBF7" />
+    </linearGradient>
+    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECF6D7" />
+      <stop offset="52%" stop-color="#E3F4EA" />
+      <stop offset="100%" stop-color="#F6FAF5" />
+    </linearGradient>
+  </defs>
+  <g id="Screen/Riwayat">
+    <rect id="Canvas-Background" x="0" y="0" width="390" height="844" fill="#FAFBF7" />
+    <g id="SafeArea/System-Insets">
+      <rect id="SafeArea/Top-48dp" x="0" y="0" width="390" height="48" fill="none" />
+      <rect id="SafeArea/Bottom-34dp" x="0" y="810" width="390" height="34" fill="none" />
+    </g>
+
+    <g id="Header/Riwayat" transform="translate(20 54)">
+      <text x="0" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="800" fill="#0E2920">Riwayat</text>
+      <text x="0" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="500" fill="#466057">Catatan makanan yang tersimpan di jurnal</text>
+    </g>
+
+    <!-- Timeline Only (Entries added to Jurnal from Scan; no filter tabs or daily summary card) -->
+    <g id="Section/Activity-Timeline" transform="translate(20 120)">
+      <text x="0" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#466057">Hari ini, 5 Desember 2026</text>
+      <line x1="14" y1="50" x2="14" y2="216" stroke="#C3DACB" stroke-width="2.5" stroke-linecap="round" />
+
+      <g id="Timeline/Item-1" transform="translate(0 28)">
+        <circle cx="14" cy="24" r="10" fill="#F4F8E4" stroke="#2F9B76" stroke-width="1.5" />
+        <circle cx="14" cy="24" r="4" fill="#156348" />
+        <rect x="34" y="0" width="316" height="122" rx="20" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
+        <rect x="48" y="14" width="94" height="22" rx="11" fill="#F4F8E4" />
+        <text x="95" y="29" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#156348" text-anchor="middle">Makan siang</text>
+        <text x="334" y="29" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#466057" text-anchor="end">12:15 WIB</text>
+        <text x="48" y="55" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920">Nasi Ayam Goreng &amp; Tumis</text>
+        <text x="48" y="73" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Porsi sedang · Digoreng · ~540 kkal</text>
+        <g id="Btn/Tanya-AI-1" transform="translate(48 82)">
+          <rect x="0" y="0" width="98" height="30" rx="15" fill="url(#softLimeMintCard)" stroke="#C3DACB" stroke-width="1" />
+          <text x="49.0" y="19.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920" text-anchor="middle">Tanya AI</text>
+        </g>
+        <g id="Btn/Edit-1" transform="translate(154 82)">
+          <rect x="0" y="0" width="76" height="30" rx="15" fill="#EFF5EE" />
+          <text x="38.0" y="19.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920" text-anchor="middle">Detail</text>
+        </g>
+      </g>
+
+      <g id="Timeline/Item-2" transform="translate(0 162)">
+        <circle cx="14" cy="24" r="10" fill="#FFFFFF" stroke="#2F9B76" stroke-width="1.5" />
+        <circle cx="14" cy="24" r="4" fill="#156348" />
+        <rect x="34" y="0" width="316" height="122" rx="20" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
+        <rect x="48" y="14" width="76" height="22" rx="11" fill="#E5F4EC" />
+        <text x="86" y="29" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#156348" text-anchor="middle">Camilan</text>
+        <text x="334" y="29" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#466057" text-anchor="end">08:40 WIB</text>
+        <text x="48" y="55" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920">Biskuit Gandum Oat</text>
+        <text x="48" y="73" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">1 sajian (30 g) · Label gizi · ~140 kkal</text>
+        <g id="Btn/Tanya-AI-2" transform="translate(48 82)">
+          <rect x="0" y="0" width="98" height="30" rx="15" fill="url(#softLimeMintCard)" stroke="#C3DACB" stroke-width="1" />
+          <text x="49.0" y="19.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920" text-anchor="middle">Tanya AI</text>
+        </g>
+        <g id="Btn/Edit-2" transform="translate(154 82)">
+          <rect x="0" y="0" width="76" height="30" rx="15" fill="#EFF5EE" />
+          <text x="38.0" y="19.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920" text-anchor="middle">Detail</text>
+        </g>
+      </g>
+
+      <text x="0" y="314" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#466057">Kemarin, 4 Desember 2026</text>
+      <g id="Timeline/Item-3" transform="translate(0 328)">
+        <circle cx="14" cy="24" r="10" fill="#FFFFFF" stroke="#C3DACB" stroke-width="1.5" />
+        <circle cx="14" cy="24" r="4" fill="#466057" />
+        <rect x="34" y="0" width="316" height="122" rx="20" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
+        <rect x="48" y="14" width="100" height="22" rx="11" fill="#F4F8E4" />
+        <text x="98" y="29" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#156348" text-anchor="middle">Makan malam</text>
+        <text x="334" y="29" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#466057" text-anchor="end">18:40 WIB</text>
+        <text x="48" y="55" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920">Tempe Goreng (2 potong)</text>
+        <text x="48" y="73" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Porsi sedang · Digoreng · ~195 kkal</text>
+        <g id="Btn/Tanya-AI-3" transform="translate(48 82)">
+          <rect x="0" y="0" width="98" height="30" rx="15" fill="url(#softLimeMintCard)" stroke="#C3DACB" stroke-width="1" />
+          <text x="49.0" y="19.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920" text-anchor="middle">Tanya AI</text>
+        </g>
+        <g id="Btn/Edit-3" transform="translate(154 82)">
+          <rect x="0" y="0" width="76" height="30" rx="15" fill="#EFF5EE" />
+          <text x="38.0" y="19.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920" text-anchor="middle">Detail</text>
+        </g>
+      </g>
+    </g>
+
+    <g id="Component/Navbar-Odd-5Tab" transform="translate(16 728)">
+      <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
+      <g id="NavItem/Beranda-Inactive" transform="translate(34 42)">
+        <g id="Icon/Beranda" transform="translate(0 0) scale(0.96)">
+          <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g id="NavItem/Asisten-Inactive" transform="translate(96 42)">
+        <g id="Icon/Asisten" transform="translate(0 0) scale(0.96)">
+          <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
+          <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#466057" />
+        </g>
+      </g>
+      <g id="NavItem/Riwayat-Active" transform="translate(208 34)">
+        <rect x="0" y="0" width="100" height="40" rx="20" fill="url(#softLimeMintCard)" />
+        <g id="Icon/Riwayat" transform="translate(11 8.5) scale(0.94)">
+          <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.95" />
+          <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#0E2920" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <text x="38" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Riwayat</text>
+      </g>
+      <g id="NavItem/Profil-Inactive" transform="translate(310 42)">
+        <g id="Icon/Profil" transform="translate(0 0) scale(0.96)">
+          <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
+          <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" />
+        </g>
+      </g>
+      <g id="NavItem/Scan-Center-Protruding">
+        <circle cx="179" cy="36" r="28" fill="#EFF5EE" />
+        <circle cx="179" cy="36" r="24" fill="url(#forestCtaGradient)" />
+        <g id="Icon/Scan" transform="translate(166 23) scale(1.08)">
+          <rect x="7" y="7" width="10" height="10" rx="3" fill="#D8F0D2" fill-opacity="0" />
+          <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+          <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
