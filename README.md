@@ -24,6 +24,7 @@ Dari root repositori, periksa branch aktif dan cek apakah OpenSpec membaca works
 
 ```bash
 git status --short --branch
+python -B .agents/verify-skills.py --bootstrap
 openspec --version
 openspec list --json
 ```

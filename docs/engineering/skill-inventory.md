@@ -4,9 +4,9 @@ The setup audit inspected each repository's tracked catalog, available README an
 
 Standalone skills live in `.agents/skills/` and packaged skills live in `.agents/plugins/`. The license links below identify the copy bundled with each source. If distributing a standalone skill separately, include its source license with it. [Agent Skills directory format](https://agentskills.io/specification#directory-structure)
 
-Run `python -B .agents/verify-skills.py --install-local` from the repository root after checkout to provision the two workspace-only sources and verify every pinned bundle. Subsequent checks use `python -B .agents/verify-skills.py`. The installer downloads pinned archives, verifies selected folders before writing them, and leaves existing files intact. The two workspace-only sources live under the ignored `.agents/plugins/local/` directory. Read these bundles directly from the listed paths.
+Run `python -B .agents/verify-skills.py --bootstrap` before work in each session or worktree. It verifies all Git-tracked standalone and plugin files, installs missing workspace-only files from the approved pinned archives, and verifies every bundle in this inventory. Workspace-only sources live in the ignored `.agents/plugins/local/` directory. Read the applicable bundles directly from the paths below. For a pinned-only integrity check, run `python -B .agents/verify-skills.py`. See [required agent startup](development-workflow.md#agent-tooling).
 
-Run `python -B .agents/test_verify_skills.py` when changing the verifier. It checks reference integrity, checkout line endings, and rejected path forms.
+Run `python -B .agents/test_verify_skills.py` when changing the verifier. It checks reference integrity, checkout line endings, rejected path forms, workspace-only repair, and sparse-checkout materialization.
 
 | Source | Selected / catalog | Scope and selection boundary | License handling |
 | --- | ---: | --- | --- |

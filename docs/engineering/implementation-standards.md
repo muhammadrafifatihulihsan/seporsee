@@ -4,8 +4,8 @@ These standards apply to every implementation slice. Use English for technical d
 
 ## Before editing
 
-1. Check the branch and worktree. Read [AGENTS.md](../../AGENTS.md), the applicable OpenSpec requirements, and the modules and callers the slice touches.
-2. Verify the [skill inventory](skill-inventory.md) and read the applicable individual skills and their supporting references. Use the repository-owned [backend skill](../../.agents/skills/seporsee-backend/SKILL.md) for backend work. Use the official Dart and Flutter skills plus the pinned Flutter plugin for affected Android flows. Consult the review, clean-code, CI, and security skills for the boundaries the slice changes.
+1. Complete [required agent startup](development-workflow.md#agent-tooling) from the active worktree. Read the applicable OpenSpec requirements and the modules and callers the slice touches.
+2. Choose from the [skill inventory](skill-inventory.md) and read the applicable individual skills and supporting references. Use the repository-owned [backend skill](../../.agents/skills/seporsee-backend/SKILL.md) for backend work. Use the official Dart and Flutter skills plus the pinned Flutter plugin for affected Android flows. Consult the review, clean-code, CI, and security skills for the boundaries the slice changes.
 3. Review version-specific API behavior in primary documentation. Prefer the current implementation and approved stack when applying generic guidance. Propose a dependency only when the slice needs it and existing facilities are insufficient. Use pnpm from the workspace root for Node.js. Use Pub in `app/` for Dart.
 
 ## TypeScript, Fastify, and code structure

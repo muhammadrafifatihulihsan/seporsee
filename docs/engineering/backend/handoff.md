@@ -42,7 +42,7 @@ Begin with [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-pr
 
 ## First implementation checkpoints
 
-1. Check the worktree and provision pinned skills with `python -B .agents/verify-skills.py --install-local`. Read the backend skill and architecture. Preserve the root and health contract while introducing the Fastify app factory, error handling, request IDs, graceful close, and injectable tests.
+1. Complete [required agent startup](../development-workflow.md#agent-tooling). Read the backend skill, architecture and task references. Preserve the root and health contract while introducing the Fastify app factory, error handling, request IDs, graceful close, and injectable tests.
 2. Add OpenAPI and Swagger UI with environment-specific access, PostgreSQL migration and readiness, and deterministic test setup in small commits. Run foundation tasks 1.1, 1.7 and 1.8 in dependency order as each integration becomes necessary. Keep any new configuration documented beside its implementation.
 3. Add versions of legal documents, email/OTP, Google, sessions, reset, onboarding, and profile. Implement one end-to-end operation at a time and include the schema, migrations, logs/redaction checks, relevant negative cases, Swagger, and manual test record in the same slice.
 4. Implement scan and label, journal/media and summaries, then knowledge/assistant and personalization. Use the OpenSpec scenario tables for acceptance. Keep known fixture values and design examples distinct.

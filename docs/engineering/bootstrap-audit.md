@@ -4,7 +4,9 @@
 
 17 of 18 original bootstrap sources were verified. The initial baseline contained 164 upstream skill files, with 41 standalone skills and 123 skills in 13 native plugin packages. The repository also has a project-authored backend skill.
 
-The [backend readiness inventory](skill-inventory.md) records a separate review of 13 sources and verifies 81 bundles: 41 in the pinned Flutter plugin, 26 additional tracked standalone skills, and 14 workspace-only skills. An inventory cleanup retired 67 overlapping Flutter variants and kept the official skills and pinned Flutter plugin as the primary sources. Install the workspace-only copies under `.agents/plugins/local/` and verify supporting files with `python -B .agents/verify-skills.py --install-local`. Cloudflare Security Audit remains excluded for its exploit reproduction workflow. Use the defensive review guidance in the inventory.
+The [backend readiness inventory](skill-inventory.md) records a separate review of 13 sources and verifies 81 bundles: 41 in the pinned Flutter plugin, 26 additional tracked standalone skills, and 14 workspace-only skills. An inventory cleanup retired 67 overlapping Flutter variants and kept the official skills and pinned Flutter plugin as the primary sources. Cloudflare Security Audit remains excluded for its exploit reproduction workflow. Use the defensive review guidance in the inventory.
+
+Every agent session starts with `python -B .agents/verify-skills.py --bootstrap` from the active worktree. In the current checkout it checks 1,111 tracked skill and plugin files, then verifies the 81 pinned bundles. In a clean checkout, it installed 14 workspace-only skills, restored a missing skill file, and preserved an intentional local edit. See the [required agent startup workflow](development-workflow.md#agent-tooling).
 
 During the initial audit, Git 2.56.0.windows.2 reported `main` with no commits and no remotes. The owner approved local Git initialization and confirmed the PRD as the product reference.
 

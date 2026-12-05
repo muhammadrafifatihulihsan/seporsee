@@ -2,14 +2,13 @@
 
 This file is the shared instruction source for agents working on seporsee. Use the [product blueprint and PRD v1.1](docs/product/seporsee-prd-v1.1.md) for product context. Confirm unresolved product decisions that materially affect correctness before implementing them. Setup work covers agent tooling and specifications. Product implementation starts under a separate request.
 
-## Agent tools
+## Required agent startup
 
-- Start from the repository root and read this file. If your client does not discover these instructions automatically, direct it to the root `AGENTS.md`.
-- Use standalone skill instructions in `.agents/skills/<name>/SKILL.md`. For a skill bundled with a plugin, locate it in `.agents/plugins/packages/<plugin>/skills/<name>/SKILL.md`. Read the relevant skill and any referenced files its workflow requires.
-- Use the [pinned skill inventory](docs/engineering/skill-inventory.md) for TypeScript, Fastify, providers, review, and Flutter. Run `python -B .agents/verify-skills.py --install-local` from the root to provision workspace-only skills under `.agents/plugins/local/` and verify the pinned bundles. Read workspace-only skills directly at their inventory paths.
-- Before substantive work, identify the required skills and check whether the repository already provides them. Automatically set up a missing required skill from a verified, approved source when the environment permits it. Prefer project-level installation under `.agents/`. Use local client activation when a required skill relies on a native integration. Verify that the skill is discoverable or readable before use. See the [agent setup workflow](docs/engineering/development-workflow.md#agent-tooling).
-- Keep shared project instructions here and reusable agent tooling in `.agents/`. Read the relevant skill directly when the client does not discover it. If a client needs its own configuration or an instruction bridge, keep it local and add its path to `.gitignore` before creating it if the path is not already covered. Never duplicate project rules in client-specific files.
-- Prefer official Flutter and Dart skills for SDK work, Addy Osmani skills for general delivery workflows, and the project copy of OpenAI Playwright for browser automation. See the [bootstrap audit](docs/engineering/bootstrap-audit.md) for the inventory.
+1. Start at the repository root. Read this file, check the branch and worktree, then run `python -B .agents/verify-skills.py --bootstrap` before substantive work. Run it at the start of every session, after switching worktrees, and after skill or plugin changes.
+2. Require successful bootstrap before continuing. It checks the complete set of Git-tracked skill and plugin files and automatically installs missing workspace-only files from approved pins. Follow the [agent tooling workflow](docs/engineering/development-workflow.md#agent-tooling) to repair setup failures while preserving existing edits.
+3. Open the [documentation index](docs/README.md), [pinned skill inventory](docs/engineering/skill-inventory.md), and applicable project docs and specs. Read the instructions and required references for each task-relevant skill from `.agents/skills/`, `.agents/plugins/packages/`, or `.agents/plugins/local/`. Open the files directly when the client has no skill integration. Read newly applicable skills when the scope changes.
+4. Set up any additional required skills from verified, approved sources under `.agents/` and verify them before proceeding. When a task requires a native plugin capability, enable the relevant plugin through the client and verify the capability. Keep client-specific config and instruction bridges local and ignored by Git. Keep shared instructions in this file.
+5. Record the bootstrap result and the docs and skills consulted in the task's verification evidence. Prefer official Flutter and Dart skills for SDK work, Addy Osmani skills for delivery workflows, and the project copy of OpenAI Playwright for browser automation. See the [bootstrap audit](docs/engineering/bootstrap-audit.md).
 
 ## Engineering workflow
 
