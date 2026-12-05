@@ -10,15 +10,3 @@
 .agents/skills/security-best-practices/references/python-django-web-server-security.md whitespace=-blank-at-eol
 .agents/skills/security-threat-model/references/prompt-template.md whitespace=-blank-at-eol
 .agents/skills/supabase-postgres-best-practices/references/_contributing.md whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-api-integration/SKILL.md whitespace=-blank-at-eof
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-build-screen/templates/ui_page.dart.template whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-clean-architecture/resources/architecture_coupling.md whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-dependency-upgrade/templates/upgrade-record.md.template whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-error-handling/templates/failure.dart.template whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-integration-testing/SKILL.md whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-micro-interactions-ux/SKILL.md whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-performance/resources/async_gotchas.md whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-performance/SKILL.md whitespace=-blank-at-eof
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-repository-pattern/templates/repository_impl.dart.template whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-riverpod/templates/riverpod_notifier.dart.template whitespace=-blank-at-eol
-.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/flutter-widget-testing/SKILL.md whitespace=-blank-at-eol

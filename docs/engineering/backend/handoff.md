@@ -33,7 +33,7 @@ Begin with [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-pr
 
 | Check | Result on 2026-12-06 |
 | --- | --- |
-| `python -B .agents/verify-skills.py --install-local` and offline verification | Installed the 14 workspace-only bundles and verified the contents of all 148 pinned bundles. Ran integrity self-checks for changed/missing references, path containment and checkout line endings. |
+| `python -B .agents/verify-skills.py --install-local` and offline verification | Verified the preparation snapshot and tested reference integrity, path containment and checkout line endings. Consult the [current inventory](../skill-inventory.md) for retained bundles after deduplication. |
 | Backend skill validator | `python -B .agents/skills/skill-creator/scripts/quick_validate.py .agents/skills/seporsee-backend` passed. |
 | `openspec validate plan-android-backend-prototype --strict` | Valid. The design cross-references all 18 SVG masters and PNG previews. The specs retain 44 scenarios and the plan has 30 open implementation tasks. |
 | `pnpm api:typecheck`, `pnpm api:build`, `pnpm api:test` | Typecheck and build passed. Two bootstrap HTTP tests passed. |

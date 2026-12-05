@@ -15,9 +15,9 @@ Run `python -B .agents/test_verify_skills.py` when changing the verifier. It che
 | [supabase/agent-skills](https://github.com/supabase/agent-skills/tree/c9be0e931b7930f7d02126d04774d904c381e7d7) | 2 / 2 | PostgreSQL design and Supabase deployment. All selected. | MIT |
 | [cloudflare/skills](https://github.com/cloudflare/skills/tree/47dfc2ce969bf62acf8bc231198ade4bb02712e0) | 3 / 24 | R2, Cloudflare CLI and private access operations. Workers, Next.js, Durable Objects, Cloudflare AI, and migration stacks outside the Fastify origin. | Apache-2.0 |
 | [resend/resend-skills](https://github.com/resend/resend-skills/tree/7135798c12daeed1ac05b0f3be6377188b2f24bd) | 3 / 5 | Transactional email, deliverability and Resend. Inbound email operations outside current scope. | MIT |
-| [zakariaf/Flutter-Skills](https://github.com/zakariaf/Flutter-Skills/tree/e073e5ea10c963d2c52ab1e423bd314c28a56154) | 28 / 40 | Flutter conventions, Android UX, lifecycle and QA. Firebase, GraphQL, billing, unrelated state-management stacks and standalone templates. | MIT |
+| [zakariaf/Flutter-Skills](https://github.com/zakariaf/Flutter-Skills/tree/e073e5ea10c963d2c52ab1e423bd314c28a56154) | 0 / 40 | Reviewed. Project coverage comes from official Dart/Flutter and the pinned Flutter plugin. | MIT upstream |
 | [thienqo/flutter-skills](https://github.com/thienqo/flutter-skills/tree/a696db8a7768d37c47a3f7d63d8dbf083ddc8b47) | 41 / 41 | Pinned Flutter platform and engineering references. Full existing v0.16.0 plugin verified against its upstream tag. | See existing plugin LICENSE |
-| [laith-alskaf/awesome-flutter-ai-skills](https://github.com/laith-alskaf/awesome-flutter-ai-skills/tree/7f2d1f41435ba1df2a0847b1665137a580e504f9) | 39 / 55 | Flutter architecture, Android features, data, review and QA. Firebase, GraphQL, bloc/Provider alternatives, monetization and unrelated feature templates. | MIT |
+| [laith-alskaf/awesome-flutter-ai-skills](https://github.com/laith-alskaf/awesome-flutter-ai-skills/tree/7f2d1f41435ba1df2a0847b1665137a580e504f9) | 0 / 55 | Reviewed. Project coverage comes from official Dart/Flutter and the pinned Flutter plugin. | MIT upstream |
 | [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop/tree/80ff9f6b59470c45bc1766d00e32c941449c97b8) | 6 / 7 | Focused review of code, Indonesian copy and Android UI. Standalone web asset generation is outside this scope. | MIT |
 | [openai/skills](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431) | 6 / 44 | Defensive security, PR review, CI and PDF fixtures. Unrelated provider, output format and application tooling. | Per-skill licenses |
 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8) | 0 / 1 | Excluded because the workflow directs exploit validation and reproduction. | Not installed |
@@ -26,7 +26,16 @@ Run `python -B .agents/test_verify_skills.py` when changing the verifier. It che
 
 Read the central [AGENTS.md](../../AGENTS.md) and the repository-owned [backend skill](../../.agents/skills/seporsee-backend/SKILL.md) first for backend work. Use the [implementation standards](implementation-standards.md) to select additional skills for each slice. Official framework and provider documentation governs API behavior. Project rules govern stack, file layout, dependency choices, security boundaries, verification, and commit workflow if a source suggests a different approach.
 
-Choose official Dart/Flutter guidance and the existing thienqo plugin first for SDK and platform work. Use Zakaria and Laith variants when their topic applies, by opening the inventoried path directly. Apply only guidance compatible with the existing Flutter state and dependency choices. Use TypeScript and clean-code guidance to complement Fastify's documented plugins and lifecycle. Use the individual Supabase, Resend, and Cloudflare skills for the approved provider boundaries. Read CI and GitHub review skills in review mode unless the task separately authorizes remote changes.
+Use official Dart/Flutter guidance for SDK work and the pinned thienqo plugin for specialized workflows. The 67 Zakaria and Laith bundles were removed after consolidating overlapping guidance. Their reviewed revisions remain in the source table.
+
+| Flutter task | Preferred project guidance |
+| --- | --- |
+| Dart language, docs, lint and test basics | Official Dart skills in `.agents/skills/`, with the plugin's `dart-language` and `dart-concurrency` for cross-feature work. |
+| Architecture, UI state, layout and accessibility | Official Flutter SDK skills plus `flutter-architecture`, `flutter-state-management`, `flutter-ui-patterns`, `flutter-responsive-layout`, and `flutter-accessibility` in the pinned plugin. |
+| Auth, HTTP/OpenAPI, persistence, camera and AI | `flutter-authentication`, `flutter-networking`, `flutter-openapi-client`, `flutter-persistence`, `flutter-media`, and `flutter-ai-integration` in the pinned plugin. |
+| QA, performance and delivery | Official Dart and Flutter testing skills plus `flutter-testing`, `flutter-device-testing`, `flutter-performance`, `flutter-ci-cd`, and `flutter-build-release` in the pinned plugin. |
+
+Use TypeScript and clean-code guidance to complement Fastify's documented plugins and lifecycle. Use the individual Supabase, Resend, and Cloudflare skills for the approved provider boundaries. Read CI and GitHub review skills in review mode unless the task separately authorizes remote changes.
 
 Cloudflare umbrella references to Gateway Workers, Next.js, and Workers profiling lead to the pinned upstream catalog. Those stacks are outside the Android backend plan. For defensive Cloudflare review, use provider guidance plus the verified threat-model, security best-practices, and repository hardening instructions.
 
@@ -76,23 +85,11 @@ Project skill, verified. Base path `.agents/skills/`.
 
 `email-best-practices`, `resend`, `resend-cli`.
 
-### zakariaf/Flutter-Skills
-
-Project variant, verified. Base path `.agents/skill-variants/zakariaf--flutter-skills/`.
-
-`accessibility-as-code`, `adaptive-layout`, `app-startup-and-bootstrap`, `async-safety`, `ci-pipeline-and-gates`, `dart3-idioms-and-coding-standards`, `dartdoc-conventions`, `dependency-hygiene`, `design-review-workflow`, `design-system-structure`, `error-handling-typed-results`, `flutter-architecture`, `flutter-conventions-index`, `flutter-performance`, `forms-and-input`, `i18n-rtl-l10n`, `lint-and-style-config`, `naming-conventions`, `navigation-and-routing`, `project-structure-and-packages`, `release-and-store-shipping`, `service-boundary-and-native`, `state-management-riverpod`, `testing-strategy`, `ui-states-and-feedback`, `value-objects-money-and-units`, `widget-composition`, `widget-golden-and-a11y-testing`.
-
 ### thienqo/flutter-skills
 
 Existing plugin, verified against tag v0.16.0. Base path `.agents/plugins/packages/flutter-skills/skills/`.
 
 `dart-concurrency`, `dart-language`, `flutter-accessibility`, `flutter-ai-integration`, `flutter-animation`, `flutter-app-workflow`, `flutter-architecture`, `flutter-authentication`, `flutter-background-execution`, `flutter-build-release`, `flutter-ci-cd`, `flutter-code-review`, `flutter-dependency-upgrades`, `flutter-device-testing`, `flutter-figma-workflow`, `flutter-in-app-purchases`, `flutter-localization`, `flutter-location-maps`, `flutter-media`, `flutter-navigation`, `flutter-networking`, `flutter-notifications`, `flutter-observability`, `flutter-openapi-client`, `flutter-package-development`, `flutter-payments-checkout`, `flutter-performance`, `flutter-persistence`, `flutter-platform-integration`, `flutter-product-analytics`, `flutter-remote-config`, `flutter-responsive-layout`, `flutter-runtime-debugging`, `flutter-security`, `flutter-state-management`, `flutter-testing`, `flutter-text-rendering`, `flutter-ui-design`, `flutter-ui-patterns`, `flutter-visual-effects`, `flutter-webview`.
-
-### laith-alskaf/awesome-flutter-ai-skills
-
-Project variant, verified. Base path `.agents/skill-variants/laith-alskaf--awesome-flutter-ai-skills/`.
-
-`flutter-accessibility`, `flutter-api-contract-evolution`, `flutter-api-integration`, `flutter-app-size`, `flutter-bug-fixing`, `flutter-build-screen`, `flutter-ci-cd`, `flutter-clean-architecture`, `flutter-code-review`, `flutter-create-feature`, `flutter-debugging`, `flutter-dependency-injection`, `flutter-dependency-upgrade`, `flutter-design-system-theming`, `flutter-domain-modeling`, `flutter-error-handling`, `flutter-feature-first`, `flutter-feature-planner`, `flutter-generate-tests`, `flutter-git`, `flutter-golden-testing`, `flutter-integration-testing`, `flutter-local-database`, `flutter-localization`, `flutter-logging`, `flutter-media-hardware`, `flutter-micro-interactions-ux`, `flutter-performance`, `flutter-production-readiness`, `flutter-refactoring`, `flutter-release`, `flutter-repository-pattern`, `flutter-responsive-design`, `flutter-riverpod`, `flutter-routing`, `flutter-security`, `flutter-ui-engineering`, `flutter-unit-testing`, `flutter-widget-testing`.
 
 ### miqdadbadjuber/anti-slop
 
