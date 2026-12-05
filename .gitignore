@@ -10,6 +10,7 @@ node_modules/
 build/
 dist/
 coverage/
+/api/.local/
 
 # Shared agent instructions live in AGENTS.md and .agents/.
 .codex/

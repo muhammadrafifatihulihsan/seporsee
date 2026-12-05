@@ -1,0 +1,31 @@
+# Autentikasi Android dan OTP email
+
+Fastify mengelola akun dan sesi seporsee di PostgreSQL. Google menyediakan identitas untuk jalur Google. Brevo atau relay SMTP menyediakan pengiriman email untuk jalur email dan kata sandi.
+
+## Google langsung dari aplikasi Android
+
+1. Siapkan Google Auth Platform dengan aplikasi Android `id.seporsee.app`. Daftarkan OAuth client Android untuk fingerprint SHA-1 dari build yang digunakan. Debug, release lokal dan Play App Signing dapat memakai sertifikat berbeda. Siapkan juga OAuth client bertipe Web untuk audiens backend, walaupun pengalaman login berjalan di Android.
+2. Gunakan Credential Manager melalui plugin Flutter `google_sign_in` yang kompatibel, atau integrasi Android resmi jika plugin belum mendukung kebutuhan alur. Set Web client ID sebagai `serverClientId`. Ketukan tombol Google membuka pemilih akun sistem di dalam alur Android. Google tetap mengendalikan UI pemilihan, penambahan akun, dan persetujuan. Uji perangkat tanpa akun Google, dengan banyak akun, dan saat pengguna membatalkan.
+3. Aplikasi mengirim Google ID token via HTTPS. Fastify menggunakan pustaka verifikasi ID token resmi Google atau implementasi OIDC yang ditinjau. Verifikasi tanda tangan melalui kunci Google, `iss`, `aud`, `exp`, dan `nonce` bila dikirim. Pilih alur yang mendukung nonce server sekali pakai dan uji replay sebelum produksi. Simpan pasangan penyedia dan `sub` sebagai identitas stabil. Backend hanya memerlukan scope `openid`, `email`, dan `profile` untuk alur ini.
+4. Setelah verifikasi, terbitkan sesi seporsee. Untuk pendaftaran baru, catat versi dokumen yang diterima sebelum mengaktifkan fitur inti. Jika email sudah terkait akun seporsee yang berbeda, minta bukti kepemilikan akun sebelum menautkan. Perlakukan email pihak ketiga dari profil Google sesuai penjelasan Google tentang otoritas atas alamat.
+5. Siapkan test user sesuai status publikasi proyek OAuth, dukungan pengguna, dan verifikasi branding bila diperlukan. Uji dengan sertifikat dan build distribusi yang sebenarnya. Pisahkan pengaturan pengujian dan rilis.
+
+[Credential Manager Android](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation) · [Plugin Flutter Android](https://pub.dev/packages/google_sign_in_android) · [Verifikasi token Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) · [Checklist publikasi Google](https://developers.google.com/identity/siwg/best-practices)
+
+## Pendaftaran email dan kata sandi
+
+OTP email dipakai untuk verifikasi saat daftar sesuai layar 04. Setelah email aktif, layar 05 memakai email dan kata sandi untuk masuk. Pemulihan sandi menggunakan tantangan terpisah.
+
+1. **Mulai daftar.** Validasi input dan persetujuan berversi. Buat akun pending dan simpan hash password dengan Argon2id. Gunakan entropi kriptografis untuk kode OTP enam digit, termasuk kemungkinan nol di depan. Verifikasi alamat membuktikan kendali pengguna atas inbox tersebut.
+2. **Buat tantangan.** Ikat kode ke ID tantangan, akun atau pendaftaran pending, alamat, dan tujuan. Simpan digest berkunci seperti HMAC dengan kunci penyimpanan terpisah. Kode enam digit mudah ditebak jika hanya disimpan sebagai hash tanpa kunci. Cegah penggunaan ulang, atur masa aktif, dan batasi percobaan. Sandi, kode, token sesi, dan digest tidak boleh keluar ke log. Raw OTP hanya masuk jalur pengiriman yang memerlukannya.
+3. **Kirim email.** Setelah transaksi membuat tantangan selesai, kirim dari server lewat adapter email. Mailpit menerima email sintetis di lokal. Staging dapat memakai Brevo API HTTPS. Catat status dan ID pengiriman tanpa menyertakan isi email. Jika hasil panggilan tidak pasti, pertahankan ID pengiriman/percobaan, perlakukan status sebagai belum terkonfirmasi, dan hindari retry yang dapat menggandakan email. Jika pengiriman gagal, UI memberi pemulihan yang dapat dipakai setelah jeda. Penerimaan oleh provider belum berarti pesan sampai di inbox.
+4. **Verifikasi.** Periksa digest, masa berlaku, tujuan, alamat dan penghitung percobaan. Konsumsi tantangan serta aktifkan akun dalam transaksi, lalu terbitkan sesi. Jadikan **ubah email** dan **kirim ulang** operasi idempoten per request. Saat kode yang baru berhasil diterbitkan menurut aturan transisi, kode lama menjadi tidak berlaku. Pilihan **Gunakan akun Google** memulai jalur identitas yang terpisah dan tidak mengaktifkan tantangan lama.
+5. **Pulihkan akun.** Gunakan tantangan sekali pakai dengan tujuan terpisah. Kembalikan respons yang netral terhadap keberadaan akun. Reset sandi mencabut sesi yang terdampak. Penautan akun Google tidak boleh terjadi melalui fallback reset otomatis.
+
+Baseline pengujian yang dapat disetel di konfigurasi adalah **masa aktif 10 menit, kirim ulang paling cepat 60 detik, dan maksimal 5 kegagalan per tantangan**. Tambahkan batas berlapis per identitas dan asal permintaan. Simpan penghitung yang berlaku lintas replika dan jangan mengandalkan penghitung instance saja. Verifikasi aturan OTP di staging terhadap kuota, keterlambatan email, dan risiko abuse sebelum rilis. Gunakan sender yang diverifikasi. Untuk pilot, uji Gmail, Outlook, dan alamat lain yang mewakili pengguna serta periksa spam/bounce. Konfigurasi autentikasi DNS sesuai panduan penyedia.
+
+[OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) · [Brevo transactional API](https://developers.brevo.com/reference/send-transac-email) · [Autentikasi domain Brevo](https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-DMARC)
+
+## Sesi dan kendali data
+
+Gunakan sesi per perangkat, token akses yang berumur pendek, dan refresh token yang dirotasi dengan penyimpanan digest server. Android menyimpan kredensial sesi di penyimpanan privat dengan perlindungan platform. Perpanjangan sesi, pencabutan, dan reuse refresh harus memiliki perilaku yang konsisten pada request paralel. Logout menghentikan akses akun di perangkat. Penghapusan akun meninjau dampak, meminta konfirmasi/verifikasi ulang, mencabut sesi, lalu membersihkan data dan media dengan retry aman. Lihat [kriteria keamanan dan tes](quality.md).
