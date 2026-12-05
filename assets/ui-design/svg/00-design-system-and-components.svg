@@ -816,9 +816,9 @@
         <text x="20" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">01 Splash Screen (Utuh)</text>
         <text x="20" y="73" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">02 Getting Started (Hero Pembuka)</text>
         <text x="20" y="92" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">03 Buat Akun &amp; 04 Login Masuk</text>
-        <text x="20" y="111" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">05 Ketentuan &amp; Privasi (UU PDP)</text>
+        <text x="20" y="111" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">05 Syarat, Ketentuan &amp; Privasi</text>
         <text x="20" y="130" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">06 Onboarding 1: Fokus Tujuanmu</text>
-        <text x="20" y="149" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">07 Onboarding 2: Alergi &amp; Intoleransi</text>
+        <text x="20" y="149" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">07 Onboarding 2: Alergi (+ Lainnya)</text>
         <text x="20" y="168" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">08 Onboarding 3: Gaya Belajar &amp; Jurnal</text>
         <text x="20" y="187" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">09 Beranda (Botanical &amp; Twin Cards)</text>
         <text x="20" y="206" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">10 Asisten AI &amp; 11 Scan Kamera</text>
@@ -839,9 +839,9 @@
       <rect x="24" y="206" width="1296" height="194" rx="16" fill="#FAFBF7" />
       <text x="40" y="238" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920">Keputusan Arsitektur UI/UX Terkini:</text>
       <text x="40" y="264" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">1. Urutan Alur Pengguna: Splash (01) -&gt; Getting Started full-bleed (02) -&gt; Register (03) atau Login (04) + Ketentuan &amp; Privasi (05) -&gt; Onboarding 3 langkah (06–08) -&gt; Beranda (09).</text>
-      <text x="40" y="288" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">2. Onboarding Bertanya Bertahap: Langkah 1 menanyakan fokus gizi, Langkah 2 menanyakan alergi &amp; intoleransi, Langkah 3 mengatur gaya belajar AI &amp; jurnal harian.</text>
+      <text x="40" y="288" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">2. Onboarding Bertanya Bertahap: Langkah 1 menanyakan fokus gizi, Langkah 2 menanyakan alergi makanan (plus badge tulis sendiri '+ Lainnya'), Langkah 3 mengatur gaya AI &amp; jurnal.</text>
       <text x="40" y="312" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">3. Spektrum Gradien Logo Resmi: Mengolah transisi kuning-lime hangat (#D4E7A4) -&gt; sage mint (#8CCBA7) -&gt; forest botanical (#2F9B76 / #24543D) dengan kontras teraudit WCAG AA.</text>
-      <text x="40" y="336" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">4. Kepatuhan Hukum RI pada Register &amp; Legal: Tautan klik eksplisit di kotak centang Register mengarah ke halaman Ketentuan &amp; Privasi (UU PDP 27/2022, UU Pangan, BPOM, UU Kesehatan).</text>
+      <text x="40" y="336" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">4. Kejelasan Ketentuan &amp; Privasi: Tautan pada Register &amp; Login membuka halaman Ketentuan &amp; Privasi yang memuat isi Syarat &amp; Ketentuan serta Kebijakan Privasi secara utuh.</text>
       <text x="40" y="360" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">5. Splash Screen (01) tetap dipertahankan utuh; seluruh 00–17 memakai Plus Jakarta Sans (SIL OFL 1.1) &amp; Android Safe Area.</text>
     </g>
   </g>
