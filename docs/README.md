@@ -1,26 +1,23 @@
-# Indeks dokumentasi seporsee
+# seporsee documentation
 
-| Cari | Buka |
+| Need | Open |
 | --- | --- |
-| Produk, cakupan, dan keputusan terbuka | [PRD v1.1](product/seporsee-prd-v1.1.md) |
-| Penulisan nama produk, bahasa, dan format lokal | [Kebijakan bahasa dan locale](product/language-and-locale-policy.md) |
-| Aturan lintas agen dan lokasi skill | [AGENTS.md](../AGENTS.md), [panduan alat agen](engineering/development-workflow.md#alat-agen), [audit bootstrap](engineering/bootstrap-audit.md) |
-| Branch, commit lokal, review, dan pengaturan GitHub | [Panduan kolaborasi](engineering/team-git.md) |
-| Alur pengembangan dan pemeriksaan | [Alur pengembangan](engineering/development-workflow.md), [quality gates](engineering/quality-gates.md) |
-| Tooltip, dialog, konfirmasi, dan pemulihan tindakan | [Pedoman interaksi UI](engineering/ui-interaction-guidelines.md) |
-| Batas keamanan dan pengelolaan dependensi | [Baseline keamanan](engineering/security-baseline.md), [kebijakan monorepo](engineering/monorepo-dependency-policy.md) |
-| Spesifikasi perubahan | [Konfigurasi OpenSpec](../openspec/config.yaml) |
-| Aset logo, ikon, dan palet warna | [Aset brand](../assets/brand/README.md) |
-| Desain layar & komponen Android (SVG) | [Desain UI Android](../assets/ui-design/README.md) |
-| Ilustrasi & fixture foto pangan sintetis | [Ilustrasi & fixture pangan](../assets/illustrations/README.md) |
-| Fondasi awal aplikasi Flutter (Android & Web) | [Panduan aplikasi Flutter](../app/README.md) |
-| Penanda dasar backend API (Node.js + TypeScript) | [Panduan backend API](../api/README.md) |
+| Product scope and user decisions | [PRD v1.1](product/seporsee-prd-v1.1.md) · [Language and locale policy](product/language-and-locale-policy.md) |
+| Start Android backend implementation | [Conversation decisions and handoff](engineering/backend/handoff.md) · [Backend runbooks](engineering/backend/README.md) · [ADR 0001](decisions/0001-backend-stack.md) |
+| Behavior requirements and design coverage | [OpenSpec proposal](../openspec/changes/plan-android-backend-prototype/proposal.md) · [Screen map and contracts](../openspec/changes/plan-android-backend-prototype/design.md#7-screen-map-and-http-contract) · [Implementation tasks](../openspec/changes/plan-android-backend-prototype/tasks.md) |
+| Rules and skill setup | [AGENTS.md](../AGENTS.md) · [Pinned skill inventory](engineering/skill-inventory.md) · [Bootstrap audit](engineering/bootstrap-audit.md) · [Agent tooling](engineering/development-workflow.md#agent-tooling) |
+| Engineering rules, development and release checks | [Implementation standards](engineering/implementation-standards.md) · [Development workflow](engineering/development-workflow.md) · [Quality gates](engineering/quality-gates.md) · [OpenSpec configuration](../openspec/config.yaml) |
+| Branches, local commits and reviews | [Team Git workflow](engineering/team-git.md) |
+| Tooltips, confirmation, dialogs and recovery | [Interaction guidelines](engineering/ui-interaction-guidelines.md) |
+| Security and package management | [Security baseline](engineering/security-baseline.md) · [Monorepo policy](engineering/monorepo-dependency-policy.md) |
+| Design assets and synthetic fixtures | [Android SVG and PNG assets](../assets/ui-design/README.md) · [Brand assets](../assets/brand/README.md) · [Illustrations and food fixtures](../assets/illustrations/README.md) |
+| Current app and API baseline | [Flutter app instructions](../app/README.md) · [API commands](../api/README.md) |
 
-## Modul aplikasi & verifikasi awal
+## Module entry points and baseline checks
 
-| Modul | Entry point | Tanggung jawab | Kontrak & tes | Perintah verifikasi |
-| --- | --- | --- | --- | --- |
-| Klien Flutter (`app/`) | [main.dart](../app/lib/main.dart), [bootstrap.dart](../app/lib/app/bootstrap.dart), [app_router.dart](../app/lib/app/router/app_router.dart) | Fondasi aplikasi Android (`id.seporsee.app`) dan Web dengan struktur Feature-First Clean Architecture (`core/` + `features/`) | [api_endpoints.dart](../app/lib/core/network/api_endpoints.dart), [health_repository.dart](../app/lib/features/home/domain/repositories/health_repository.dart), [widget_test.dart](../app/test/widget_test.dart) | Dari `app/`: `flutter gen-l10n`, `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web` |
-| Penanda Backend (`api/`) | [index.ts](../api/src/index.ts), [app.ts](../api/src/app.ts) | Penanda layanan HTTP dasar (`GET /`, `GET /health`) dan batas direktori modul PRD | [app.ts](../api/src/app.ts), [env.ts](../api/src/config/env.ts), [health.test.ts](../api/tests/health.test.ts) | Dari root: `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm api:build`, `pnpm api:test` |
+| Module | Entry points and responsibilities | Contract and tests | Commands |
+| --- | --- | --- | --- |
+| Flutter `app/` | [main.dart](../app/lib/main.dart), [bootstrap.dart](../app/lib/app/bootstrap.dart), [app router](../app/lib/app/router/app_router.dart). Android `id.seporsee.app` and Web foundation with `core/` and feature modules. | [API endpoints](../app/lib/core/network/api_endpoints.dart), [health contract](../app/lib/features/home/domain/repositories/health_repository.dart), [widget test](../app/test/widget_test.dart) | From `app/`: `flutter gen-l10n`, `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web` |
+| Backend `api/` | [index.ts](../api/src/index.ts), [app.ts](../api/src/app.ts). Bootstrap `GET /` and `GET /health` with basic module boundaries. | [HTTP contract](../api/src/app.ts), [environment](../api/src/config/env.ts), [health test](../api/tests/health.test.ts) | From root: `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm api:build`, `pnpm api:test` |
 
-Saat modul aplikasi baru ditambahkan, catat jalur entry point, tanggung jawab modul, lokasi kontrak dan tes, serta perintah verifikasinya. Perbarui baris terkait ketika jalur atau perintah berubah.
+When adding a module, record its entry point, responsibilities, contracts, tests and verification commands.

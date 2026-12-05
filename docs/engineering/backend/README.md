@@ -1,0 +1,18 @@
+# seporsee backend
+
+The Android backend is planned around strict TypeScript, Fastify, and PostgreSQL. The current `api/` implements a bootstrap HTTP server with `GET /` and `GET /health`. The OpenSpec checklist tracks product routes, integration tests, and release.
+
+| Need | Reference |
+| --- | --- |
+| Start the implementation session and recover project context | [Handoff and conversation decisions](handoff.md) |
+| Stack, service boundaries, and portability | [ADR 0001](../../decisions/0001-backend-stack.md) |
+| Modules, request contracts, persistence, and AI boundaries | [Backend architecture](architecture.md) |
+| Native Android Google sign-in, credentials, OTP, and sessions | [Authentication](auth.md) |
+| Scan photos, private uploads, 10-day retention, and PDF intake | [Media and documents](storage.md) |
+| Local services, providers, credentials, migration, and rollback | [Deployment](deployment.md) |
+| CI, security, verification, and release evidence | [Quality gates](quality.md) |
+| Swagger, automated coverage, and manual acceptance per operation | [API testing](api-testing.md) |
+| Organization, code quality, skill selection, and definition of done | [Implementation standards](../implementation-standards.md) · [Skill inventory](../skill-inventory.md) · [Backend skill](../../../.agents/skills/seporsee-backend/SKILL.md) |
+| Acceptance scenarios, 18 design screens, and implementation order | [Proposal](../../../openspec/changes/plan-android-backend-prototype/proposal.md) · [Design](../../../openspec/changes/plan-android-backend-prototype/design.md) · [Tasks](../../../openspec/changes/plan-android-backend-prototype/tasks.md) |
+
+Record behavior in OpenSpec, architectural decisions in ADRs, operator procedures in the runbooks, and test outcomes in review evidence. Keep the OpenAPI contract, Flutter callers, and manual acceptance cases aligned within the same slice.

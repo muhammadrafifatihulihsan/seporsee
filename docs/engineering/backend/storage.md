@@ -1,0 +1,39 @@
+# Media, documents, and retention
+
+Store bytes in private buckets. PostgreSQL holds media ID, owner, parent draft/entry, type, size, optional checksum, state, and timestamps. A validated filename can be stored as display metadata. Generate paths from opaque IDs and keep emails, names, and food descriptions out of keys.
+
+## Object keys
+
+```text
+seporsee-media-<env>/
+  drafts/<account-id>/<scan-id>/<media-id>/analysis.<ext>
+  journal/<account-id>/<entry-id>/<media-id>/image.<ext>
+  journal/<account-id>/<entry-id>/<media-id>/thumbnail.<ext>
+seporsee-knowledge-<env>/
+  incoming/<document-id>/<upload-id>/source.pdf
+  sources/<document-id>/<version-id>/source.pdf
+```
+
+Use `dev`, `test`, `staging`, or `production` in bucket names. Compose mounts `api/.local/uploads/` as SeaweedFS's development data volume. Git ignores that directory. Inspect objects through local S3 so SeaweedFS stays responsible for its metadata. Automated tests use isolated volumes. Production uses private Cloudflare R2 and the same Fastify S3 operations through endpoint configuration. [Synthetic assets](../../../assets/illustrations/README.md)
+
+## Intake and access
+
+1. Android gates meals with ML Kit and reads labels locally. Run the relevant OCR before aggressive compression. Fastify enforces authorization, a format and extension allowlist, declared MIME type and actual contents, streaming byte limits, dimensions, and decoded pixel limits. Choose tested formats such as JPEG and PNG for the first slice. Generate the stored extension from verified content.
+2. Normalize and decode within memory and processing limits. Strip location metadata, persist privately, and remove partial uploads. Start with bounded multipart through Fastify. If direct upload becomes necessary, use a short-lived signed URL for a single operation and key, validate the expected owner, size, and content of the staged object, and commit access only after verification. Configure CORS only for a documented browser use case.
+3. Before serving a photo check owner, state and `expiresAt`. Any signed GET must expire at or before the object deadline. For immediate explicit revocation, authorize through Fastify on each download or ensure object deletion before acknowledging revocation. Verify cache behavior, disable public access and avoid the public R2 development domain.
+4. Operator PDF intake is private. Validate format, page count and size. Extract with resource and access limits and disable active content. Keep a source hash and provenance. Publish after review. Treat extracted text and OCR as data in retrieval and model contexts.
+
+## Lifecycle
+
+| Asset | Policy |
+| --- | --- |
+| Scan draft photo | Delete when the active flow no longer needs it or the configured short TTL ends. Reconcile retakes, cancellation, orphan uploads and partial failures. |
+| Server journal photo and thumbnail | End access **10 days after Tambahkan ke Jurnal**. Delete all in-scope versions and derivatives through a scheduled cleanup job with retry. Verify cleanup lag, interrupted jobs and offline saves. Entry data and nutrition results remain available. |
+| Local photo | Use persistent app-private, per-account storage. Render the local copy, then active server media, then a bundled placeholder. Apply explicit deletions on synced devices. |
+| Knowledge PDF | Retain, version or remove according to source permissions and the review process. Keep the knowledge bucket separate from user media. |
+
+Keep the original deadline in PostgreSQL. Claim bounded cleanup batches atomically and allow retries to treat an already absent object as success. R2 lifecycle rules follow object age and physical deletion can lag. Use prefix lifecycle as a fallback after validating the application-owned deadline and independent cleanup. Check versioning, backups and caches for retained copies. Separate PDF backups from journal photos and protect restores from resurrecting expired data.
+
+For upload retry, check the original expiry before receiving a stream and again before committing the media link. If finalization races expiry or explicit deletion, clean up the pending object and keep it private. Test the result with two concurrent requests and a controlled clock.
+
+[R2 S3 API](https://developers.cloudflare.com/r2/api/s3/api/) · [R2 lifecycle](https://developers.cloudflare.com/r2/buckets/object-lifecycles/) · [OWASP upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) · [OpenSpec journal lifecycle](../../../openspec/changes/plan-android-backend-prototype/design.md#4-save-sync-and-delete)

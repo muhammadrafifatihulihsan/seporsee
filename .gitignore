@@ -10,8 +10,10 @@ node_modules/
 build/
 dist/
 coverage/
+/api/.local/
 
 # Shared agent instructions live in AGENTS.md and .agents/.
+/.agents/plugins/local/
 .codex/
 .claude/
 .claude-plugin/
