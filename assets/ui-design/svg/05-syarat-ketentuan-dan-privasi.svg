@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
-  <title>seporsee Android - Syarat Ketentuan dan Kebijakan Privasi</title>
+  <title>seporsee Android - Ketentuan dan Kebijakan Privasi</title>
   <defs>
     <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#D4E7A4" />
@@ -7,26 +7,40 @@
       <stop offset="100%" stop-color="#2F9B76" />
     </linearGradient>
     <linearGradient id="lightMintCta" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#A8EBC8" />
-      <stop offset="100%" stop-color="#7AD8AA" />
+      <stop offset="0%" stop-color="#D9EC9E" />
+      <stop offset="52%" stop-color="#9BE0B0" />
+      <stop offset="100%" stop-color="#6DD09E" />
+    </linearGradient>
+    <linearGradient id="softLimeMintCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6F9E5" />
+      <stop offset="100%" stop-color="#E4F3EA" />
+    </linearGradient>
+    <linearGradient id="botanicalHeroCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#458062" />
+      <stop offset="55%" stop-color="#336B50" />
+      <stop offset="100%" stop-color="#24543D" />
+    </linearGradient>
+    <linearGradient id="forestCtaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E624B" />
+      <stop offset="100%" stop-color="#124333" />
     </linearGradient>
     <linearGradient id="greenDepthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#2B9877" />
       <stop offset="100%" stop-color="#124F40" />
     </linearGradient>
-    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#DCF5E8" />
-      <stop offset="56%" stop-color="#ECF9F2" />
-      <stop offset="100%" stop-color="#F5FAF7" />
+    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EDF6D8" />
+      <stop offset="48%" stop-color="#E4F4EA" />
+      <stop offset="100%" stop-color="#FAFBF7" />
     </linearGradient>
-    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#DFF5EA" />
-      <stop offset="62%" stop-color="#F2FBF6" />
-      <stop offset="100%" stop-color="#FFFFFF" />
+    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECF6D7" />
+      <stop offset="52%" stop-color="#E3F4EA" />
+      <stop offset="100%" stop-color="#F6FAF5" />
     </linearGradient>
   </defs>
   <g id="Screen/Syarat-Ketentuan-ToS">
-    <rect id="Header-LightMint" x="0" y="0" width="390" height="190" fill="url(#heroAirGradient)" />
+    <rect id="Header-LimeMint" x="0" y="0" width="390" height="190" fill="url(#heroAirGradient)" />
   <g id="SafeArea/System-Insets">
     <rect id="SafeArea/Top-48dp" x="0" y="0" width="390" height="48" fill="none" />
     <rect id="SafeArea/Bottom-34dp" x="0" y="810" width="390" height="34" fill="none" />
@@ -34,10 +48,10 @@
 
     <g id="Header/Legal-Top" transform="translate(20 52)">
       <g id="Icon/Kembali" transform="translate(0 2) scale(0.92)">
-      <path d="M15 5L8 12L15 19" fill="none" stroke="#0E2920" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M15 5L8 12L15 19" fill="none" stroke="#0E2920" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
     </g>
       <text x="26" y="19" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#0E2920">Kembali</text>
-      <rect x="240" y="-1" width="110" height="28" rx="14" fill="#FFFFFF" stroke="#DCECE3" stroke-width="1" />
+      <rect x="240" y="-1" width="110" height="28" rx="14" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
       <text x="295" y="17" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="#156348" text-anchor="middle">UU PDP · BPOM</text>
     </g>
 
@@ -46,48 +60,43 @@
       <text x="0" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="500" fill="#466057">Berlaku 5 Desember 2026 · Mengacu hukum RI</text>
     </g>
 
-    <!-- Curved White Sheet Container -->
     <rect id="Sheet-Legal" x="0" y="154" width="390" height="722" rx="32" fill="#FFFFFF" />
 
     <g id="Selector/Legal-Tab" transform="translate(20 172)">
-      <rect x="0" y="0" width="350" height="40" rx="20" fill="#EDF5F0" stroke="#DCECE3" stroke-width="1" />
+      <rect x="0" y="0" width="350" height="40" rx="20" fill="#EFF5EE" stroke="#E2ECE5" stroke-width="1" />
       <rect x="4" y="4" width="170" height="32" rx="16" fill="url(#lightMintCta)" />
       <text x="89" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#0E2920" text-anchor="middle">Syarat &amp; Ketentuan</text>
       <text x="261" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="600" fill="#466057" text-anchor="middle">Kebijakan Privasi</text>
     </g>
 
     <g id="Section/Legal-Clauses" transform="translate(24 228)">
-      <!-- 01: Batasan Edukasi Non-Medis -->
       <g id="Clause/01" transform="translate(0 0)">
         <text x="0" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#7C2D12">01</text>
         <text x="28" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#0E2920">Edukasi gizi, bukan saran medis</text>
         <text x="28" y="32" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#156348">UU Kesehatan No. 17/2023 · TKPI Kemenkes RI</text>
         <text x="28" y="49" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Info AI bersifat edukatif, bukan diagnosis medis atau</text>
         <text x="28" y="65" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">jaminan bebas alergen. Tetap konsultasi tenaga medis.</text>
-        <line x1="0" y1="80" x2="342" y2="80" stroke="#DCECE3" stroke-width="1" />
+        <line x1="0" y1="80" x2="342" y2="80" stroke="#E2ECE5" stroke-width="1" />
       </g>
 
-      <!-- 02: Pangan, OCR Label & Kontrol Pengguna -->
       <g id="Clause/02" transform="translate(0 92)">
         <text x="0" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#156348">02</text>
         <text x="28" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#0E2920">Estimasi porsi &amp; koreksi wajib OCR</text>
         <text x="28" y="32" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#156348">UU Pangan 18/2012 · PP 86/2019 · PerBPOM 10/2026</text>
         <text x="28" y="49" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Acuan gizi memakai TKPI &amp; aturan label BPOM. Periksa</text>
         <text x="28" y="65" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">ulang hasil foto dan OCR kemasan sebelum disimpan.</text>
-        <line x1="0" y1="80" x2="342" y2="80" stroke="#DCECE3" stroke-width="1" />
+        <line x1="0" y1="80" x2="342" y2="80" stroke="#E2ECE5" stroke-width="1" />
       </g>
 
-      <!-- 03: Data Pribadi Spesifik, AI & Privasi Suara -->
       <g id="Clause/03" transform="translate(0 184)">
         <text x="0" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#156348">03</text>
         <text x="28" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#0E2920">Data alergi spesifik &amp; privasi suara</text>
         <text x="28" y="32" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="#156348">Ps. 4 &amp; 20 UU PDP 27/2022 · UU ITE 1/2024 · PP 71/2019</text>
         <text x="28" y="49" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Data alergi diproses terenkripsi atas izin eksplisit;</text>
         <text x="28" y="65" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">rekaman suara Voice Mode tidak disimpan permanen.</text>
-        <line x1="0" y1="80" x2="342" y2="80" stroke="#DCECE3" stroke-width="1" />
+        <line x1="0" y1="80" x2="342" y2="80" stroke="#E2ECE5" stroke-width="1" />
       </g>
 
-      <!-- 04: Hak Subjek Data & Pemusnahan Akun -->
       <g id="Clause/04" transform="translate(0 276)">
         <text x="0" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#156348">04</text>
         <text x="28" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#0E2920">Hak akses, ubah, tarik izin &amp; hapus</text>
@@ -98,8 +107,8 @@
     </g>
 
     <g id="Footer/ToS-Consent" transform="translate(0 600)">
-      <rect x="0" y="0" width="390" height="244" fill="#F5FAF7" />
-      <line x1="0" y1="0" x2="390" y2="0" stroke="#DCECE3" stroke-width="1" />
+      <rect x="0" y="0" width="390" height="244" fill="#FAFBF7" />
+      <line x1="0" y1="0" x2="390" y2="0" stroke="#E2ECE5" stroke-width="1" />
       <g id="Checkbox/Accept-All" transform="translate(20 16)">
       <rect x="0" y="2" width="22" height="22" rx="7" fill="#144D3D" stroke="#144D3D" stroke-width="1.4" />
       <path d="M5.5 11.2L9.2 14.8L16.5 7.4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -108,12 +117,12 @@
       <text x="34" y="50" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="400" fill="#466057">Persetujuan sah sesuai UU PDP 27/2022 &amp; UU ITE.</text>
     </g>
       <g id="Btn/Setuju-Lanjut" transform="translate(20 84)">
-      <rect x="0" y="0" width="350" height="50" rx="25" fill="url(#lightMintCta)" stroke="#74D2A3" stroke-width="1" />
+      <rect x="0" y="0" width="350" height="50" rx="25" fill="url(#forestCtaGradient)" stroke="#1D5E49" stroke-width="1" />
       
-      <text x="175.0" y="30.2" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="700" fill="#0E2920" text-anchor="middle">Setuju &amp; Lanjutkan</text>
+      <text x="175.0" y="30.2" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Setuju &amp; Lanjutkan</text>
     </g>
       <g id="Btn/Kembali-Legal" transform="translate(20 142)">
-      <rect x="0" y="0" width="350" height="44" rx="22" fill="#FFFFFF" stroke="#BCD9CA" stroke-width="1" />
+      <rect x="0" y="0" width="350" height="44" rx="22" fill="#FFFFFF" stroke="#C3DACB" stroke-width="1" />
       
       <text x="175.0" y="26.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#0E2920" text-anchor="middle">Kembali</text>
     </g>

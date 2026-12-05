@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
+  <title>seporsee Android - Onboarding 1 dari 3 (Fokus Tujuan)</title>
+  <defs>
+    <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4E7A4" />
+      <stop offset="48%" stop-color="#8CCBA7" />
+      <stop offset="100%" stop-color="#2F9B76" />
+    </linearGradient>
+    <linearGradient id="lightMintCta" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9EC9E" />
+      <stop offset="52%" stop-color="#9BE0B0" />
+      <stop offset="100%" stop-color="#6DD09E" />
+    </linearGradient>
+    <linearGradient id="softLimeMintCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6F9E5" />
+      <stop offset="100%" stop-color="#E4F3EA" />
+    </linearGradient>
+    <linearGradient id="botanicalHeroCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#458062" />
+      <stop offset="55%" stop-color="#336B50" />
+      <stop offset="100%" stop-color="#24543D" />
+    </linearGradient>
+    <linearGradient id="forestCtaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E624B" />
+      <stop offset="100%" stop-color="#124333" />
+    </linearGradient>
+    <linearGradient id="greenDepthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B9877" />
+      <stop offset="100%" stop-color="#124F40" />
+    </linearGradient>
+    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EDF6D8" />
+      <stop offset="48%" stop-color="#E4F4EA" />
+      <stop offset="100%" stop-color="#FAFBF7" />
+    </linearGradient>
+    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECF6D7" />
+      <stop offset="52%" stop-color="#E3F4EA" />
+      <stop offset="100%" stop-color="#F6FAF5" />
+    </linearGradient>
+  </defs>
+  <g id="Screen/Onboarding-1-Fokus">
+    <rect id="Canvas-Bg" x="0" y="0" width="390" height="844" fill="url(#heroAirGradient)" />
+  <g id="SafeArea/System-Insets">
+    <rect id="SafeArea/Top-48dp" x="0" y="0" width="390" height="48" fill="none" />
+    <rect id="SafeArea/Bottom-34dp" x="0" y="810" width="390" height="34" fill="none" />
+  </g>
+
+    <g id="Header/Onboarding-1" transform="translate(24 54)">
+      <g id="Brand/AppIcon" transform="translate(0 0) scale(0.058594)">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="url(#freshMintGradient)" />
+      <path id="monogram-S" d="M 89.78,141.71 C 102.81,144.17 115.84,146.63 128.76,149.63 C 140.27,152.31 151.68,155.45 162.95,159.02 C 168.16,160.67 173.37,162.36 178.50,164.23 C 183.57,166.08 189.70,168.76 193.11,173.08 C 195.80,176.48 196.17,181.35 192.99,184.59 C 191.25,186.37 188.81,187.33 186.45,187.93 C 178.19,190.05 169.69,188.21 161.75,185.68 C 154.22,183.28 146.87,180.40 139.48,177.63 C 124.61,172.06 109.55,166.93 94.12,163.12 C 81.22,159.94 67.73,157.70 54.45,159.65 C 38.54,162.00 22.89,170.69 15.08,185.16 C 13.11,188.81 11.67,192.75 10.91,196.82 C 9.28,205.55 10.93,216.51 17.83,222.71 C 23.80,228.07 32.92,227.73 40.43,227.61 C 48.47,227.48 56.50,227.53 64.53,227.55 C 70.91,227.57 77.29,227.55 83.66,227.52 C 93.57,227.48 103.49,227.43 113.40,227.48 C 122.93,227.53 132.45,227.64 141.98,227.64 C 147.87,227.63 153.77,227.60 159.66,227.45 C 175.89,227.03 192.02,225.41 206.63,217.76 C 210.73,215.62 214.63,213.08 218.23,210.17 C 221.91,207.21 225.29,203.86 228.24,200.16 C 231.62,195.92 234.40,191.23 236.50,186.24 C 239.19,179.83 240.77,172.95 241.19,166.02 C 241.58,159.41 240.91,152.74 239.12,146.36 C 233.39,126.07 216.91,109.03 197.65,100.95 C 191.20,98.25 184.34,96.52 177.36,95.96 C 174.92,95.77 172.45,95.67 170.01,95.95 C 164.08,96.63 161.28,99.52 156.79,102.94 C 155.15,104.19 153.42,105.32 151.61,106.31 C 143.48,110.77 133.78,112.69 124.57,112.92 C 111.31,113.25 97.67,109.66 86.72,102.03 C 83.23,99.60 79.98,96.63 77.79,92.94 C 74.18,86.89 74.20,79.28 76.71,72.82 C 80.39,63.36 89.14,58.42 98.11,54.88 C 115.12,48.17 133.80,47.14 150.63,55.01 C 155.40,57.25 159.85,60.07 164.14,63.11 C 169.15,66.66 174.15,70.51 179.99,72.61 C 186.55,74.96 193.81,74.81 200.52,73.23 C 217.19,69.33 230.99,56.29 236.21,40.03 C 238.31,33.48 238.85,26.24 236.08,19.81 C 235.26,17.91 234.18,16.11 232.80,14.57 C 229.32,10.67 224.73,9.88 219.79,9.31 C 217.51,9.05 215.23,8.84 212.95,8.69 C 202.80,8.00 192.63,8.26 182.47,8.46 C 176.13,8.58 169.78,8.62 163.43,8.57 C 153.58,8.50 143.74,8.28 133.88,8.35 C 126.15,8.40 118.42,8.72 110.69,8.70 C 101.57,8.67 92.43,7.76 83.32,8.44 C 68.54,9.55 53.95,14.38 41.49,22.42 C 32.21,28.40 24.07,36.27 18.34,45.75 C 8.38,62.19 5.74,84.58 14.96,101.93 C 17.70,107.09 21.39,111.70 25.61,115.73 C 36.08,125.72 49.43,131.98 63.23,135.90 C 71.96,138.37 80.88,140.03 89.78,141.71 Z" transform="translate(81 89) scale(1.52) translate(-10 -8)" fill="#FFFFFF" fill-rule="evenodd" />
+    </g>
+      <text x="40" y="20" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#466057">Langkah 1 dari 3</text>
+      <text x="342" y="20" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#156348" text-anchor="end">Lewati</text>
+    </g>
+
+    <rect id="Sheet-Onboarding-1" x="0" y="104" width="390" height="772" rx="32" fill="#FFFFFF" />
+
+    <g id="Stepper/Onboarding" transform="translate(24 124)">
+            <line x1="60" y1="14" x2="155" y2="14" stroke="#C3DACB" stroke-width="2" />
+      <line x1="187" y1="14" x2="282" y2="14" stroke="#C3DACB" stroke-width="2" />
+      <circle cx="44" cy="14" r="14" fill="url(#lightMintCta)" stroke="#2F9B76" stroke-width="1.2" />
+      <text x="44" y="18.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" fill="#0E2920" text-anchor="middle">1</text>
+      <text x="44" y="44" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#0E2920" text-anchor="middle">Fokus</text>
+      <circle cx="171" cy="14" r="14" fill="#EFF5EE" stroke="#C3DACB" stroke-width="1.2" />
+      <text x="171" y="18.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#466057" text-anchor="middle">2</text>
+      <text x="171" y="44" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#466057" text-anchor="middle">Alergi</text>
+      <circle cx="298" cy="14" r="14" fill="#EFF5EE" stroke="#C3DACB" stroke-width="1.2" />
+      <text x="298" y="18.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#466057" text-anchor="middle">3</text>
+      <text x="298" y="44" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#466057" text-anchor="middle">Gaya</text>
+    </g>
+
+    <g id="Question/Fokus-Copy" transform="translate(24 196)">
+      <text x="0" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="23.5" font-weight="800" fill="#0E2920">Apa fokus gizimu</text>
+      <text x="0" y="53" font-family="'Plus Jakarta Sans', sans-serif" font-size="23.5" font-weight="800" fill="#0E2920">saat ini?</text>
+      <text x="0" y="80" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="500" fill="#466057">Pilih satu atau lebih agar tampilan beranda &amp;</text>
+      <text x="0" y="99" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="500" fill="#466057">jawaban Asisten AI langsung relevan.</text>
+    </g>
+
+    <g id="Options/Fokus-List" transform="translate(24 316)">
+      <g id="Opt/Gizi-Harian" transform="translate(0 0)">
+      <rect x="0" y="0" width="342" height="76" rx="20" fill="url(#softLimeMintCard)" stroke="#2F9B76" stroke-width="1.5" />
+      <text x="20" y="32.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="700" fill="#0E2920">Kenali kandungan gizi harian</text>
+      <text x="20" y="54.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Pahami energi, protein, karbo &amp; serat tiap makan.</text>
+      <circle cx="314" cy="38.0" r="12" fill="url(#lightMintCta)" stroke="#2F9B76" stroke-width="1" /><path d="M309 38.5L312.5 42.0L319 35.0" fill="none" stroke="#0E2920" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+      <g id="Opt/Label-GGL" transform="translate(0 90)">
+      <rect x="0" y="0" width="342" height="76" rx="20" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
+      <text x="20" y="32.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="700" fill="#0E2920">Bandingkan olahan &amp; label kemasan</text>
+      <text x="20" y="54.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Cek gula, garam &amp; lemak sesuai aturan BPOM.</text>
+      <circle cx="314" cy="38.0" r="12" fill="#EFF5EE" stroke="#C3DACB" stroke-width="1.2" />
+    </g>
+      <g id="Opt/Pangan-Lokal" transform="translate(0 180)">
+      <rect x="0" y="0" width="342" height="76" rx="20" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
+      <text x="20" y="32.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="700" fill="#0E2920">Pelajari makanan lokal Indonesia</text>
+      <text x="20" y="54.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Eksplorasi gizi olahan Nusantara berbasis TKPI.</text>
+      <circle cx="314" cy="38.0" r="12" fill="#EFF5EE" stroke="#C3DACB" stroke-width="1.2" />
+    </g>
+      <g id="Opt/Catat-Ringan" transform="translate(0 270)">
+      <rect x="0" y="0" width="342" height="76" rx="20" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
+      <text x="20" y="32.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="700" fill="#0E2920">Catat kebiasaan makan harian</text>
+      <text x="20" y="54.7" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Jurnal ringan tanpa tekanan diet ketat.</text>
+      <circle cx="314" cy="38.0" r="12" fill="#EFF5EE" stroke="#C3DACB" stroke-width="1.2" />
+    </g>
+    </g>
+
+    <g id="Footer/Onboarding-1" transform="translate(24 686)">
+      <g id="Btn/Lanjut-Fokus" transform="translate(0 0)">
+      <rect x="0" y="0" width="342" height="52" rx="26" fill="url(#forestCtaGradient)" stroke="#1D5E49" stroke-width="1" />
+      
+      <text x="171.0" y="31.4" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Lanjut</text>
+    </g>
+      <text x="171" y="76" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057" text-anchor="middle">Bisa diubah kapan saja melalui menu Profil.</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img">
+  <title>seporsee Android - Onboarding 3 dari 3 (Gaya Belajar &amp; Jurnal)</title>
+  <defs>
+    <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4E7A4" />
+      <stop offset="48%" stop-color="#8CCBA7" />
+      <stop offset="100%" stop-color="#2F9B76" />
+    </linearGradient>
+    <linearGradient id="lightMintCta" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9EC9E" />
+      <stop offset="52%" stop-color="#9BE0B0" />
+      <stop offset="100%" stop-color="#6DD09E" />
+    </linearGradient>
+    <linearGradient id="softLimeMintCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6F9E5" />
+      <stop offset="100%" stop-color="#E4F3EA" />
+    </linearGradient>
+    <linearGradient id="botanicalHeroCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#458062" />
+      <stop offset="55%" stop-color="#336B50" />
+      <stop offset="100%" stop-color="#24543D" />
+    </linearGradient>
+    <linearGradient id="forestCtaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E624B" />
+      <stop offset="100%" stop-color="#124333" />
+    </linearGradient>
+    <linearGradient id="greenDepthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B9877" />
+      <stop offset="100%" stop-color="#124F40" />
+    </linearGradient>
+    <linearGradient id="heroAirGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EDF6D8" />
+      <stop offset="48%" stop-color="#E4F4EA" />
+      <stop offset="100%" stop-color="#FAFBF7" />
+    </linearGradient>
+    <linearGradient id="splashAirGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECF6D7" />
+      <stop offset="52%" stop-color="#E3F4EA" />
+      <stop offset="100%" stop-color="#F6FAF5" />
+    </linearGradient>
+  </defs>
+  <g id="Screen/Onboarding-3-Gaya">
+    <rect id="Canvas-Bg" x="0" y="0" width="390" height="844" fill="url(#heroAirGradient)" />
+  <g id="SafeArea/System-Insets">
+    <rect id="SafeArea/Top-48dp" x="0" y="0" width="390" height="48" fill="none" />
+    <rect id="SafeArea/Bottom-34dp" x="0" y="810" width="390" height="34" fill="none" />
+  </g>
+
+    <g id="Header/Onboarding-3" transform="translate(20 54)">
+      <g id="Icon/Kembali" transform="translate(0 1) scale(0.96)">
+      <path d="M15 5L8 12L15 19" fill="none" stroke="#0E2920" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+      <text x="28" y="19" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#0E2920">Kembali</text>
+      <text x="350" y="19" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#156348" text-anchor="end">Lewati</text>
+    </g>
+
+    <rect id="Sheet-Onboarding-3" x="0" y="104" width="390" height="772" rx="32" fill="#FFFFFF" />
+
+    <g id="Stepper/Onboarding" transform="translate(24 124)">
+            <line x1="60" y1="14" x2="155" y2="14" stroke="#2F9B76" stroke-width="2" />
+      <line x1="187" y1="14" x2="282" y2="14" stroke="#2F9B76" stroke-width="2" />
+      <circle cx="44" cy="14" r="14" fill="#E5F4EC" stroke="#2F9B76" stroke-width="1.2" />
+      <path d="M39.5 14.2L42.8 17.4L48.8 11.2" fill="none" stroke="#156348" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="44" y="44" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057" text-anchor="middle">Fokus</text>
+      <circle cx="171" cy="14" r="14" fill="#E5F4EC" stroke="#2F9B76" stroke-width="1.2" />
+      <path d="M166.5 14.2L169.8 17.4L175.8 11.2" fill="none" stroke="#156348" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="171" y="44" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057" text-anchor="middle">Alergi</text>
+      <circle cx="298" cy="14" r="14" fill="url(#lightMintCta)" stroke="#2F9B76" stroke-width="1.2" />
+      <text x="298" y="18.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" fill="#0E2920" text-anchor="middle">3</text>
+      <text x="298" y="44" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#0E2920" text-anchor="middle">Gaya</text>
+    </g>
+
+    <g id="Question/Gaya-Copy" transform="translate(24 196)">
+      <text x="0" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="23.5" font-weight="800" fill="#0E2920">Sesuaikan gaya</text>
+      <text x="0" y="53" font-family="'Plus Jakarta Sans', sans-serif" font-size="23.5" font-weight="800" fill="#0E2920">asisten &amp; jurnalmu</text>
+      <text x="0" y="80" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="500" fill="#466057">Pilih cara paling nyaman untuk membaca atau</text>
+      <text x="0" y="99" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="500" fill="#466057">mendengarkan penjelasan gizi setiap hari.</text>
+    </g>
+
+    <g id="Section/Gaya-AI" transform="translate(24 316)">
+      <text x="0" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920">Gaya penjelasan Asisten AI</text>
+      <g id="Opt/Gaya-Ringkas" transform="translate(0 26)">
+      <rect x="0" y="0" width="342" height="74" rx="20" fill="url(#softLimeMintCard)" stroke="#2F9B76" stroke-width="1.5" />
+      <text x="20" y="31.8" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="700" fill="#0E2920">Ringkas &amp; mudah dipahami</text>
+      <text x="20" y="53.3" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Poin praktis sehari-hari dalam bahasa santai.</text>
+      <circle cx="314" cy="37.0" r="12" fill="url(#lightMintCta)" stroke="#2F9B76" stroke-width="1" /><path d="M309 37.5L312.5 41.0L319 34.0" fill="none" stroke="#0E2920" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+      <g id="Opt/Gaya-Detail" transform="translate(0 110)">
+      <rect x="0" y="0" width="342" height="74" rx="20" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
+      <text x="20" y="31.8" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="700" fill="#0E2920">Mendalam berbasis TKPI &amp; BPOM</text>
+      <text x="20" y="53.3" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Menampilkan angka zat gizi dan rujukan lengkap.</text>
+      <circle cx="314" cy="37.0" r="12" fill="#EFF5EE" stroke="#C3DACB" stroke-width="1.2" />
+    </g>
+    </g>
+
+    <g id="Section/Preferensi-Jurnal" transform="translate(24 516)">
+      <text x="0" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920">Jurnal makan harian</text>
+      <rect x="0" y="26" width="342" height="82" rx="20" fill="#F4F8E4" stroke="#C3DACB" stroke-width="1" />
+      <text x="18" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920">Aktifkan ringkasan di Beranda</text>
+      <text x="18" y="74" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">Tampilkan estimasi kalori harian tanpa</text>
+      <text x="18" y="90" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">target ketat. Bisa dimatikan kapan saja.</text>
+      <rect x="280" y="42" width="46" height="26" rx="13" fill="url(#forestCtaGradient)" />
+      <circle cx="313" cy="55" r="9.5" fill="#FFFFFF" />
+    </g>
+
+    <g id="Footer/Onboarding-3" transform="translate(24 686)">
+      <g id="Btn/Selesai-Onboarding" transform="translate(0 0)">
+      <rect x="0" y="0" width="342" height="52" rx="26" fill="url(#forestCtaGradient)" stroke="#1D5E49" stroke-width="1" />
+      
+      <text x="171.0" y="31.2" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Mulai Gunakan seporsee</text>
+    </g>
+      <text x="171" y="76" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057" text-anchor="middle">Pengaturan profil bisa diubah di menu Profil.</text>
+    </g>
+  </g>
+</svg>
