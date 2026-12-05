@@ -38,6 +38,8 @@ Use natural Bahasa Indonesia for product UI, onboarding, validation, notificatio
 
 - For work under `api/` or Android integrations that depend on the backend, read the [backend index](docs/engineering/backend/README.md) and the [seporsee-backend skill](.agents/skills/seporsee-backend/SKILL.md). Use the accepted [stack ADR](docs/decisions/0001-backend-stack.md) and the OpenSpec contract for the affected behavior.
 - Keep TypeScript/Fastify contracts and domain logic independent of hosting configuration. Validate at the HTTP boundary, authorize ownership on the server, and keep provider credentials in the server environment. Test PostgreSQL and S3 interoperability before switching a provider.
+- Require OpenAPI and Swagger UI, automated tests and applicable security checks, and a manual acceptance record for each API operation. Protect operator docs on hosted environments. Follow the [API testing contract](docs/engineering/backend/api-testing.md).
+- Split growing features by responsibility within the owning domain. Keep HTTP routes, business operations, database access, and provider adapters independently reviewable. Follow the [module layout](docs/engineering/backend/architecture.md#fastify-dan-batas-modul) when an irisan adds them.
 - Follow the [auth](docs/engineering/backend/auth.md), [media](docs/engineering/backend/storage.md), and [backend verification](docs/engineering/backend/quality.md) guides for affected work. Record results separately for injected tests, local integrations, and live staging checks. Use [deployment evidence](docs/engineering/backend/deployment.md) before claiming production readiness.
 
 ## Security, testing, and delivery

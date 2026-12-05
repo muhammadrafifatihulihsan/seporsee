@@ -65,6 +65,8 @@ For project sources, each name resolves to `.agents/skills/<name>/SKILL.md`. Ope
 
 The backend skill routes to the vendored security, testing, review, API design, and delivery skills already present. RanahRasa's engineering skill was inspected for the Flutter–Fastify handoff. The bikinportofoliomu SaaS workspace was inspected for database and verification skills. The [official Supabase PostgreSQL skill](https://github.com/supabase/agent-skills/tree/main/skills/supabase-postgres-best-practices) found via [skills.sh](https://www.skills.sh/supabase/agent-skills/supabase-postgres-best-practices) is linked as an upstream reference. The new project skill is tracked directly in Git; the upstream installation lock remains for imported skills.
 
+The [backend skill](../../.agents/skills/seporsee-backend/SKILL.md) and [AGENTS.md](../../AGENTS.md) route endpoint work through Swagger/OpenAPI, automated security and contract checks, and [manual acceptance per operation](backend/api-testing.md).
+
 ## Codex plugin inventory
 
 The [repository marketplace](../../.agents/plugins/marketplace.json) exposes 13 local packages under `@seporsee`. Each package contains its skill tree and native runtime files. Developers can read skills directly from the repo or activate plugins in their own Codex profile. Activation, hook permissions, and MCP connections depend on that profile. [Codex repo marketplace documentation](https://developers.openai.com/plugins/build/plugins#enable-or-disable-a-plugin-for-a-repo)

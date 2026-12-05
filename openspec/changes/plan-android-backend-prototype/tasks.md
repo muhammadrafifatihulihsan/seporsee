@@ -1,16 +1,17 @@
 # Tasks
 
-Baca [proposal](proposal.md), [keputusan teknis dan peta layar](design.md), serta spesifikasi yang terkait sebelum mengambil tugas. Daftar ini mencakup pekerjaan implementasi setelah ada permintaan terpisah. Setiap irisan memperbarui kontrak OpenAPI, dokumentasi modul, dan tes di batas yang berubah.
+Baca [proposal](proposal.md), [keputusan teknis dan peta layar](design.md), serta spesifikasi yang terkait sebelum mengambil tugas. Daftar ini mencakup pekerjaan implementasi setelah ada permintaan terpisah. Setiap irisan memperbarui Swagger/OpenAPI, tes otomatis dan keamanan, serta bukti manual per operasi. Pisahkan tanggung jawab route, use case, dan adapter sesuai [struktur modul](../../../docs/engineering/backend/architecture.md#fastify-dan-batas-modul).
 
 ## 1. Fondasi dan akun
 
-- [ ] 1.1 Siapkan factory Fastify, driver PostgreSQL, migrasi awal, format galat, dan skema OpenAPI. Uji kompatibilitas `GET /health`, validasi request, dan perbedaan sesi tidak sah dari server yang gagal.
+- [ ] 1.1 Siapkan factory Fastify, driver PostgreSQL, migrasi awal, format galat, dan Swagger/OpenAPI. Uji kompatibilitas `GET /health`, akses `/docs` dan `/docs/json`, proteksi docs production, serta validasi kontrak, request, dan galat.
 - [ ] 1.2 Sediakan dokumen legal berversi dan bukti persetujuan. Uji bahwa versi yang ditampilkan bisa dibuka sebelum masuk dan versi yang diterima tercatat ketika akun dibuat.
 - [ ] 1.3 Buat irisan daftar email, password, dan pengiriman OTP ke alamat pendaftaran. Uji OTP sekali pakai, ganti alamat, resend, pembatasan percobaan, kegagalan provider, dan penerimaan email di Mailpit.
 - [ ] 1.4 Tambahkan pemilih akun Google Android serta penautan akun. Uji token salah audiens atau kedaluwarsa, replay, pembatalan pemilih akun, benturan alamat, dan jalur Google tanpa OTP email seporsee.
 - [ ] 1.5 Tambahkan pemulihan sandi, pembaruan dan pencabutan sesi. Uji pemulihan sekali pakai, login ulang, keluar, dan sesi yang telah dicabut.
 - [ ] 1.6 Sambungkan onboarding dan Profil dasar. Uji fokus jamak, langkah yang dilewati, alergi bebas, status Tidak ada, preferensi penjelasan, dan sakelar ringkasan.
-- [ ] 1.7 Catat cara menjalankan Postgres, S3 lokal, dan Mailpit melalui konfigurasi test/development. Uji startup dari konfigurasi baru serta verifikasi bucket privat dan adaptor yang dipakai.
+- [ ] 1.7 Siapkan PostgreSQL, SeaweedFS S3 lokal di volume development uploads, dan Mailpit. Uji startup, isolasi volume test, bucket privat, operasi S3 yang dipakai, dan penerimaan email lokal.
+- [ ] 1.8 Tambahkan CI untuk lint/typecheck, unit, kontrak OpenAPI, integrasi lokal, secret scan, dan pemeriksaan dependensi. Buktikan validasi kontrak dan laporan cakupan operasi mendeteksi rute yang belum didokumentasikan atau diuji.
 
 **Checkpoint.** Layar 01–09 dapat menyelesaikan daftar, masuk, dan onboarding. Verifikasi kondisi akun terlambat diverifikasi, koneksi gagal, dan persetujuan legal sesuai versi.
 
@@ -50,6 +51,6 @@ Baca [proposal](proposal.md), [keputusan teknis dan peta layar](design.md), sert
 
 ## 5. Verifikasi lintas alur
 
-- [ ] 5.1 Cocokkan seluruh baris peta layar dengan skenario. Jalankan alur akun → scan → koreksi → jurnal → Beranda/Riwayat → Asisten, termasuk jaringan putus, foto kedaluwarsa, penyimpanan ganda, dan pemulihan. Catat hasil aksesibilitas tindakan dan pesan galat.
+- [ ] 5.1 Rekonsiliasi operasi Fastify, Swagger, skenario keamanan dan [catatan manual per operationId](../../../docs/engineering/backend/api-testing.md). Jalankan alur akun → scan → koreksi → jurnal → Beranda/Riwayat → Asisten, termasuk jaringan putus, foto kedaluwarsa, penyimpanan ganda, dan pemulihan. Catat hasil aksesibilitas tindakan dan pesan galat.
 - [ ] 5.2 Jalankan dari root `pnpm api:typecheck`, `pnpm api:build`, dan `pnpm api:test` dengan skrip yang menjalankan suite baru. Jalankan `flutter analyze`, `flutter test`, dan smoke test Android pada bagian yang terpengaruh. Verifikasi migrasi, penghapusan otomatis, dan kontrol lintas akun. Catat perintah serta hasil yang benar-benar dijalankan.
-- [ ] 5.3 Jalankan build yang sama di staging dengan konfigurasi PostgreSQL/S3 yang dipilih. Uji pemilih Google pada APK release yang digunakan dan penerimaan OTP melalui Resend dari domain terverifikasi. Uji operasi S3, job cleanup independen dari trafik, backup/restore, serta rollback sebelum memakai data pengguna nyata. Catat [bukti gerbang rilis](../../../docs/engineering/backend/quality.md#gerbang-rilis-yang-harus-punya-bukti).
+- [ ] 5.3 Jalankan build yang sama di staging dengan PostgreSQL dan bucket R2 terpisah. Uji pemilih Google pada APK release, OTP Resend dari domain terverifikasi, R2, Swagger terlindungi, job cleanup independen, restore dan rollback sebelum memakai data nyata. Verifikasi route dan TLS untuk target `api.rafitesting.cloud` pada tahap cutover yang disetujui. Catat [bukti gerbang rilis](../../../docs/engineering/backend/quality.md#gerbang-rilis-yang-harus-punya-bukti).

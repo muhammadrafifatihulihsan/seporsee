@@ -29,6 +29,7 @@ Belum ada kapabilitas utama OpenSpec pada saat proposal ini disusun.
 
 ## Impact
 
-- Fastify dan TypeScript di `api/` menyediakan kontrak Android dengan PostgreSQL untuk data dan object storage privat kompatibel S3 untuk media. Flutter di `app/` memiliki tanggung jawab kamera, ML Kit, kompresi, dan penyimpanan lokal.
+- Fastify dan TypeScript di `api/` menyediakan kontrak Android dengan PostgreSQL, SeaweedFS untuk S3 lokal dan Cloudflare R2 privat untuk production. Flutter di `app/` memiliki tanggung jawab kamera, ML Kit, kompresi, dan penyimpanan lokal.
 - Google Sign-In Android menggunakan pemilih akun sistem, sedangkan Fastify memverifikasi Google ID token dan OTP email. DeepSeek dipanggil dari server. Lihat [keputusan stack](../../../docs/decisions/0001-backend-stack.md) dan [panduan backend](../../../docs/engineering/backend/README.md) untuk kontrak lingkungan.
 - Proposal ini memperbarui arah PRD v1.1 untuk prototipe Android. Ketentuan yang berubah dan hubungan layar dengan modul dicatat di [rancangan](design.md).
+- Swagger UI dan OpenAPI wajib. Uji otomatis, pemeriksaan keamanan yang relevan, dan bukti manual per operasi mengikuti [panduan pengujian API](../../../docs/engineering/backend/api-testing.md).
