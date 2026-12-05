@@ -60,7 +60,7 @@
         {
           "name": "bug-triage",
           "sourcePath": "skills/bug-triage",
-          "destination": ".agents/local-skills/alexanderguy--skills/bug-triage",
+          "destination": ".agents/plugins/local/alexanderguy--skills/bug-triage",
           "mode": "local",
           "fileCount": 1,
           "sha256": "6279530aeba02fa893fa5a61db05d6f9b41cf7b7585b4bc0a08bef5392c8ae71"
@@ -68,7 +68,7 @@
         {
           "name": "code-review",
           "sourcePath": "skills/code-review",
-          "destination": ".agents/local-skills/alexanderguy--skills/code-review",
+          "destination": ".agents/plugins/local/alexanderguy--skills/code-review",
           "mode": "local",
           "fileCount": 1,
           "sha256": "54e8f45add275ddaf59f44d0c70222f2735cffd260099653b7b707d8be8680cf"
@@ -76,7 +76,7 @@
         {
           "name": "philosophy",
           "sourcePath": "skills/philosophy",
-          "destination": ".agents/local-skills/alexanderguy--skills/philosophy",
+          "destination": ".agents/plugins/local/alexanderguy--skills/philosophy",
           "mode": "local",
           "fileCount": 1,
           "sha256": "b43105188178e36e324b63ec0d87c6fbb3a5f0be8b6ca1b61855440beaa18a74"
@@ -84,7 +84,7 @@
         {
           "name": "style",
           "sourcePath": "skills/style",
-          "destination": ".agents/local-skills/alexanderguy--skills/style",
+          "destination": ".agents/plugins/local/alexanderguy--skills/style",
           "mode": "local",
           "fileCount": 1,
           "sha256": "88beed5c5f23b2bc7983dbdcda4e7a842764e607197efe908cb28daabfbf61d1"
@@ -92,7 +92,7 @@
         {
           "name": "typescript",
           "sourcePath": "skills/typescript",
-          "destination": ".agents/local-skills/alexanderguy--skills/typescript",
+          "destination": ".agents/plugins/local/alexanderguy--skills/typescript",
           "mode": "local",
           "fileCount": 1,
           "sha256": "6fc736ace6e81611dd43008773f2ab8d53c9ddf5c5f4bc4e5cb6bed14db5d3b6"
@@ -126,7 +126,7 @@
         {
           "name": "audit-github-actions-security",
           "sourcePath": "audit-github-actions-security",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-github-actions-security",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/audit-github-actions-security",
           "mode": "local",
           "fileCount": 2,
           "sha256": "9e0be924191183a87fd1fc959eb9f9610b27f0a20a454ad99b68dfa14c405a0b"
@@ -134,7 +134,7 @@
         {
           "name": "audit-instruction-file",
           "sourcePath": "audit-instruction-file",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-instruction-file",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/audit-instruction-file",
           "mode": "local",
           "fileCount": 2,
           "sha256": "f7591bd791fb565cacb10696c01a134ee52519abb0f2b57574bc7a0e015bb04d"
@@ -142,7 +142,7 @@
         {
           "name": "audit-memory-retrieval-integrity",
           "sourcePath": "audit-memory-retrieval-integrity",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-memory-retrieval-integrity",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/audit-memory-retrieval-integrity",
           "mode": "local",
           "fileCount": 2,
           "sha256": "123ae82281f3008927812895c73ad7c89d1ec60da759be9f73faec1ce53df280"
@@ -150,7 +150,7 @@
         {
           "name": "audit-secret-exposure",
           "sourcePath": "audit-secret-exposure",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-secret-exposure",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/audit-secret-exposure",
           "mode": "local",
           "fileCount": 2,
           "sha256": "b2560c2d2973e3fc826e888a91d73314ba6d35bcf4d87d02bbaa19f00710d7e1"
@@ -158,7 +158,7 @@
         {
           "name": "audit-skill-quality",
           "sourcePath": "audit-skill-quality",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-skill-quality",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/audit-skill-quality",
           "mode": "local",
           "fileCount": 2,
           "sha256": "3c8d6bb2afb328eb8769d0ffcfa287297ca82b54200f3bd8e5a879e9e5d4c52f"
@@ -166,7 +166,7 @@
         {
           "name": "audit-verification-gates",
           "sourcePath": "audit-verification-gates",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/audit-verification-gates",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/audit-verification-gates",
           "mode": "local",
           "fileCount": 2,
           "sha256": "e71639280d59197c9cb637516dd33e7817365e6059cd771d1346f2089b1ebd24"
@@ -174,7 +174,7 @@
         {
           "name": "conflicting-instruction-detector",
           "sourcePath": "conflicting-instruction-detector",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/conflicting-instruction-detector",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/conflicting-instruction-detector",
           "mode": "local",
           "fileCount": 2,
           "sha256": "eacf3cff49297f22202d92f613194a1b7855d26044f4a3bc663555e7ba44bc83"
@@ -182,7 +182,7 @@
         {
           "name": "review-code",
           "sourcePath": "review-code",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/review-code",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/review-code",
           "mode": "local",
           "fileCount": 3,
           "sha256": "5417a3a75e7dce3faeb0fbb68493bf7332a6402ac02fb06749fd98692fe280c7"
@@ -190,7 +190,7 @@
         {
           "name": "write-tests",
           "sourcePath": "write-tests",
-          "destination": ".agents/local-skills/agentpatterns-ai--skills/write-tests",
+          "destination": ".agents/plugins/local/agentpatterns-ai--skills/write-tests",
           "mode": "local",
           "fileCount": 2,
           "sha256": "3a177ba195ca5347c089641caded89085647e917342511abea036c8745e09b3a"

@@ -2,7 +2,7 @@
 
 The setup audit inspected each repository's tracked catalog, available README and AGENTS files, installation instructions, and license. Selected bundles include the individual `SKILL.md` and their supporting files, pinned by upstream Git revision and content digest in the [verification manifest](../../.agents/skill-inventory.lock.json). Catalog totals count folders containing `SKILL.md` at the audited revision. Package code, hooks, client integrations, and credentials were outside the installation.
 
-Run `python -B .agents/verify-skills.py --install-local` from the repository root after checkout to provision the two workspace-only sources and verify every pinned bundle. Subsequent checks use `python -B .agents/verify-skills.py`. The installer downloads pinned archives, verifies selected folders before writing them, and leaves existing files intact. The two workspace-only sources remain under the ignored `.agents/local-skills/` directory.
+Run `python -B .agents/verify-skills.py --install-local` from the repository root after checkout to provision the two workspace-only sources and verify every pinned bundle. Subsequent checks use `python -B .agents/verify-skills.py`. The installer downloads pinned archives, verifies selected folders before writing them, and leaves existing files intact. The two workspace-only sources live under the ignored `.agents/plugins/local/` directory. Read these bundles directly from the listed paths.
 
 Run `python -B .agents/test_verify_skills.py` when changing the verifier. It checks reference integrity, checkout line endings, and rejected path forms.
 
@@ -42,7 +42,7 @@ Project skill, verified. Base path `.agents/skills/`.
 
 ### alexanderguy/skills
 
-Workspace-only and verified. Base path `.agents/local-skills/alexanderguy--skills/`.
+Workspace-only and verified. Base path `.agents/plugins/local/alexanderguy--skills/`.
 
 `bug-triage`, `code-review`, `philosophy`, `style`, `typescript`.
 
@@ -54,7 +54,7 @@ Project skill, verified. Base path `.agents/skills/`.
 
 ### agentpatterns-ai/skills
 
-Workspace-only and verified. Base path `.agents/local-skills/agentpatterns-ai--skills/`.
+Workspace-only and verified. Base path `.agents/plugins/local/agentpatterns-ai--skills/`.
 
 `audit-github-actions-security`, `audit-instruction-file`, `audit-memory-retrieval-integrity`, `audit-secret-exposure`, `audit-skill-quality`, `audit-verification-gates`, `conflicting-instruction-detector`, `review-code`, `write-tests`.
 

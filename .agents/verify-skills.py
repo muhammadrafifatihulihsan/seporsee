@@ -109,10 +109,11 @@ def main():
         for source in manifest["sources"]:
             for skill in source["skills"]:
                 dest = checked_path(skill["destination"], ROOT)
-                if skill["mode"] == "local" and options.install_local and not dest.exists():
-                    if not dest.is_relative_to(ROOT / ".agents/local-skills"):
+                if skill["mode"] == "local":
+                    if not dest.resolve().is_relative_to(ROOT / ".agents/plugins/local"):
                         raise ValueError(f"Local install would touch a shared directory: {dest}")
-                    provision_local(source, skill, dest, archives)
+                    if options.install_local and not dest.exists():
+                        provision_local(source, skill, dest, archives)
                 verify_installed(skill, dest)
                 count += 1
     except (OSError, ValueError, zipfile.BadZipFile) as failure:
