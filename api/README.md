@@ -1,24 +1,23 @@
-# seporsee Backend API (`api/`)
+# seporsee backend API
 
-Direktori ini merupakan **penanda base awal backend TypeScript** di dalam pnpm monorepo **seporsee** (selaras dengan kebijakan dependensi di [kebijakan monorepo](../docs/engineering/monorepo-dependency-policy.md)).
+`api/` contains the TypeScript HTTP bootstrap in the [pnpm monorepo](../docs/engineering/monorepo-dependency-policy.md). Start implementation with the [backend handoff](../docs/engineering/backend/handoff.md), [OpenSpec design and screen map](../openspec/changes/plan-android-backend-prototype/design.md), and [task checklist](../openspec/changes/plan-android-backend-prototype/tasks.md).
 
-Rencana backend prototipe Android tersedia di [OpenSpec](../openspec/changes/plan-android-backend-prototype/proposal.md). Gunakan [rancangan teknis](../openspec/changes/plan-android-backend-prototype/design.md) dan [checklist implementasi](../openspec/changes/plan-android-backend-prototype/tasks.md) untuk mengambil pekerjaan per irisan.
+The [backend guide](../docs/engineering/backend/README.md) covers Fastify, PostgreSQL, Google authentication, email OTP, object storage and release gates. Swagger `/docs` and `/docs/json` enter the first Fastify slice with [automatic and manual coverage](../docs/engineering/backend/api-testing.md).
 
-[Panduan backend Fastify dan PostgreSQL](../docs/engineering/backend/README.md) mencatat struktur tujuan, Google Android, OTP email, PostgreSQL, object storage, dan gerbang rilis. Perintah berikut menjalankan penanda yang sekarang tersedia.
+## Commands from the monorepo root
 
-[Panduan Swagger dan pengujian API](../docs/engineering/backend/api-testing.md) menetapkan dokumentasi `/docs` dan `/docs/json` serta bukti tes otomatis dan manual per operasi. Keduanya masih merupakan target implementasi Fastify.
+| Task | Command |
+| --- | --- |
+| Install the locked dependencies | `pnpm install --frozen-lockfile` |
+| Check TypeScript | `pnpm api:typecheck` |
+| Build JavaScript into `api/dist` | `pnpm api:build` |
+| Run baseline tests | `pnpm api:test` |
+| Run local development | `pnpm api:dev` |
+| Run compiled bootstrap server | `pnpm api:start` |
 
-## Perintah Umum (Jalankan dari Root Monorepo)
+## Current entry points
 
-- Install dependensi: `pnpm install`
-- Cek tipe TypeScript: `pnpm api:typecheck`
-- Build output JavaScript ke `api/dist`: `pnpm api:build`
-- Jalankan unit test: `pnpm api:test`
-- Jalankan server lokal: `pnpm api:dev` (atau `pnpm api:start` setelah build)
-
-## Entry Point & Kontrak Awal
-
-- Entry point server: [src/index.ts](src/index.ts)
-- Handler HTTP: [src/app.ts](src/app.ts) (`GET /` dan `GET /health`)
-- Konfigurasi runtime: [src/config/env.ts](src/config/env.ts) (zona waktu default `Asia/Jakarta`)
-- Penanda modul PRD: [src/modules/README.md](src/modules/README.md)
+- [Server startup](src/index.ts)
+- [HTTP handler](src/app.ts) for `GET /` and `GET /health`
+- [Runtime configuration](src/config/env.ts) with `Asia/Jakarta` by default
+- [Module boundaries](src/modules/README.md)

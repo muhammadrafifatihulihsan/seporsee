@@ -1,17 +1,18 @@
-# Panduan backend seporsee
+# seporsee backend
 
-Backend Android dirancang memakai **TypeScript, Fastify, dan PostgreSQL**. Panduan ini berlaku untuk pekerjaan backend setelah implementasi dimulai. Saat ini `api/` masih berupa server penanda. Rute bisnis, pengujian integrasi, dan target deployment di bawah adalah pekerjaan yang dilacak di OpenSpec.
+The Android backend is planned around strict TypeScript, Fastify, and PostgreSQL. The current `api/` implements a bootstrap HTTP server with `GET /` and `GET /health`. The OpenSpec checklist tracks product routes, integration tests, and release.
 
-| Keperluan | Acuan utama |
+| Need | Reference |
 | --- | --- |
-| Keputusan stack, batas layanan dan portabilitas | [ADR 0001](../../decisions/0001-backend-stack.md) |
-| Struktur modul, Fastify, kontrak API, PostgreSQL, dan integrasi AI | [Arsitektur backend](architecture.md) |
-| Login Google Android, password, OTP email, sesi, dan penghapusan akun | [Autentikasi](auth.md) |
-| Foto scan, struktur penyimpanan, retensi, dan impor PDF | [Media dan dokumen](storage.md) |
-| Provider gratis, pengembangan lokal, konfigurasi staging, dan deployment | [Lingkungan dan deployment](deployment.md) |
-| Pengujian, code review, keamanan, dan bukti kesiapan rilis | [Verifikasi backend](quality.md) |
-| Swagger, tes otomatis per operasi, dan panduan UAT manual | [Pengujian API](api-testing.md) |
-| Cara agen mengambil tugas dan memilih skill | [Skill seporsee-backend](../../../.agents/skills/seporsee-backend/SKILL.md) |
-| Perilaku fitur, skenario penerimaan, peta 18 layar, dan urutan tugas | [Proposal](../../../openspec/changes/plan-android-backend-prototype/proposal.md) · [Rancangan](../../../openspec/changes/plan-android-backend-prototype/design.md) · [Checklist](../../../openspec/changes/plan-android-backend-prototype/tasks.md) |
+| Start the implementation session and recover project context | [Handoff and conversation decisions](handoff.md) |
+| Stack, service boundaries, and portability | [ADR 0001](../../decisions/0001-backend-stack.md) |
+| Modules, request contracts, persistence, and AI boundaries | [Backend architecture](architecture.md) |
+| Native Android Google sign-in, credentials, OTP, and sessions | [Authentication](auth.md) |
+| Scan photos, private uploads, 10-day retention, and PDF intake | [Media and documents](storage.md) |
+| Local services, providers, credentials, migration, and rollback | [Deployment](deployment.md) |
+| CI, security, verification, and release evidence | [Quality gates](quality.md) |
+| Swagger, automated coverage, and manual acceptance per operation | [API testing](api-testing.md) |
+| Organization, code quality, skill selection, and definition of done | [Implementation standards](../implementation-standards.md) · [Skill inventory](../skill-inventory.md) · [Backend skill](../../../.agents/skills/seporsee-backend/SKILL.md) |
+| Acceptance scenarios, 18 design screens, and implementation order | [Proposal](../../../openspec/changes/plan-android-backend-prototype/proposal.md) · [Design](../../../openspec/changes/plan-android-backend-prototype/design.md) · [Tasks](../../../openspec/changes/plan-android-backend-prototype/tasks.md) |
 
-Untuk mengambil irisan kerja, baca kontrak perilaku di OpenSpec dan panduan domain yang terkait di sini. Simpan perubahan perilaku di spesifikasi, perubahan arsitektur di ADR, petunjuk operasional di panduan, dan hasil pengujian di bukti review.
+Record behavior in OpenSpec, architectural decisions in ADRs, operator procedures in the runbooks, and test outcomes in review evidence. Keep the OpenAPI contract, Flutter callers, and manual acceptance cases aligned within the same slice.

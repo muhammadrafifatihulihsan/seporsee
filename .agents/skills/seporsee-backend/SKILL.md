@@ -1,25 +1,28 @@
 ---
 name: seporsee-backend
-description: Plan, implement, review, or verify the seporsee Android backend in this repository, including Fastify routes, PostgreSQL, native Google sign-in, email OTP, media retention, DeepSeek orchestration, or deployment. Routes work to the project contracts and focused security, testing, and operations skills.
+description: Plan, implement, review, or verify the seporsee Android backend, including Fastify routes, PostgreSQL, native Google sign-in, email OTP, media retention, DeepSeek orchestration, and deployment.
 ---
 
-# Backend seporsee
+# seporsee backend
 
-Baca [AGENTS.md](../../../AGENTS.md), [indeks backend](../../../docs/engineering/backend/README.md), dan spesifikasi OpenSpec untuk irisan yang sedang dikerjakan. Cek status implementasi di repo sebelum menyatakan rute, command, atau integrasi tersedia.
+Read [AGENTS.md](../../../AGENTS.md), the [backend handoff](../../../docs/engineering/backend/handoff.md), and the applicable OpenSpec requirements. Check code and actual verification evidence before describing an operation or provider integration as available.
 
-## Pilih acuan sesuai tugas
+## Skills by boundary
 
-| Jika mengerjakan | Baca panduan proyek dan skill yang relevan |
+| Slice | Read before editing |
 | --- | --- |
-| Rute, OpenAPI, dan batas modul | [Arsitektur](../../../docs/engineering/backend/architecture.md) dan [API and Interface Design](../../plugins/packages/agent-skills/skills/api-and-interface-design/SKILL.md). |
-| Google Android, OTP, dan sesi | [Autentikasi](../../../docs/engineering/backend/auth.md), [Security and Hardening](../../plugins/packages/agent-skills/skills/security-and-hardening/SKILL.md), serta [Flutter Authentication](../../plugins/packages/flutter-skills/skills/flutter-authentication/SKILL.md) untuk pekerjaan klien. |
-| Query, migrasi, indeks, pool, atau batas akses DB | [Arsitektur](../../../docs/engineering/backend/architecture.md#postgresql) dan [skill PostgreSQL resmi Supabase](https://github.com/supabase/agent-skills/tree/main/skills/supabase-postgres-best-practices) untuk bagian yang diperlukan. Gunakan panduan tersebut juga pada PostgreSQL lokal. |
-| Unggah, retensi, atau impor PDF | [Media dan dokumen](../../../docs/engineering/backend/storage.md) dan [Security and Hardening](../../plugins/packages/agent-skills/skills/security-and-hardening/SKILL.md). Untuk perubahan yang perlu review keamanan, gunakan analisis defensif dan tes regresi sesuai batas sesi. |
-| Logika, tes, dan clean code | [Verifikasi backend](../../../docs/engineering/backend/quality.md), [Test-Driven Development](../../plugins/packages/agent-skills/skills/test-driven-development/SKILL.md), dan [Code Review and Quality](../../plugins/packages/agent-skills/skills/code-review-and-quality/SKILL.md) bila mereview. |
-| Pipeline, deployment, dan operasional | [Runbook](../../../docs/engineering/backend/deployment.md), [CI/CD and Automation](../../plugins/packages/agent-skills/skills/ci-cd-and-automation/SKILL.md), dan [Shipping and Launch](../../plugins/packages/agent-skills/skills/shipping-and-launch/SKILL.md) untuk kesiapan rilis. |
+| Fastify, TypeScript, OpenAPI | [Backend architecture](../../../docs/engineering/backend/architecture.md), [TypeScript Fastify](../typescript-fastify/SKILL.md), [TypeScript API Design](../typescript-api-design/SKILL.md), and [API and Interface Design](../../plugins/packages/agent-skills/skills/api-and-interface-design/SKILL.md). Use [TypeScript Build Tools](../typescript-build-tools/SKILL.md) for the pnpm/toolchain slice. |
+| Auth, OTP, sessions | [Authentication](../../../docs/engineering/backend/auth.md), [Security and Hardening](../../plugins/packages/agent-skills/skills/security-and-hardening/SKILL.md), [Resend](../resend/SKILL.md) and [Email Best Practices](../email-best-practices/SKILL.md). For Android, read [Flutter Authentication](../../plugins/packages/flutter-skills/skills/flutter-authentication/SKILL.md). |
+| Queries, migrations and hosting | [PostgreSQL rules](../../../docs/engineering/backend/architecture.md#postgresql), [Supabase PostgreSQL Best Practices](../supabase-postgres-best-practices/SKILL.md), and [Supabase](../supabase/SKILL.md) when the managed provider is involved. |
+| Media, PDFs and the tunnel | [Storage guide](../../../docs/engineering/backend/storage.md), [Cloudflare](../cloudflare/SKILL.md), [Cloudflare One](../cloudflare-one/SKILL.md) for ingress, [PDF](../pdf/SKILL.md) for preparing or checking PDF fixtures, and [Security Threat Model](../security-threat-model/SKILL.md). Review configuration defensively. |
+| Clean code, QA and CI | [Implementation standards](../../../docs/engineering/implementation-standards.md), [Clean Code](../clean-code/SKILL.md), [TypeScript Testing](../typescript-testing/SKILL.md), and [Code Review and Quality](../../plugins/packages/agent-skills/skills/code-review-and-quality/SKILL.md). For workflow changes, read [CI/CD and Automation](../../plugins/packages/agent-skills/skills/ci-cd-and-automation/SKILL.md). Use the workspace-only review and convention skills at their [inventory paths](../../../docs/engineering/skill-inventory.md) for relevant work. |
+| Android networking, storage or AI | Use the official Flutter SDK guidance first and select [Flutter OpenAPI Client](../../plugins/packages/flutter-skills/skills/flutter-openapi-client/SKILL.md), [Flutter Persistence](../../plugins/packages/flutter-skills/skills/flutter-persistence/SKILL.md), [Flutter Media](../../plugins/packages/flutter-skills/skills/flutter-media/SKILL.md), or [Flutter AI Integration](../../plugins/packages/flutter-skills/skills/flutter-ai-integration/SKILL.md) as applicable. |
 
-## Cara mengambil irisan
+Read linked supporting references for the chosen skill. Use official framework/provider APIs and the project architecture when general guidance suggests a different stack. Review third-party commands before running them. Installations and hooks require their own task scope.
 
-1. Cocokkan entry point, kontrak OpenAPI, migrasi, dan pemanggil Flutter yang akan berubah. Terapkan aturan domain di Fastify/PostgreSQL. Validasi provider pada batasnya. Baca acuan pustaka dan kuota resmi bila keputusan bergantung pada versi atau paket.
-2. Jaga urutan scan. ML Kit di perangkat memberi sinyal kelayakan foto hidangan, DeepSeek memprediksi kandidat, dan koreksi pengguna mendahului kalkulasi terkonfirmasi dari sumber. Simpan entri hanya pada tindakan eksplisit. Verifikasi tenggat media server 10 hari, metadata yang tetap tersimpan, serta pilihan foto lokal.
-3. Untuk setiap operasi, hubungkan schema Fastify ke OpenAPI/Swagger UI, tes otomatis, tes keamanan yang sesuai, dan bukti uji manual. Catat `operationId` sesuai [kontrak pengujian API](../../../docs/engineering/backend/api-testing.md). Gunakan `fastify.inject()` untuk HTTP, PostgreSQL/SeaweedFS/Mailpit untuk integrasi lokal, dan staging berizin untuk smoke test R2, Resend, atau Google. Pisahkan laporan fixture, integrasi lokal, dan pengujian provider nyata. Jangan pindah ke commit berikutnya sebelum memeriksa staged diff dan hasil cek irisan.
+## Implementation flow
+
+1. Trace the affected entry points, HTTP contract, migration, background job, Swagger UI and Flutter callers. Enforce domain and trust-boundary rules in Fastify and PostgreSQL.
+2. Preserve the scan sequence and storage invariant. ML Kit gates eligible food on-device. DeepSeek proposes candidates. Corrections precede deterministic calculation. Journal save is explicit. Expire server photos after ten days while retaining entry data and the app-private photo.
+3. Tie each operation to schema, authorization, automatic tests and [manual acceptance](../../../docs/engineering/backend/api-testing.md). Use `fastify.inject()` for HTTP and PostgreSQL/SeaweedFS/Mailpit for local integration. Verify Google, Resend and R2 in authorized staging and report their results separately.
+4. Run the applicable gates, inspect staged changes, and commit each verified slice. Keep product implementation tasks and production evidence open until their checks pass.
