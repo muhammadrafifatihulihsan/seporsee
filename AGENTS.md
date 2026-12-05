@@ -34,6 +34,12 @@ Use natural Bahasa Indonesia for product UI, onboarding, validation, notificatio
 - Keep Flutter and Dart dependency management in Pub and its own manifests. Review the [monorepo dependency policy](docs/engineering/monorepo-dependency-policy.md) before creating the workspace.
 - After editing implementation code in a Dart file under `lib/`, find the relevant running app with Dart MCP using `dtd`, `list_running_apps`, or `vm_service`. Use `hot_reload` for UI and simple method changes. Use `hot_restart` for changes to core logic, state initialization, global or static state, or `main()`. Skip this check for files outside `lib/`, edits limited to comments, documentation, or whitespace, and when no relevant app is running. [Official Flutter rule](https://github.com/flutter/agent-plugins/blob/main/rules/flutter-hot-reload.md)
 
+## Backend seporsee
+
+- For work under `api/` or Android integrations that depend on the backend, read the [backend index](docs/engineering/backend/README.md) and the [seporsee-backend skill](.agents/skills/seporsee-backend/SKILL.md). Use the accepted [stack ADR](docs/decisions/0001-backend-stack.md) and the OpenSpec contract for the affected behavior.
+- Keep TypeScript/Fastify contracts and domain logic independent of hosting configuration. Validate at the HTTP boundary, authorize ownership on the server, and keep provider credentials in the server environment. Test PostgreSQL and S3 interoperability before switching a provider.
+- Follow the [auth](docs/engineering/backend/auth.md), [media](docs/engineering/backend/storage.md), and [backend verification](docs/engineering/backend/quality.md) guides for affected work. Record results separately for injected tests, local integrations, and live staging checks. Use [deployment evidence](docs/engineering/backend/deployment.md) before claiming production readiness.
+
 ## Security, testing, and delivery
 
 - Follow the [security baseline](docs/engineering/security-baseline.md). Validate external inputs server side, enforce least privilege, and threat-model sensitive features.
