@@ -1,10 +1,11 @@
-"""Verify pinned seporsee skills, and optionally provision workspace-only skills."""
+"""Prepare and verify the repository's agent tooling."""
 
 import argparse
 import hashlib
 import io
 import json
 import re
+import subprocess
 import sys
 import urllib.request
 import zipfile
@@ -72,14 +73,18 @@ def matches(skill, files):
     )
 
 
-def verify_installed(skill, destination):
+def installed_files(destination):
     files = {}
     for path in destination.rglob("*"):
         if path.is_symlink():
             raise ValueError(f"Linked file inside skill: {path}")
         if path.is_file():
             files[path.relative_to(destination).as_posix()] = path.read_bytes()
-    if not matches(skill, files):
+    return files
+
+
+def verify_installed(skill, destination):
+    if not matches(skill, installed_files(destination)):
         raise ValueError(f"Missing or changed skill: {skill['destination']}")
 
 
@@ -90,33 +95,80 @@ def provision_local(source, skill, destination, archives):
     files = archive_files(archives[repository], skill["sourcePath"])
     if not matches(skill, files):
         raise ValueError(f"Pinned download failed integrity verification: {skill['name']}")
-    entries = [(checked_path(name, destination), payload) for name, payload in files.items()]
-    destination.mkdir(parents=True, exist_ok=False)
+    existing = installed_files(destination)
+    expected = {name: payload for name, payload in files.items() if name in existing}
+    if folder_digest(existing) != folder_digest(expected):
+        raise ValueError(f"Workspace-only skill has local changes: {skill['destination']}")
+    entries = [
+        (checked_path(name, destination), payload)
+        for name, payload in files.items()
+        if name not in existing
+    ]
+    destination.mkdir(parents=True, exist_ok=True)
     for target, payload in entries:
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("xb") as output:
             output.write(payload)
 
 
+def verify_shared_tools(root):
+    listing = subprocess.run(
+        ["git", "ls-files", "-t", "-z", "--", ".agents/skills", ".agents/plugins"],
+        cwd=root, capture_output=True, check=True,
+    ).stdout
+    tracked = []
+    skipped = []
+    for record in listing.split(b"\x00"):
+        if not record:
+            continue
+        state, _, name = record.decode("utf-8").partition(" ")
+        path = checked_path(name, root)
+        tracked.append(path)
+        if state == "S" and not path.exists() and not path.is_symlink():
+            skipped.append(name.encode("utf-8"))
+    if not tracked:
+        raise ValueError("No tracked skills or plugin files found. Run bootstrap from the project checkout.")
+    if skipped:
+        subprocess.run(
+            ["git", "--literal-pathspecs", "restore", "--worktree", "--ignore-skip-worktree-bits",
+             "--pathspec-from-file=-", "--pathspec-file-nul"],
+            input=b"\x00".join(skipped) + b"\x00", cwd=root, check=True,
+        )
+    for path in tracked:
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Missing or invalid tracked tooling file: {path.relative_to(root)}")
+        with path.open("rb") as source:
+            source.read(1)
+    return len(tracked)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--install-local", action="store_true", help="Install missing workspace-only skills")
+    parser.add_argument("--bootstrap", action="store_true", help="Prepare all tracked and workspace-only tooling")
+    parser.add_argument("--install-local", action="store_true", help="Install missing workspace-only skill files")
     options = parser.parse_args()
-    manifest = json.loads(LOCK.read_text(encoding="utf-8"))
     archives = {}
     count = 0
     try:
+        if options.bootstrap:
+            shared_count = verify_shared_tools(ROOT)
+            print(f"Verified {shared_count} Git-tracked skill and plugin files.")
+        manifest = json.loads(LOCK.read_text(encoding="utf-8"))
         for source in manifest["sources"]:
             for skill in source["skills"]:
                 dest = checked_path(skill["destination"], ROOT)
                 if skill["mode"] == "local":
                     if not dest.resolve().is_relative_to(ROOT / ".agents/plugins/local"):
                         raise ValueError(f"Local install would touch a shared directory: {dest}")
-                    if options.install_local and not dest.exists():
-                        provision_local(source, skill, dest, archives)
-                verify_installed(skill, dest)
+                try:
+                    verify_installed(skill, dest)
+                except ValueError:
+                    if skill["mode"] != "local" or not (options.bootstrap or options.install_local):
+                        raise
+                    provision_local(source, skill, dest, archives)
+                    verify_installed(skill, dest)
                 count += 1
-    except (OSError, ValueError, zipfile.BadZipFile) as failure:
+    except (OSError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as failure:
         print(f"Skill verification failed: {failure}", file=sys.stderr)
         return 1
     finally:
