@@ -47,8 +47,8 @@
     </g>
 
     <g id="Header/Onboarding-3" transform="translate(20 54)">
-      <g id="Icon/Kembali" transform="translate(0 1) scale(0.96)">
-        <path d="M15 5L8 12L15 19" fill="none" stroke="#0E2920" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+      <g id="Icon/Kembali" transform="translate(0 0.5) scale(1.04)">
+        <path d="M15 5L8 12L15 19" fill="none" stroke="#0E2920" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
       </g>
       <text x="28" y="19" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#0E2920">Kembali</text>
       <text x="350" y="19" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#156348" text-anchor="end">Lewati</text>
@@ -73,8 +73,8 @@
     <g id="Question/Gaya-Copy" transform="translate(24 196)">
       <text x="0" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-size="23.5" font-weight="800" fill="#0E2920">Sesuaikan gaya</text>
       <text x="0" y="53" font-family="'Plus Jakarta Sans', sans-serif" font-size="23.5" font-weight="800" fill="#0E2920">asisten &amp; jurnalmu</text>
-      <text x="0" y="80" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="500" fill="#466057">Pilih cara paling nyaman untuk membaca atau</text>
-      <text x="0" y="99" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="500" fill="#466057">mendengarkan penjelasan gizi setiap hari.</text>
+      <text x="0" y="80" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="500" fill="#466057">Pilih cara paling nyaman untuk membaca</text>
+      <text x="0" y="99" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="500" fill="#466057">penjelasan gizi dan ringkasan harianmu.</text>
     </g>
 
     <g id="Section/Gaya-AI" transform="translate(24 322)">

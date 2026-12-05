@@ -47,8 +47,8 @@
     </g>
 
     <g id="Header/Legal-Top" transform="translate(20 54)">
-      <g id="Icon/Kembali" transform="translate(0 2) scale(0.92)">
-        <path d="M15 5L8 12L15 19" fill="none" stroke="#0E2920" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+      <g id="Icon/Kembali" transform="translate(0 1) scale(1.0)">
+        <path d="M15 5L8 12L15 19" fill="none" stroke="#0E2920" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
       </g>
       <text x="26" y="19" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#0E2920">Kembali</text>
     </g>
@@ -64,8 +64,8 @@
     <!-- Bagian 1: Syarat & Ketentuan -->
     <g id="Section/Syarat-Ketentuan" transform="translate(24 176)">
       <g id="Header/Syarat-Ketentuan">
-        <rect x="0" y="0" width="28" height="28" rx="9" fill="#E5F4EC" />
-        <g id="Icon/Dokumen" transform="translate(4 4) scale(0.83)">
+        <rect x="0" y="0" width="30" height="30" rx="10" fill="#E5F4EC" />
+        <g id="Icon/Dokumen" transform="translate(3.5 3.5) scale(0.96)">
           <path d="M6 4H14L18 8V19C18 19.55 17.55 20 17 20H7C6.45 20 6 19.55 6 19V4Z" fill="#D8F0D2" fill-opacity="0.85" stroke="#156348" stroke-width="1.95" stroke-linejoin="round" />
           <line x1="9" y1="11.5" x2="15" y2="11.5" stroke="#156348" stroke-width="1.95" stroke-linecap="round" />
           <line x1="9" y1="15.2" x2="13.5" y2="15.2" stroke="#156348" stroke-width="1.95" stroke-linecap="round" />
@@ -77,7 +77,7 @@
         <text x="0" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" fill="#156348">01</text>
         <text x="26" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#0E2920">Edukasi gizi, bukan saran medis</text>
         <text x="26" y="34" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Informasi dari pindai dan Asisten AI bersifat edukatif,</text>
-        <text x="26" y="51" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">bukan diagnosis atau pengganti konsultasi tenaga medis.</text>
+        <text x="26" y="51" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">bukan diagnosis medis maupun saran dokter.</text>
         <line x1="0" y1="66" x2="342" y2="66" stroke="#EFF5EE" stroke-width="1" />
       </g>
 
@@ -102,8 +102,8 @@
     <!-- Bagian 2: Kebijakan Privasi -->
     <g id="Section/Kebijakan-Privasi" transform="translate(24 474)">
       <g id="Header/Kebijakan-Privasi">
-        <rect x="0" y="0" width="28" height="28" rx="9" fill="#F4F8E4" />
-        <g id="Icon/Privasi" transform="translate(4 4) scale(0.83)">
+        <rect x="0" y="0" width="30" height="30" rx="10" fill="#F4F8E4" />
+        <g id="Icon/Privasi" transform="translate(3.5 3.5) scale(0.96)">
           <path d="M12 3.5L5.5 6.2V11.5C5.5 15.8 8.3 19.4 12 20.6C15.7 19.4 18.5 15.8 18.5 11.5V6.2L12 3.5Z" fill="#D8F0D2" fill-opacity="0.85" stroke="#156348" stroke-width="1.95" stroke-linejoin="round" />
           <path d="M9.4 11.8L11.2 13.6L14.8 9.8" fill="none" stroke="#156348" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
         </g>
@@ -122,7 +122,7 @@
         <text x="0" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" fill="#156348">02</text>
         <text x="26" y="15" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#0E2920">Cara data dipakai &amp; dilindungi</text>
         <text x="26" y="34" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Data dipakai untuk menampilkan hasil pindai &amp; saran AI.</text>
-        <text x="26" y="51" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Rekaman suara hanya diproses sementara, tidak disimpan.</text>
+        <text x="26" y="51" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="400" fill="#466057">Audio hanya diproses sementara dan tidak disimpan.</text>
         <line x1="0" y1="66" x2="342" y2="66" stroke="#EFF5EE" stroke-width="1" />
       </g>
 

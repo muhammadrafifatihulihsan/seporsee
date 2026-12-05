@@ -89,7 +89,7 @@
 
       <g id="Btn/Hero-Scan" transform="translate(20 116)">
         <rect x="0" y="0" width="164" height="42" rx="21" fill="url(#lightMintCta)" />
-        <g id="Icon/Kamera" transform="translate(15 10) scale(0.92)">
+        <g id="Icon/Kamera" transform="translate(14 9) scale(1.0)">
       <path d="M4 8C4 6.9 4.9 6 6 6H8.2L9.6 4.2H14.4L15.8 6H18C19.1 6 20 6.9 20 8V17.5C20 18.6 19.1 19.5 18 19.5H6C4.9 19.5 4 18.6 4 17.5V8Z" fill="#FFFFFF" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.95" stroke-linejoin="round" />
       <circle cx="12" cy="12.5" r="3.4" fill="#FFFFFF" stroke="#0E2920" stroke-width="1.95" />
     </g>
@@ -97,7 +97,7 @@
       </g>
       <g id="Btn/Hero-Galeri" transform="translate(194 116)">
         <rect x="0" y="0" width="106" height="42" rx="21" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1" />
-        <g id="Icon/Galeri" transform="translate(14 10) scale(0.9)">
+        <g id="Icon/Galeri" transform="translate(13 9) scale(1.0)">
       <rect x="4" y="4.5" width="16" height="15" rx="3" fill="#2D6A4E" fill-opacity="0" stroke="#FFFFFF" stroke-width="1.95" />
       <circle cx="9" cy="9.2" r="1.4" fill="#FFFFFF" />
       <path d="M5.5 16.5L10.2 12L13.4 14.8L16 12.6L18.5 16.5" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
@@ -110,10 +110,10 @@
     <g id="Section/Twin-Feature-Cards" transform="translate(20 296)">
       <g id="Card/Quick-Asisten" transform="translate(0 0)">
         <rect x="0" y="0" width="169" height="114" rx="22" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
-        <circle cx="34" cy="34" r="20" fill="#F4F8E4" />
-        <g id="Icon/Asisten" transform="translate(22 22) scale(0.96)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D4E7A4" fill-opacity="0.85" stroke="#144D3D" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#144D3D" />
+        <circle cx="35" cy="35" r="22" fill="#F4F8E4" />
+        <g id="Icon/Asisten" transform="translate(22 22) scale(1.08)">
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D4E7A4" fill-opacity="0.9" stroke="#144D3D" stroke-width="1.95" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="#D8F0D2" stroke="#144D3D" stroke-width="1.65" stroke-linejoin="round" />
     </g>
         <text x="16" y="75" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700" fill="#0E2920">Asisten Gizi AI</text>
         <text x="16" y="94" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="500" fill="#466057">Tanya &amp; bandingkan</text>
@@ -125,8 +125,8 @@
 
       <g id="Card/Quick-Label" transform="translate(181 0)">
         <rect x="0" y="0" width="169" height="114" rx="22" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
-        <circle cx="34" cy="34" r="20" fill="#E5F4EC" />
-        <g id="Icon/Label" transform="translate(22 22) scale(0.96)">
+        <circle cx="35" cy="35" r="22" fill="#E5F4EC" />
+        <g id="Icon/Label" transform="translate(22 22) scale(1.08)">
       <rect x="5" y="3.5" width="14" height="17" rx="2.8" fill="#D8F0D2" fill-opacity="0.85" stroke="#156348" stroke-width="1.95" />
       <line x1="8" y1="8.5" x2="16" y2="8.5" stroke="#156348" stroke-width="1.95" stroke-linecap="round" />
       <line x1="8" y1="12.5" x2="16" y2="12.5" stroke="#156348" stroke-width="1.95" stroke-linecap="round" />
@@ -189,42 +189,43 @@
     </g>
     </g>
 
-  <g id="Component/Navbar-Odd-5Tab" transform="translate(16 728)">
-    <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
-        <g id="NavItem/Beranda-Active" transform="translate(4 34)">
-      <rect x="0" y="0" width="100" height="40" rx="20" fill="url(#softLimeMintCard)" />
-      <g id="Icon/Beranda" transform="translate(11 8.5) scale(0.94)">
-      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.95" stroke-linejoin="round" />
+  <g id="Component/Navbar-Odd-5Tab" transform="translate(16 726)">
+    <path id="Navbar-Dock-Background" d="M 32,24 L 126,24 C 144,24 148,2 179,2 C 210,2 214,24 232,24 L 326,24 C 343.67,24 358,38.33 358,56 C 358,73.67 343.67,88 326,88 L 32,88 C 14.33,88 0,73.67 0,56 C 0,38.33 14.33,24 32,24 Z" fill="#FFFFFF" stroke="#DCE9E0" stroke-width="1" />
+    <g id="NavItem/Beranda-Active" transform="translate(8 34)">
+      <rect x="0" y="0" width="102" height="44" rx="22" fill="url(#softLimeMintCard)" stroke="#D5E6DB" stroke-width="0.8" />
+      <g id="Icon/Beranda" transform="translate(10 8.8) scale(1.1)">
+        <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0.9" stroke="#0E2920" stroke-width="2.0" stroke-linejoin="round" />
+      </g>
+      <text x="41" y="26.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Beranda</text>
     </g>
-      <text x="38" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Beranda</text>
-    </g>
-    <g id="NavItem/Asisten-Inactive" transform="translate(106 42)">
-      <g id="Icon/Asisten" transform="translate(0 0) scale(0.96)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#466057" />
-    </g>
+    <g id="NavItem/Asisten-Inactive" transform="translate(115 42)">
+      <g id="Icon/Asisten" transform="translate(0 0) scale(1.15)">
+        <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
+        <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="none" stroke="#466057" stroke-width="1.75" stroke-linejoin="round" />
+      </g>
     </g>
     <g id="NavItem/Riwayat-Inactive" transform="translate(232 42)">
-      <g id="Icon/Riwayat" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
-      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+      <g id="Icon/Riwayat" transform="translate(0 0) scale(1.15)">
+        <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+        <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
     </g>
-    </g>
-    <g id="NavItem/Profil-Inactive" transform="translate(294 42)">
-      <g id="Icon/Profil" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
-      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" />
-    </g>
+    <g id="NavItem/Profil-Inactive" transform="translate(302 42)">
+      <g id="Icon/Profil" transform="translate(0 0) scale(1.15)">
+        <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+        <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" />
+      </g>
     </g>
     <g id="NavItem/Scan-Center-Protruding">
-      <circle cx="179" cy="36" r="28" fill="#EFF5EE" />
-      <circle cx="179" cy="36" r="24" fill="url(#forestCtaGradient)" />
-      <g id="Icon/Scan" transform="translate(166 23) scale(1.08)">
-      <rect x="7" y="7" width="10" height="10" rx="3" fill="#D8F0D2" fill-opacity="0" />
-      <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
-      <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
-    </g>
-      
+      <circle cx="179" cy="34" r="30" fill="#E8F5EC" stroke="#CFE5D7" stroke-width="1" />
+      <circle cx="179" cy="34" r="25" fill="url(#forestCtaGradient)" />
+      <circle cx="179" cy="34" r="21.5" fill="none" stroke="#9CE0AC" stroke-opacity="0.4" stroke-width="1" />
+      <g id="Icon/Scan" transform="translate(164.5 19.5) scale(1.2)">
+        <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+        <circle cx="12" cy="12" r="2.6" fill="#D4E7A4" fill-opacity="0.95" stroke="#FFFFFF" stroke-width="1.4" />
+        <line x1="7" y1="12" x2="9.4" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
+        <line x1="14.6" y1="12" x2="17" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
+      </g>
     </g>
   </g>
   </g>

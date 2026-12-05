@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1920" viewBox="0 0 1440 1920" role="img">
-  <title>seporsee Android - Sistem Desain Warm Lime-Mint (00–16)</title>
+  <title>seporsee Android - Sistem Desain Warm Lime-Mint (00–17)</title>
   <defs>
     <linearGradient id="freshMintGradient" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#D4E7A4" />
@@ -59,7 +59,7 @@
         <path id="wordmark-letter-8" d="M 986.85,122.32 C 990.60,120.07 995.02,120.08 999.26,120.18 C 1000.84,120.21 1002.43,120.24 1004.01,120.25 C 1008.81,120.28 1013.61,120.20 1018.41,120.22 C 1024.77,120.24 1031.13,120.35 1037.50,120.36 C 1039.52,120.36 1041.54,120.35 1043.57,120.33 C 1048.24,120.29 1053.59,120.09 1057.08,116.49 C 1060.65,112.79 1060.70,106.57 1060.13,101.79 C 1058.62,89.24 1050.70,78.32 1040.25,71.51 C 1026.41,62.49 1007.99,60.00 992.54,66.24 C 981.86,70.56 972.87,78.77 967.14,88.73 C 963.53,95.01 961.21,102.05 960.66,109.29 C 959.30,127.27 968.42,146.28 983.40,156.35 C 992.73,162.63 1004.18,165.21 1015.33,164.73 C 1023.32,164.38 1031.28,162.49 1038.52,159.06 C 1042.01,157.41 1045.35,155.38 1048.16,152.70 C 1051.47,149.53 1055.23,144.23 1054.62,139.39 C 1053.91,133.66 1046.27,129.85 1041.04,131.51 C 1037.74,132.55 1035.18,135.18 1032.60,137.35 C 1030.15,139.42 1027.49,141.17 1024.50,142.36 C 1014.99,146.16 1003.66,144.24 995.43,138.32 C 990.20,134.55 986.42,128.99 986.85,122.32 Z M 1035.25,101.11 C 1027.56,102.62 1019.67,102.41 1011.87,102.34 C 1003.97,102.26 996.07,102.31 988.18,101.89 C 988.37,99.52 988.97,97.18 990.00,95.04 C 991.70,91.50 994.49,88.58 997.81,86.50 C 1006.30,81.17 1017.70,81.35 1026.02,86.96 C 1029.05,89.00 1031.59,91.75 1033.26,95.01 C 1034.25,96.92 1034.91,98.99 1035.25,101.11 Z" />
       </g>
     </g>
-      <text x="72" y="50" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#0E2920">Sistem Desain Fresh Lime-Mint &amp; Alur Lengkap (01–16)</text>
+      <text x="72" y="50" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#0E2920">Sistem Desain Fresh Lime-Mint &amp; Alur Lengkap (01–17)</text>
       <text x="1344" y="48" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="600" fill="#466057" text-anchor="end">Logo Gradient #D4E7A4 -&gt; #8CCBA7 -&gt; #2F9B76 · WCAG 2.1 AA · Sliceable SVG</text>
     </g>
 
@@ -121,195 +121,203 @@
         <text x="24" y="30" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920">Varian Ganjil (5 Tab) — Tombol Scan Menonjol di Tengah</text>
         <text x="24" y="64" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057">State 1: Beranda diklik (aktif)</text>
   <g id="Component/Navbar-Odd-5Tab" transform="translate(24 68)">
-    <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
-        <g id="NavItem/Beranda-Active" transform="translate(4 34)">
-      <rect x="0" y="0" width="100" height="40" rx="20" fill="url(#softLimeMintCard)" />
-      <g id="Icon/Beranda" transform="translate(11 8.5) scale(0.94)">
-      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.95" stroke-linejoin="round" />
+    <path id="Navbar-Dock-Background" d="M 32,24 L 126,24 C 144,24 148,2 179,2 C 210,2 214,24 232,24 L 326,24 C 343.67,24 358,38.33 358,56 C 358,73.67 343.67,88 326,88 L 32,88 C 14.33,88 0,73.67 0,56 C 0,38.33 14.33,24 32,24 Z" fill="#FFFFFF" stroke="#DCE9E0" stroke-width="1" />
+        <g id="NavItem/Beranda-Active" transform="translate(8 34)">
+      <rect x="0" y="0" width="102" height="44" rx="22" fill="url(#softLimeMintCard)" stroke="#D5E6DB" stroke-width="0.8" />
+      <g id="Icon/Beranda" transform="translate(10 8.8) scale(1.1)">
+      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0.9" stroke="#0E2920" stroke-width="2.0" stroke-linejoin="round" />
     </g>
-      <text x="38" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Beranda</text>
+      <text x="41" y="26.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Beranda</text>
     </g>
-    <g id="NavItem/Asisten-Inactive" transform="translate(106 42)">
-      <g id="Icon/Asisten" transform="translate(0 0) scale(0.96)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#466057" />
+    <g id="NavItem/Asisten-Inactive" transform="translate(115 42)">
+      <g id="Icon/Asisten" transform="translate(0 0) scale(1.15)">
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="none" stroke="#466057" stroke-width="1.75" stroke-linejoin="round" />
     </g>
     </g>
     <g id="NavItem/Riwayat-Inactive" transform="translate(232 42)">
-      <g id="Icon/Riwayat" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
-      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+      <g id="Icon/Riwayat" transform="translate(0 0) scale(1.15)">
+      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
     </g>
     </g>
-    <g id="NavItem/Profil-Inactive" transform="translate(294 42)">
-      <g id="Icon/Profil" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
-      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" />
+    <g id="NavItem/Profil-Inactive" transform="translate(302 42)">
+      <g id="Icon/Profil" transform="translate(0 0) scale(1.15)">
+      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" />
     </g>
     </g>
     <g id="NavItem/Scan-Center-Protruding">
-      <circle cx="179" cy="36" r="28" fill="#EFF5EE" />
-      <circle cx="179" cy="36" r="24" fill="url(#forestCtaGradient)" />
-      <g id="Icon/Scan" transform="translate(166 23) scale(1.08)">
-      <rect x="7" y="7" width="10" height="10" rx="3" fill="#D8F0D2" fill-opacity="0" />
-      <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
-      <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+      <circle cx="179" cy="34" r="30" fill="#E8F5EC" stroke="#CFE5D7" stroke-width="1" />
+      <circle cx="179" cy="34" r="25" fill="url(#forestCtaGradient)" />
+      <circle cx="179" cy="34" r="21.5" fill="none" stroke="#9CE0AC" stroke-opacity="0.4" stroke-width="1" />
+      <g id="Icon/Scan" transform="translate(164.5 19.5) scale(1.2)">
+      <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+      <circle cx="12" cy="12" r="2.6" fill="#D4E7A4" fill-opacity="0.95" stroke="#FFFFFF" stroke-width="1.4" />
+      <line x1="7" y1="12" x2="9.4" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
+      <line x1="14.6" y1="12" x2="17" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
     </g>
       
     </g>
   </g>
         <text x="24" y="176" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057">State 2: Asisten diklik (aktif)</text>
   <g id="Component/Navbar-Odd-5Tab" transform="translate(24 180)">
-    <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
-        <g id="NavItem/Beranda-Inactive" transform="translate(24 42)">
-      <g id="Icon/Beranda" transform="translate(0 0) scale(0.96)">
-      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
+    <path id="Navbar-Dock-Background" d="M 32,24 L 126,24 C 144,24 148,2 179,2 C 210,2 214,24 232,24 L 326,24 C 343.67,24 358,38.33 358,56 C 358,73.67 343.67,88 326,88 L 32,88 C 14.33,88 0,73.67 0,56 C 0,38.33 14.33,24 32,24 Z" fill="#FFFFFF" stroke="#DCE9E0" stroke-width="1" />
+        <g id="NavItem/Beranda-Inactive" transform="translate(18 42)">
+      <g id="Icon/Beranda" transform="translate(0 0) scale(1.15)">
+      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
     </g>
     </g>
-    <g id="NavItem/Asisten-Active" transform="translate(50 34)">
-      <rect x="0" y="0" width="100" height="40" rx="20" fill="url(#softLimeMintCard)" />
-      <g id="Icon/Asisten" transform="translate(11 8.5) scale(0.94)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#0E2920" />
+    <g id="NavItem/Asisten-Active" transform="translate(52 34)">
+      <rect x="0" y="0" width="96" height="44" rx="22" fill="url(#softLimeMintCard)" stroke="#D5E6DB" stroke-width="0.8" />
+      <g id="Icon/Asisten" transform="translate(10 9) scale(1.1)">
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D4E7A4" fill-opacity="0.9" stroke="#0E2920" stroke-width="2.0" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="#D8F0D2" stroke="#0E2920" stroke-width="1.65" stroke-linejoin="round" />
     </g>
-      <text x="38" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Asisten</text>
+      <text x="41" y="26.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Asisten</text>
     </g>
     <g id="NavItem/Riwayat-Inactive" transform="translate(232 42)">
-      <g id="Icon/Riwayat" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
-      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+      <g id="Icon/Riwayat" transform="translate(0 0) scale(1.15)">
+      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
     </g>
     </g>
-    <g id="NavItem/Profil-Inactive" transform="translate(294 42)">
-      <g id="Icon/Profil" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
-      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" />
+    <g id="NavItem/Profil-Inactive" transform="translate(302 42)">
+      <g id="Icon/Profil" transform="translate(0 0) scale(1.15)">
+      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" />
     </g>
     </g>
     <g id="NavItem/Scan-Center-Protruding">
-      <circle cx="179" cy="36" r="28" fill="#EFF5EE" />
-      <circle cx="179" cy="36" r="24" fill="url(#forestCtaGradient)" />
-      <g id="Icon/Scan" transform="translate(166 23) scale(1.08)">
-      <rect x="7" y="7" width="10" height="10" rx="3" fill="#D8F0D2" fill-opacity="0" />
-      <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
-      <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+      <circle cx="179" cy="34" r="30" fill="#E8F5EC" stroke="#CFE5D7" stroke-width="1" />
+      <circle cx="179" cy="34" r="25" fill="url(#forestCtaGradient)" />
+      <circle cx="179" cy="34" r="21.5" fill="none" stroke="#9CE0AC" stroke-opacity="0.4" stroke-width="1" />
+      <g id="Icon/Scan" transform="translate(164.5 19.5) scale(1.2)">
+      <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+      <circle cx="12" cy="12" r="2.6" fill="#D4E7A4" fill-opacity="0.95" stroke="#FFFFFF" stroke-width="1.4" />
+      <line x1="7" y1="12" x2="9.4" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
+      <line x1="14.6" y1="12" x2="17" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
     </g>
       
     </g>
   </g>
-        <text x="24" y="288" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057">State 3: Scan tengah diklik (aktif, gelap)</text>
-        <rect x="16" y="294" width="374" height="96" rx="20" fill="#0F1D18" />
+        <text x="24" y="288" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057">State 3: Scan tengah aktif (ring Lime-Mint, tanpa teks)</text>
+        <rect x="16" y="294" width="374" height="96" rx="20" fill="#F4F8E4" stroke="#DCE9D4" stroke-width="1" />
   <g id="Component/Navbar-Odd-5Tab" transform="translate(24 296)">
-    <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#182A23" stroke="#2A4238" stroke-width="1" />
-        <g id="NavItem/Beranda-Inactive" transform="translate(34 42)">
-      <g id="Icon/Beranda" transform="translate(0 0) scale(0.96)">
-      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#2B5645" fill-opacity="0" stroke="#B9D9C5" stroke-width="1.95" stroke-linejoin="round" />
+    <path id="Navbar-Dock-Background" d="M 32,24 L 126,24 C 144,24 148,2 179,2 C 210,2 214,24 232,24 L 326,24 C 343.67,24 358,38.33 358,56 C 358,73.67 343.67,88 326,88 L 32,88 C 14.33,88 0,73.67 0,56 C 0,38.33 14.33,24 32,24 Z" fill="#FFFFFF" stroke="#CFE2D5" stroke-width="1" />
+        <g id="NavItem/Beranda-Inactive" transform="translate(28 42)">
+      <g id="Icon/Beranda" transform="translate(0 0) scale(1.15)">
+      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
     </g>
     </g>
     <g id="NavItem/Asisten-Inactive" transform="translate(96 42)">
-      <g id="Icon/Asisten" transform="translate(0 0) scale(0.96)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#2B5645" fill-opacity="0" stroke="#B9D9C5" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#B9D9C5" />
+      <g id="Icon/Asisten" transform="translate(0 0) scale(1.15)">
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="none" stroke="#466057" stroke-width="1.75" stroke-linejoin="round" />
     </g>
     </g>
-    <g id="NavItem/Riwayat-Inactive" transform="translate(238 42)">
-      <g id="Icon/Riwayat" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="12" r="8.2" fill="#2B5645" fill-opacity="0" stroke="#B9D9C5" stroke-width="1.95" />
-      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#B9D9C5" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+    <g id="NavItem/Riwayat-Inactive" transform="translate(234 42)">
+      <g id="Icon/Riwayat" transform="translate(0 0) scale(1.15)">
+      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
     </g>
     </g>
-    <g id="NavItem/Profil-Inactive" transform="translate(300 42)">
-      <g id="Icon/Profil" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="8" r="3.6" fill="#2B5645" fill-opacity="0" stroke="#B9D9C5" stroke-width="1.95" />
-      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#B9D9C5" stroke-width="1.95" stroke-linecap="round" />
+    <g id="NavItem/Profil-Inactive" transform="translate(302 42)">
+      <g id="Icon/Profil" transform="translate(0 0) scale(1.15)">
+      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" />
     </g>
     </g>
     <g id="NavItem/Scan-Center-Protruding">
-      <circle cx="179" cy="36" r="28" fill="#D4E7A4" />
-      <circle cx="179" cy="36" r="24" fill="url(#forestCtaGradient)" />
-      <g id="Icon/Scan" transform="translate(166 23) scale(1.08)">
-      <rect x="7" y="7" width="10" height="10" rx="3" fill="#2B5645" fill-opacity="0" />
-      <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
-      <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+      <circle cx="179" cy="34" r="31" fill="url(#lightMintCta)" stroke="#2F9B76" stroke-width="1.4" />
+      <circle cx="179" cy="34" r="25.5" fill="url(#forestCtaGradient)" />
+      <circle cx="179" cy="34" r="22" fill="none" stroke="#D4E7A4" stroke-opacity="0.7" stroke-width="1.2" />
+      <g id="Icon/Scan" transform="translate(164.5 19.5) scale(1.2)">
+      <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+      <circle cx="12" cy="12" r="2.6" fill="#D4E7A4" fill-opacity="0.95" stroke="#FFFFFF" stroke-width="1.4" />
+      <line x1="7" y1="12" x2="9.4" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
+      <line x1="14.6" y1="12" x2="17" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
     </g>
-      <rect x="157" y="69" width="44" height="15" rx="7.5" fill="#244338" />
-      <text x="179" y="79.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">Scan</text>
     </g>
   </g>
         <text x="24" y="410" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057">State 4: Riwayat diklik (aktif)</text>
   <g id="Component/Navbar-Odd-5Tab" transform="translate(24 414)">
-    <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
-        <g id="NavItem/Beranda-Inactive" transform="translate(34 42)">
-      <g id="Icon/Beranda" transform="translate(0 0) scale(0.96)">
-      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
+    <path id="Navbar-Dock-Background" d="M 32,24 L 126,24 C 144,24 148,2 179,2 C 210,2 214,24 232,24 L 326,24 C 343.67,24 358,38.33 358,56 C 358,73.67 343.67,88 326,88 L 32,88 C 14.33,88 0,73.67 0,56 C 0,38.33 14.33,24 32,24 Z" fill="#FFFFFF" stroke="#DCE9E0" stroke-width="1" />
+        <g id="NavItem/Beranda-Inactive" transform="translate(28 42)">
+      <g id="Icon/Beranda" transform="translate(0 0) scale(1.15)">
+      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
     </g>
     </g>
     <g id="NavItem/Asisten-Inactive" transform="translate(96 42)">
-      <g id="Icon/Asisten" transform="translate(0 0) scale(0.96)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#466057" />
+      <g id="Icon/Asisten" transform="translate(0 0) scale(1.15)">
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="none" stroke="#466057" stroke-width="1.75" stroke-linejoin="round" />
     </g>
     </g>
-    <g id="NavItem/Riwayat-Active" transform="translate(208 34)">
-      <rect x="0" y="0" width="100" height="40" rx="20" fill="url(#softLimeMintCard)" />
-      <g id="Icon/Riwayat" transform="translate(11 8.5) scale(0.94)">
-      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.95" />
-      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#0E2920" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+    <g id="NavItem/Riwayat-Active" transform="translate(212 34)">
+      <rect x="0" y="0" width="98" height="44" rx="22" fill="url(#softLimeMintCard)" stroke="#D5E6DB" stroke-width="0.8" />
+      <g id="Icon/Riwayat" transform="translate(10 9) scale(1.1)">
+      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0.9" stroke="#0E2920" stroke-width="2.0" />
+      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#0E2920" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
     </g>
-      <text x="38" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Riwayat</text>
+      <text x="41" y="26.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Riwayat</text>
     </g>
-    <g id="NavItem/Profil-Inactive" transform="translate(310 42)">
-      <g id="Icon/Profil" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
-      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" />
+    <g id="NavItem/Profil-Inactive" transform="translate(316 42)">
+      <g id="Icon/Profil" transform="translate(0 0) scale(1.15)">
+      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" />
     </g>
     </g>
     <g id="NavItem/Scan-Center-Protruding">
-      <circle cx="179" cy="36" r="28" fill="#EFF5EE" />
-      <circle cx="179" cy="36" r="24" fill="url(#forestCtaGradient)" />
-      <g id="Icon/Scan" transform="translate(166 23) scale(1.08)">
-      <rect x="7" y="7" width="10" height="10" rx="3" fill="#D8F0D2" fill-opacity="0" />
-      <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
-      <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+      <circle cx="179" cy="34" r="30" fill="#E8F5EC" stroke="#CFE5D7" stroke-width="1" />
+      <circle cx="179" cy="34" r="25" fill="url(#forestCtaGradient)" />
+      <circle cx="179" cy="34" r="21.5" fill="none" stroke="#9CE0AC" stroke-opacity="0.4" stroke-width="1" />
+      <g id="Icon/Scan" transform="translate(164.5 19.5) scale(1.2)">
+      <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+      <circle cx="12" cy="12" r="2.6" fill="#D4E7A4" fill-opacity="0.95" stroke="#FFFFFF" stroke-width="1.4" />
+      <line x1="7" y1="12" x2="9.4" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
+      <line x1="14.6" y1="12" x2="17" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
     </g>
       
     </g>
   </g>
         <text x="24" y="522" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#466057">State 5: Profil diklik (aktif)</text>
   <g id="Component/Navbar-Odd-5Tab" transform="translate(24 526)">
-    <path id="Navbar-Dock-Background" d="M 32,22 L 131,22 C 147,22 151,2 179,2 C 207,2 211,22 227,22 L 326,22 C 343.67,22 358,36.33 358,54 C 358,71.67 343.67,86 326,86 L 32,86 C 14.33,86 0,71.67 0,54 C 0,36.33 14.33,22 32,22 Z" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
-        <g id="NavItem/Beranda-Inactive" transform="translate(34 42)">
-      <g id="Icon/Beranda" transform="translate(0 0) scale(0.96)">
-      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
+    <path id="Navbar-Dock-Background" d="M 32,24 L 126,24 C 144,24 148,2 179,2 C 210,2 214,24 232,24 L 326,24 C 343.67,24 358,38.33 358,56 C 358,73.67 343.67,88 326,88 L 32,88 C 14.33,88 0,73.67 0,56 C 0,38.33 14.33,24 32,24 Z" fill="#FFFFFF" stroke="#DCE9E0" stroke-width="1" />
+        <g id="NavItem/Beranda-Inactive" transform="translate(28 42)">
+      <g id="Icon/Beranda" transform="translate(0 0) scale(1.15)">
+      <path d="M5 10.5L12 4.5L19 10.5V18.8C19 19.46 18.46 20 17.8 20H14.5V14.5H9.5V20H6.2C5.54 20 5 19.46 5 18.8V10.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
     </g>
     </g>
     <g id="NavItem/Asisten-Inactive" transform="translate(96 42)">
-      <g id="Icon/Asisten" transform="translate(0 0) scale(0.96)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#466057" />
+      <g id="Icon/Asisten" transform="translate(0 0) scale(1.15)">
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="none" stroke="#466057" stroke-width="1.75" stroke-linejoin="round" />
     </g>
     </g>
-    <g id="NavItem/Riwayat-Inactive" transform="translate(230 42)">
-      <g id="Icon/Riwayat" transform="translate(0 0) scale(0.96)">
-      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" />
-      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" />
+    <g id="NavItem/Riwayat-Inactive" transform="translate(226 42)">
+      <g id="Icon/Riwayat" transform="translate(0 0) scale(1.15)">
+      <circle cx="12" cy="12" r="8.2" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" />
+      <path d="M12 7.8V12.2L14.8 14" fill="none" stroke="#466057" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
     </g>
     </g>
-    <g id="NavItem/Profil-Active" transform="translate(257 34)">
-      <rect x="0" y="0" width="90" height="40" rx="20" fill="url(#softLimeMintCard)" />
-      <g id="Icon/Profil" transform="translate(11 8.5) scale(0.94)">
-      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0.85" stroke="#0E2920" stroke-width="1.95" />
-      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#0E2920" stroke-width="1.95" stroke-linecap="round" />
+    <g id="NavItem/Profil-Active" transform="translate(260 34)">
+      <rect x="0" y="0" width="90" height="44" rx="22" fill="url(#softLimeMintCard)" stroke="#D5E6DB" stroke-width="0.8" />
+      <g id="Icon/Profil" transform="translate(10 9) scale(1.1)">
+      <circle cx="12" cy="8" r="3.6" fill="#D8F0D2" fill-opacity="0.9" stroke="#0E2920" stroke-width="2.0" />
+      <path d="M5 19.5C5 16.2 8.13 14 12 14C15.87 14 19 16.2 19 19.5" fill="none" stroke="#0E2920" stroke-width="2.0" stroke-linecap="round" />
     </g>
-      <text x="38" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Profil</text>
+      <text x="41" y="26.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#0E2920">Profil</text>
     </g>
     <g id="NavItem/Scan-Center-Protruding">
-      <circle cx="179" cy="36" r="28" fill="#EFF5EE" />
-      <circle cx="179" cy="36" r="24" fill="url(#forestCtaGradient)" />
-      <g id="Icon/Scan" transform="translate(166 23) scale(1.08)">
-      <rect x="7" y="7" width="10" height="10" rx="3" fill="#D8F0D2" fill-opacity="0" />
-      <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
-      <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#FFFFFF" stroke-width="1.95" stroke-linecap="round" />
+      <circle cx="179" cy="34" r="30" fill="#E8F5EC" stroke="#CFE5D7" stroke-width="1" />
+      <circle cx="179" cy="34" r="25" fill="url(#forestCtaGradient)" />
+      <circle cx="179" cy="34" r="21.5" fill="none" stroke="#9CE0AC" stroke-opacity="0.4" stroke-width="1" />
+      <g id="Icon/Scan" transform="translate(164.5 19.5) scale(1.2)">
+      <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+      <circle cx="12" cy="12" r="2.6" fill="#D4E7A4" fill-opacity="0.95" stroke="#FFFFFF" stroke-width="1.4" />
+      <line x1="7" y1="12" x2="9.4" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
+      <line x1="14.6" y1="12" x2="17" y2="12" stroke="#D4E7A4" stroke-width="1.6" stroke-linecap="round" />
     </g>
       
     </g>
@@ -330,9 +338,9 @@
       <text x="40" y="24.5" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#144D3D">Beranda</text>
     </g>
     <g id="NavItem/Asisten-Inactive" transform="translate(136 21)">
-      <g id="Icon/Asisten" transform="translate(0 0) scale(0.96)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#466057" />
+      <g id="Icon/Asisten" transform="translate(0 0) scale(1.08)">
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="none" stroke="#466057" stroke-width="1.75" stroke-linejoin="round" />
     </g>
     </g>
     <g id="NavItem/Riwayat-Inactive" transform="translate(212 21)">
@@ -357,9 +365,9 @@
     </g>
     </g>
     <g id="NavItem/Asisten-Inactive" transform="translate(110 21)">
-      <g id="Icon/Asisten" transform="translate(0 0) scale(0.96)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#466057" />
+      <g id="Icon/Asisten" transform="translate(0 0) scale(1.08)">
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0" stroke="#466057" stroke-width="2.0" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="none" stroke="#466057" stroke-width="1.75" stroke-linejoin="round" />
     </g>
     </g>
     <g id="NavItem/Riwayat-Active" transform="translate(156 13)">
@@ -391,17 +399,18 @@
         <g id="IconTile/assistant" transform="translate(84 0)">
           <rect x="0" y="0" width="68" height="66" rx="16" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
           <g id="Icon/Asisten" transform="translate(22 12)">
-      <path d="M12 3.5C7.03 3.5 3 7.2 3 11.75C3 14.12 4.1 16.25 5.85 17.75L5 21L8.4 19.35C9.5 19.77 10.72 20 12 20C16.97 20 21 16.3 21 11.75C21 7.2 16.97 3.5 12 3.5Z" fill="#D8F0D2" fill-opacity="0.85" stroke="#156348" stroke-width="1.95" stroke-linejoin="round" />
-      <path d="M12 8.2L13 10.6L15.4 11.6L13 12.6L12 15L11 12.6L8.6 11.6L11 10.6Z" fill="#156348" />
+      <path d="M10 4.5C10.7 8.7 12.1 10.1 16.3 10.8C12.1 11.5 10.7 12.9 10 17.1C9.3 12.9 7.9 11.5 3.7 10.8C7.9 10.1 9.3 8.7 10 4.5Z" fill="#D8F0D2" fill-opacity="0.9" stroke="#156348" stroke-width="1.95" stroke-linejoin="round" />
+      <path d="M18.2 3.2C18.5 5.1 19.3 5.9 21.2 6.2C19.3 6.5 18.5 7.3 18.2 9.2C17.9 7.3 17.1 6.5 15.2 6.2C17.1 5.9 17.9 5.1 18.2 3.2Z" fill="#D4E7A4" stroke="#156348" stroke-width="1.65" stroke-linejoin="round" />
     </g>
           <text x="34" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="#466057" text-anchor="middle">assistant</text>
         </g>
         <g id="IconTile/scan" transform="translate(168 0)">
           <rect x="0" y="0" width="68" height="66" rx="16" fill="#FFFFFF" stroke="#E2ECE5" stroke-width="1" />
           <g id="Icon/Scan" transform="translate(22 12)">
-      <rect x="7" y="7" width="10" height="10" rx="3" fill="#D8F0D2" fill-opacity="0.85" />
-      <path d="M4.5 8V6C4.5 4.9 5.4 4 6.5 4H8.5M15.5 4H17.5C18.6 4 19.5 4.9 19.5 6V8M19.5 16V18C19.5 19.1 18.6 20 17.5 20H15.5M8.5 20H6.5C5.4 20 4.5 19.1 4.5 18V16" fill="none" stroke="#156348" stroke-width="1.95" stroke-linecap="round" />
-      <line x1="7.5" y1="12" x2="16.5" y2="12" stroke="#156348" stroke-width="1.95" stroke-linecap="round" />
+      <path d="M4.5 8.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5H8.5M15.5 4.5H17.5C18.6 4.5 19.5 5.4 19.5 6.5V8.5M19.5 15.5V17.5C19.5 18.6 18.6 19.5 17.5 19.5H15.5M8.5 19.5H6.5C5.4 19.5 4.5 18.6 4.5 17.5V15.5" fill="none" stroke="#156348" stroke-width="1.95" stroke-linecap="round" />
+      <circle cx="12" cy="12" r="2.6" fill="#D8F0D2" fill-opacity="0.95" stroke="#156348" stroke-width="1.6" />
+      <line x1="7" y1="12" x2="9.4" y2="12" stroke="#156348" stroke-width="1.6" stroke-linecap="round" />
+      <line x1="14.6" y1="12" x2="17" y2="12" stroke="#156348" stroke-width="1.6" stroke-linecap="round" />
     </g>
           <text x="34" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="#466057" text-anchor="middle">scan</text>
         </g>
@@ -812,19 +821,19 @@
 
       <g transform="translate(1060 38)">
         <rect x="0" y="0" width="284" height="316" rx="22" fill="url(#softLimeMintCard)" stroke="#C3DACB" stroke-width="1" />
-        <text x="20" y="28" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#0E2920">Urutan Resmi Layar (01–16)</text>
-        <text x="20" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">01 Splash Screen (Utuh)</text>
-        <text x="20" y="73" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">02 Getting Started (Hero Pembuka)</text>
-        <text x="20" y="92" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">03 Buat Akun &amp; 04 Login Masuk</text>
-        <text x="20" y="111" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">05 Syarat, Ketentuan &amp; Privasi</text>
-        <text x="20" y="130" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">06 Onboarding 1: Fokus Tujuanmu</text>
-        <text x="20" y="149" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">07 Onboarding 2: Alergi (+ Lainnya)</text>
-        <text x="20" y="168" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">08 Onboarding 3: Gaya Belajar</text>
-        <text x="20" y="187" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">09 Beranda &amp; 10 Asisten AI</text>
-        <text x="20" y="206" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">11 Scan Kamera + Galeri Otomatis</text>
-        <text x="20" y="225" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">12 Detail Porsi, Olah &amp; Deskripsi Suara</text>
-        <text x="20" y="244" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">13 Hasil Analisis &amp; 14 Label OCR</text>
-        <text x="20" y="263" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#0E2920">15 Riwayat Jurnal &amp; 16 Profil</text>
+        <text x="20" y="28" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#0E2920">Urutan Resmi Layar (01–17)</text>
+        <text x="20" y="52" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">01 Splash Screen · 02 Getting Started</text>
+        <text x="20" y="71" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">03 Buat Akun · 04 OTP 6 Digit Email</text>
+        <text x="20" y="90" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">05 Login Masuk (Google bebas OTP)</text>
+        <text x="20" y="109" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">06 Syarat, Ketentuan &amp; Privasi</text>
+        <text x="20" y="128" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">07 Onboarding 1: Fokus Tujuanmu</text>
+        <text x="20" y="147" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">08 Onboarding 2: Alergi (+ Lainnya)</text>
+        <text x="20" y="166" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">09 Onboarding 3: Gaya Penjelasan</text>
+        <text x="20" y="185" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">10 Beranda · 11 Asisten AI</text>
+        <text x="20" y="204" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">12 Scan Kamera (Tema Lime-Mint)</text>
+        <text x="20" y="223" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">13 Detail Porsi, Olah &amp; Suara</text>
+        <text x="20" y="242" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">14 Hasil AI · 15 Label Gizi OCR</text>
+        <text x="20" y="261" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.2" font-weight="600" fill="#0E2920">16 Riwayat (Foto Klik) · 17 Profil</text>
       </g>
     </g>
 
@@ -838,11 +847,11 @@
 
       <rect x="24" y="206" width="1296" height="194" rx="16" fill="#FAFBF7" />
       <text x="40" y="238" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#0E2920">Keputusan Arsitektur UI/UX Terkini:</text>
-      <text x="40" y="264" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">1. Urutan Alur Pengguna: Splash (01) -&gt; Getting Started full-bleed (02) -&gt; Register (03) atau Login (04) + Ketentuan &amp; Privasi (05) -&gt; Onboarding 3 langkah (06–08) -&gt; Beranda (09).</text>
-      <text x="40" y="288" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">2. Onboarding Bertanya Bertahap: Langkah 1 menanyakan fokus gizi, Langkah 2 menanyakan alergi makanan (plus badge tulis sendiri '+ Lainnya'), Langkah 3 mengatur gaya AI &amp; jurnal.</text>
-      <text x="40" y="312" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">3. Spektrum Gradien Logo Resmi: Mengolah transisi kuning-lime hangat (#D4E7A4) -&gt; sage mint (#8CCBA7) -&gt; forest botanical (#2F9B76 / #24543D) dengan kontras teraudit WCAG AA.</text>
-      <text x="40" y="336" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">4. Kejelasan Ketentuan &amp; Privasi: Tautan pada Register &amp; Login membuka halaman Ketentuan &amp; Privasi yang memuat isi Syarat &amp; Ketentuan serta Kebijakan Privasi secara utuh.</text>
-      <text x="40" y="360" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">5. Alur Scan Ringkas: Kamera/Galeri (11) -&gt; Deteksi Objek/OCR Regex -&gt; 1 halaman Detail Porsi &amp; Deskripsi Suara (12) -&gt; Hasil AI/OCR (13/14) + Tambahkan ke Jurnal -&gt; Riwayat (15).</text>
+      <text x="40" y="264" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">1. Alur Auth &amp; Verifikasi: Splash (01) -&gt; Getting Started (02) -&gt; Register (03) via email wajib OTP 6 digit (04) sebelum Onboarding (07–09); Google langsung melewati OTP.</text>
+      <text x="40" y="288" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">2. Navbar &amp; Ikon: Ikon Asisten sparkle baru lebih clean, seluruh ikon navbar diperbesar seragam, dan tombol tengah Scan aktif memakai ring Lime-Mint tanpa label teks.</text>
+      <text x="40" y="312" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">3. Asisten AI Terpadu: Chat room bebas badge chip atas maupun tombol jam/+ di sudut; ikon pemilih mode Konsultasi/Bandingkan tersedia tepat di samping kamera.</text>
+      <text x="40" y="336" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">4. Scan Kamera Konsisten: Layar Scan (12) mengikuti tema Alabaster &amp; Lime-Mint dengan bidikan foto realistis -&gt; Detail + Suara (13) -&gt; Hasil (14/15) + Tambahkan ke Jurnal.</text>
+      <text x="40" y="360" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="500" fill="#466057">5. Riwayat &amp; Profil: Riwayat (16) menampilkan foto makanan yang dapat diklik untuk membuka hasil analisis; Profil (17) memakai avatar PP kucing lucu yang bersih.</text>
     </g>
   </g>
 </svg>
