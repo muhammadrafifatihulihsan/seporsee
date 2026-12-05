@@ -11,8 +11,8 @@ Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** 
 
 ## Struktur Folder
 
-- `svg/` — File master desain vektor murni per halaman (`00`–`17`) siap slice di Figma/FigCraft.
-- `preview/` — Render PNG resolusi tinggi memakai `Plus Jakarta Sans` ter-embed, memadukan aset foto nyata dari `assets/illustrations/` (`getting-started-hero.png`, `scan-camera-live.png`, `nasi-ayam-goreng-scan.png`, `kemasan-biskuit-gandum.png`, `tempe-goreng-sample.png`, `profil-kucing-pp.png`).
+- `svg/` — File master desain per halaman (`00`–`17`) siap slice di Figma/FigCraft; seluruh SVG sudah menyematkan `@font-face` `Plus Jakarta Sans` serta aset foto/ilustrasi resmi dari `assets/illustrations/` secara langsung (`02`, `12`, `13`, `16`, `17`) agar identik dengan hasil render `preview/`.
+- `preview/` — Render PNG resolusi tinggi langsung dari masing-masing file `svg/` (`00`–`17`).
 - `fonts/` — Bundel font resmi `PlusJakartaSans[wght].ttf` beserta teks lisensi `OFL.txt` (**SIL Open Font License 1.1**).
 - [Aset ilustrasi & foto fixture](../illustrations/README.md) — Ilustrasi *Getting Started*, kamera scan makanan realistis, PP kucing profil, dan foto kemasan/lauk sintetis.
 
