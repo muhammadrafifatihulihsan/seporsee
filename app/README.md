@@ -1,0 +1,68 @@
+# Aplikasi Flutter `seporsee`
+
+Pondasi awal aplikasi klien resmi **seporsee** untuk target **Android** dan **Web** dengan arsitektur *Feature-First Clean Architecture*.
+
+## Target platform
+
+- **Android:** `id.seporsee.app` (`android/app/build.gradle.kts`, Kotlin entrypoint `MainActivity.kt`)
+- **Web:** Konfigurasi SPA (`web/index.html` berbahasa `id`, `web/manifest.json`, dan *path URL strategy*)
+
+## Struktur direktori
+
+```text
+app/
+├── assets/fonts/              # Fon Plus Jakarta Sans beserta lisensi OFL
+├── lib/
+│   ├── app/                   # Konfigurasi aplikasi akar, bootstrap, dan GoRouter
+│   ├── core/                  # Utilitas lintas fitur (konfigurasi, galat, tema, jaringan)
+│   │   ├── config/            # Pembacaan --dart-define (AppEnv)
+│   │   ├── constants/         # Konstanta produk dan zona waktu Asia/Jakarta
+│   │   ├── error/             # AppException dan pembungkus tipe aman Result<T>
+│   │   ├── network/           # Konstanta jalur endpoint selaras backend api/
+│   │   ├── theme/             # Palet Warm Lime–Mint, tipografi, dan ThemeData Material 3
+│   │   └── utils/             # Deskriptor modul fitur terdaftar
+│   ├── features/              # Modul fitur terisolasi per batas domain
+│   │   ├── home/              # Irisan vertikal awal penampil status fondasi
+│   │   ├── auth/              # Struktur awal data/domain/presentation
+│   │   ├── onboarding/        # Struktur awal data/domain/presentation
+│   │   ├── scan/              # Struktur awal data/domain/presentation
+│   │   ├── assistant/         # Struktur awal data/domain/presentation
+│   │   ├── history/           # Struktur awal data/domain/presentation
+│   │   └── profile/           # Struktur awal data/domain/presentation
+│   ├── l10n/                  # Berkas ARB bahasa Indonesia dan hasil generator l10n
+│   └── main.dart              # Titik masuk tipis memanggil bootstrap()
+└── test/                      # Unit test dan widget test
+```
+
+## Ketergantungan utama
+
+- `flutter_riverpod` (`^3.5.0`) untuk manajemen state dan injeksi dependensi deklaratif.
+- `go_router` (`^18.1.5`) untuk navigasi deklaratif Android dan Web.
+- `flutter_localizations` + `intl` (`^0.20.3`) untuk lokalisasi `id-ID`.
+- `flutter_web_plugins` untuk dukungan URL bersih pada target Web.
+
+## Konfigurasi lingkungan (`--dart-define`)
+
+| Kunci | Bawaan | Keterangan |
+| --- | --- | --- |
+| `APP_ENV` | `development` | Nama lingkungan eksekusi aplikasi |
+| `API_BASE_URL` | `http://127.0.0.1:3000` | URL dasar penanda backend `api/` (gunakan `http://10.0.2.2:3000` pada emulator Android) |
+
+## Perintah pengembangan & verifikasi
+
+Jalankan seluruh perintah berikut dari direktori `app/`:
+
+```powershell
+flutter pub get
+flutter gen-l10n
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos
+flutter test
+flutter build web
+```
+
+Untuk menjalankan pada emulator/perangkat Android dengan override alamat API lokal:
+
+```powershell
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000
+```

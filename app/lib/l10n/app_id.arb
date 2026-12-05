@@ -1,0 +1,31 @@
+{
+  "@@locale": "id",
+  "appName": "seporsee",
+  "@appName": {
+    "description": "Nama produk resmi seporsee sesuai pedoman penulisan."
+  },
+  "appTagline": "Kenali makananmu, pahami gizimu.",
+  "@appTagline": {
+    "description": "Slogan singkat aplikasi pada fase persiapan awal."
+  },
+  "setupBannerTitle": "Pondasi Aplikasi Siap",
+  "@setupBannerTitle": {
+    "description": "Judul ringkas status kesiapan proyek awal."
+  },
+  "setupBannerBody": "Struktur proyek Android, Web, dan penanda API sudah tersusun rapi berbasis fitur.",
+  "@setupBannerBody": {
+    "description": "Deskripsi singkat kesiapan struktur proyek."
+  },
+  "disclaimerNonMedical": "Informasi gizi bersifat edukatif, bukan diagnosis medis.",
+  "@disclaimerNonMedical": {
+    "description": "Penafian edukasi gizi non-medis sesuai PRD."
+  },
+  "featureModulesHeading": "Daftar Modul Fitur Terdaftar",
+  "@featureModulesHeading": {
+    "description": "Judul bagian daftar batas modul fitur di halaman beranda awal."
+  },
+  "apiMarkerLabel": "Penanda Backend API",
+  "@apiMarkerLabel": {
+    "description": "Label untuk menunjukkan alamat endpoint penanda API."
+  }
+}

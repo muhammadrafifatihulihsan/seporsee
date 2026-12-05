@@ -4,13 +4,15 @@ seporsee dirancang untuk membantu pengguna mengenali makanan dari foto, memahami
 
 ## Status proyek
 
-Repositori ini berada pada tahap persiapan pengembangan. PRD v1.1, OpenSpec, dan perangkat kerja agen sudah tersedia. Aplikasi, API, dan pilihan teknologi final masih dalam tahap perencanaan. PRD memprioritaskan pengalaman mobile dan mendeskripsikan web sebagai kanal pendukung.
+Repositori ini telah memiliki PRD v1.1, OpenSpec, perangkat kerja agen, fondasi awal aplikasi klien Flutter ([`app/`](app/README.md)) untuk target Android dan Web, serta penanda dasar backend TypeScript ([`api/`](api/README.md)). Implementasi fitur produk lengkap akan dikerjakan pada tahap berikutnya. PRD memprioritaskan pengalaman mobile dan mendeskripsikan web sebagai kanal pendukung.
 
 ## Mulai dari sini
 
 | Tujuan | Dokumen |
 | --- | --- |
 | Menemukan aturan, spesifikasi, dan perintah verifikasi | [Indeks dokumentasi](docs/README.md) |
+| Menjalankan dan memverifikasi aplikasi Flutter (`app/`) | [Panduan aplikasi Flutter](app/README.md) |
+| Menjalankan dan memverifikasi penanda backend (`api/`) | [Panduan backend API](api/README.md) |
 | Mulai kerja di branch `rafi`, `melia`, atau `hasan` | [Panduan kolaborasi](docs/engineering/team-git.md) |
 | Memahami produk dan batasan estimasi gizi | [PRD SEPORSEE v1.1](docs/product/seporsee-prd-v1.1.md) |
 | Menyiapkan kontribusi dan memverifikasi perubahan | [Panduan kontribusi](.github/CONTRIBUTING.md) dan [alur pengembangan](docs/engineering/development-workflow.md) |

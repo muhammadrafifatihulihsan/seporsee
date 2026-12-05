@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/home/presentation/screens/home_placeholder_screen.dart';
+
+/// Menyimpan konstanta jalur rute deklaratif aplikasi seporsee.
+abstract final class AppRoutes {
+  /// Jalur beranda awal aplikasi.
+  static const String home = '/';
+}
+
+/// Provider untuk instans [GoRouter] utama aplikasi.
+final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
+  (ref) => GoRouter(
+    initialLocation: AppRoutes.home,
+    routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.home,
+        name: 'home',
+        builder: (context, state) => const HomePlaceholderScreen(),
+      ),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                'Halaman tidak ditemukan',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Periksa kembali alamat halaman atau kembali ke beranda awal.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => context.go(AppRoutes.home),
+                child: const Text('Kembali ke beranda'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ),
+);

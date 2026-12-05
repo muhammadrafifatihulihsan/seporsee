@@ -13,5 +13,14 @@
 | Aset logo, ikon, dan palet warna | [Aset brand](../assets/brand/README.md) |
 | Desain layar & komponen Android (SVG) | [Desain UI Android](../assets/ui-design/README.md) |
 | Ilustrasi & fixture foto pangan sintetis | [Ilustrasi & fixture pangan](../assets/illustrations/README.md) |
+| Fondasi awal aplikasi Flutter (Android & Web) | [Panduan aplikasi Flutter](../app/README.md) |
+| Penanda dasar backend API (Node.js + TypeScript) | [Panduan backend API](../api/README.md) |
 
-Saat modul aplikasi pertama ditambahkan, catat jalur entry point, tanggung jawab modul, lokasi kontrak dan tes, serta perintah verifikasinya. Perbarui baris terkait ketika jalur atau perintah berubah.
+## Modul aplikasi & verifikasi awal
+
+| Modul | Entry point | Tanggung jawab | Kontrak & tes | Perintah verifikasi |
+| --- | --- | --- | --- | --- |
+| Klien Flutter (`app/`) | [main.dart](../app/lib/main.dart), [bootstrap.dart](../app/lib/app/bootstrap.dart), [app_router.dart](../app/lib/app/router/app_router.dart) | Fondasi aplikasi Android (`id.seporsee.app`) dan Web dengan struktur Feature-First Clean Architecture (`core/` + `features/`) | [api_endpoints.dart](../app/lib/core/network/api_endpoints.dart), [health_repository.dart](../app/lib/features/home/domain/repositories/health_repository.dart), [widget_test.dart](../app/test/widget_test.dart) | Dari `app/`: `flutter gen-l10n`, `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web` |
+| Penanda Backend (`api/`) | [index.ts](../api/src/index.ts), [app.ts](../api/src/app.ts) | Penanda layanan HTTP dasar (`GET /`, `GET /health`) dan batas direktori modul PRD | [app.ts](../api/src/app.ts), [env.ts](../api/src/config/env.ts), [health.test.ts](../api/tests/health.test.ts) | Dari root: `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm api:build`, `pnpm api:test` |
+
+Saat modul aplikasi baru ditambahkan, catat jalur entry point, tanggung jawab modul, lokasi kontrak dan tes, serta perintah verifikasinya. Perbarui baris terkait ketika jalur atau perintah berubah.
