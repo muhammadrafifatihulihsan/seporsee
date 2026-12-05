@@ -29,8 +29,8 @@
           "sourcePath": "skills/typescript-fastify",
           "destination": ".agents/skills/typescript-fastify",
           "mode": "tracked",
-          "fileCount": 3,
-          "sha256": "74299da01a574105e1538ffb6a42bfb5d6a2c8775ac641ee4aa8ab00144430ef"
+          "fileCount": 4,
+          "sha256": "585f88454152fc80d0bfe60aa47eb8d2fabf80f228451f573ca0f66a48e5b442"
         },
         {
           "name": "typescript-functional-patterns",
@@ -111,8 +111,8 @@
           "sourcePath": "skills/clean-code",
           "destination": ".agents/skills/clean-code",
           "mode": "tracked",
-          "fileCount": 101,
-          "sha256": "cc8baed9320fb571ec9b4ae323dedb216f6015b1b594d0cf2482bafb636a825c"
+          "fileCount": 102,
+          "sha256": "014c7944f81340c398b84a7812bb0725a326362efb668b74a5db56ced9dbd8f1"
         }
       ]
     },
@@ -209,8 +209,8 @@
           "sourcePath": "skills/supabase",
           "destination": ".agents/skills/supabase",
           "mode": "tracked",
-          "fileCount": 4,
-          "sha256": "a5f461e428839907c2bf03bb5adfd5f7642ecf2105644ae00b0a90f73e55175b"
+          "fileCount": 5,
+          "sha256": "20fcdfbd2580bbb106f9b4ac3a4de709ef3639352672a4a647b60f4dc457590d"
         },
         {
           "name": "supabase-postgres-best-practices",
@@ -242,8 +242,8 @@
           "sourcePath": "skills/cloudflare",
           "destination": ".agents/skills/cloudflare",
           "mode": "tracked",
-          "fileCount": 130,
-          "sha256": "583ee33be0fb2f348aadd52d9c825e407fb86785ae190ef5d822174c2cd6d1bc"
+          "fileCount": 131,
+          "sha256": "166834453065b7b0cf3206e7c5bfb9e191506f7eaa7e3cd195812061e36ecda0"
         },
         {
           "name": "cloudflare-one",
@@ -275,8 +275,8 @@
           "sourcePath": "skills/resend",
           "destination": ".agents/skills/resend",
           "mode": "tracked",
-          "fileCount": 23,
-          "sha256": "c13a83fd9a73b6919a5c5ec83e92045ec0fbf0ebc95536330b93d2ff7e610317"
+          "fileCount": 24,
+          "sha256": "e54ff540a8cb10bf5e4617f4cb85b9d3687e0567b486b3fd9d25a9f81b5814f3"
         },
         {
           "name": "resend-cli",
@@ -656,8 +656,8 @@
           "sourcePath": "skills/antislop",
           "destination": ".agents/skills/antislop",
           "mode": "tracked",
-          "fileCount": 2,
-          "sha256": "643bf57d770f2f23683e65d292e122215eb1b20e87a1bc90dd61af4c5a53720e"
+          "fileCount": 3,
+          "sha256": "006985f8179691d26e6c2f514030b47cb2716a82c8772723d310fa115fbfccb6"
         },
         {
           "name": "antislop-code",
