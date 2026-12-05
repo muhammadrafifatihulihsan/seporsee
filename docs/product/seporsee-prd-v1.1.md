@@ -15,6 +15,11 @@
 > designer, Android developer, backend developer, AI engineer, tim riset
 > nutrisi, dan tim presentasi/investor.
 
+Untuk prototipe Android dengan desain layar 00–17, gunakan [keputusan teknis
+dan peta layar](../../openspec/changes/plan-android-backend-prototype/design.md).
+Rancangan tersebut mencatat pembaruan untuk gerbang ML Kit, OCR, alur Riwayat,
+retensi foto server 10 hari, dikte pada scan, dan personalisasi Asisten.
+
 ------------------------------------------------------------------------
 
 # 1. Ringkasan Eksekutif

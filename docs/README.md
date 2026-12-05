@@ -10,6 +10,7 @@
 | Tooltip, dialog, konfirmasi, dan pemulihan tindakan | [Pedoman interaksi UI](engineering/ui-interaction-guidelines.md) |
 | Batas keamanan dan pengelolaan dependensi | [Baseline keamanan](engineering/security-baseline.md), [kebijakan monorepo](engineering/monorepo-dependency-policy.md) |
 | Spesifikasi perubahan | [Konfigurasi OpenSpec](../openspec/config.yaml) |
+| Rencana backend prototipe Android | [Proposal](../openspec/changes/plan-android-backend-prototype/proposal.md), [kontrak dan peta layar](../openspec/changes/plan-android-backend-prototype/design.md#7-peta-layar-dan-kontrak-http), [checklist implementasi](../openspec/changes/plan-android-backend-prototype/tasks.md) |
 | Aset logo, ikon, dan palet warna | [Aset brand](../assets/brand/README.md) |
 | Desain layar & komponen Android (SVG) | [Desain UI Android](../assets/ui-design/README.md) |
 | Ilustrasi & fixture foto pangan sintetis | [Ilustrasi & fixture pangan](../assets/illustrations/README.md) |

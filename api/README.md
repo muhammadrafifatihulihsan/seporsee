@@ -2,6 +2,8 @@
 
 Direktori ini merupakan **penanda base awal backend TypeScript** di dalam pnpm monorepo **seporsee** (selaras dengan kebijakan dependensi di [kebijakan monorepo](../docs/engineering/monorepo-dependency-policy.md)).
 
+Rencana backend prototipe Android tersedia di [OpenSpec](../openspec/changes/plan-android-backend-prototype/proposal.md). Gunakan [rancangan teknis](../openspec/changes/plan-android-backend-prototype/design.md) dan [checklist implementasi](../openspec/changes/plan-android-backend-prototype/tasks.md) untuk mengambil pekerjaan per irisan.
+
 ## Perintah Umum (Jalankan dari Root Monorepo)
 
 - Install dependensi: `pnpm install`
