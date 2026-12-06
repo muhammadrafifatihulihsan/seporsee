@@ -1693,3 +1693,79 @@ test('asisten gizi menghasilkan tabel perbandingan per 100 g, sitasi RAG BGN, ko
   const summary = (await app.inject({ url: '/v1/me/data-summary', headers: ownerHeaders })).json();
   assert.equal(summary.conversationCount, 2);
 });
+
+test('rute HTTP RAG mengembalikan dokumen terbit, pencarian sitasi halaman, dan membatasi terbit/cabut hanya untuk operator', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const operatorKey = randomBytes(24).toString('hex');
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    OPERATOR_API_KEY: operatorKey,
+  });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+
+  const user = await issueSession(pool, await accountFixture(pool, 'Pengguna RAG HTTP'));
+  const auth = { authorization: `Bearer ${user.accessToken}` };
+
+  const slug = `http-rag-${randomUUID().slice(0, 8)}`;
+  const uniqueTerm = `serathttp${randomUUID().slice(0, 6)}`;
+  const staged = await intakePdfDocument(pool, {
+    slug,
+    title: 'Dokumen Uji Rute HTTP RAG',
+    publisher: 'Tim Pengujian',
+    versionLabel: '1.0',
+    pdfBuffer: buildSyntheticPdf([`Panduan resmi tentang ${uniqueTerm} untuk pencernaan sehat.`]),
+  });
+
+  // Sebelum terbit tidak boleh muncul; token operator salah ditolak 401.
+  assert.equal(
+    (await app.inject({ url: `/v1/knowledge/search?q=${uniqueTerm}`, headers: auth })).json()
+      .passages.length,
+    0,
+  );
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: `/v1/internal/knowledge/versions/${staged.versionId}/publish`,
+        headers: { 'x-operator-token': 'salah' },
+        payload: { reviewNotes: 'Tidak sah' },
+      })
+    ).statusCode,
+    401,
+  );
+
+  // Operator menerbitkan versi -> langsung muncul di daftar dokumen & pencarian RAG HTTP.
+  const pub = await app.inject({
+    method: 'POST',
+    url: `/v1/internal/knowledge/versions/${staged.versionId}/publish`,
+    headers: { 'x-operator-token': operatorKey },
+    payload: { reviewNotes: 'Lulus peninjauan uji HTTP' },
+  });
+  assert.equal(pub.statusCode, 200);
+
+  const docs = (await app.inject({ url: '/v1/knowledge/documents', headers: auth })).json();
+  assert.ok(docs.documents.some((d: { slug: string }) => d.slug === slug));
+  const search = (
+    await app.inject({ url: `/v1/knowledge/search?q=${uniqueTerm}`, headers: auth })
+  ).json();
+  assert.equal(search.passages.length, 1);
+  assert.equal(search.passages[0].pageNumber, 1);
+
+  // Cabut via endpoint operator -> langsung hilang dari pencarian.
+  const rev = await app.inject({
+    method: 'POST',
+    url: `/v1/internal/knowledge/versions/${staged.versionId}/revoke`,
+    headers: { 'x-operator-token': operatorKey },
+    payload: { reason: 'Selesai uji HTTP' },
+  });
+  assert.equal(rev.statusCode, 200);
+  assert.equal(
+    (await app.inject({ url: `/v1/knowledge/search?q=${uniqueTerm}`, headers: auth })).json()
+      .passages.length,
+    0,
+  );
+});

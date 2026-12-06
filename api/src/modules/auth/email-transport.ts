@@ -5,7 +5,7 @@ import {
 } from './local-otp-mail.ts';
 
 export type EmailTransportConfig =
-  | { readonly transport: 'smtp'; readonly smtpPort: number }
+  | { readonly transport: 'smtp'; readonly smtpHost: string; readonly smtpPort: number }
   | {
       readonly transport: 'resend';
       readonly apiKey: string;
@@ -68,6 +68,6 @@ export function createAuthEmailSender(
 ) {
   if (config.transport === 'resend') return createResendMailer(config, purpose);
   return purpose === 'registration'
-    ? createLocalOtpMailer(config.smtpPort)
-    : createLocalPasswordResetMailer(config.smtpPort);
+    ? createLocalOtpMailer(config.smtpPort, config.smtpHost)
+    : createLocalPasswordResetMailer(config.smtpPort, config.smtpHost);
 }

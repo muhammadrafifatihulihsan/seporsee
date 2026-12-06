@@ -166,6 +166,30 @@ const cases = [
     operationId: 'resolvePreferenceProposal',
     statusCode: 400,
   },
+  {
+    method: 'GET',
+    url: '/v1/knowledge/documents',
+    operationId: 'listKnowledgeDocuments',
+    statusCode: 401,
+  },
+  {
+    method: 'GET',
+    url: '/v1/knowledge/search',
+    operationId: 'searchKnowledge',
+    statusCode: 400,
+  },
+  {
+    method: 'POST',
+    url: '/v1/internal/knowledge/versions/{id}/publish',
+    operationId: 'publishKnowledgeVersionOp',
+    statusCode: 400,
+  },
+  {
+    method: 'POST',
+    url: '/v1/internal/knowledge/versions/{id}/revoke',
+    operationId: 'revokeKnowledgeVersionOp',
+    statusCode: 400,
+  },
 ] as const;
 const operations = new Map<string, (typeof cases)[number]>(
   cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),

@@ -1,10 +1,21 @@
 import type { EmailTransportConfig } from '../modules/auth/email-transport.ts';
 import type { DeepSeekConfig } from '../modules/scans/vision-provider.ts';
 import { type DatabaseConnection, loadDatabaseConnection } from './database.ts';
+import {
+  loadCorsOrigins,
+  loadDeepSeekConfig,
+  loadEmailTransportConfig,
+  loadOperatorSecret,
+  loadTrustProxy,
+  type TrustProxyConfig,
+} from './http.ts';
 import { loadRuntimeMode } from './runtime-mode.ts';
 import { loadS3Config, type S3Config } from './s3.ts';
 
+type RuntimeMode = ReturnType<typeof loadRuntimeMode>;
+
 export interface ApiConfig {
+  readonly mode: RuntimeMode;
   /** Port 0 meminta sistem operasi memilih port bebas. */
   readonly port: number;
   readonly host: string;
@@ -12,6 +23,11 @@ export interface ApiConfig {
   readonly timeZone: string;
   readonly logEnabled: boolean;
   readonly docsEnabled: boolean;
+  readonly docsToken: string | undefined;
+  readonly operatorApiKey: string | undefined;
+  readonly trustProxy: TrustProxyConfig;
+  readonly corsAllowedOrigins: readonly string[];
+  readonly enableInProcessJobs: boolean;
   readonly database: DatabaseConnection | undefined;
   readonly registrationOtpKey: Buffer | undefined;
   readonly authRateLimitKey: Buffer | undefined;
@@ -25,7 +41,7 @@ const DEFAULT_PORT = 3000;
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_TIMEZONE = 'Asia/Jakarta';
 
-/** Memvalidasi konfigurasi sebelum server membuka port. */
+/** Memvalidasi konfigurasi sebelum server membuka port. Satu kontrak untuk lokal dan produksi. */
 export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   const mode = loadRuntimeMode(env);
   const rawPort = env.PORT?.trim() || String(DEFAULT_PORT);
@@ -51,52 +67,31 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     throw new Error('AUTH_RATE_LIMIT_KEY must be a 32-byte hex key');
   }
 
-  const rawTransport = (env.EMAIL_TRANSPORT?.trim() || 'smtp').toLowerCase();
-  let email: EmailTransportConfig;
-  if (rawTransport === 'smtp') {
-    const rawSmtpPort = env.SMTP_PORT?.trim() || '1025';
-    const smtpPort = Number(rawSmtpPort);
-    if (!/^[0-9]+$/u.test(rawSmtpPort) || smtpPort < 1 || smtpPort > 65535) {
-      throw new RangeError('SMTP_PORT must be a decimal integer from 1 to 65535');
-    }
-    email = { transport: 'smtp', smtpPort };
-  } else if (rawTransport === 'resend') {
-    const apiKey = env.RESEND_API_KEY?.trim() ?? '';
-    const from = env.EMAIL_FROM?.trim() ?? '';
-    const endpoint = env.RESEND_ENDPOINT?.trim() || 'https://api.resend.com';
-    if (!apiKey || !from) {
-      throw new Error('RESEND_API_KEY and EMAIL_FROM are required when EMAIL_TRANSPORT=resend');
-    }
-    email = { transport: 'resend', apiKey, from, endpoint };
-  } else {
-    throw new Error('EMAIL_TRANSPORT must be smtp or resend');
-  }
-
+  const email = loadEmailTransportConfig(env);
+  const docsToken = loadOperatorSecret('DOCS_TOKEN', env);
+  const operatorApiKey = loadOperatorSecret('OPERATOR_API_KEY', env);
   const otpMailAllowed =
     email.transport === 'resend' || (loopback && (mode === 'development' || mode === 'test'));
-  const googleServerClientId = env.GOOGLE_SERVER_CLIENT_ID?.trim() || undefined;
-  const deepSeekApiKey = env.DEEPSEEK_API_KEY?.trim() || undefined;
-  const deepSeek: DeepSeekConfig | undefined = deepSeekApiKey
-    ? {
-        apiKey: deepSeekApiKey,
-        baseUrl: env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com',
-        visionModel: env.DEEPSEEK_VISION_MODEL?.trim() || 'deepseek-chat',
-        chatModel: env.DEEPSEEK_CHAT_MODEL?.trim() || 'deepseek-chat',
-      }
-    : undefined;
+  const docsEnabled = (mode !== 'production' && loopback) || Boolean(docsToken);
 
   return {
+    mode,
     port,
+    host,
+    timeZone,
     logEnabled: mode !== 'test',
-    docsEnabled: mode !== 'production' && loopback,
+    docsEnabled,
+    docsToken,
+    operatorApiKey,
+    trustProxy: loadTrustProxy(env),
+    corsAllowedOrigins: loadCorsOrigins(env),
+    enableInProcessJobs: env.ENABLE_IN_PROCESS_JOBS?.trim().toLowerCase() === 'true',
     database: loadDatabaseConnection('DATABASE_URL', env),
     s3: loadS3Config(env),
     email,
-    googleServerClientId,
-    deepSeek,
+    googleServerClientId: env.GOOGLE_SERVER_CLIENT_ID?.trim() || undefined,
+    deepSeek: loadDeepSeekConfig(env),
     authRateLimitKey: authRateLimitKey ? Buffer.from(authRateLimitKey, 'hex') : undefined,
-    host,
-    timeZone,
     registrationOtpKey:
       registrationKey && otpMailAllowed ? Buffer.from(registrationKey, 'hex') : undefined,
   };

@@ -71,50 +71,11 @@ jobs:
           SQL
 
           export MIGRATION_DATABASE_URL="postgresql://seporsee_ci_migrator:$migration_password@127.0.0.1:5432/seporsee_ci"
-          export TEST_DATABASE_URL="postgresql://seporsee_ci_runtime:$runtime_password@127.0.0.1:5432/seporsee_ci"
+          export DATABASE_URL="postgresql://seporsee_ci_runtime:$runtime_password@127.0.0.1:5432/seporsee_ci"
+          export TEST_DATABASE_URL="$DATABASE_URL"
           node api/dist/postgres/migrate.js
-          pnpm api:migrate
-
-          PGPASSWORD="$migration_password" psql -X -w -h 127.0.0.1 -U seporsee_ci_migrator -d seporsee_ci -v ON_ERROR_STOP=1 <<SQL
-          GRANT USAGE ON SCHEMA seporsee TO seporsee_ci_runtime;
-          GRANT SELECT ON TABLE seporsee.legal_documents TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.registration_rate_limits, seporsee.pending_email_registrations TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.email_registration_replacements TO seporsee_ci_runtime;
-          GRANT DELETE ON TABLE seporsee.pending_email_registrations, seporsee.email_registration_replacements, seporsee.registration_rate_limits TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.accounts, seporsee.account_legal_consents, seporsee.auth_sessions TO seporsee_ci_runtime;
-          GRANT UPDATE (access_digest, refresh_digest, access_expires_at, revoked_at) ON TABLE seporsee.auth_sessions TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.consumed_refresh_tokens TO seporsee_ci_runtime;
-          GRANT UPDATE (nickname, focuses, allergies, explanation_style, show_home_summary, onboarding_step) ON TABLE seporsee.accounts TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.password_login_limits TO seporsee_ci_runtime;
-          GRANT DELETE ON TABLE seporsee.password_login_limits TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.scans, seporsee.scan_revisions TO seporsee_ci_runtime;
-          GRANT UPDATE (current_revision) ON TABLE seporsee.scans TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
-          GRANT UPDATE (entry_version, removed_at, scan_revision, meal_type, consumed_at) ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
-          GRANT UPDATE (password_hash) ON TABLE seporsee.accounts TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE seporsee.password_resets TO seporsee_ci_runtime;
-          GRANT DELETE ON TABLE seporsee.auth_sessions TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.journal_tombstones TO seporsee_ci_runtime;
-          GRANT USAGE ON SEQUENCE seporsee.journal_change_seq TO seporsee_ci_runtime;
-          GRANT DELETE ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
-          GRANT UPDATE (change_seq, updated_at) ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT, DELETE ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
-          GRANT UPDATE (status, pending_media_keys, completed_at) ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.media_objects TO seporsee_ci_runtime;
-          GRANT UPDATE (state, deleted_at, cleanup_claimed_until) ON TABLE seporsee.media_objects TO seporsee_ci_runtime;
-          GRANT UPDATE (media_id, media_deleted_at) ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
-          GRANT UPDATE (cleanup_claimed_until) ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.auth_provider_identities TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE seporsee.google_auth_challenges TO seporsee_ci_runtime;
-          GRANT DELETE ON TABLE seporsee.accounts TO seporsee_ci_runtime;
-          GRANT SELECT ON TABLE seporsee.catalog_sources, seporsee.food_catalog_items TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.knowledge_documents, seporsee.knowledge_versions TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.knowledge_pages, seporsee.knowledge_chunks TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.assistant_conversations, seporsee.assistant_preference_proposals TO seporsee_ci_runtime;
-          GRANT SELECT, INSERT ON TABLE seporsee.assistant_messages TO seporsee_ci_runtime;
-          \i api/tests/fixtures/legal-documents.sql
-          \i api/tests/fixtures/food-catalog.sql
-          SQL
+          pnpm api:db:setup
+          pnpm api:db:seed
 
           pnpm api:test:postgres
           curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 --max-time 2 \

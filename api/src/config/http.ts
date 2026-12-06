@@ -1,0 +1,72 @@
+import type { EmailTransportConfig } from '../modules/auth/email-transport.ts';
+import type { DeepSeekConfig } from '../modules/scans/vision-provider.ts';
+
+export type TrustProxyConfig = boolean | number | string;
+
+export function loadTrustProxy(env: NodeJS.ProcessEnv): TrustProxyConfig {
+  const raw = env.TRUST_PROXY?.trim().toLowerCase();
+  if (!raw || raw === 'false' || raw === '0') return false;
+  if (raw === 'loopback') return 'loopback';
+  if (/^[1-5]$/u.test(raw)) return Number(raw);
+  throw new Error('TRUST_PROXY must be false, loopback, or an integer hop count from 1 to 5');
+}
+
+export function loadCorsOrigins(env: NodeJS.ProcessEnv): readonly string[] {
+  const raw = env.CORS_ALLOWED_ORIGINS?.trim();
+  if (!raw) return [];
+  return raw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((origin) => {
+      const parsed = URL.parse(origin);
+      if (!parsed || !['http:', 'https:'].includes(parsed.protocol) || parsed.pathname !== '/') {
+        throw new Error('CORS_ALLOWED_ORIGINS must contain comma-separated http(s) origins');
+      }
+      return parsed.origin;
+    });
+}
+
+export function loadEmailTransportConfig(env: NodeJS.ProcessEnv): EmailTransportConfig {
+  const rawTransport = (env.EMAIL_TRANSPORT?.trim() || 'smtp').toLowerCase();
+  if (rawTransport === 'smtp') {
+    const smtpHost = env.SMTP_HOST?.trim() || '127.0.0.1';
+    const rawSmtpPort = env.SMTP_PORT?.trim() || '1025';
+    const smtpPort = Number(rawSmtpPort);
+    if (!/^[0-9]+$/u.test(rawSmtpPort) || smtpPort < 1 || smtpPort > 65535) {
+      throw new RangeError('SMTP_PORT must be a decimal integer from 1 to 65535');
+    }
+    return { transport: 'smtp', smtpHost, smtpPort };
+  }
+  if (rawTransport === 'resend') {
+    const apiKey = env.RESEND_API_KEY?.trim() ?? '';
+    const from = env.EMAIL_FROM?.trim() ?? '';
+    const endpoint = env.RESEND_ENDPOINT?.trim() || 'https://api.resend.com';
+    if (!apiKey || !from) {
+      throw new Error('RESEND_API_KEY and EMAIL_FROM are required when EMAIL_TRANSPORT=resend');
+    }
+    return { transport: 'resend', apiKey, from, endpoint };
+  }
+  throw new Error('EMAIL_TRANSPORT must be smtp or resend');
+}
+
+export function loadDeepSeekConfig(env: NodeJS.ProcessEnv): DeepSeekConfig | undefined {
+  const apiKey = env.DEEPSEEK_API_KEY?.trim() || undefined;
+  if (!apiKey) return undefined;
+  return {
+    apiKey,
+    baseUrl: env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com',
+    visionModel: env.DEEPSEEK_VISION_MODEL?.trim() || 'deepseek-chat',
+    chatModel: env.DEEPSEEK_CHAT_MODEL?.trim() || 'deepseek-chat',
+  };
+}
+
+export function loadOperatorSecret(
+  name: 'DOCS_TOKEN' | 'OPERATOR_API_KEY',
+  env: NodeJS.ProcessEnv,
+): string | undefined {
+  const value = env[name]?.trim();
+  if (!value) return undefined;
+  if (value.length < 32) throw new Error(`${name} must be at least 32 characters long`);
+  return value;
+}

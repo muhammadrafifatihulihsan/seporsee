@@ -1,0 +1,38 @@
+import { readFileSync } from 'node:fs';
+
+import pg from 'pg';
+
+import { loadDatabaseConnection } from '../config/database.ts';
+
+const FIXTURES = [
+  '../../tests/fixtures/legal-documents.sql',
+  '../../tests/fixtures/food-catalog.sql',
+  '../../tests/fixtures/knowledge-documents.sql',
+] as const;
+
+/**
+ * Mengisi data awal legal, katalog pangan terkurasi, dan dokumen RAG sampel secara idempoten.
+ * Aman dijalankan berulang kali (ON CONFLICT DO NOTHING) pada lokal, CI, maupun staging awal.
+ */
+async function main() {
+  const connection = loadDatabaseConnection('MIGRATION_DATABASE_URL', process.env);
+  if (!connection) {
+    throw new Error('Set MIGRATION_DATABASE_URL to seed initial data');
+  }
+  const client = new pg.Client({ ...connection, connectionTimeoutMillis: 5_000 });
+  await client.connect();
+  try {
+    for (const relative of FIXTURES) {
+      await client.query(readFileSync(new URL(relative, import.meta.url), 'utf8'));
+    }
+    console.info(`Seeded ${FIXTURES.length} baseline SQL fixtures successfully`);
+  } finally {
+    await client.end();
+  }
+}
+
+main().catch((error) => {
+  const message = error instanceof Error ? error.message : 'Database seed failed';
+  console.error(`PostgreSQL seed failed: ${message}`);
+  process.exitCode = 1;
+});

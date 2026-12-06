@@ -4,61 +4,36 @@ import type { Pool } from 'pg';
 import type { ObjectStorage } from '../../plugins/s3-storage.ts';
 import { inTransaction } from '../../postgres/transaction.ts';
 import { findPublishedCatalogItemsByIds } from '../food-catalog/catalog.ts';
+import { calculateMealNutrition } from '../food-catalog/meal-nutrition.ts';
 import {
-  type CookingMethod,
-  calculateMealNutrition,
-  type MealCalculationResult,
-  type MealComponentInput,
-  type PortionSize,
-} from '../food-catalog/meal-nutrition.ts';
+  formatMealScan,
+  type MealConfirmationInput,
+  type MealDraftInput,
+  type MealScanRow,
+  type StoredMealPayload,
+} from './meal-scan-types.ts';
 import type { MealCandidate, VisionProvider } from './vision-provider.ts';
 
-export interface MealDraftInput {
-  readonly portionSize: PortionSize;
-  readonly portionGrams?: number | undefined;
-  readonly cookingMethod: CookingMethod;
-  readonly description?: string | undefined;
-  readonly mediaId?: string | undefined;
-}
+export type { MealConfirmationInput, MealDraftInput };
 
-export interface MealConfirmationInput {
-  readonly title: string;
-  readonly portionSize: PortionSize;
-  readonly portionGrams?: number | undefined;
-  readonly cookingMethod: CookingMethod;
-  readonly description?: string | undefined;
-  readonly components: readonly MealComponentInput[];
-}
-
-export interface StoredMealPayload {
-  readonly title: string;
-  readonly portionSize: PortionSize;
-  readonly portionGrams?: number | undefined;
-  readonly portionSummary: string;
-  readonly cookingMethod: CookingMethod;
-  readonly description?: string | undefined;
-  readonly components: readonly MealComponentInput[];
-}
-
-interface MealScanRow {
-  readonly scanId: string;
-  readonly revision: number;
-  readonly mediaId: string | null;
-  readonly meal: StoredMealPayload;
-  readonly candidates: readonly MealCandidate[] | null;
-  readonly result: MealCalculationResult | null;
-}
-
-export function formatMealScan(row: MealScanRow) {
+async function loadDraftMediaImage(
+  pool: Pool,
+  accountId: string,
+  mediaId: string,
+  storage?: ObjectStorage,
+) {
+  const owned = await pool.query<{ object_key: string; content_type: string }>(
+    `SELECT object_key, content_type FROM seporsee.media_objects
+     WHERE id = $1 AND account_id = $2 AND state = 'active' AND deleted_at IS NULL
+       AND expires_at > clock_timestamp()`,
+    [mediaId, accountId],
+  );
+  const row = owned.rows[0];
+  if (!row) return undefined;
+  const object = storage ? await storage.get(row.object_key) : undefined;
   return {
-    scanId: row.scanId,
-    revision: row.revision,
-    kind: 'meal' as const,
-    status: row.result ? ('confirmed' as const) : ('needs_confirmation' as const),
-    mediaId: row.mediaId,
-    meal: row.meal,
-    candidates: row.candidates ?? [],
-    result: row.result,
+    imageBase64: object?.body.toString('base64'),
+    imageContentType: object ? row.content_type : undefined,
   };
 }
 
@@ -76,21 +51,10 @@ export async function createMealScan(
   let imageBase64: string | undefined;
   let imageContentType: string | undefined;
   if (input.mediaId) {
-    const ownedMedia = await pool.query<{ object_key: string; content_type: string }>(
-      `SELECT object_key, content_type FROM seporsee.media_objects
-       WHERE id = $1 AND account_id = $2 AND state = 'active' AND deleted_at IS NULL
-         AND expires_at > clock_timestamp()`,
-      [input.mediaId, accountId],
-    );
-    const mediaRow = ownedMedia.rows[0];
-    if (!mediaRow) return { status: 404 } as const;
-    if (storage) {
-      const object = await storage.get(mediaRow.object_key);
-      if (object) {
-        imageBase64 = object.body.toString('base64');
-        imageContentType = mediaRow.content_type;
-      }
-    }
+    const loaded = await loadDraftMediaImage(pool, accountId, input.mediaId, storage);
+    if (!loaded) return { status: 404 } as const;
+    imageBase64 = loaded.imageBase64;
+    imageContentType = loaded.imageContentType;
   }
 
   // Panggilan vision dilakukan di luar transaksi database agar koneksi tidak tertahan saat I/O.
@@ -116,14 +80,13 @@ export async function createMealScan(
     portionSummary: input.portionSize === 'grams' ? `${input.portionGrams} g` : input.portionSize,
     cookingMethod: input.cookingMethod,
     ...(input.description?.trim() ? { description: input.description.trim() } : {}),
-    components: candidates.map((candidate) => ({
-      ...(candidate.catalogItemId ? { catalogItemId: candidate.catalogItemId } : {}),
-      customName: candidate.name,
-      preparation: candidate.preparation,
-      grams: candidate.estimatedGrams,
+    components: candidates.map((c) => ({
+      ...(c.catalogItemId ? { catalogItemId: c.catalogItemId } : {}),
+      customName: c.name,
+      preparation: c.preparation,
+      grams: c.estimatedGrams,
     })),
   };
-
   return inTransaction(pool, async (client) => {
     await client.query(
       "INSERT INTO seporsee.scans (id, account_id, kind, media_id) VALUES ($1, $2, 'meal', $3)",
@@ -161,9 +124,7 @@ export async function getMealScan(pool: Pick<Pool, 'query'>, accountId: string, 
   return row ? formatMealScan(row) : undefined;
 }
 
-/**
- * Mengonfirmasi komponen/porsi hidangan dan menghitung gizi dari katalog tanpa memanggil vision lagi.
- */
+/** Mengonfirmasi komponen/porsi hidangan dan menghitung gizi dari katalog tanpa memanggil vision lagi. */
 export async function confirmMealScan(
   pool: Pool,
   accountId: string,
@@ -192,7 +153,6 @@ export async function confirmMealScan(
       customName: component.customName,
     })),
   });
-
   const storedMeal: StoredMealPayload = {
     title: input.title.trim(),
     portionSize: input.portionSize,

@@ -106,3 +106,20 @@ test('kunci registrasi hanya mengaktifkan pengiriman pada mode lokal dan bind lo
   }
   assert.ok(loadApiConfig({ NODE_ENV: 'development', REGISTRATION_OTP_KEY }).registrationOtpKey);
 });
+
+test('konfigurasi proxy, CORS, dan token operator divalidasi secara ketat', () => {
+  assert.equal(loadApiConfig({ TRUST_PROXY: 'loopback' }).trustProxy, 'loopback');
+  assert.equal(loadApiConfig({ TRUST_PROXY: '1' }).trustProxy, 1);
+  assert.throws(() => loadApiConfig({ TRUST_PROXY: 'true' }), /TRUST_PROXY/u);
+  assert.deepEqual(
+    loadApiConfig({ CORS_ALLOWED_ORIGINS: 'https://seporsee.id, https://app.seporsee.id' })
+      .corsAllowedOrigins,
+    ['https://seporsee.id', 'https://app.seporsee.id'],
+  );
+  assert.throws(() => loadApiConfig({ CORS_ALLOWED_ORIGINS: 'ftp://bad.invalid' }), /CORS/u);
+  assert.throws(() => loadApiConfig({ DOCS_TOKEN: 'terlalu-pendek' }), /DOCS_TOKEN/u);
+  const validToken = 'a'.repeat(32);
+  const prodWithDocs = loadApiConfig({ NODE_ENV: 'production', DOCS_TOKEN: validToken });
+  assert.equal(prodWithDocs.docsEnabled, true);
+  assert.equal(prodWithDocs.docsToken, validToken);
+});

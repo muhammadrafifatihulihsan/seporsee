@@ -18,9 +18,16 @@ const S3_VARIABLES = [
 ] as const;
 const BUCKET_PATTERN = /^[a-z0-9][a-z0-9.-]{2,62}$/u;
 
-/** Mengembalikan undefined bila tidak ada variabel S3. Pesan galat tidak memuat nilai rahasia. */
+/** Mengembalikan undefined bila tidak ada variabel S3 aktif. Pesan galat tidak memuat nilai rahasia. */
 export function loadS3Config(env: NodeJS.ProcessEnv): S3Config | undefined {
-  const provided = S3_VARIABLES.filter((name) => env[name]?.trim());
+  const activeKeys = [
+    'S3_ENDPOINT',
+    'S3_BUCKET_MEDIA',
+    'S3_BUCKET_KNOWLEDGE',
+    'S3_ACCESS_KEY_ID',
+    'S3_SECRET_ACCESS_KEY',
+  ] as const;
+  const provided = activeKeys.filter((name) => env[name]?.trim());
   if (provided.length === 0) return undefined;
 
   const read = (name: (typeof S3_VARIABLES)[number]) => env[name]?.trim() ?? '';

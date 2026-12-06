@@ -8,9 +8,13 @@ export interface RegistrationOtpEmail {
 
 const sender = 'seporsee@example.invalid';
 
-function createLocalMailer(port: number, purpose: 'registration' | 'password-reset') {
+function createLocalMailer(
+  port: number,
+  purpose: 'registration' | 'password-reset',
+  host = '127.0.0.1',
+) {
   const transport = nodemailer.createTransport({
-    host: '127.0.0.1',
+    host,
     port,
     secure: false,
     connectionTimeout: 3_000,
@@ -49,11 +53,11 @@ function createLocalMailer(port: number, purpose: 'registration' | 'password-res
   };
 }
 
-/** Membatasi pengiriman OTP pengembangan ke penangkap pesan SMTP lokal. */
-export function createLocalOtpMailer(port = 1025) {
-  return createLocalMailer(port, 'registration');
+/** Membatasi pengiriman OTP pengembangan ke penangkap pesan SMTP lokal atau host terkonfigurasi. */
+export function createLocalOtpMailer(port = 1025, host = '127.0.0.1') {
+  return createLocalMailer(port, 'registration', host);
 }
 
-export function createLocalPasswordResetMailer(port = 1025) {
-  return createLocalMailer(port, 'password-reset');
+export function createLocalPasswordResetMailer(port = 1025, host = '127.0.0.1') {
+  return createLocalMailer(port, 'password-reset', host);
 }
