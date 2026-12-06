@@ -2,6 +2,7 @@
 
 | Need | Open |
 | --- | --- |
+| **Panduan ringkas Bahasa Indonesia (`.env`, 51 endpoint, testing, Docker)** | **[Ringkasan Panduan](panduan/README.md)** · [`.env` & Setup](panduan/env-dan-setup.md) · [Daftar 51 Endpoint](panduan/daftar-endpoint.md) · [Testing & Troubleshooting](panduan/testing-dan-troubleshooting.md) |
 | Product scope and user decisions | [PRD v1.1](product/seporsee-prd-v1.1.md) · [Language and locale policy](product/language-and-locale-policy.md) |
 | Start Android backend implementation | [Conversation decisions and handoff](engineering/backend/handoff.md) · [Backend runbooks](engineering/backend/README.md) · [ADR 0001](decisions/0001-backend-stack.md) |
 | Behavior requirements and design coverage | [OpenSpec proposal](../openspec/changes/plan-android-backend-prototype/proposal.md) · [Screen map and contracts](../openspec/changes/plan-android-backend-prototype/design.md#7-screen-map-and-http-contract) · [Implementation tasks](../openspec/changes/plan-android-backend-prototype/tasks.md) |
