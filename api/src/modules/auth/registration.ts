@@ -17,6 +17,17 @@ type RegistrationResult =
   | { status: 202; challengeId: string; expiresAt: string }
   | { status: 409 | 429 | 503 };
 
+export function registrationOtpDigest(
+  key: Buffer,
+  challengeId: string,
+  email: string,
+  code: string,
+) {
+  return createHmac('sha256', key)
+    .update(JSON.stringify(['registration-otp', challengeId, email, code]))
+    .digest();
+}
+
 export function createEmailRegistration(
   pool: Pool,
   key: Buffer,
@@ -51,9 +62,7 @@ export function createEmailRegistration(
 
     const challengeId = randomUUID();
     const code = String(randomInt(1_000_000)).padStart(6, '0');
-    const otpDigest = createHmac('sha256', key)
-      .update(JSON.stringify(['registration-otp', challengeId, input.email, code]))
-      .digest();
+    const otpDigest = registrationOtpDigest(key, challengeId, input.email, code);
     // Versi pustaka yang dipatok memakai Argon2id dan database memeriksa format hash.
     const passwordHash = await hash(input.password, {
       memoryCost: 19_456,
@@ -62,19 +71,27 @@ export function createEmailRegistration(
     });
 
     // Konflik alamat ditangani di database supaya dua permintaan tidak mengirim dua kode.
-    const { rows } = await pool.query<{ expires_at: Date }>(
+    const { rows } = await pool.query<{ expires_at: Date; send_code: boolean }>(
       `
-      INSERT INTO seporsee.pending_email_registrations AS pending
-        (id, email, nickname, password_hash, terms_version, privacy_version, otp_digest,
-          requested_at, expires_at)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '10 minutes')
-      ON CONFLICT (email_key) DO UPDATE SET
-        id = EXCLUDED.id, email = EXCLUDED.email, nickname = EXCLUDED.nickname,
-        password_hash = EXCLUDED.password_hash, terms_version = EXCLUDED.terms_version,
-        privacy_version = EXCLUDED.privacy_version, otp_digest = EXCLUDED.otp_digest,
-        requested_at = EXCLUDED.requested_at, expires_at = EXCLUDED.expires_at, sent_at = NULL
-      WHERE pending.requested_at <= CURRENT_TIMESTAMP - INTERVAL '60 seconds'
-      RETURNING expires_at
+      WITH existing AS (SELECT 1 FROM seporsee.accounts WHERE email_key = lower($2::text)),
+      issued AS (
+        INSERT INTO seporsee.pending_email_registrations AS pending
+          (id, email, nickname, password_hash, terms_version, privacy_version, otp_digest,
+            requested_at, expires_at)
+        SELECT $1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '10 minutes'
+        WHERE NOT EXISTS (SELECT 1 FROM existing)
+        ON CONFLICT (email_key) DO UPDATE SET
+          id = EXCLUDED.id, email = EXCLUDED.email, nickname = EXCLUDED.nickname,
+          password_hash = EXCLUDED.password_hash, terms_version = EXCLUDED.terms_version,
+          privacy_version = EXCLUDED.privacy_version, otp_digest = EXCLUDED.otp_digest,
+          requested_at = EXCLUDED.requested_at, expires_at = EXCLUDED.expires_at,
+          sent_at = NULL, attempts = 0
+        WHERE pending.requested_at <= CURRENT_TIMESTAMP - INTERVAL '60 seconds'
+        RETURNING expires_at
+      )
+      SELECT expires_at, TRUE AS send_code FROM issued
+      UNION ALL
+      SELECT CURRENT_TIMESTAMP + INTERVAL '10 minutes', FALSE AS send_code FROM existing
       `,
       [
         challengeId,
@@ -89,11 +106,13 @@ export function createEmailRegistration(
     const pending = rows[0];
     if (!pending) return { status: 429 };
 
-    await send({ recipient: input.email, challengeId, code });
-    await pool.query(
-      'UPDATE seporsee.pending_email_registrations SET sent_at = CURRENT_TIMESTAMP WHERE id = $1',
-      [challengeId],
-    );
+    if (pending.send_code) {
+      await send({ recipient: input.email, challengeId, code });
+      await pool.query(
+        'UPDATE seporsee.pending_email_registrations SET sent_at = CURRENT_TIMESTAMP WHERE id = $1',
+        [challengeId],
+      );
+    }
     return { status: 202, challengeId, expiresAt: pending.expires_at.toISOString() };
   };
 }

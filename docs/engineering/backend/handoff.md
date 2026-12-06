@@ -1,6 +1,6 @@
 # Android backend implementation handoff
 
-The Fastify and PostgreSQL foundation is implemented in [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts). See the [foundation verification](api-testing.md#foundation-verification) and [local setup](../../../api/README.md). The legal document read operation is verified. The first reviewed publication and consent recording remain open in task 1.2.
+The Fastify and PostgreSQL foundation is implemented in [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts). See the [foundation verification](api-testing.md#foundation-verification) and [local setup](../../../api/README.md). The legal read operation, registration via Mailpit, and consent recording during email activation are verified with synthetic documents. The first reviewed publication remains open in task 1.2.
 
 ## Decisions from the conversation
 
@@ -48,11 +48,13 @@ The [OpenSpec task list](../../../openspec/changes/plan-android-backend-prototyp
 - [x] **Foundation hardening.** Prove Swagger access is limited to loopback outside production, PostgreSQL verifies TLS where required, logs omit sensitive inputs, and the ignored local environment has the same settings as the template. [Hardening verification](api-testing.md#foundation-hardening-verification)
 - [x] **Developer PostgreSQL.** Provision a native project cluster on loopback with an ignored, populated `.env` and distinct development and test databases. Apply the migration and verify readiness, credential enforcement, and runtime permissions. [Local setup](../../../api/README.md#provisioned-windows-workspace) · [Verification](api-testing.md#developer-postgresql-verification)
 - [x] **Legal document read operation (part of 1.2).** Verify guest access to the effective terms and privacy versions using isolated PostgreSQL fixtures. [Acceptance evidence](api-testing.md#legal-document-verification)
-- [ ] **First legal publication and consent (remaining 1.2).** Confirm the approved terms and privacy text and effective dates. Publish those versions and record exact consent during account creation.
-- [ ] **Accounts and onboarding (1.3–1.6).** Verify email registration and OTP locally with Mailpit. Then verify native Google sign-in, login, recovery, session revocation, onboarding, and profile changes with the applicable negative cases. [Auth contract](auth.md)
+- [ ] **First legal publication (remaining 1.2).** Confirm and publish the approved terms and privacy text, identifiers, and effective dates.
 - [x] **Local Mailpit (part of 1.7).** Verify native loopback SMTP delivery and UI host restrictions with a synthetic message. [Verification and startup](deployment.md#native-mailpit-on-windows)
 - [x] **Local OTP mail adapter (part of 1.3).** Verify one exact recipient, a six-digit code with a leading zero, rejection of header injection, and redacted SMTP failures. [Auth guide](auth.md#email-registration-password-and-recovery)
 - [x] **Local registration request (part of 1.3).** Validate the current legal pair, protect passwords and OTPs, throttle by origin and address, and verify one delivery from concurrent requests. [Acceptance evidence](api-testing.md#email-registration-request-verification)
+- [x] **Local email activation (parts of 1.2–1.3).** Consume an OTP once and atomically persist the account, accepted legal versions, and the session digests. [Acceptance evidence](api-testing.md#email-activation-verification)
+- [ ] **Registration recovery (remaining 1.3).** Implement dedicated idempotent resend and address change, pending challenge cleanup, the approved password compromise check, and Android password guidance.
+- [ ] **Google, session lifecycle, and onboarding (1.4–1.6).** Verify native Google sign-in, password login and recovery, refresh and revocation, onboarding, and profile. [Auth contract](auth.md)
 - [x] **Local SeaweedFS (completes 1.7).** Verify separate development and test volumes and credentials, private buckets, and PUT, HEAD, GET, and DELETE. [Verification and startup](deployment.md#native-seaweedfs-on-windows)
 - [x] **Backend CI definition (1.8).** Add the pull request workflow and prove locally that missing OpenAPI operations and missing HTTP cases fail the gate. Record the first hosted run separately. [CI evidence](quality.md#pull-request-quality-gate)
 - [ ] **Scan and nutrition (2).** Verify on-device food and label gates, user correction, and source-backed calculation. Keep catalog, label, and design fixtures distinct.

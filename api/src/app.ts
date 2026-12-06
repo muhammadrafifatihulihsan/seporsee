@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import type { ApiConfig } from './config/env.ts';
 import { installHttpErrors, sendApiError } from './http/errors.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
+import { createEmailVerification } from './modules/auth/email-verification.ts';
 import { createEmailRegistration } from './modules/auth/registration.ts';
 import { registerEmailRoutes } from './modules/auth/registration-routes.ts';
 import { registerLegalRoutes } from './modules/legal/routes.ts';
@@ -83,12 +84,15 @@ export function createApiServer(
   server.register(async (routes) => {
     registerStatusRoutes(routes, config.timeZone, checkDatabase ?? (() => isDatabaseReady(pool)));
     registerLegalRoutes(routes, pool, config.timeZone);
-    registerEmailRoutes(
-      routes,
-      pool && config.registrationOtpKey
-        ? createEmailRegistration(pool, config.registrationOtpKey, config.timeZone)
-        : undefined,
-    );
+    const key = config.registrationOtpKey;
+    const emailAuth =
+      pool && key
+        ? {
+            register: createEmailRegistration(pool, key, config.timeZone),
+            verify: createEmailVerification(pool, key),
+          }
+        : undefined;
+    registerEmailRoutes(routes, emailAuth?.register, emailAuth?.verify);
   });
 
   return server;

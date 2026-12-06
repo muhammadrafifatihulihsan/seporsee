@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 
 import { createApiServer } from '../src/app.ts';
@@ -37,4 +38,22 @@ test('registrasi mengembalikan 503 kalau konfigurasi lokal tidak ada', async (t)
   });
   assert.equal(response.statusCode, 503);
   assert.equal(response.json().error, 'SERVICE_UNAVAILABLE');
+});
+
+test('verifikasi menolak format OTP yang salah dan konfigurasi lokal yang kosong', async (t) => {
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
+  t.after(() => server.close());
+  const challengeId = randomUUID();
+  for (const [code, status] of [
+    ['12345', 400],
+    [123456, 400],
+    ['012345', 503],
+  ] as const) {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/v1/auth/email/verify',
+      payload: { challengeId, code },
+    });
+    assert.equal(response.statusCode, status);
+  }
 });

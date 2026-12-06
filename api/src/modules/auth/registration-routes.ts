@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 
 import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
+import type { createEmailVerification, EmailVerification } from './email-verification.ts';
 import type { createEmailRegistration, EmailRegistration } from './registration.ts';
 
 const legalVersionSchema = { type: 'string', minLength: 1, maxLength: 64 };
@@ -8,6 +9,7 @@ const legalVersionSchema = { type: 'string', minLength: 1, maxLength: 64 };
 export function registerEmailRoutes(
   server: FastifyInstance,
   register: ReturnType<typeof createEmailRegistration> | undefined,
+  verify: ReturnType<typeof createEmailVerification> | undefined,
 ): void {
   server.post<{ Body: EmailRegistration }>(
     '/v1/auth/register',
@@ -42,6 +44,7 @@ export function registerEmailRoutes(
           400: errorResponseSchema,
           409: errorResponseSchema,
           413: errorResponseSchema,
+          415: errorResponseSchema,
           429: errorResponseSchema,
           503: errorResponseSchema,
         },
@@ -58,6 +61,68 @@ export function registerEmailRoutes(
           .send({ challengeId: result.challengeId, expiresAt: result.expiresAt });
       } catch {
         request.log.warn('Email registration failed');
+        return sendApiError(reply, 503);
+      }
+    },
+  );
+
+  server.post<{ Body: EmailVerification }>(
+    '/v1/auth/email/verify',
+    {
+      bodyLimit: 1_024,
+      schema: {
+        operationId: 'verifyEmail',
+        summary: 'Verifikasi email pendaftaran dan buat sesi',
+        security: [],
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['challengeId', 'code'],
+          properties: {
+            challengeId: { type: 'string', format: 'uuid' },
+            code: {
+              type: 'string',
+              minLength: 6,
+              maxLength: 6,
+              pattern: '^[0-9]{6}$',
+              writeOnly: true,
+            },
+          },
+        },
+        response: {
+          200: {
+            type: 'object',
+            additionalProperties: false,
+            required: [
+              'accountId',
+              'accessToken',
+              'refreshToken',
+              'accessExpiresAt',
+              'refreshExpiresAt',
+            ],
+            properties: {
+              accountId: { type: 'string', format: 'uuid' },
+              accessToken: { type: 'string' },
+              refreshToken: { type: 'string' },
+              accessExpiresAt: { type: 'string', format: 'date-time' },
+              refreshExpiresAt: { type: 'string', format: 'date-time' },
+            },
+          },
+          400: errorResponseSchema,
+          413: errorResponseSchema,
+          415: errorResponseSchema,
+          503: errorResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      if (!verify) return sendApiError(reply, 503);
+      try {
+        const session = await verify(request.body);
+        if (!session) return sendApiError(reply, 400);
+        return reply.header('cache-control', 'no-store').send(session);
+      } catch {
+        request.log.warn('Email verification failed');
         return sendApiError(reply, 503);
       }
     },

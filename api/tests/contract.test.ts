@@ -13,6 +13,7 @@ const cases = [
   { method: 'GET', url: '/ready', operationId: 'getReadiness', statusCode: 200 },
   { method: 'GET', url: '/v1/legal/current', operationId: 'getLegalVersions', statusCode: 503 },
   { method: 'POST', url: '/v1/auth/register', operationId: 'registerEmail', statusCode: 400 },
+  { method: 'POST', url: '/v1/auth/email/verify', operationId: 'verifyEmail', statusCode: 400 },
 ] as const;
 const operations = new Map<string, (typeof cases)[number]>(
   cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),

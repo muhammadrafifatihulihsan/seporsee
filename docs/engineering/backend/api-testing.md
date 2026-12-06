@@ -103,7 +103,19 @@ On 2026-12-06, verified migration 003, the local registration endpoint, Mailpit 
 | `registerEmail` · defensive cases | Submit the old legal version, missing consent, an invalid password, and more requests than the per-origin budget. Simulate a failing SMTP provider. | Stale versions returned 409, invalid input returned 400, and the request over budget returned 429. The failed delivery had no sent timestamp. Configuration tests confirmed the local adapter stays disabled on staging, production, and public binds. |
 | `applyPostgresMigrations` · migration 003 | Migrate separate development and test databases. Keep the test fixture local. | One migration applied to each database. The local ignored OTP key was generated and the template retained an empty placeholder. |
 
-Account activation, OTP verification, resend, change of address, and permanent consent records remain open in tasks 1.2 and 1.3.
+## Email activation verification
+
+On 2026-12-06, a compiled HTTP listener used the native PostgreSQL test database and Mailpit with synthetic data. Migration 004 applied successfully to development and test databases.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `verifyEmail` · `POST /v1/auth/email/verify` | Register a fixture via SMTP, submit the exact challenge ID and OTP, and repeat the verification. | Registration returned 202, activation returned 200 with session tokens, and replay returned 400. The two accepted legal versions and session digests were present in PostgreSQL. |
+| `verifyEmail` · controlled failures | Verify the same challenge concurrently. Try expired and unsent codes, five wrong codes, then the correct code. | One concurrent request activated the account. The competing request and each invalid state returned 400. Five mistakes locked the challenge. |
+| `registerEmail` · existing address | Submit the email again after activation. Inspect the pending table and Mailpit. | The response used the same public 202 shape. No additional pending registration or email was created. |
+
+The first reviewed legal release, dedicated resend and address change, and full session lifecycle remain open.
+
+The final local check passed formatting/lint, typecheck, build, 25 HTTP/configuration cases, four Mailpit/authentication cases, two PostgreSQL cases, one S3 case, Actionlint, the dependency audit, strict OpenSpec validation, and redacted Gitleaks scans. Hosted GitHub execution and provider staging remain pending.
 
 ## Prototype manual coverage
 

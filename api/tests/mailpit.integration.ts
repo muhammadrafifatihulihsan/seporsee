@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
 
 import { verify } from '@node-rs/argon2';
@@ -108,7 +108,71 @@ test('registrasi menyimpan persetujuan dan digest, serta menahan permintaan beru
     .digest();
   assert.ok(digest.equals(pending.otp_digest));
 
-  for (let attempt = 0; attempt < 3; attempt++) {
+  const confirm = (value: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/auth/email/verify',
+      payload: { challengeId, code: value },
+    });
+  const wrongCode = String((Number(code) + 1) % 1_000_000).padStart(6, '0');
+  assert.equal((await confirm(wrongCode)).statusCode, 400);
+  const confirmations = await Promise.all([confirm(code), confirm(code)]);
+  assert.deepEqual(confirmations.map((response) => response.statusCode).sort(), [200, 400]);
+  const activation = confirmations.find((response) => response.statusCode === 200);
+  assert.ok(activation);
+  const { accountId, accessToken, refreshToken } = activation.json();
+  assert.equal(activation.headers['cache-control'], 'no-store');
+  assert.match(accessToken, /^[A-Za-z0-9_-]{43}$/u);
+  assert.match(refreshToken, /^[A-Za-z0-9_-]{43}$/u);
+
+  const account = await runtime.query(
+    'SELECT email, password_hash FROM seporsee.accounts WHERE id = $1',
+    [accountId],
+  );
+  assert.equal(account.rows[0]?.email, registration.email);
+  assert.ok(await verify(account.rows[0]?.password_hash, registration.password));
+  const consent = await runtime.query(
+    'SELECT kind, version FROM seporsee.account_legal_consents WHERE account_id = $1 ORDER BY kind',
+    [accountId],
+  );
+  assert.deepEqual(consent.rows, [
+    { kind: 'privacy', version: registration.privacyVersion },
+    { kind: 'terms', version: registration.termsVersion },
+  ]);
+  const session = await runtime.query(
+    'SELECT access_digest, refresh_digest FROM seporsee.auth_sessions WHERE account_id = $1',
+    [accountId],
+  );
+  assert.equal(session.rowCount, 1);
+  assert.ok(
+    createHash('sha256').update(accessToken).digest().equals(session.rows[0].access_digest),
+  );
+  assert.ok(
+    createHash('sha256').update(refreshToken).digest().equals(session.rows[0].refresh_digest),
+  );
+  assert.equal((await confirm(code)).statusCode, 400);
+
+  const repeat = await submit(registration);
+  assert.equal(repeat.statusCode, 202);
+  const repeatId = repeat.json().challengeId;
+  assert.notEqual(repeatId, challengeId);
+  const repeatPending = await runtime.query(
+    'SELECT 1 FROM seporsee.pending_email_registrations WHERE id = $1',
+    [repeatId],
+  );
+  assert.equal(repeatPending.rowCount, 0);
+  const updatedInbox = await fetch('http://127.0.0.1:8025/api/v1/messages', {
+    signal: AbortSignal.timeout(3_000),
+  });
+  const { messages: updatedMessages } = await updatedInbox.json();
+  assert.equal(
+    updatedMessages.filter((entry: { To: { Address: string }[] }) =>
+      entry.To.some(({ Address }) => Address === registration.email),
+    ).length,
+    1,
+  );
+
+  for (let attempt = 0; attempt < 2; attempt++) {
     assert.equal(
       (await submit({ ...registration, termsVersion: 'fixture-terms-old' })).statusCode,
       409,
@@ -144,4 +208,77 @@ test('registrasi tidak menandai kode sebagai terkirim ketika SMTP gagal', async 
     [email],
   );
   assert.deepEqual(rows, [{ sent_at: null }]);
+});
+
+test('kode yang kedaluwarsa, belum terkirim, atau sudah lima kali salah ditolak', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL, 'Set TEST_DATABASE_URL to the isolated registration DB');
+  const key = randomBytes(32);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    REGISTRATION_OTP_KEY: key.toString('hex'),
+  });
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+
+  const codes = new Map<string, string>();
+  const register = createEmailRegistration(
+    pool,
+    key,
+    config.timeZone,
+    async ({ challengeId, code }) => {
+      codes.set(challengeId, code);
+    },
+  );
+  const createPending = async () => {
+    const result = await register(
+      {
+        nickname: 'Pengguna Uji',
+        email: `fixture-${randomUUID()}@example.invalid`,
+        password: 'Sandi uji panjang untuk registrasi',
+        termsVersion: 'fixture-terms-current',
+        privacyVersion: 'fixture-privacy-current',
+      },
+      '127.0.0.1',
+    );
+    assert.equal(result.status, 202);
+    assert.ok('challengeId' in result);
+    const code = codes.get(result.challengeId);
+    assert.ok(code);
+    return { challengeId: result.challengeId, code };
+  };
+  const confirm = (payload: { challengeId: string; code: string }) =>
+    app.inject({ method: 'POST', url: '/v1/auth/email/verify', payload });
+
+  const expired = await createPending();
+  await pool.query(
+    `
+    UPDATE seporsee.pending_email_registrations
+    SET requested_at = CURRENT_TIMESTAMP - INTERVAL '20 minutes',
+        expires_at = CURRENT_TIMESTAMP - INTERVAL '10 minutes'
+    WHERE id = $1
+  `,
+    [expired.challengeId],
+  );
+  assert.equal((await confirm(expired)).statusCode, 400);
+
+  const unsent = await createPending();
+  await pool.query('UPDATE seporsee.pending_email_registrations SET sent_at = NULL WHERE id = $1', [
+    unsent.challengeId,
+  ]);
+  assert.equal((await confirm(unsent)).statusCode, 400);
+
+  const locked = await createPending();
+  const wrongCode = String((Number(locked.code) + 1) % 1_000_000).padStart(6, '0');
+  for (let attempt = 0; attempt < 5; attempt++) {
+    assert.equal((await confirm({ ...locked, code: wrongCode })).statusCode, 400);
+  }
+  assert.equal((await confirm(locked)).statusCode, 400);
+  const state = await pool.query(
+    'SELECT attempts FROM seporsee.pending_email_registrations WHERE id = $1',
+    [locked.challengeId],
+  );
+  assert.deepEqual(state.rows, [{ attempts: 5 }]);
 });
