@@ -6,7 +6,10 @@ import { bearerSecurity, readBearerToken, resolveAccessOwner } from '../auth/ses
 import { readHome } from '../home/home-summary.ts';
 import { nutrientFields } from '../scans/label-nutrition.ts';
 import {
+  changeJournalRemoval,
+  editJournalEntry,
   getJournalEntry,
+  type JournalEdit,
   type JournalSave,
   listJournalEntries,
   mealTypes,
@@ -20,10 +23,13 @@ const entryProperties = {
   saveId: uuid,
   scanId: uuid,
   scanRevision: { type: 'integer' },
+  entryVersion: { type: 'integer' },
   mealType: { type: 'string', enum: mealTypes },
   consumedAt: instant,
   savedAt: instant,
   photoExpiresAt: instant,
+  removedAt: { ...instant, nullable: true },
+  restoreUntil: { ...instant, nullable: true },
   productName: { type: 'string' },
   consumedServings: { type: 'string' },
   consumed: {
@@ -39,10 +45,20 @@ const entrySchema = {
   properties: entryProperties,
 };
 const entriesSchema = { type: 'array', items: entrySchema };
+const paramsSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['id'],
+  properties: { id: uuid },
+};
+const expectedVersion = { type: 'integer', minimum: 1, maximum: 2_147_483_646 };
 const dayProperties = {
   date: { type: 'string', format: 'date' },
   entryCount: { type: 'integer' },
   energyEntryCount: { type: 'integer' },
+  proteinEntryCount: { type: 'integer' },
+  carbohydrateEntryCount: { type: 'integer' },
+  fatEntryCount: { type: 'integer' },
   energyKcal: { type: 'string', nullable: true },
   carbohydrateG: { type: 'string', nullable: true },
   fatG: { type: 'string', nullable: true },
@@ -170,12 +186,7 @@ export function registerJournalRoutes(
         operationId: 'getJournalEntry',
         summary: 'Lihat makanan yang tersimpan di jurnal',
         security: bearerSecurity,
-        params: {
-          type: 'object',
-          additionalProperties: false,
-          required: ['id'],
-          properties: { id: uuid },
-        },
+        params: paramsSchema,
         response: { ...errors, 200: entrySchema },
       },
     },
@@ -185,6 +196,90 @@ export function registerJournalRoutes(
         return entry ? reply.send(entry) : sendApiError(reply, 404);
       }),
   );
+
+  const changeResponses = {
+    ...errors,
+    200: entrySchema,
+    409: errorResponseSchema,
+    413: errorResponseSchema,
+    415: errorResponseSchema,
+  };
+  server.patch<{ Params: { id: string }; Body: JournalEdit }>(
+    '/v1/journal-entries/:id',
+    {
+      bodyLimit: 2_048,
+      schema: {
+        operationId: 'updateJournalEntry',
+        summary: 'Ubah rincian entri jurnal dengan versi terkini',
+        security: bearerSecurity,
+        params: paramsSchema,
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          minProperties: 2,
+          required: ['expectedVersion'],
+          properties: {
+            expectedVersion,
+            mealType: entryProperties.mealType,
+            consumedAt: instant,
+            scanRevision: { type: 'integer', minimum: 1, maximum: 2_147_483_647 },
+          },
+        },
+        response: changeResponses,
+      },
+    },
+    (request, reply) =>
+      handle(request, reply, async (db, accountId) => {
+        const result = await editJournalEntry(db, accountId, request.params.id, request.body);
+        return 'entry' in result ? reply.send(result.entry) : sendApiError(reply, result.status);
+      }),
+  );
+
+  for (const action of [
+    {
+      path: 'removals',
+      operationId: 'removeJournalEntry',
+      summary: 'Keluarkan entri dari jurnal',
+      remove: true,
+    },
+    {
+      path: 'restorations',
+      operationId: 'restoreJournalEntry',
+      summary: 'Urungkan pengeluaran entri jurnal',
+      remove: false,
+    },
+  ] as const) {
+    server.post<{ Params: { id: string }; Body: { expectedVersion: number } }>(
+      `/v1/journal-entries/:id/${action.path}`,
+      {
+        bodyLimit: 2_048,
+        schema: {
+          operationId: action.operationId,
+          summary: action.summary,
+          security: bearerSecurity,
+          params: paramsSchema,
+          body: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['expectedVersion'],
+            properties: { expectedVersion },
+          },
+          response: changeResponses,
+        },
+      },
+      (request, reply) =>
+        handle(request, reply, async (db, accountId) => {
+          const result = await changeJournalRemoval(
+            db,
+            accountId,
+            request.params.id,
+            request.body.expectedVersion,
+            action.remove,
+          );
+          return 'entry' in result ? reply.send(result.entry) : sendApiError(reply, result.status);
+        }),
+    );
+  }
 
   server.get(
     '/v1/home',

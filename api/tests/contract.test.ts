@@ -43,6 +43,24 @@ const cases = [
     statusCode: 401,
   },
   { method: 'GET', url: '/v1/home', operationId: 'getHome', statusCode: 401 },
+  {
+    method: 'PATCH',
+    url: '/v1/journal-entries/{id}',
+    operationId: 'updateJournalEntry',
+    statusCode: 400,
+  },
+  {
+    method: 'POST',
+    url: '/v1/journal-entries/{id}/removals',
+    operationId: 'removeJournalEntry',
+    statusCode: 400,
+  },
+  {
+    method: 'POST',
+    url: '/v1/journal-entries/{id}/restorations',
+    operationId: 'restoreJournalEntry',
+    statusCode: 400,
+  },
   { method: 'GET', url: '/v1/scans/{id}', operationId: 'getScan', statusCode: 401 },
   {
     method: 'POST',

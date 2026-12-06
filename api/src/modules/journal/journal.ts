@@ -15,15 +15,25 @@ export interface JournalSave {
   readonly savedAt: string;
 }
 
+export interface JournalEdit {
+  readonly expectedVersion: number;
+  readonly scanRevision?: number;
+  readonly mealType?: MealType;
+  readonly consumedAt?: string;
+}
+
 interface EntryRow {
   readonly entryId: string;
   readonly saveId: string;
   readonly scanId: string;
   readonly scanRevision: number;
+  readonly entryVersion: number;
   readonly mealType: MealType;
   readonly consumedAt: Date;
   readonly savedAt: Date;
   readonly photoExpiresAt: Date;
+  readonly removedAt: Date | null;
+  readonly restoreUntil: Date | null;
   readonly productName: string;
   readonly consumedServings: string;
   readonly consumed: Nutrients;
@@ -32,6 +42,8 @@ interface EntryRow {
 const entryFields = `entry.id AS "entryId", entry.save_id AS "saveId", entry.scan_id AS "scanId",
   entry.scan_revision AS "scanRevision", entry.meal_type AS "mealType", entry.consumed_at AS "consumedAt",
   entry.saved_at AS "savedAt", entry.photo_expires_at AS "photoExpiresAt",
+  entry.entry_version AS "entryVersion", entry.removed_at AS "removedAt",
+  entry.removed_at + INTERVAL '5 minutes' AS "restoreUntil",
   revision.label->>'productName' AS "productName", revision.label->>'consumedServings' AS "consumedServings",
   revision.result->'consumed' AS consumed`;
 
@@ -41,6 +53,8 @@ function entryResponse(row: EntryRow) {
     consumedAt: row.consumedAt.toISOString(),
     savedAt: row.savedAt.toISOString(),
     photoExpiresAt: row.photoExpiresAt.toISOString(),
+    removedAt: row.removedAt?.toISOString() ?? null,
+    restoreUntil: row.restoreUntil?.toISOString() ?? null,
   };
 }
 
@@ -123,7 +137,7 @@ export async function listJournalEntries(
   const { rows } = await db.query<EntryRow>(
     `SELECT ${entryFields} FROM seporsee.journal_entries AS entry
      JOIN seporsee.scan_revisions AS revision ON revision.scan_id = entry.scan_id AND revision.revision = entry.scan_revision
-     WHERE entry.account_id = $1 AND (
+     WHERE entry.account_id = $1 AND entry.removed_at IS NULL AND (
        $2::uuid IS NULL OR (entry.consumed_at, entry.id) < (
          SELECT anchor.consumed_at, anchor.id FROM seporsee.journal_entries AS anchor
          WHERE anchor.account_id = $1 AND anchor.id = $2
@@ -134,4 +148,73 @@ export async function listJournalEntries(
   );
   const entries = rows.slice(0, limit).map(entryResponse);
   return { entries, nextCursor: rows.length > limit ? (entries.at(-1)?.entryId ?? null) : null };
+}
+
+async function journalMutationResult(
+  pool: Pool,
+  accountId: string,
+  entryId: string,
+  row: EntryRow | undefined,
+) {
+  if (row) return { status: 200, entry: entryResponse(row) } as const;
+  const current = await getJournalEntry(pool, accountId, entryId);
+  return current ? ({ status: 409 } as const) : ({ status: 404 } as const);
+}
+
+export async function editJournalEntry(
+  pool: Pool,
+  accountId: string,
+  entryId: string,
+  input: JournalEdit,
+) {
+  const consumedAt = input.consumedAt === undefined ? null : new Date(input.consumedAt);
+  if (consumedAt && !Number.isFinite(consumedAt.getTime())) return { status: 400 } as const;
+  const { rows } = await pool.query<EntryRow>(
+    `WITH changed AS (
+       UPDATE seporsee.journal_entries AS entry SET
+         entry_version = entry.entry_version + 1,
+         meal_type = COALESCE($4::text, entry.meal_type),
+         consumed_at = CASE WHEN $5::timestamptz IS NULL THEN entry.consumed_at
+           ELSE LEAST($5, statement_timestamp()) END,
+         scan_revision = COALESCE($6::integer, entry.scan_revision)
+       WHERE entry.account_id = $1 AND entry.id = $2 AND entry.entry_version = $3 AND entry.removed_at IS NULL
+         AND ($6::integer IS NULL OR EXISTS (SELECT 1 FROM seporsee.scan_revisions AS candidate
+           WHERE candidate.scan_id = entry.scan_id AND candidate.revision = $6 AND candidate.result IS NOT NULL))
+       RETURNING entry.*
+     )
+     SELECT ${entryFields} FROM changed AS entry
+     JOIN seporsee.scan_revisions AS revision ON revision.scan_id = entry.scan_id AND revision.revision = entry.scan_revision`,
+    [
+      accountId,
+      entryId,
+      input.expectedVersion,
+      input.mealType ?? null,
+      consumedAt,
+      input.scanRevision ?? null,
+    ],
+  );
+  return journalMutationResult(pool, accountId, entryId, rows[0]);
+}
+
+export async function changeJournalRemoval(
+  pool: Pool,
+  accountId: string,
+  entryId: string,
+  expectedVersion: number,
+  remove: boolean,
+) {
+  const { rows } = await pool.query<EntryRow>(
+    `WITH changed AS (
+       UPDATE seporsee.journal_entries AS entry
+       SET entry_version = entry.entry_version + 1, removed_at = CASE WHEN $4 THEN clock_timestamp() END
+       WHERE entry.account_id = $1 AND entry.id = $2 AND entry.entry_version = $3
+         AND (($4 AND entry.removed_at IS NULL) OR (NOT $4
+           AND entry.removed_at > clock_timestamp() - INTERVAL '5 minutes'))
+       RETURNING entry.*
+     )
+     SELECT ${entryFields} FROM changed AS entry
+     JOIN seporsee.scan_revisions AS revision ON revision.scan_id = entry.scan_id AND revision.revision = entry.scan_revision`,
+    [accountId, entryId, expectedVersion, remove],
+  );
+  return journalMutationResult(pool, accountId, entryId, rows[0]);
 }

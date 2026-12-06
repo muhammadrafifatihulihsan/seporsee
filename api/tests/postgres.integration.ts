@@ -404,13 +404,14 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
     ).json().consumed.energyKcal,
     '140',
   );
-  const today = await save({
+  const todayIntent = {
     ...original,
     scanRevision: 3,
     saveId: randomUUID(),
     consumedAt: midnight.toISOString(),
     savedAt: midnight.toISOString(),
-  });
+  };
+  const today = await save(todayIntent);
   assert.equal(today.statusCode, 201);
   const pageOne = await app.inject({ url: '/v1/journal-entries?limit=1', headers: ownerHeaders });
   assert.equal(pageOne.json().entries[0].entryId, today.json().entryId);
@@ -432,11 +433,69 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   assert.equal(view.statusCode, 200);
   assert.equal(view.json().summary.energyKcal, '0');
   assert.equal(view.json().summary.entryCount, 1);
+  assert.equal(view.json().summary.energyEntryCount, 1);
+  assert.equal(view.json().summary.proteinEntryCount, 0);
+  assert.equal(view.json().summary.proteinG, null);
   assert.equal(view.json().trend.length, 7);
   assert.equal(view.json().trend[5].energyKcal, '140');
   assert.equal(view.json().trend[5].entryCount, 1);
   assert.equal(view.json().trend[4].energyKcal, null);
   assert.equal(view.json().latestEntries.length, 2);
+
+  const edit = app.inject({
+    method: 'PATCH',
+    url: `/v1/journal-entries/${entry.entryId}`,
+    headers: ownerHeaders,
+    payload: { expectedVersion: 1, scanRevision: 3, mealType: 'dinner' },
+  });
+  const changed = await edit;
+  assert.equal(changed.statusCode, 200);
+  assert.equal(changed.json().entryVersion, 2);
+  assert.equal(changed.json().photoExpiresAt, entry.photoExpiresAt);
+  assert.equal((await home()).json().trend[5].energyKcal, '0');
+  const staleEdit = await app.inject({
+    method: 'PATCH',
+    url: `/v1/journal-entries/${entry.entryId}`,
+    headers: ownerHeaders,
+    payload: { expectedVersion: 1, mealType: 'breakfast' },
+  });
+  assert.equal(staleEdit.statusCode, 409);
+
+  const todayId = today.json().entryId;
+  const changeRemoval = (
+    action: 'removals' | 'restorations',
+    expectedVersion: number,
+    headers = ownerHeaders,
+  ) =>
+    app.inject({
+      method: 'POST',
+      url: `/v1/journal-entries/${todayId}/${action}`,
+      headers,
+      payload: { expectedVersion },
+    });
+  assert.equal((await changeRemoval('removals', 1, otherHeaders)).statusCode, 404);
+  const removed = await changeRemoval('removals', 1);
+  assert.equal(removed.statusCode, 200);
+  assert.equal(
+    Date.parse(removed.json().restoreUntil) - Date.parse(removed.json().removedAt),
+    5 * 60_000,
+  );
+  assert.equal((await home()).json().summary.energyKcal, null);
+  assert.equal((await save(todayIntent)).json().removedAt, removed.json().removedAt);
+  assert.equal((await home()).json().latestEntries.length, 1);
+  const restored = await Promise.all([
+    changeRemoval('restorations', 2),
+    changeRemoval('restorations', 2),
+  ]);
+  assert.deepEqual(restored.map(({ statusCode }) => statusCode).sort(), [200, 409]);
+  assert.equal((await home()).json().summary.entryCount, 1);
+  assert.equal((await changeRemoval('removals', 3)).statusCode, 200);
+  await pool.query(
+    "UPDATE seporsee.journal_entries SET removed_at = CURRENT_TIMESTAMP - INTERVAL '6 minutes' WHERE id = $1",
+    [todayId],
+  );
+  assert.equal((await changeRemoval('restorations', 4)).statusCode, 409);
+  assert.equal((await home()).json().summary.entryCount, 0);
 });
 
 test('runtime mengakses skema aplikasi yang telah dimigrasi dengan hak minimum', async (t) => {

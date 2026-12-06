@@ -196,8 +196,11 @@ On 2026-12-07, migration 011 applied to the native development and test database
 | `listJournalEntries` | Save entries at different instants and use the first page's cursor. | Pages returned the owned entries once each, latest first. |
 | `getJournalEntry` | Read the entry after correcting the underlying scan and try the same read as another account. | The saved entry retained its original 140 kcal result. The second account received 404. |
 | `getHome` | Open without opting in, then enable summaries and save entries on either side of Jakarta midnight. | The hidden view omitted summary and trend. The seven-day series assigned 140 kcal to the preceding day, preserved a measured zero on the current day, and used null on a day without records. Confirmation alone created no journal entry. |
+| `updateJournalEntry` | Update the meal and select a confirmed revision of the same scan, then repeat an edit with the old entry version. | The edited entry changed the aggregate and kept the original photo deadline. The stale edit returned 409. |
+| `removeJournalEntry` | Try as a second account, remove as the owner, then replay the original save. | The second account received 404. The removed entry left history and totals. The save retry returned the removed entry without restoring it. |
+| `restoreJournalEntry` | Race two restorations within five minutes, then attempt a later restore after the window. | Concurrent calls returned 200 and 409 and counted the entry once. An expired undo returned 409. |
 
-Photo delivery, edit, undo, and cross-device sync are still tracked separately.
+Migration 013 adds an entry version and a removal timestamp. Edits, removal and restoration require `expectedVersion`. A successful mutation advances the version by one. Removed entries remain addressable to the owner as tombstones and are excluded from lists and home totals. The local undo window is five minutes. Home includes a contributing-entry count per returned nutrient, which distinguishes missing or partial data from measured zero. Photo delivery, permanent deletion and cross-device sync remain separate checkpoints.
 
 ## Password recovery verification
 
