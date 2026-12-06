@@ -9,7 +9,10 @@ import { installHttpErrors, sendApiError } from './http/errors.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
 import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
 
-/** Builds the HTTP service without opening a listener. */
+const docsClientAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+const docsHostnames = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** Membuat layanan HTTP tanpa membuka port. */
 export function createApiServer(
   config: ApiConfig,
   checkDatabase?: () => Promise<boolean>,
@@ -29,6 +32,7 @@ export function createApiServer(
 
   server.addHook('onRequest', async (request, reply) => {
     reply.header('x-request-id', request.id);
+    reply.header('x-content-type-options', 'nosniff');
   });
   server.addHook('onResponse', async (request, reply) => {
     request.log.info(
@@ -52,6 +56,14 @@ export function createApiServer(
     server.register(swaggerUi, {
       routePrefix: '/docs',
       staticCSP: true,
+      uiHooks: {
+        onRequest: async (request, reply) => {
+          if (!docsClientAddresses.has(request.ip) || !docsHostnames.has(request.hostname.toLowerCase())) {
+            return sendApiError(reply, 404);
+          }
+          reply.header('cache-control', 'no-store');
+        },
+      },
       uiConfig: { persistAuthorization: false },
     });
   }

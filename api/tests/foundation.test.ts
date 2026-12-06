@@ -4,6 +4,14 @@ import test from 'node:test';
 import { createApiServer } from '../src/app.ts';
 import { loadApiConfig } from '../src/config/env.ts';
 
+const documentationPaths = [
+  '/docs',
+  '/docs/',
+  '/docs/json',
+  '/docs/yaml',
+  '/docs/static/swagger-ui.css',
+];
+
 test('readiness memeriksa PostgreSQL dan liveness tetap tersedia saat database gagal', async (t) => {
   let available = true;
   const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }), async () => {
@@ -52,6 +60,8 @@ test('Swagger lokal memuat tiga operasi layanan dan responsnya', async (t) => {
   const docs = await server.inject('/docs');
   assert.equal(docs.statusCode, 200);
   assert.match(docs.body, /Swagger UI/u);
+  assert.equal(docs.headers['cache-control'], 'no-store');
+  assert.equal(docs.headers['x-content-type-options'], 'nosniff');
   assert.equal((await server.inject('/docs/static/swagger-ui.css')).statusCode, 200);
 
   const document = await server.inject('/docs/json');
@@ -69,10 +79,37 @@ test('produksi dan bind publik menutup UI, ekspor, dan aset Swagger', async (t) 
     const server = createApiServer(loadApiConfig(config));
     t.after(() => server.close());
 
-    for (const path of ['/docs', '/docs/', '/docs/json', '/docs/yaml', '/docs/static/swagger-ui.css']) {
+    for (const path of documentationPaths) {
       assert.equal((await server.inject(path)).statusCode, 404);
     }
   }
+});
+
+test('Swagger hanya melayani klien dan host loopback', async (t) => {
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
+  t.after(() => server.close());
+
+  for (const url of documentationPaths) {
+    const remoteClient = await server.inject({
+      url,
+      remoteAddress: '192.0.2.10',
+      headers: { host: 'localhost:3000', 'x-forwarded-for': '127.0.0.1' },
+    });
+    assert.equal(remoteClient.statusCode, 404, url);
+    const forwardedHost = await server.inject({
+      url,
+      remoteAddress: '127.0.0.1',
+      headers: { host: 'api.example.invalid', 'x-forwarded-host': 'localhost:3000' },
+    });
+    assert.equal(forwardedHost.statusCode, 404, url);
+  }
+
+  const localIPv6 = await server.inject({
+    url: '/docs/json',
+    remoteAddress: '::1',
+    headers: { host: '[::1]:3000' },
+  });
+  assert.equal(localIPv6.statusCode, 200);
 });
 
 test('URL dengan encoding rusak mendapatkan kesalahan yang aman', async (t) => {
