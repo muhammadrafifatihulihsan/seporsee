@@ -33,6 +33,15 @@ export function readBearerToken(header: string | undefined) {
   return header?.match(/^Bearer ([A-Za-z0-9_-]{43})$/iu)?.[1];
 }
 
+export async function resolveAccessOwner(pool: Pool, token: string) {
+  const { rows } = await pool.query<{ account_id: string }>(
+    `SELECT account_id FROM seporsee.auth_sessions
+     WHERE access_digest = $1 AND revoked_at IS NULL AND access_expires_at > clock_timestamp()`,
+    [hashSessionToken(token)],
+  );
+  return rows[0]?.account_id;
+}
+
 function sessionResponse(row: SessionRow, accessToken: string, refreshToken: string) {
   return {
     accountId: row.account_id,

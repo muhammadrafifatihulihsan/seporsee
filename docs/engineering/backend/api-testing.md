@@ -174,6 +174,18 @@ On 2026-12-07, migration 009 applied to both native local databases. `pnpm api:t
 | `updateProfile` | Update a nickname with whitespace, then submit an owner ID or email in the patch. | The nickname was trimmed. The extra fields returned 400 and the other account was unchanged. |
 | `updatePreferences` | Race unrelated patches, save standard and custom allergies, submit duplicates and switch to explicit none. Complete onboarding, send an older step and repeat a patch after logout. | Both unrelated patches persisted. Mixed allergy states and duplicates returned 400. Explicit none was distinct from unanswered. The earlier step did not regress completion and the revoked session returned 401. |
 
+## Label scan verification
+
+On 2026-12-07, migration 010 added scan and immutable revision tables to both native databases. `POST /v1/scans` takes `kind: label` and structured data from the client. Each decimal is transmitted as a string with a dot and up to three decimal places. The payload specifies label basis, serving amount and unit, consumption in servings, and the nutrients present. Package serving count is optional. Nutrient keys carry their units, including distinct sodium in mg and salt in g. Results round half up at three decimal places from the original label basis.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `createScan` | Submit an invalid decimal, incompatible basis and a valid structured label. | Both invalid inputs returned 400. The valid scan returned 201 with draft revision 1 and no confirmed result. |
+| `getScan` | Read a scan as its owner and as a separate account. | The owner received the current revision. The separate account received 404. |
+| `confirmScan` | Race two confirmations, recalculate consumption at half a serving, and attempt confirmation from the second account. | Concurrent requests returned 201 and 409. One 140 kcal serving from four was distinguished from 560 kcal per package. Half a serving returned 70 kcal. The separate account received 404. |
+
+The calculator unit tests cover unknown package counts, zero versus missing values, and basis conversion without intermediate rounding. Android OCR, the meal-vision path and the composition catalog remain separate checkpoints.
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

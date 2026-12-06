@@ -270,6 +270,63 @@ test('pemilik menyimpan pilihan onboarding dan preferensi tanpa menimpa akun lai
   assert.equal((await patch('preferences', { showHomeSummary: true })).statusCode, 401);
 });
 
+test('pemindaian label memakai revisi, batas pemilik, dan kalkulasi asli saat koreksi bersamaan', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const owner = await issueSession(pool, await accountFixture(pool, 'Pemilik Label'));
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain'));
+  const ownerHeaders = { authorization: `Bearer ${owner.accessToken}` };
+  const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
+  const label = {
+    productName: 'Biskuit Uji',
+    basis: 'serving',
+    servingSize: { amount: '30', unit: 'g' },
+    packageServings: '4',
+    consumedServings: '1',
+    nutrients: { energyKcal: '140', sodiumMg: '110', sugarG: '0' },
+  };
+  const create = (payload: object) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/scans',
+      headers: ownerHeaders,
+      payload: { kind: 'label', label: payload },
+    });
+  assert.equal((await create({ ...label, nutrients: { energyKcal: '140,0' } })).statusCode, 400);
+  assert.equal((await create({ ...label, basis: '100ml' })).statusCode, 400);
+  const draft = await create(label);
+  assert.equal(draft.statusCode, 201);
+  const first = draft.json();
+  assert.equal(first.status, 'draft');
+  assert.equal(first.revision, 1);
+  assert.equal(first.result, null);
+  const route = `/v1/scans/${first.scanId}`;
+  assert.equal((await app.inject({ url: route, headers: otherHeaders })).statusCode, 404);
+  const confirm = (expectedRevision: number, headers = ownerHeaders, updated = label) =>
+    app.inject({
+      method: 'POST',
+      url: `${route}/confirmations`,
+      headers,
+      payload: { expectedRevision, label: updated },
+    });
+  assert.equal((await confirm(1, otherHeaders)).statusCode, 404);
+  const competing = await Promise.all([confirm(1), confirm(1)]);
+  assert.deepEqual(competing.map((response) => response.statusCode).sort(), [201, 409]);
+  const read = await app.inject({ url: route, headers: ownerHeaders });
+  assert.equal(read.statusCode, 200);
+  const current = read.json();
+  assert.equal(current.revision, 2);
+  assert.deepEqual(current.result.perPackage, { energyKcal: '560', sugarG: '0', sodiumMg: '440' });
+  assert.equal(current.result.consumed.energyKcal, '140');
+  const next = await confirm(2, ownerHeaders, { ...label, consumedServings: '0.5' });
+  assert.equal(next.statusCode, 201);
+  assert.equal(next.json().result.consumed.energyKcal, '70');
+});
+
 test('runtime mengakses skema aplikasi yang telah dimigrasi dengan hak minimum', async (t) => {
   assert.ok(
     process.env.TEST_DATABASE_URL,

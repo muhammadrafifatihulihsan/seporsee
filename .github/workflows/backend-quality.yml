@@ -87,6 +87,8 @@ jobs:
           GRANT UPDATE (nickname, focuses, allergies, explanation_style, show_home_summary, onboarding_step) ON TABLE seporsee.accounts TO seporsee_ci_runtime;
           GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.password_login_limits TO seporsee_ci_runtime;
           GRANT DELETE ON TABLE seporsee.password_login_limits TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT ON TABLE seporsee.scans, seporsee.scan_revisions TO seporsee_ci_runtime;
+          GRANT UPDATE (current_revision) ON TABLE seporsee.scans TO seporsee_ci_runtime;
           \i api/tests/fixtures/legal-documents.sql
           SQL
 

@@ -39,6 +39,8 @@ Register `@fastify/swagger` before business routes and expose `@fastify/swagger-
 
 ## PostgreSQL
 
+The [structured label module](../../../api/src/modules/scans/scan-routes.ts) implements draft, read and confirmation for the label kind. Confirmations append immutable revisions with their calculation version. The owning account and expected revision constrain each new confirmation. [API verification](api-testing.md#label-scan-verification)
+
 - Use a standard parameterized driver and one pool per process. Size the total pool against the host limit and replica count. Run versioned migrations from a separate role. Limit runtime and backup roles to their duties.
 - Store instants as `timestamptz`. Group business days in `Asia/Jakarta` by default. Store nutrition units and source basis with numeric values. Use foreign keys and unique constraints for provider identity and journal save identifiers per account. Index owner/timeline and cursor reads and the expiry queue. Inspect representative query plans.
 - Scope every account-owned operation to the principal from the session. Use short transactions for atomic changes. Perform network calls outside DB transactions. Use stable operation IDs and atomic batch claims for retries and scheduled jobs. Verify both outcomes under concurrent execution.

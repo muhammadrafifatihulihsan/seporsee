@@ -15,6 +15,7 @@ import { registerEmailRoutes } from './modules/auth/registration-routes.ts';
 import { registerSessionRoutes } from './modules/auth/session-routes.ts';
 import { registerLegalRoutes } from './modules/legal/routes.ts';
 import { registerProfileRoutes } from './modules/profiles/profile-routes.ts';
+import { registerScanRoutes } from './modules/scans/scan-routes.ts';
 import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
 
 const docsClientAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
@@ -102,6 +103,7 @@ export function createApiServer(
     registerSessionRoutes(routes, pool);
     registerPasswordLoginRoute(routes, pool, config.authRateLimitKey);
     registerProfileRoutes(routes, pool);
+    registerScanRoutes(routes, pool);
   });
 
   return server;

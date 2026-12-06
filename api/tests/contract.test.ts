@@ -21,6 +21,14 @@ const cases = [
   { method: 'GET', url: '/v1/me', operationId: 'getCurrentAccount', statusCode: 401 },
   { method: 'PATCH', url: '/v1/me/profile', operationId: 'updateProfile', statusCode: 400 },
   { method: 'PATCH', url: '/v1/me/preferences', operationId: 'updatePreferences', statusCode: 400 },
+  { method: 'POST', url: '/v1/scans', operationId: 'createScan', statusCode: 400 },
+  { method: 'GET', url: '/v1/scans/{id}', operationId: 'getScan', statusCode: 401 },
+  {
+    method: 'POST',
+    url: '/v1/scans/{id}/confirmations',
+    operationId: 'confirmScan',
+    statusCode: 400,
+  },
   {
     method: 'PATCH',
     url: '/v1/auth/email/address',
@@ -74,7 +82,10 @@ async function verifyOperationCoverage(server: FastifyInstance): Promise<void> {
   assert.deepEqual(new Set(operations.keys()), registered);
   for (const [route, expectation] of operations) {
     assert.equal(documented.get(route), expectation.operationId, route);
-    const response = await server.inject({ method: expectation.method, url: expectation.url });
+    const response = await server.inject({
+      method: expectation.method,
+      url: expectation.url.replace('{id}', '66b03be8-340a-4b83-86f3-af4f802121ac'),
+    });
     assert.equal(response.statusCode, expectation.statusCode, route);
   }
 }
