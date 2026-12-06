@@ -5,6 +5,7 @@ import type { Pool } from 'pg';
 import { inTransaction } from '../../postgres/transaction.ts';
 import { findCurrentLegalDocuments } from '../legal/repository.ts';
 import { createLocalOtpMailer } from './local-otp-mail.ts';
+import { isCompromisedPassword } from './password-policy.ts';
 
 export interface EmailRegistration {
   readonly nickname: string;
@@ -16,7 +17,7 @@ export interface EmailRegistration {
 
 type RegistrationResult =
   | { status: 202; challengeId: string; expiresAt: string }
-  | { status: 409 | 429 | 503 };
+  | { status: 400 | 409 | 429 | 503 };
 
 export function registrationOtpDigest(
   key: Buffer,
@@ -37,6 +38,7 @@ export function createEmailRegistration(
 ) {
   return async (input: EmailRegistration, origin: string): Promise<RegistrationResult> => {
     if (!(await claimRegistrationAttempt(pool, key, origin))) return { status: 429 };
+    if (isCompromisedPassword(input.password)) return { status: 400 };
 
     const legal = await findCurrentLegalDocuments(pool, timeZone);
     if (!legal) return { status: 503 };

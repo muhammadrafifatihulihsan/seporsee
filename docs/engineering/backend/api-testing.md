@@ -139,6 +139,15 @@ On 2026-12-07, migration 006 applied to the native development and isolated test
 
 Both `pnpm api:cleanup:registration` and the built job exited successfully against the isolated database after the test. They reported zero remaining expired rows. Typecheck, build, lint, strict OpenSpec validation, and Actionlint passed locally. Hosted scheduling is a deployment checkpoint.
 
+## Registration password verification
+
+On 2026-12-07, `pnpm api:test` verified the 15–128 code-point boundaries, an invalid Unicode surrogate, and the OpenAPI request contract. `pnpm api:test:mailpit` ran with isolated native PostgreSQL and Mailpit. This slice used the backend and security hardening guidance and the NIST password policy reference.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `registerEmail` · `POST /v1/auth/register` | Submit a synthetic candidate known to match the bundled digest set. Inspect the response, pending registrations and Mailpit. | 400 with `WEAK_PASSWORD` and `Cache-Control: no-store`. The response omitted the input. No pending row or OTP email was created. |
+| `registerEmail` · Unicode passphrase | Submit a synthetic passphrase with spaces at both ends, an accented character and an emoji. Verify the resulting Argon2id hash with the exact input. | The registration returned 202 and dispatched an OTP. Verification against the stored hash accepted the unmodified passphrase. |
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

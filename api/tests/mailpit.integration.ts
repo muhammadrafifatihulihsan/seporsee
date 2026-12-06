@@ -54,7 +54,7 @@ test('registrasi menyimpan persetujuan dan digest, serta menahan permintaan beru
   const registration = {
     nickname: 'Pengguna Uji',
     email: `Fixture-${randomUUID()}@example.invalid`,
-    password: 'Kata sandi sintetis yang panjang',
+    password: ' Frasa sandi sintetis café 🦋 ',
     termsVersion: 'fixture-terms-current',
     privacyVersion: 'fixture-privacy-current',
   };
@@ -210,6 +210,47 @@ test('registrasi tidak menandai kode sebagai terkirim ketika SMTP gagal', async 
     [email],
   );
   assert.deepEqual(rows, [{ sent_at: null }]);
+});
+
+test('kata sandi yang pernah bocor ditolak sebelum menyimpan pendaftaran atau mengirim OTP', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    REGISTRATION_OTP_KEY: randomBytes(32).toString('hex'),
+  });
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const email = `weak-${randomUUID()}@example.invalid`;
+  const password = '123456789012345';
+  const response = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/register',
+    payload: { ...replacementFixture, email, password },
+  });
+  assert.equal(response.statusCode, 400);
+  assert.equal(response.headers['cache-control'], 'no-store');
+  assert.equal(response.json().error, 'WEAK_PASSWORD');
+  assert.ok(!response.body.includes(password));
+
+  const client = new pg.Client(config.database);
+  await client.connect();
+  t.after(() => client.end());
+  const pending = await client.query(
+    'SELECT id FROM seporsee.pending_email_registrations WHERE email = $1',
+    [email],
+  );
+  assert.equal(pending.rowCount, 0);
+  const inbox = await fetch('http://127.0.0.1:8025/api/v1/messages', {
+    signal: AbortSignal.timeout(3_000),
+  });
+  assert.equal(inbox.status, 200);
+  const { messages } = await inbox.json();
+  assert.ok(
+    !messages.some((entry: { To: { Address: string }[] }) =>
+      entry.To.some(({ Address }) => Address === email),
+    ),
+  );
 });
 
 test('kode yang kedaluwarsa, belum terkirim, atau sudah lima kali salah ditolak', async (t) => {

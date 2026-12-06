@@ -9,6 +9,10 @@ const publicErrors = {
   429: { error: 'RATE_LIMITED', message: 'Terlalu banyak percobaan. Coba lagi nanti.' },
   500: { error: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada layanan.' },
   503: { error: 'SERVICE_UNAVAILABLE', message: 'Layanan belum siap. Coba lagi nanti.' },
+  WEAK_PASSWORD: {
+    error: 'WEAK_PASSWORD',
+    message: 'Kata sandi ini pernah bocor. Pilih kata sandi lain yang unik.',
+  },
 } as const;
 
 export const errorResponseSchema = {
@@ -22,12 +26,12 @@ export const errorResponseSchema = {
   },
 };
 
-export function sendApiError(reply: FastifyReply, statusCode: keyof typeof publicErrors) {
+export function sendApiError(reply: FastifyReply, code: keyof typeof publicErrors) {
   return reply
-    .code(statusCode)
+    .code(typeof code === 'number' ? code : 400)
     .header('x-request-id', reply.request.id)
     .header('cache-control', 'no-store')
-    .send({ ...publicErrors[statusCode], requestId: reply.request.id });
+    .send({ ...publicErrors[code], requestId: reply.request.id });
 }
 
 export function installHttpErrors(server: FastifyInstance): void {

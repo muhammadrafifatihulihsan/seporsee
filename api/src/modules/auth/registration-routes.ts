@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
 import type { createEmailReplacement, EmailReplacement } from './email-replacement.ts';
 import type { createEmailVerification, EmailVerification } from './email-verification.ts';
+import { passwordMaxLength, passwordMinLength } from './password-policy.ts';
 import type { createEmailRegistration, EmailRegistration } from './registration.ts';
 
 const legalVersionSchema = { type: 'string', minLength: 1, maxLength: 64 };
@@ -28,7 +29,13 @@ export function registerEmailRoutes(
           properties: {
             nickname: { type: 'string', minLength: 1, maxLength: 100, pattern: '\\S' },
             email: { type: 'string', format: 'email', maxLength: 254 },
-            password: { type: 'string', minLength: 15, maxLength: 128, writeOnly: true },
+            password: {
+              type: 'string',
+              minLength: passwordMinLength,
+              maxLength: passwordMaxLength,
+              pattern: '^[^\\uD800-\\uDFFF]*$',
+              writeOnly: true,
+            },
             termsVersion: legalVersionSchema,
             privacyVersion: legalVersionSchema,
           },
@@ -43,7 +50,10 @@ export function registerEmailRoutes(
               expiresAt: { type: 'string', format: 'date-time' },
             },
           },
-          400: errorResponseSchema,
+          400: {
+            ...errorResponseSchema,
+            description: 'Permintaan tidak valid atau kata sandi pernah bocor (WEAK_PASSWORD).',
+          },
           409: errorResponseSchema,
           413: errorResponseSchema,
           415: errorResponseSchema,
@@ -56,6 +66,7 @@ export function registerEmailRoutes(
       if (!register) return sendApiError(reply, 503);
       try {
         const result = await register(request.body, request.ip);
+        if (result.status === 400) return sendApiError(reply, 'WEAK_PASSWORD');
         if (result.status !== 202) return sendApiError(reply, result.status);
         return reply
           .code(202)

@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { createApiServer } from '../src/app.ts';
 import { loadApiConfig } from '../src/config/env.ts';
+import { isCompromisedPassword } from '../src/modules/auth/password-policy.ts';
 
 const validRegistration = {
   nickname: 'Akun Uji',
@@ -13,6 +14,13 @@ const validRegistration = {
   privacyVersion: 'fixture-privacy-current',
 };
 
+test('daftar sandi bocor mencocokkan seluruh sandi dan mempertahankan spasi', () => {
+  const candidate = '123456789012345';
+  assert.equal(isCompromisedPassword(candidate), true);
+  assert.equal(isCompromisedPassword(`sintetis ${candidate} 🦋`), false);
+  assert.equal(isCompromisedPassword(` ${candidate} `), false);
+});
+
 test('registrasi menolak kata sandi pendek dan persetujuan yang hilang', async (t) => {
   const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
   t.after(() => server.close());
@@ -20,6 +28,8 @@ test('registrasi menolak kata sandi pendek dan persetujuan yang hilang', async (
     { ...validRegistration, password: 'terlalu pendek' },
     { ...validRegistration, password: 123456789012345 },
     { ...validRegistration, password: 'a'.repeat(129) },
+    { ...validRegistration, password: `${'a'.repeat(14)}\ud800` },
+    { ...validRegistration, password: '🦋'.repeat(14) },
     { ...validRegistration, privacyVersion: undefined },
   ]) {
     const response = await server.inject({ method: 'POST', url: '/v1/auth/register', payload });
@@ -31,13 +41,15 @@ test('registrasi menolak kata sandi pendek dan persetujuan yang hilang', async (
 test('registrasi mengembalikan 503 kalau konfigurasi lokal tidak ada', async (t) => {
   const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
   t.after(() => server.close());
-  const response = await server.inject({
-    method: 'POST',
-    url: '/v1/auth/register',
-    payload: validRegistration,
-  });
-  assert.equal(response.statusCode, 503);
-  assert.equal(response.json().error, 'SERVICE_UNAVAILABLE');
+  for (const password of [validRegistration.password, `${'🦋'.repeat(14)} `, '🦋'.repeat(128)]) {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/v1/auth/register',
+      payload: { ...validRegistration, password },
+    });
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.json().error, 'SERVICE_UNAVAILABLE');
+  }
 });
 
 test('verifikasi menolak format OTP yang salah dan konfigurasi lokal yang kosong', async (t) => {
