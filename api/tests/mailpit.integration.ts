@@ -10,7 +10,167 @@ import { loadApiConfig } from '../src/config/env.ts';
 import { createEmailReplacement } from '../src/modules/auth/email-replacement.ts';
 import { createEmailVerification } from '../src/modules/auth/email-verification.ts';
 import { createLocalOtpMailer } from '../src/modules/auth/local-otp-mail.ts';
+import { hashPassword } from '../src/modules/auth/password-policy.ts';
+import { deliverPasswordResetBatch } from '../src/modules/auth/password-recovery.ts';
 import { createEmailRegistration } from '../src/modules/auth/registration.ts';
+import { issueSession } from '../src/modules/auth/sessions.ts';
+
+test('pemulihan kata sandi memakai antrean netral, token sekali pakai, dan mencabut sesi lama', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const key = randomBytes(32);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    REGISTRATION_OTP_KEY: key.toString('hex'),
+    AUTH_RATE_LIMIT_KEY: randomBytes(32).toString('hex'),
+  });
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const accountId = randomUUID();
+  const email = `reset-${accountId}@example.invalid`;
+  const unknown = `reset-${randomUUID()}@example.invalid`;
+  const oldPassword = 'Frasa lama sintetis untuk reset';
+  const newPassword = 'Frasa baru sintetis untuk reset 🦋';
+  await pool.query(
+    `INSERT INTO seporsee.accounts (id, email, nickname, password_hash, email_verified_at)
+     VALUES ($1, $2, 'Pengguna Pemulihan', $3, CURRENT_TIMESTAMP)`,
+    [accountId, email, await hashPassword(oldPassword)],
+  );
+  const old = await issueSession(pool, accountId);
+  const request = (address: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/auth/password/reset-requests',
+      payload: { email: address },
+    });
+  const first = await request(email);
+  const neutral = await request(unknown);
+  assert.equal(first.statusCode, 202);
+  assert.equal(neutral.statusCode, 202);
+  assert.deepEqual(neutral.json(), first.json());
+  assert.equal((await request(email.toUpperCase())).statusCode, 202);
+  await Promise.all([deliverPasswordResetBatch(pool, key), deliverPasswordResetBatch(pool, key)]);
+
+  const inbox = await fetch('http://127.0.0.1:8025/api/v1/messages', {
+    signal: AbortSignal.timeout(3_000),
+  });
+  assert.equal(inbox.status, 200);
+  const { messages } = await inbox.json();
+  const matches = (recipient: string) =>
+    messages.filter((entry: { To: { Address: string }[] }) =>
+      entry.To.some(({ Address }) => Address === recipient),
+    );
+  assert.equal(matches(email).length, 1);
+  assert.equal(matches(unknown).length, 0);
+  const detail = await fetch(
+    `http://127.0.0.1:8025/api/v1/message/${encodeURIComponent(matches(email)[0].ID)}`,
+    {
+      signal: AbortSignal.timeout(3_000),
+    },
+  );
+  assert.equal(detail.status, 200);
+  const mail = await detail.json();
+  const token = String(mail.Text)
+    .match(/^[A-Za-z0-9_-]{43}\s*$/mu)?.[0]
+    ?.trim();
+  assert.ok(token);
+  const confirm = (password: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/auth/password/resets',
+      payload: { token, password },
+    });
+  const rejected = await confirm('123456789012345');
+  assert.equal(rejected.statusCode, 400);
+  assert.equal(rejected.json().error, 'WEAK_PASSWORD');
+  const attempts = await Promise.all([confirm(newPassword), confirm(newPassword)]);
+  assert.deepEqual(attempts.map(({ statusCode }) => statusCode).sort(), [204, 400]);
+  assert.equal(
+    (
+      await app.inject({
+        url: '/v1/me',
+        headers: { authorization: `Bearer ${old.accessToken}` },
+      })
+    ).statusCode,
+    401,
+  );
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: '/v1/auth/refresh',
+        payload: { refreshToken: old.refreshToken },
+      })
+    ).statusCode,
+    401,
+  );
+  const login = (password: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/auth/login',
+      payload: { email, password },
+    });
+  assert.equal((await login(oldPassword)).statusCode, 401);
+  assert.equal((await login(newPassword)).statusCode, 200);
+});
+
+test('pemulihan menolak token yang belum terkirim atau kedaluwarsa', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const key = randomBytes(32);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    REGISTRATION_OTP_KEY: key.toString('hex'),
+  });
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const accountId = randomUUID();
+  const email = `reset-failed-${accountId}@example.invalid`;
+  await pool.query(
+    `INSERT INTO seporsee.accounts (id, email, nickname, password_hash, email_verified_at)
+     VALUES ($1, $2, 'Pengguna Uji', '$argon2id$fixture', CURRENT_TIMESTAMP)`,
+    [accountId, email],
+  );
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: '/v1/auth/password/reset-requests',
+        payload: { email },
+      })
+    ).statusCode,
+    202,
+  );
+  let token: string | undefined;
+  const failed = await deliverPasswordResetBatch(pool, key, async ({ recipient, code }) => {
+    if (recipient === email) token = code;
+    throw new Error('Synthetic SMTP failure');
+  });
+  assert.ok(token);
+  assert.ok(failed.claimed > failed.delivered);
+  const confirm = () =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/auth/password/resets',
+      payload: { token, password: 'Frasa baru sintetis untuk keamanan' },
+    });
+  assert.equal((await confirm()).statusCode, 400);
+  await pool.query(`UPDATE seporsee.password_resets SET lease_until = NULL WHERE account_id = $1`, [
+    accountId,
+  ]);
+  const retry = await deliverPasswordResetBatch(pool, key, async () => {});
+  assert.equal(retry.delivered, 1);
+  await pool.query(
+    `UPDATE seporsee.password_resets SET requested_at = CURRENT_TIMESTAMP - INTERVAL '12 minutes',
+       expires_at = CURRENT_TIMESTAMP - INTERVAL '2 minutes' WHERE account_id = $1`,
+    [accountId],
+  );
+  assert.equal((await confirm()).statusCode, 400);
+});
 
 test('Mailpit menerima kode OTP lokal hanya di alamat pendaftaran sintetis', async () => {
   const challengeId = randomUUID();

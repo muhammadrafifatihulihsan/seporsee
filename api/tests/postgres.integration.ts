@@ -552,6 +552,25 @@ test('pembersihan melewati baris terkunci dan menjaga kode serta jendela yang ma
   const oldOrigin = randomBytes(32);
   const currentOrigin = randomBytes(32);
   const expiredLogin = randomBytes(32);
+  const expiredSession = randomUUID();
+  const usedDigest = randomBytes(32);
+  const expiredReset = randomUUID();
+  const expiringAccount = await accountFixture(pool, 'Akun Bukti Pembersihan');
+  await pool.query(
+    `INSERT INTO seporsee.auth_sessions
+       (id, account_id, access_digest, refresh_digest, access_expires_at, refresh_expires_at)
+     VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP - INTERVAL '2 minutes', CURRENT_TIMESTAMP - INTERVAL '1 minute')`,
+    [expiredSession, expiringAccount, randomBytes(32), randomBytes(32)],
+  );
+  await pool.query(
+    'INSERT INTO seporsee.consumed_refresh_tokens (digest, session_id) VALUES ($1, $2)',
+    [usedDigest, expiredSession],
+  );
+  await pool.query(
+    `INSERT INTO seporsee.password_resets (id, account_id, token_digest, requested_at, expires_at)
+     VALUES ($1, $2, $3, CURRENT_TIMESTAMP - INTERVAL '12 minutes', CURRENT_TIMESTAMP - INTERVAL '2 minutes')`,
+    [expiredReset, expiringAccount, randomBytes(32)],
+  );
   await pool.query(
     `INSERT INTO seporsee.password_login_limits (attempt_digest, window_started_at, attempts)
      VALUES ($1, CURRENT_TIMESTAMP - INTERVAL '16 minutes', 6)`,
@@ -604,4 +623,12 @@ test('pembersihan melewati baris terkunci dan menjaga kode serta jendela yang ma
     [[oldOrigin, currentOrigin]],
   );
   assert.deepEqual(origins.rows, [{ origin_digest: currentOrigin }]);
+  const expiredState = await pool.query(
+    `SELECT
+       EXISTS (SELECT 1 FROM seporsee.auth_sessions WHERE id = $1) AS session,
+       EXISTS (SELECT 1 FROM seporsee.consumed_refresh_tokens WHERE digest = $2) AS digest,
+       EXISTS (SELECT 1 FROM seporsee.password_resets WHERE id = $3) AS reset`,
+    [expiredSession, usedDigest, expiredReset],
+  );
+  assert.deepEqual(expiredState.rows, [{ session: false, digest: false, reset: false }]);
 });

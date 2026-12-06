@@ -18,6 +18,7 @@
     "api:test:mailpit": "pnpm --filter @seporsee/api test:mailpit",
     "api:migrate": "pnpm --filter @seporsee/api migrate",
     "api:cleanup:registration": "pnpm --filter @seporsee/api cleanup:registration",
+    "api:deliver:password-resets": "pnpm --filter @seporsee/api deliver:password-resets",
     "api:start": "pnpm --filter @seporsee/api start"
   },
   "devDependencies": {

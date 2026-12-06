@@ -48,9 +48,15 @@ Use a dedicated verified sender subdomain. Record the Resend-provided SPF and DK
 
 The API uses per-device sessions with a 15-minute access token and a fixed 30-day refresh deadline. `GET /v1/me` uses the bearer access token to read the authenticated account. `POST /v1/auth/refresh` takes a refresh token in its JSON body and exchanges both tokens atomically. The database retains consumed refresh digests linked to the original session. Reuse revokes that session, including when two refresh calls race. Callers need a single in-flight refresh per session and must sign in again if the original response was lost and retry revokes the session. `POST /v1/auth/logout` revokes the device session identified by its current access token. Other sessions remain valid. [OAuth replay controls](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2) · [Verification](api-testing.md#session-lifecycle-verification)
 
-Migration 007 requires SELECT and INSERT on `seporsee.consumed_refresh_tokens` and UPDATE on `auth_sessions.access_digest`, `refresh_digest`, `access_expires_at`, and `revoked_at`. Expired rows are rejected by the HTTP services. Schedule session and consumed-digest pruning before hosted rollout.
+Migration 007 requires SELECT and INSERT on `seporsee.consumed_refresh_tokens` and UPDATE on `auth_sessions.access_digest`, `refresh_digest`, `access_expires_at`, and `revoked_at`. Expired rows are rejected by the HTTP services. The scheduled cleanup job removes expired sessions and their consumed refresh digests.
 
 Protect Android credentials with platform-backed private storage. Logout isolates the account's private local data. Account deletion shows impact, requires final confirmation or re-verification, revokes sessions and clears included data and media with safe retries. If the client polls after revocation, authorize only status with a short-lived deletion receipt. Store the receipt digest and expose only job state until expiry.
+
+## Password recovery
+
+`POST /v1/auth/password/reset-requests` accepts an email and returns the same 202 message for eligible, unknown and throttled addresses. The request queues eligible local mail, with a 60-second address cooldown and a separate six-per-hour origin budget. The delivery command claims up to eight requests under 30-second leases. A failed delivery can retry after the lease, up to three attempts before the original ten-minute expiry. The raw token is derived with a purpose-separated HMAC and used only for delivery. PostgreSQL stores its digest.
+
+`POST /v1/auth/password/resets` accepts the mailed token and a password under the registration policy. A successful 204 consumes the token, changes the hash, invalidates other pending resets, and revokes every existing session for the account in one transaction. Expired, unsent and consumed tokens return 400. Mailpit delivery is a local flow. [Worker runbook](deployment.md#local-password-reset-delivery) · [Acceptance evidence](api-testing.md#password-recovery-verification)
 
 ## Profile and preferences
 

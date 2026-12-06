@@ -85,9 +85,13 @@ Run `pnpm api:test:s3` with both services running. The check uses curl's S3 sign
 
 ## Registration cleanup
 
-After migrations 006 and 008, run `node api/dist/jobs/cleanup-registration.js` from the built artifact with `DATABASE_URL` set to the intended database. For a local source checkout, use `pnpm api:cleanup:registration`. The role needs schema USAGE and SELECT and DELETE on `seporsee.pending_email_registrations`, `seporsee.email_registration_replacements`, `seporsee.registration_rate_limits`, and `seporsee.password_login_limits`. It does not need migration or account-table access.
+After migration 012, run `node api/dist/jobs/cleanup-registration.js` from the built artifact with `DATABASE_URL` set to the intended database. For a local source checkout, use `pnpm api:cleanup:registration`. The role needs schema USAGE and SELECT and DELETE on the pending registration, replacement, rate-limit, password-reset and session tables. Deleting an expired session cascades to its consumed refresh digests. The job does not need migration or account-table access.
 
-Schedule the job every five minutes during deployment, independently of the API. Each invocation runs one atomic batch of up to 200 rows per table and logs counts only. Active OTPs, renewable challenges, current hourly limits, and locked rows survive a batch. A later batch handles skipped locks or excess rows. If the command exits nonzero, inspect connectivity, migration 006 and privileges before retrying. During deployment verification, run the command against synthetic expired and active fixtures and confirm the expected counts.
+Schedule the job every five minutes during deployment, independently of the API. Each invocation runs one atomic batch of up to 200 rows per table and logs counts only. Active OTPs, renewable challenges, current limits, and locked rows survive a batch. A later batch handles skipped locks or excess rows. If the command exits nonzero, inspect connectivity, migrations and privileges before retrying. During deployment verification, run the command against synthetic expired and active fixtures and confirm the expected counts.
+
+## Local password reset delivery
+
+After migration 012, grant the runtime SELECT, INSERT, UPDATE and DELETE on `seporsee.password_resets`, UPDATE on `seporsee.accounts.password_hash`, and DELETE on expired session rows through the existing job role. Run `pnpm api:deliver:password-resets` against the same local database and environment as the API, with native Mailpit running. The built entry point is `node api/dist/jobs/deliver-password-resets.js`. A local operator can invoke the worker after an enqueue request or schedule it every 30 seconds during a test session. It logs claim and delivery counts, and an incomplete delivery exits nonzero. A later invocation retries eligible leased requests. Hosted delivery and scheduling require staging evidence.
 
 ## Deploy, migrate, and roll back
 

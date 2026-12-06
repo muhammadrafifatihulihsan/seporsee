@@ -8,8 +8,7 @@ export interface RegistrationOtpEmail {
 
 const sender = 'seporsee@example.invalid';
 
-/** Membatasi pengiriman OTP pengembangan ke penangkap pesan SMTP lokal. */
-export function createLocalOtpMailer(port = 1025) {
+function createLocalMailer(port: number, purpose: 'registration' | 'password-reset') {
   const transport = nodemailer.createTransport({
     host: '127.0.0.1',
     port,
@@ -22,10 +21,11 @@ export function createLocalOtpMailer(port = 1025) {
   });
 
   return async ({ recipient, challengeId, code }: RegistrationOtpEmail): Promise<void> => {
+    const expectedCode = purpose === 'registration' ? /^[0-9]{6}$/u : /^[A-Za-z0-9_-]{43}$/u;
     if (
       !/^[^@\s<>,;:"\\]+@[^@\s<>,;:"\\]+$/u.test(recipient) ||
       !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(challengeId) ||
-      !/^[0-9]{6}$/u.test(code)
+      !expectedCode.test(code)
     ) {
       throw new Error('Invalid OTP email input');
     }
@@ -35,12 +35,25 @@ export function createLocalOtpMailer(port = 1025) {
         from: sender,
         to: { name: '', address: recipient },
         envelope: { from: sender, to: [recipient] },
-        messageId: `<registration-${challengeId}@example.invalid>`,
-        subject: 'Kode verifikasi seporsee',
-        text: `Kode verifikasi akun seporsee Anda adalah ${code}.\n\nJika Anda tidak meminta kode ini, abaikan email ini.`,
+        messageId: `<${purpose}-${challengeId}@example.invalid>`,
+        subject:
+          purpose === 'registration' ? 'Kode verifikasi seporsee' : 'Pemulihan kata sandi seporsee',
+        text:
+          purpose === 'registration'
+            ? `Kode verifikasi akun seporsee Anda adalah ${code}.\n\nJika Anda tidak meminta kode ini, abaikan email ini.`
+            : `Salin token berikut untuk mengganti kata sandi seporsee:\n\n${code}\n\nJika Anda tidak meminta pemulihan, abaikan email ini.`,
       });
     } catch {
       throw new Error('Local SMTP delivery failed');
     }
   };
+}
+
+/** Membatasi pengiriman OTP pengembangan ke penangkap pesan SMTP lokal. */
+export function createLocalOtpMailer(port = 1025) {
+  return createLocalMailer(port, 'registration');
+}
+
+export function createLocalPasswordResetMailer(port = 1025) {
+  return createLocalMailer(port, 'password-reset');
 }

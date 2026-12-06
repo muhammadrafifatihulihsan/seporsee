@@ -199,6 +199,16 @@ On 2026-12-07, migration 011 applied to the native development and test database
 
 Photo delivery, edit, undo, and cross-device sync are still tracked separately.
 
+## Password recovery verification
+
+On 2026-12-07, migration 012 applied to the native development and test databases. `pnpm api:test:mailpit` exercised synthetic password-reset requests, two concurrent native Mailpit workers, one-time consumption and subsequent password login. `pnpm api:test:postgres` verified cleanup of expired resets, sessions and consumed token digests.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `requestPasswordReset` | Submit known and unknown addresses, then repeat using different casing. Run two delivery batches. | Every request returned the same 202 body. Mailpit captured one message for the known address and none for the other. |
+| `confirmPasswordReset` | Try a compromised password, race confirmations with an allowed password, and reuse the previous access/refresh tokens and password. | The compromised password returned 400. Concurrent confirmations returned 204 and 400. Existing tokens and the old password returned 401; the new password logged in. |
+| `deliverPasswordResetBatch` | Inject a synthetic SMTP failure, confirm with an unsent token, retry delivery, then expire the token. | The failed send was not recorded as delivered. The worker retried and both unsent and expired tokens returned 400. |
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

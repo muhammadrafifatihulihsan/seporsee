@@ -8,6 +8,8 @@ export async function cleanupRegistrationBatch(pool: Pool) {
     replacements: number;
     rateLimits: number;
     loginLimits: number;
+    passwordResets: number;
+    sessions: number;
   }>(
     `
     WITH expired_pending AS (
@@ -41,11 +43,25 @@ export async function cleanupRegistrationBatch(pool: Pool) {
       DELETE FROM seporsee.password_login_limits AS budget
       USING expired_login_limits WHERE budget.attempt_digest = expired_login_limits.attempt_digest
       RETURNING 1
+    ), expired_password_resets AS (
+      SELECT id FROM seporsee.password_resets WHERE expires_at <= statement_timestamp()
+      ORDER BY expires_at, id LIMIT $1 FOR UPDATE SKIP LOCKED
+    ), removed_password_resets AS (
+      DELETE FROM seporsee.password_resets AS reset
+      USING expired_password_resets WHERE reset.id = expired_password_resets.id RETURNING 1
+    ), expired_sessions AS (
+      SELECT id FROM seporsee.auth_sessions WHERE refresh_expires_at <= statement_timestamp()
+      ORDER BY refresh_expires_at, id LIMIT $1 FOR UPDATE SKIP LOCKED
+    ), removed_sessions AS (
+      DELETE FROM seporsee.auth_sessions AS session
+      USING expired_sessions WHERE session.id = expired_sessions.id RETURNING 1
     )
     SELECT (SELECT count(*)::int FROM removed_pending) AS pending,
       (SELECT count(*)::int FROM removed_replacements) AS replacements,
       (SELECT count(*)::int FROM removed_limits) AS "rateLimits",
-      (SELECT count(*)::int FROM removed_login_limits) AS "loginLimits"
+      (SELECT count(*)::int FROM removed_login_limits) AS "loginLimits",
+      (SELECT count(*)::int FROM removed_password_resets) AS "passwordResets",
+      (SELECT count(*)::int FROM removed_sessions) AS sessions
     `,
     [batchSize],
   );
