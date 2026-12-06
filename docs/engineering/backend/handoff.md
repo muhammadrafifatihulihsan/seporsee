@@ -40,19 +40,34 @@ The Fastify and PostgreSQL foundation is implemented in [OpenSpec task 1.1](../.
 | Documentation | Verified repository-relative links and Markdown anchors for the backend, OpenSpec, agent and engineering entry points. Read the SVG component text, inspected PNG previews, and checked that all 18 image pairs match the design map. |
 | Product and release evidence | Open. Product integration, real Android flows, provider credentials, domain cutover, UAT and restore belong to the implementation or release gates below. |
 
-## First implementation checkpoints
+## Implementation checkpoints
 
-1. Complete [required agent startup](../development-workflow.md#agent-tooling). Read the backend skill, architecture and task references. Preserve the root and health contract while introducing the Fastify app factory, error handling, request IDs, graceful close, and injectable tests.
-2. Add OpenAPI and Swagger UI with environment-specific access, PostgreSQL migration and readiness, and deterministic test setup in small commits. Run foundation tasks 1.1, 1.7 and 1.8 in dependency order as each integration becomes necessary. Keep any new configuration documented beside its implementation.
-3. Add versions of legal documents, email/OTP, Google, sessions, reset, onboarding, and profile. Implement one end-to-end operation at a time and include the schema, migrations, logs/redaction checks, relevant negative cases, Swagger, and manual test record in the same slice.
-4. Implement scan and label, journal/media and summaries, then knowledge/assistant and personalization. Use the OpenSpec scenario tables for acceptance. Keep known fixture values and design examples distinct.
-5. Verify cross-account boundaries, parallel and offline requests, simultaneous retry/cleanup, and the 10-day deadline with an injected clock. Record performance and provider results separately from fixture results. Keep the [release checklist](quality.md#release-evidence) open until the provider, deployment and restore evidence is available.
+The [OpenSpec task list](../../../openspec/changes/plan-android-backend-prototype/tasks.md) tracks individual features. Use this checklist to see what is verified and what unlocks the next slice.
+
+- [x] **Foundation (1.1).** Preserve the root and liveness responses in Fastify. Apply the initial PostgreSQL migration and verify readiness through database loss and recovery. Exercise Swagger and its OpenAPI export. [Foundation verification](api-testing.md#foundation-verification)
+- [x] **Foundation hardening.** Prove Swagger access is limited to loopback outside production, PostgreSQL verifies TLS where required, logs omit sensitive inputs, and the ignored local environment has the same settings as the template. [Hardening verification](api-testing.md#foundation-hardening-verification)
+- [ ] **Developer PostgreSQL.** Configure the dedicated database and roles on the team's native instance. Run the migration and verify readiness and the runtime role on that instance. [Local setup](../../../api/README.md#connect-local-postgresql)
+- [ ] **Legal documents and consent (1.2).** Establish the text, versions, and effective dates for terms and privacy. Verify guest access to the displayed versions and record the exact accepted versions during registration.
+- [ ] **Accounts and onboarding (1.3–1.6).** Verify email registration and OTP locally with Mailpit. Then verify native Google sign-in, login, recovery, session revocation, onboarding, and profile changes with the applicable negative cases. [Auth contract](auth.md)
+- [ ] **Integration and CI (1.7–1.8).** Add Mailpit before email integration and SeaweedFS before upload integration. Build up CI as the checks become runnable. Prove that a missing operation schema or test fails the check.
+- [ ] **Scan and nutrition (2).** Verify on-device food and label gates, user correction, and source-backed calculation. Keep catalog, label, and design fixtures distinct.
+- [ ] **Journal, media, and home (3).** Verify explicit save, ownership, offline retry, and undo. Use an injected clock to check the original ten-day media deadline, cleanup, and recovery.
+- [ ] **Knowledge and assistant (4).** Verify reviewed source intake, citations, account-scoped reads, and measured behavior with synthetic data and approved sources.
+- [ ] **Cross-flow and release (5).** Run the Android flow from account to assistant. Record staging provider, ingress, TLS, restore, and rollback evidence. [Release checklist](quality.md#release-evidence)
+
+### Order of work for each slice
+
+1. Verify the branch and workspace. Read the contract, identify callers and data boundaries, and establish the actor, authorization rules, and permitted response fields.
+2. Define the operation schema and failure cases. Write regression tests for the security boundary and the intended behavior. Confirm that the new tests detect the gap before implementing the change.
+3. Implement the smallest complete operation with its migration or adapter. Keep secrets outside Git and omit sensitive request data from logs. Add any new environment key to the template and preserve existing local values.
+4. Run the relevant HTTP, integration, and dependency checks. Exercise the compiled service against the applicable native or isolated dependencies, then record actual results and environment limits per operation.
+5. Review the staged files, update the contract and checkpoint evidence, and make a focused local commit. Check the worktree before moving to the next operation.
 
 ## Inputs needed at their respective gates
 
 | Gate | Required input or evidence |
 | --- | --- |
-| Foundation and local features | Repository toolchain, Docker or compatible local service host, synthetic fixtures. Production credentials are unnecessary. |
+| Foundation and local features | Repository toolchain, a native PostgreSQL instance or compatible local service host, scoped database roles, and synthetic fixtures. |
 | Google release smoke | OAuth project, Android package and signing fingerprints for the selected distributions, Web audience ID, configured test users, release-signed APK and a supported Android device. |
 | Email and media staging | Resend sender domain verification and key, isolated R2 bucket and scoped credentials, PostgreSQL project, synthetic test accounts and inboxes. |
 | Nutrition and AI validation | Team-approved PDF sources, licenses and fixture expectations, server-side DeepSeek credentials, supported model capabilities, representative Indonesian food and label samples, and privacy review before using personal data. |

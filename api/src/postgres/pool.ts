@@ -11,7 +11,7 @@ export function createDatabasePool(connection: DatabaseConnection): pg.Pool {
   });
 }
 
-/** A reachable database is ready once the runtime role can use the migrated schema. */
+/** Database siap ketika akun aplikasi bisa mengakses skema hasil migrasi. */
 export async function isDatabaseReady(pool: pg.Pool | undefined): Promise<boolean> {
   if (!pool) return false;
   const { rows } = await pool.query<{ ready: boolean | null }>(

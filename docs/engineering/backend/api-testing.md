@@ -54,6 +54,20 @@ The bootstrap command verified 1,111 tracked skill and plugin files and 81 pinne
 
 The frozen install, typecheck, build, nine HTTP/configuration tests, and one live PostgreSQL integration test passed. `pnpm audit --prod` reported no known vulnerabilities. The [local setup guide](../../../api/README.md) lists the reproducible commands and fixture prerequisites.
 
+## Foundation hardening verification
+
+The follow-up on 2026-12-06 used the same Windows toolchain and isolated PostgreSQL 18.1 service, with a disposable TLS certificate and a fresh test database. Bootstrap verified 1,111 tracked files and 81 pinned bundles. Consulted the backend index, stack ADR, security baseline, security-and-hardening, code-review-and-quality, and comment guidance.
+
+| Order | Boundary and verification | Observed result |
+| --- | --- | --- |
+| 1 | Swagger UI, JSON, YAML and assets. Exercise direct loopback access, a non-loopback peer, a forwarded public host, a public bind, and production. | Local IPv4 and IPv6 requests succeeded. Nonlocal requests returned 404 even with loopback forwarding headers. The UI returned `no-store` and `nosniff`. |
+| 2 | Environment and PostgreSQL configuration. Run the new configuration tests and compare the keys in the template and ignored local environment. | All seven keys matched. Unknown runtime modes, invalid ports and time zones, invalid URL encoding, and attempts to bypass required TLS were rejected. The developer instance's database URLs remained blank. |
+| 3 | Native PostgreSQL TLS. Check a self-signed certificate without a configured CA, a trusted certificate with a name mismatch, and a certificate matching the loopback address. | The client rejected the first two connections. A trusted, matching connection succeeded, and PostgreSQL reported TLS on the actual session. |
+| 4 | Migration and runtime authorization. Run the compiled migration with a fresh database, retry using `pnpm api:migrate`, and run `pnpm api:test:postgres` over verified TLS. | One migration applied to the fresh database and zero on retry. Runtime readiness passed with schema usage and without schema creation or migration history privileges. |
+| 5 | Log handling. Run the HTTP suite with a subprocess that emits actual Fastify logs. | Logs retained request ID, route template, and status. Synthetic URL, query, bearer token, and cookie values were absent. |
+
+`pnpm api:typecheck`, `pnpm api:build`, all 14 HTTP/configuration tests, the PostgreSQL integration test, and strict OpenSpec validation passed. `pnpm audit --prod` reported no known vulnerabilities. The isolated PostgreSQL service was stopped. The developer database and hosted ingress are separate checks.
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.
