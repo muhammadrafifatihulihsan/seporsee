@@ -11,6 +11,7 @@ export async function cleanupRegistrationBatch(pool: Pool) {
     passwordResets: number;
     sessions: number;
     deletionReceipts: number;
+    googleChallenges: number;
   }>(
     `
     WITH expired_pending AS (
@@ -62,6 +63,12 @@ export async function cleanupRegistrationBatch(pool: Pool) {
     ), removed_deletions AS (
       DELETE FROM seporsee.account_deletions AS receipt
       USING expired_deletions WHERE receipt.id = expired_deletions.id RETURNING 1
+    ), expired_google_challenges AS (
+      SELECT id FROM seporsee.google_auth_challenges WHERE expires_at <= statement_timestamp()
+      ORDER BY expires_at, id LIMIT $1 FOR UPDATE SKIP LOCKED
+    ), removed_google_challenges AS (
+      DELETE FROM seporsee.google_auth_challenges AS challenge
+      USING expired_google_challenges WHERE challenge.id = expired_google_challenges.id RETURNING 1
     )
     SELECT (SELECT count(*)::int FROM removed_pending) AS pending,
       (SELECT count(*)::int FROM removed_replacements) AS replacements,
@@ -69,7 +76,8 @@ export async function cleanupRegistrationBatch(pool: Pool) {
       (SELECT count(*)::int FROM removed_login_limits) AS "loginLimits",
       (SELECT count(*)::int FROM removed_password_resets) AS "passwordResets",
       (SELECT count(*)::int FROM removed_sessions) AS sessions,
-      (SELECT count(*)::int FROM removed_deletions) AS "deletionReceipts"
+      (SELECT count(*)::int FROM removed_deletions) AS "deletionReceipts",
+      (SELECT count(*)::int FROM removed_google_challenges) AS "googleChallenges"
     `,
     [batchSize],
   );

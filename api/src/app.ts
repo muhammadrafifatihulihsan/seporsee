@@ -8,7 +8,13 @@ import type { ApiConfig } from './config/env.ts';
 import { installHttpErrors, sendApiError } from './http/errors.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
 import { createEmailReplacement } from './modules/auth/email-replacement.ts';
+import { createAuthEmailSender } from './modules/auth/email-transport.ts';
 import { createEmailVerification } from './modules/auth/email-verification.ts';
+import {
+  createGoogleIdTokenVerifier,
+  type GoogleTokenVerifier,
+} from './modules/auth/google-auth.ts';
+import { registerGoogleAuthRoutes } from './modules/auth/google-routes.ts';
 import { registerPasswordLoginRoute } from './modules/auth/password-login-route.ts';
 import { registerPasswordRecoveryRoutes } from './modules/auth/password-recovery-routes.ts';
 import { createEmailRegistration } from './modules/auth/registration.ts';
@@ -24,6 +30,7 @@ import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
 
 export interface ApiOverrides {
   readonly storage?: ObjectStorage;
+  readonly googleVerifier?: GoogleTokenVerifier;
 }
 
 const docsClientAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
@@ -99,20 +106,27 @@ export function createApiServer(
   const storage =
     overrides?.storage ??
     (config.s3 ? createS3Storage(config.s3, config.s3.mediaBucket) : undefined);
+  const googleVerifier =
+    overrides?.googleVerifier ??
+    (config.googleServerClientId
+      ? createGoogleIdTokenVerifier(config.googleServerClientId)
+      : undefined);
 
   server.register(async (routes) => {
     registerStatusRoutes(routes, config.timeZone, checkDatabase ?? (() => isDatabaseReady(pool)));
     registerLegalRoutes(routes, pool, config.timeZone);
     const key = config.registrationOtpKey;
+    const otpSender = createAuthEmailSender(config.email, 'registration');
     const emailAuth =
       pool && key
         ? {
-            register: createEmailRegistration(pool, key, config.timeZone),
+            register: createEmailRegistration(pool, key, config.timeZone, otpSender),
             verify: createEmailVerification(pool, key),
-            replace: createEmailReplacement(pool, key),
+            replace: createEmailReplacement(pool, key, otpSender),
           }
         : undefined;
     registerEmailRoutes(routes, emailAuth?.register, emailAuth?.verify, emailAuth?.replace);
+    registerGoogleAuthRoutes(routes, pool, config.timeZone, googleVerifier);
     registerSessionRoutes(routes, pool);
     registerPasswordLoginRoute(routes, pool, config.authRateLimitKey);
     registerPasswordRecoveryRoutes(routes, pool, key);

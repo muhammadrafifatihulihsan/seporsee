@@ -1054,3 +1054,184 @@ test('foto jurnal privat dibersihkan dari EXIF, dibatasi 10 hari, dan dibersihka
   assert.equal(finalStatus.statusCode, 200);
   assert.equal(finalStatus.json().status, 'completed');
 });
+
+test('identitas Google memakai nonce sekali pakai, menolak tabrakan email otomatis, dan mendukung penautan terautentikasi', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    AUTH_RATE_LIMIT_KEY: randomBytes(32).toString('hex'),
+  });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+
+  const tokens = new Map<
+    string,
+    { subject: string; email: string; emailVerified: boolean; name?: string; nonce?: string }
+  >();
+  const app = createApiServer(config, undefined, {
+    googleVerifier: async (idToken) => {
+      const entry = tokens.get(idToken);
+      if (!entry) return undefined;
+      return {
+        subject: entry.subject,
+        email: entry.email,
+        emailVerified: entry.emailVerified,
+        name: entry.name,
+        nonce: entry.nonce,
+      };
+    },
+  });
+  t.after(() => app.close());
+
+  const issueChallenge = async () => {
+    const res = await app.inject({ method: 'POST', url: '/v1/auth/google/challenges' });
+    assert.equal(res.statusCode, 201);
+    return res.json() as { challengeId: string; nonce: string };
+  };
+
+  // Daftar akun baru via Google memerlukan versi legal aktif, tanpa OTP email.
+  const c1 = await issueChallenge();
+  const googleEmail = `google-${randomUUID()}@example.invalid`;
+  const googleSub = `sub-${randomUUID()}`;
+  const t1 = `google-token-signup-${randomUUID()}`;
+  tokens.set(t1, {
+    subject: googleSub,
+    email: googleEmail,
+    emailVerified: true,
+    name: 'Pengguna Google',
+    nonce: c1.nonce,
+  });
+
+  // Tanpa versi legal ditolak (dan challenge terpakai agar tidak bisa replay).
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: '/v1/auth/google',
+        payload: { challengeId: c1.challengeId, idToken: t1 },
+      })
+    ).statusCode,
+    400,
+  );
+
+  const c2 = await issueChallenge();
+  const t2 = `google-token-signup-ok-${randomUUID()}`;
+  tokens.set(t2, {
+    subject: googleSub,
+    email: googleEmail,
+    emailVerified: true,
+    name: 'Pengguna Google',
+    nonce: c2.nonce,
+  });
+  const signup = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/google',
+    payload: {
+      challengeId: c2.challengeId,
+      idToken: t2,
+      termsVersion: 'fixture-terms-current',
+      privacyVersion: 'fixture-privacy-current',
+    },
+  });
+  assert.equal(signup.statusCode, 201);
+  assert.ok(signup.json().accessToken);
+
+  // Replay nonce yang sama ditolak 401.
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: '/v1/auth/google',
+        payload: { challengeId: c2.challengeId, idToken: t2 },
+      })
+    ).statusCode,
+    401,
+  );
+
+  // Akun khusus Google tanpa kata sandi ditolak secara netral pada login kata sandi.
+  const pwAttempt = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/login',
+    payload: { email: googleEmail, password: 'Kata sandi acak tidak berlaku 123' },
+  });
+  assert.equal(pwAttempt.statusCode, 401);
+  assert.equal(pwAttempt.json().error, 'INVALID_CREDENTIALS');
+
+  // Masuk ulang via Google berhasil (200) tanpa mengirim ulang versi legal.
+  const c3 = await issueChallenge();
+  const t3 = `google-token-return-${randomUUID()}`;
+  tokens.set(t3, {
+    subject: googleSub,
+    email: googleEmail,
+    emailVerified: true,
+    nonce: c3.nonce,
+  });
+  const returning = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/google',
+    payload: { challengeId: c3.challengeId, idToken: t3 },
+  });
+  assert.equal(returning.statusCode, 200);
+  assert.equal(returning.json().accountId, signup.json().accountId);
+
+  // Tabrakan email dengan akun sandi yang sudah ada menolak tautan otomatis (409 ACCOUNT_LINK_REQUIRED).
+  const existingId = await accountFixture(pool, 'Pemilik Email Lama');
+  const existingEmail = `${existingId}@example.invalid`;
+  const existingSub = `sub-collision-${randomUUID()}`;
+  const c4 = await issueChallenge();
+  const t4 = `google-token-collision-${randomUUID()}`;
+  tokens.set(t4, {
+    subject: existingSub,
+    email: existingEmail,
+    emailVerified: true,
+    nonce: c4.nonce,
+  });
+  const collision = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/google',
+    payload: {
+      challengeId: c4.challengeId,
+      idToken: t4,
+      termsVersion: 'fixture-terms-current',
+      privacyVersion: 'fixture-privacy-current',
+    },
+  });
+  assert.equal(collision.statusCode, 409);
+  assert.equal(collision.json().error, 'ACCOUNT_LINK_REQUIRED');
+
+  // Setelah pemilik masuk ke akun lama, penautan terautentikasi berhasil.
+  const existingSession = await issueSession(pool, existingId);
+  const c5 = await issueChallenge();
+  const t5 = `google-token-link-${randomUUID()}`;
+  tokens.set(t5, {
+    subject: existingSub,
+    email: existingEmail,
+    emailVerified: true,
+    nonce: c5.nonce,
+  });
+  const linked = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/google/link',
+    headers: { authorization: `Bearer ${existingSession.accessToken}` },
+    payload: { challengeId: c5.challengeId, idToken: t5 },
+  });
+  assert.equal(linked.statusCode, 200);
+  assert.equal(linked.json().linked, true);
+
+  const c6 = await issueChallenge();
+  const t6 = `google-token-after-link-${randomUUID()}`;
+  tokens.set(t6, {
+    subject: existingSub,
+    email: existingEmail,
+    emailVerified: true,
+    nonce: c6.nonce,
+  });
+  const afterLink = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/google',
+    payload: { challengeId: c6.challengeId, idToken: t6 },
+  });
+  assert.equal(afterLink.statusCode, 200);
+  assert.equal(afterLink.json().accountId, existingId);
+});

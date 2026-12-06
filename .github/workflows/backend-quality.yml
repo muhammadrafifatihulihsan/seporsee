@@ -104,6 +104,8 @@ jobs:
           GRANT UPDATE (state, deleted_at, cleanup_claimed_until) ON TABLE seporsee.media_objects TO seporsee_ci_runtime;
           GRANT UPDATE (media_id, media_deleted_at) ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
           GRANT UPDATE (cleanup_claimed_until) ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT ON TABLE seporsee.auth_provider_identities TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE seporsee.google_auth_challenges TO seporsee_ci_runtime;
           GRANT DELETE ON TABLE seporsee.accounts TO seporsee_ci_runtime;
           \i api/tests/fixtures/legal-documents.sql
           SQL

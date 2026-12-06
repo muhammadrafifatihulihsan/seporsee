@@ -117,6 +117,19 @@ const cases = [
     operationId: 'deleteJournalMedia',
     statusCode: 401,
   },
+  {
+    method: 'POST',
+    url: '/v1/auth/google/challenges',
+    operationId: 'createGoogleChallenge',
+    statusCode: 503,
+  },
+  { method: 'POST', url: '/v1/auth/google', operationId: 'signInWithGoogle', statusCode: 400 },
+  {
+    method: 'POST',
+    url: '/v1/auth/google/link',
+    operationId: 'linkGoogleAccount',
+    statusCode: 400,
+  },
 ] as const;
 const operations = new Map<string, (typeof cases)[number]>(
   cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),

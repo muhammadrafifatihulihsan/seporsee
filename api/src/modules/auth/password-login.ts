@@ -45,13 +45,13 @@ export async function signInWithPassword(
   if (!(await claimAttempt(pool, key, 'address', email.toLowerCase(), 6)))
     return { status: 429 } as const;
 
-  const { rows } = await pool.query<{ id: string; password_hash: string }>(
+  const { rows } = await pool.query<{ id: string; password_hash: string | null }>(
     'SELECT id, password_hash FROM seporsee.accounts WHERE email_key = lower($1::text)',
     [email],
   );
   const account = rows[0];
   const matches = await verify(account?.password_hash ?? dummyHash, password);
-  if (!matches || !account) return { status: 401 } as const;
+  if (!matches || !account?.password_hash) return { status: 401 } as const;
 
   return inTransaction(pool, async (client) => {
     // Periksa kembali hash sebelum membuat sesi agar reset paralel tidak meloloskan sandi lama.

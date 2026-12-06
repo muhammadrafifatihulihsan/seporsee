@@ -14,7 +14,7 @@ interface LegalDocumentRow extends LegalDocument {
 }
 
 export async function findCurrentLegalDocuments(
-  pool: Pool | undefined,
+  pool: Pick<Pool, 'query'> | undefined,
   timeZone: string,
 ): Promise<Record<LegalDocumentKind, LegalDocument> | undefined> {
   if (!pool) return undefined;

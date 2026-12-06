@@ -1,4 +1,5 @@
 import { loadApiConfig } from '../config/env.ts';
+import { createAuthEmailSender } from '../modules/auth/email-transport.ts';
 import { deliverPasswordResetBatch } from '../modules/auth/password-recovery.ts';
 import { createDatabasePool } from '../postgres/pool.ts';
 
@@ -8,7 +9,11 @@ try {
     throw new Error('Missing local recovery configuration');
   const pool = createDatabasePool(config.database);
   try {
-    const counts = await deliverPasswordResetBatch(pool, config.registrationOtpKey);
+    const counts = await deliverPasswordResetBatch(
+      pool,
+      config.registrationOtpKey,
+      createAuthEmailSender(config.email, 'password-reset'),
+    );
     console.info('Password reset delivery completed', counts);
     if (counts.claimed > counts.delivered) process.exitCode = 1;
   } finally {

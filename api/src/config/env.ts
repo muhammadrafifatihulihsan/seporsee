@@ -1,3 +1,4 @@
+import type { EmailTransportConfig } from '../modules/auth/email-transport.ts';
 import { type DatabaseConnection, loadDatabaseConnection } from './database.ts';
 import { loadRuntimeMode } from './runtime-mode.ts';
 import { loadS3Config, type S3Config } from './s3.ts';
@@ -14,6 +15,8 @@ export interface ApiConfig {
   readonly registrationOtpKey: Buffer | undefined;
   readonly authRateLimitKey: Buffer | undefined;
   readonly s3: S3Config | undefined;
+  readonly email: EmailTransportConfig;
+  readonly googleServerClientId: string | undefined;
 }
 
 const DEFAULT_PORT = 3000;
@@ -45,18 +48,44 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   if (authRateLimitKey && !/^[a-f0-9]{64}$/iu.test(authRateLimitKey)) {
     throw new Error('AUTH_RATE_LIMIT_KEY must be a 32-byte hex key');
   }
+
+  const rawTransport = (env.EMAIL_TRANSPORT?.trim() || 'smtp').toLowerCase();
+  let email: EmailTransportConfig;
+  if (rawTransport === 'smtp') {
+    const rawSmtpPort = env.SMTP_PORT?.trim() || '1025';
+    const smtpPort = Number(rawSmtpPort);
+    if (!/^[0-9]+$/u.test(rawSmtpPort) || smtpPort < 1 || smtpPort > 65535) {
+      throw new RangeError('SMTP_PORT must be a decimal integer from 1 to 65535');
+    }
+    email = { transport: 'smtp', smtpPort };
+  } else if (rawTransport === 'resend') {
+    const apiKey = env.RESEND_API_KEY?.trim() ?? '';
+    const from = env.EMAIL_FROM?.trim() ?? '';
+    const endpoint = env.RESEND_ENDPOINT?.trim() || 'https://api.resend.com';
+    if (!apiKey || !from) {
+      throw new Error('RESEND_API_KEY and EMAIL_FROM are required when EMAIL_TRANSPORT=resend');
+    }
+    email = { transport: 'resend', apiKey, from, endpoint };
+  } else {
+    throw new Error('EMAIL_TRANSPORT must be smtp or resend');
+  }
+
+  const otpMailAllowed =
+    email.transport === 'resend' || (loopback && (mode === 'development' || mode === 'test'));
+  const googleServerClientId = env.GOOGLE_SERVER_CLIENT_ID?.trim() || undefined;
+
   return {
     port,
     logEnabled: mode !== 'test',
     docsEnabled: mode !== 'production' && loopback,
     database: loadDatabaseConnection('DATABASE_URL', env),
     s3: loadS3Config(env),
+    email,
+    googleServerClientId,
     authRateLimitKey: authRateLimitKey ? Buffer.from(authRateLimitKey, 'hex') : undefined,
     host,
     timeZone,
     registrationOtpKey:
-      registrationKey && loopback && (mode === 'development' || mode === 'test')
-        ? Buffer.from(registrationKey, 'hex')
-        : undefined,
+      registrationKey && otpMailAllowed ? Buffer.from(registrationKey, 'hex') : undefined,
   };
 }

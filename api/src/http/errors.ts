@@ -19,6 +19,11 @@ const publicErrors = {
     error: 'WEAK_PASSWORD',
     message: 'Kata sandi ini pernah bocor. Pilih kata sandi lain yang unik.',
   },
+  ACCOUNT_LINK_REQUIRED: {
+    error: 'ACCOUNT_LINK_REQUIRED',
+    message:
+      'Email ini sudah terdaftar. Masuk terlebih dahulu lalu tautkan akun Google dari profil.',
+  },
 } as const;
 
 export const errorResponseSchema = {
@@ -34,8 +39,16 @@ export const errorResponseSchema = {
 
 export function sendApiError(reply: FastifyReply, code: keyof typeof publicErrors) {
   if (code === 401) reply.header('www-authenticate', 'Bearer');
+  const status =
+    typeof code === 'number'
+      ? code
+      : code === 'INVALID_CREDENTIALS'
+        ? 401
+        : code === 'ACCOUNT_LINK_REQUIRED'
+          ? 409
+          : 400;
   return reply
-    .code(typeof code === 'number' ? code : code === 'INVALID_CREDENTIALS' ? 401 : 400)
+    .code(status)
     .header('x-request-id', reply.request.id)
     .header('cache-control', 'no-store')
     .send({ ...publicErrors[code], requestId: reply.request.id });
