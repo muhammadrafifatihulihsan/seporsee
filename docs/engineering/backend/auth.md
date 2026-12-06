@@ -14,6 +14,8 @@ Fastify owns seporsee accounts and sessions in PostgreSQL. Google supplies ident
 
 ## Email registration, password, and recovery
 
+The local [OTP SMTP adapter](../../../api/src/modules/auth/local-otp-mail.ts) sends a plain-text verification message to exactly one recipient through loopback Mailpit. It rejects malformed codes and addresses and maps delivery failures to a generic error. Run `pnpm api:test:mailpit` against the [native Mailpit instance](deployment.md#native-mailpit-on-windows) to verify the exact address, a six-digit code with a leading zero, and the absence of that code from the subject. The registration endpoint is tracked separately in OpenSpec task 1.3.
+
 1. **Register.** Validate input and legal consent, create a pending account, and hash passwords with Argon2id. Generate a cryptographically random six-digit code, including leading zeroes. The OTP proves control of the inbox.
 2. **Store the challenge.** Bind the challenge ID to the pending identity or account, address, and purpose. Store a keyed digest such as HMAC with a distinct secret. A six-digit code has low entropy, so an unkeyed digest alone offers weak protection after a database exposure. Keep raw codes inside the delivery boundary and redact passwords, codes, tokens and digests.
 3. **Deliver.** Send after the creation transaction. Use Mailpit in local development and Resend `POST /emails` in staging and production. Reuse the provider `Idempotency-Key` when repeating the same valid message. A new challenge and send use a new message ID. Track provider acceptance separately from delivery. Handle recoverable failures and cooldown without disclosing sensitive inbox information.

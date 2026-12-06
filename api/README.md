@@ -41,6 +41,7 @@ Swagger UI, its assets, and the OpenAPI exports are available outside production
 | Run HTTP and configuration tests | `pnpm api:test` |
 | Check an isolated migrated database with a runtime role | Set `TEST_DATABASE_URL` in `.env` or the shell, then run `pnpm api:test:postgres` |
 | Verify private S3 buckets and credentials | Start [both local SeaweedFS instances](../docs/engineering/backend/deployment.md#native-seaweedfs-on-windows), then run `pnpm api:test:s3` |
+| Verify a synthetic OTP email | Start [local Mailpit](../docs/engineering/backend/deployment.md#native-mailpit-on-windows), then run `pnpm api:test:mailpit` |
 | Apply pending PostgreSQL migrations | `pnpm api:migrate` |
 | Run local development | `pnpm api:dev` |
 | Run compiled server | `pnpm api:start` |

@@ -15,6 +15,7 @@
     "api:test": "pnpm --filter @seporsee/api test",
     "api:test:postgres": "pnpm --filter @seporsee/api test:postgres",
     "api:test:s3": "pnpm --filter @seporsee/api test:s3",
+    "api:test:mailpit": "pnpm --filter @seporsee/api test:mailpit",
     "api:migrate": "pnpm --filter @seporsee/api migrate",
     "api:start": "pnpm --filter @seporsee/api start"
   },
