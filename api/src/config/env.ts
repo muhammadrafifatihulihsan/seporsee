@@ -10,6 +10,7 @@ export interface ApiConfig {
   readonly logEnabled: boolean;
   readonly docsEnabled: boolean;
   readonly database: DatabaseConnection | undefined;
+  readonly registrationOtpKey: Buffer | undefined;
 }
 
 const DEFAULT_PORT = 3000;
@@ -32,12 +33,21 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   }
 
   const host = env.HOST?.trim() || DEFAULT_HOST;
+  const loopback = host === '127.0.0.1' || host === '::1';
+  const registrationKey = env.REGISTRATION_OTP_KEY?.trim();
+  if (registrationKey && !/^[a-f0-9]{64}$/iu.test(registrationKey)) {
+    throw new Error('REGISTRATION_OTP_KEY must be a 32-byte hex key');
+  }
   return {
     port,
     logEnabled: mode !== 'test',
-    docsEnabled: mode !== 'production' && (host === '127.0.0.1' || host === '::1'),
+    docsEnabled: mode !== 'production' && loopback,
     database: loadDatabaseConnection('DATABASE_URL', env),
     host,
     timeZone,
+    registrationOtpKey:
+      registrationKey && loopback && (mode === 'development' || mode === 'test')
+        ? Buffer.from(registrationKey, 'hex')
+        : undefined,
   };
 }

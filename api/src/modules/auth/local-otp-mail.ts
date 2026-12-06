@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
 
-interface RegistrationOtpEmail {
+export interface RegistrationOtpEmail {
   readonly recipient: string;
   readonly challengeId: string;
   readonly code: string;

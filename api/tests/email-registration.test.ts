@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { createApiServer } from '../src/app.ts';
+import { loadApiConfig } from '../src/config/env.ts';
+
+const validRegistration = {
+  nickname: 'Akun Uji',
+  email: 'fixture@example.invalid',
+  password: 'Kata sandi sintetis 2026',
+  termsVersion: 'fixture-terms-current',
+  privacyVersion: 'fixture-privacy-current',
+};
+
+test('registrasi menolak kata sandi pendek dan persetujuan yang hilang', async (t) => {
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
+  t.after(() => server.close());
+  for (const payload of [
+    { ...validRegistration, password: 'terlalu pendek' },
+    { ...validRegistration, password: 123456789012345 },
+    { ...validRegistration, password: 'a'.repeat(129) },
+    { ...validRegistration, privacyVersion: undefined },
+  ]) {
+    const response = await server.inject({ method: 'POST', url: '/v1/auth/register', payload });
+    assert.equal(response.statusCode, 400);
+    assert.equal(response.json().error, 'INVALID_REQUEST');
+  }
+});
+
+test('registrasi mengembalikan 503 kalau konfigurasi lokal tidak ada', async (t) => {
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
+  t.after(() => server.close());
+  const response = await server.inject({
+    method: 'POST',
+    url: '/v1/auth/register',
+    payload: validRegistration,
+  });
+  assert.equal(response.statusCode, 503);
+  assert.equal(response.json().error, 'SERVICE_UNAVAILABLE');
+});

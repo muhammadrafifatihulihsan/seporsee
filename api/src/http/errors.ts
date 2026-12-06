@@ -3,8 +3,10 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 const publicErrors = {
   400: { error: 'INVALID_REQUEST', message: 'Permintaan tidak valid.' },
   404: { error: 'NOT_FOUND', message: 'Rute tidak ditemukan.' },
+  409: { error: 'CONFLICT', message: 'Informasi telah berubah. Muat ulang lalu coba lagi.' },
   413: { error: 'PAYLOAD_TOO_LARGE', message: 'Ukuran permintaan melebihi batas.' },
   415: { error: 'UNSUPPORTED_MEDIA_TYPE', message: 'Format permintaan tidak didukung.' },
+  429: { error: 'RATE_LIMITED', message: 'Terlalu banyak percobaan. Coba lagi nanti.' },
   500: { error: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada layanan.' },
   503: { error: 'SERVICE_UNAVAILABLE', message: 'Layanan belum siap. Coba lagi nanti.' },
 } as const;

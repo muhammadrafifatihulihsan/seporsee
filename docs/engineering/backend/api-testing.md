@@ -93,6 +93,18 @@ On 2026-12-06, used the provisioned native PostgreSQL databases and the compiled
 
 Typecheck, build, 16 HTTP/configuration tests, two PostgreSQL integration tests, dependency audit and strict OpenSpec validation passed. Live HTTP returned 200 for readiness in both databases. Registration consent capture remains open in [task 1.2](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts).
 
+## Email registration request verification
+
+On 2026-12-06, verified migration 003, the local registration endpoint, Mailpit v1.34.1, and native PostgreSQL 18 using synthetic recipients and the existing legal fixtures. Consulted the backend auth contract, OpenSpec, Nodemailer SMTP guidance, and OWASP password storage guidance.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `registerEmail` · `POST /v1/auth/register` | Submit the active terms and privacy versions as a guest. Send the same registration twice concurrently and inspect Mailpit and the test database. | One request returned 202 and the other 429. One email reached the exact submitted address. The response contained the challenge ID and deadline. The pending row retained the selected versions, an Argon2id hash, the bound OTP digest, and the sent timestamp. |
+| `registerEmail` · defensive cases | Submit the old legal version, missing consent, an invalid password, and more requests than the per-origin budget. Simulate a failing SMTP provider. | Stale versions returned 409, invalid input returned 400, and the request over budget returned 429. The failed delivery had no sent timestamp. Configuration tests confirmed the local adapter stays disabled on staging, production, and public binds. |
+| `applyPostgresMigrations` · migration 003 | Migrate separate development and test databases. Keep the test fixture local. | One migration applied to each database. The local ignored OTP key was generated and the template retained an empty placeholder. |
+
+Account activation, OTP verification, resend, change of address, and permanent consent records remain open in tasks 1.2 and 1.3.
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

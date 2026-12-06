@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import test from 'node:test';
 
 import { loadDatabaseConnection } from '../src/config/database.ts';
@@ -92,4 +93,16 @@ test('konfigurasi gagal saat mode, port, atau zona waktu tidak valid', () => {
   assert.throws(() => loadApiConfig({ PORT: '0xBAD' }), /PORT/u);
   assert.throws(() => loadApiConfig({ APP_TIMEZONE: 'Asia/Unknown' }), /APP_TIMEZONE/u);
   assert.equal(loadApiConfig({ PORT: '0', APP_TIMEZONE: 'UTC' }).timeZone, 'UTC');
+});
+
+test('kunci registrasi hanya mengaktifkan pengiriman pada mode lokal dan bind loopback', () => {
+  const REGISTRATION_OTP_KEY = randomBytes(32).toString('hex');
+  for (const env of [
+    { NODE_ENV: 'production' },
+    { NODE_ENV: 'staging' },
+    { NODE_ENV: 'development', HOST: '0.0.0.0' },
+  ]) {
+    assert.equal(loadApiConfig({ ...env, REGISTRATION_OTP_KEY }).registrationOtpKey, undefined);
+  }
+  assert.ok(loadApiConfig({ NODE_ENV: 'development', REGISTRATION_OTP_KEY }).registrationOtpKey);
 });

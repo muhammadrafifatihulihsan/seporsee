@@ -68,7 +68,13 @@ test('Swagger lokal memuat operasi layanan dan dokumen legal publik', async (t) 
   const document = await server.inject('/docs/json');
   assert.equal(document.statusCode, 200);
   const paths = document.json().paths;
-  assert.deepEqual(Object.keys(paths).sort(), ['/', '/health', '/ready', '/v1/legal/current']);
+  assert.deepEqual(Object.keys(paths).sort(), [
+    '/',
+    '/health',
+    '/ready',
+    '/v1/auth/register',
+    '/v1/legal/current',
+  ]);
   assert.equal(paths['/'].get.operationId, 'getRoot');
   assert.equal(paths['/health'].get.operationId, 'getHealth');
   assert.equal(paths['/ready'].get.operationId, 'getReadiness');

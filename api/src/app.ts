@@ -7,6 +7,8 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import type { ApiConfig } from './config/env.ts';
 import { installHttpErrors, sendApiError } from './http/errors.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
+import { createEmailRegistration } from './modules/auth/registration.ts';
+import { registerEmailRoutes } from './modules/auth/registration-routes.ts';
 import { registerLegalRoutes } from './modules/legal/routes.ts';
 import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
 
@@ -25,7 +27,7 @@ export function createApiServer(
     genReqId: () => randomUUID(),
     requestTimeout: 10_000,
     exposeHeadRoutes: false,
-    ajv: { customOptions: { removeAdditional: false } },
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
     frameworkErrors: (error, _request, reply) => {
       sendApiError(reply, error.statusCode === 400 ? 400 : 500);
     },
@@ -81,6 +83,12 @@ export function createApiServer(
   server.register(async (routes) => {
     registerStatusRoutes(routes, config.timeZone, checkDatabase ?? (() => isDatabaseReady(pool)));
     registerLegalRoutes(routes, pool, config.timeZone);
+    registerEmailRoutes(
+      routes,
+      pool && config.registrationOtpKey
+        ? createEmailRegistration(pool, config.registrationOtpKey, config.timeZone)
+        : undefined,
+    );
   });
 
   return server;
