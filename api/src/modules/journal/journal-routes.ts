@@ -1,12 +1,12 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
-
+import { bearerSecurity, withAuthenticatedAccount } from '../../http/auth-guard.ts';
 import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
-import { bearerSecurity, readBearerToken, resolveAccessOwner } from '../auth/sessions.ts';
 import { readHome } from '../home/home-summary.ts';
 import { nutrientFields } from '../scans/label-nutrition.ts';
 import {
   changeJournalRemoval,
+  deleteJournalEntryPermanently,
   editJournalEntry,
   getJournalEntry,
   type JournalEdit,
@@ -14,12 +14,14 @@ import {
   listJournalEntries,
   mealTypes,
   saveJournalEntry,
+  syncJournalChanges,
 } from './journal.ts';
 
 const uuid = { type: 'string', format: 'uuid' };
 const instant = { type: 'string', format: 'date-time', maxLength: 40 };
 const entryProperties = {
   entryId: uuid,
+  changeSeq: { type: 'string' },
   saveId: uuid,
   scanId: uuid,
   scanRevision: { type: 'integer' },
@@ -87,18 +89,7 @@ export function registerJournalRoutes(
     reply: FastifyReply,
     run: (db: Pool, accountId: string) => Promise<FastifyReply>,
   ) {
-    const token = readBearerToken(request.headers.authorization);
-    if (!token) return sendApiError(reply, 401);
-    if (!pool) return sendApiError(reply, 503);
-    try {
-      const accountId = await resolveAccessOwner(pool, token);
-      if (!accountId) return sendApiError(reply, 401);
-      reply.header('cache-control', 'no-store');
-      return await run(pool, accountId);
-    } catch {
-      request.log.warn('Journal or home operation failed');
-      return sendApiError(reply, 503);
-    }
+    return withAuthenticatedAccount(request, reply, pool, 'Journal or home operation failed', run);
   }
 
   server.post<{ Body: JournalSave }>(
@@ -177,6 +168,105 @@ export function registerJournalRoutes(
           ),
         ),
       ),
+  );
+
+  server.get<{ Querystring: { after?: string; limit?: string } }>(
+    '/v1/journal-entries/sync',
+    {
+      schema: {
+        operationId: 'syncJournalEntries',
+        summary: 'Ambil perubahan jurnal dan penanda hapus setelah kursor',
+        security: bearerSecurity,
+        querystring: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            after: { type: 'string', pattern: '^(?:0|[1-9][0-9]{0,17})$' },
+            limit: { type: 'string', pattern: '^(?:[1-9]|[1-9][0-9]|100)$' },
+          },
+        },
+        response: {
+          ...errors,
+          200: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['cursor', 'hasMore', 'entries', 'deletedEntries'],
+            properties: {
+              cursor: { type: 'string' },
+              hasMore: { type: 'boolean' },
+              entries: entriesSchema,
+              deletedEntries: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  additionalProperties: false,
+                  required: ['entryId', 'saveId', 'deletedAt'],
+                  properties: { entryId: uuid, saveId: uuid, deletedAt: instant },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    (request, reply) =>
+      handle(request, reply, async (db, accountId) =>
+        reply.send(
+          await syncJournalChanges(
+            db,
+            accountId,
+            request.query.after ?? '0',
+            Number(request.query.limit ?? '50'),
+          ),
+        ),
+      ),
+  );
+
+  server.delete<{ Params: { id: string }; Querystring: { expectedVersion: string } }>(
+    '/v1/journal-entries/:id',
+    {
+      schema: {
+        operationId: 'deleteJournalEntry',
+        summary: 'Hapus permanen entri jurnal dan hasilnya',
+        security: bearerSecurity,
+        params: paramsSchema,
+        querystring: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['expectedVersion'],
+          properties: { expectedVersion: { type: 'string', pattern: '^[1-9][0-9]{0,9}$' } },
+        },
+        response: {
+          ...errors,
+          409: errorResponseSchema,
+          200: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['entryId', 'saveId', 'changeSeq', 'deletedAt'],
+            properties: {
+              entryId: uuid,
+              saveId: uuid,
+              changeSeq: { type: 'string' },
+              deletedAt: instant,
+            },
+          },
+        },
+      },
+    },
+    (request, reply) =>
+      handle(request, reply, async (db, accountId) => {
+        const expectedVersion = Number(request.query.expectedVersion);
+        if (expectedVersion > 2_147_483_646) return sendApiError(reply, 400);
+        const result = await deleteJournalEntryPermanently(
+          db,
+          accountId,
+          request.params.id,
+          expectedVersion,
+        );
+        return 'deleted' in result
+          ? reply.send(result.deleted)
+          : sendApiError(reply, result.status);
+      }),
   );
 
   server.get<{ Params: { id: string } }>(

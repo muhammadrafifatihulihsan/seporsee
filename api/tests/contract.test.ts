@@ -74,6 +74,36 @@ const cases = [
     operationId: 'changePendingEmail',
     statusCode: 400,
   },
+  {
+    method: 'GET',
+    url: '/v1/journal-entries/sync',
+    operationId: 'syncJournalEntries',
+    statusCode: 401,
+  },
+  {
+    method: 'DELETE',
+    url: '/v1/journal-entries/{id}',
+    operationId: 'deleteJournalEntry',
+    statusCode: 400,
+  },
+  {
+    method: 'GET',
+    url: '/v1/me/data-summary',
+    operationId: 'getAccountDataSummary',
+    statusCode: 401,
+  },
+  {
+    method: 'POST',
+    url: '/v1/me/deletions',
+    operationId: 'requestAccountDeletion',
+    statusCode: 400,
+  },
+  {
+    method: 'GET',
+    url: '/v1/me/deletions/status',
+    operationId: 'getAccountDeletionStatus',
+    statusCode: 400,
+  },
 ] as const;
 const operations = new Map<string, (typeof cases)[number]>(
   cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),

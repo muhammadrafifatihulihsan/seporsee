@@ -10,6 +10,7 @@ export async function cleanupRegistrationBatch(pool: Pool) {
     loginLimits: number;
     passwordResets: number;
     sessions: number;
+    deletionReceipts: number;
   }>(
     `
     WITH expired_pending AS (
@@ -55,13 +56,20 @@ export async function cleanupRegistrationBatch(pool: Pool) {
     ), removed_sessions AS (
       DELETE FROM seporsee.auth_sessions AS session
       USING expired_sessions WHERE session.id = expired_sessions.id RETURNING 1
+    ), expired_deletions AS (
+      SELECT id FROM seporsee.account_deletions WHERE expires_at <= statement_timestamp()
+      ORDER BY expires_at, id LIMIT $1 FOR UPDATE SKIP LOCKED
+    ), removed_deletions AS (
+      DELETE FROM seporsee.account_deletions AS receipt
+      USING expired_deletions WHERE receipt.id = expired_deletions.id RETURNING 1
     )
     SELECT (SELECT count(*)::int FROM removed_pending) AS pending,
       (SELECT count(*)::int FROM removed_replacements) AS replacements,
       (SELECT count(*)::int FROM removed_limits) AS "rateLimits",
       (SELECT count(*)::int FROM removed_login_limits) AS "loginLimits",
       (SELECT count(*)::int FROM removed_password_resets) AS "passwordResets",
-      (SELECT count(*)::int FROM removed_sessions) AS sessions
+      (SELECT count(*)::int FROM removed_sessions) AS sessions,
+      (SELECT count(*)::int FROM removed_deletions) AS "deletionReceipts"
     `,
     [batchSize],
   );

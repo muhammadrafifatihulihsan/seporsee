@@ -94,6 +94,13 @@ jobs:
           GRANT UPDATE (password_hash) ON TABLE seporsee.accounts TO seporsee_ci_runtime;
           GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE seporsee.password_resets TO seporsee_ci_runtime;
           GRANT DELETE ON TABLE seporsee.auth_sessions TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT ON TABLE seporsee.journal_tombstones TO seporsee_ci_runtime;
+          GRANT USAGE ON SEQUENCE seporsee.journal_change_seq TO seporsee_ci_runtime;
+          GRANT DELETE ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
+          GRANT UPDATE (change_seq, updated_at) ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT, DELETE ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
+          GRANT UPDATE (status, pending_media_keys, completed_at) ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
+          GRANT DELETE ON TABLE seporsee.accounts TO seporsee_ci_runtime;
           \i api/tests/fixtures/legal-documents.sql
           SQL
 

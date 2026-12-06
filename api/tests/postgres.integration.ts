@@ -691,3 +691,151 @@ test('pembersihan melewati baris terkunci dan menjaga kode serta jendela yang ma
   );
   assert.deepEqual(expiredState.rows, [{ session: false, digest: false, reset: false }]);
 });
+
+test('hapus permanen memakai tombstone, sinkronisasi kursor, dan penghapusan akun bersertifikat struk', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const password = 'Frasa uji hapus akun sintetis 2026';
+  const ownerId = await accountFixture(pool, 'Pemilik Hapus', await hashPassword(password));
+  const owner = await issueSession(pool, ownerId);
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain Hapus'));
+  const ownerHeaders = { authorization: `Bearer ${owner.accessToken}` };
+  const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
+
+  const label = {
+    productName: 'Biskuit Hapus',
+    basis: 'serving',
+    servingSize: { amount: '30', unit: 'g' },
+    packageServings: '4',
+    consumedServings: '1',
+    nutrients: { energyKcal: '140' },
+  };
+  const draft = await app.inject({
+    method: 'POST',
+    url: '/v1/scans',
+    headers: ownerHeaders,
+    payload: { kind: 'label', label },
+  });
+  const scanId = draft.json().scanId;
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: `/v1/scans/${scanId}/confirmations`,
+        headers: ownerHeaders,
+        payload: { expectedRevision: 1, label },
+      })
+    ).statusCode,
+    201,
+  );
+  const now = new Date().toISOString();
+  const saveId = randomUUID();
+  const save = () =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/journal-entries',
+      headers: ownerHeaders,
+      payload: {
+        scanId,
+        scanRevision: 2,
+        saveId,
+        mealType: 'snack',
+        consumedAt: now,
+        savedAt: now,
+      },
+    });
+  const saved = await save();
+  assert.equal(saved.statusCode, 201);
+  const entry = saved.json();
+
+  const sync = (after: string, headers = ownerHeaders) =>
+    app.inject({ url: `/v1/journal-entries/sync?after=${after}&limit=10`, headers });
+  const first = (await sync('0')).json();
+  assert.deepEqual(
+    first.entries.map((item: { entryId: string }) => item.entryId),
+    [entry.entryId],
+  );
+  assert.deepEqual(first.deletedEntries, []);
+  assert.equal((await sync('0', otherHeaders)).json().entries.length, 0);
+
+  const edited = await app.inject({
+    method: 'PATCH',
+    url: `/v1/journal-entries/${entry.entryId}`,
+    headers: ownerHeaders,
+    payload: { expectedVersion: 1, mealType: 'lunch' },
+  });
+  assert.equal(edited.statusCode, 200);
+  const afterEdit = (await sync(first.cursor)).json();
+  assert.equal(afterEdit.entries.length, 1);
+  assert.equal(afterEdit.entries[0].entryVersion, 2);
+  assert.equal(BigInt(afterEdit.cursor) > BigInt(first.cursor), true);
+
+  const remove = (expectedVersion: number, headers = ownerHeaders) =>
+    app.inject({
+      method: 'DELETE',
+      url: `/v1/journal-entries/${entry.entryId}?expectedVersion=${expectedVersion}`,
+      headers,
+    });
+  assert.equal((await remove(2, otherHeaders)).statusCode, 404);
+  assert.equal((await remove(1)).statusCode, 409);
+  const deleted = await remove(2);
+  assert.equal(deleted.statusCode, 200);
+  assert.equal(deleted.json().saveId, saveId);
+  assert.equal((await remove(2)).statusCode, 404);
+  assert.equal(
+    (await app.inject({ url: `/v1/journal-entries/${entry.entryId}`, headers: ownerHeaders }))
+      .statusCode,
+    404,
+  );
+  const afterDelete = (await sync(afterEdit.cursor)).json();
+  assert.deepEqual(afterDelete.entries, []);
+  assert.equal(afterDelete.deletedEntries[0].entryId, entry.entryId);
+  assert.equal((await save()).statusCode, 409);
+
+  const summary = await app.inject({ url: '/v1/me/data-summary', headers: ownerHeaders });
+  assert.equal(summary.statusCode, 200);
+  assert.equal(summary.json().journalEntryCount, 0);
+
+  const deletion = (payload: object, headers = ownerHeaders) =>
+    app.inject({ method: 'POST', url: '/v1/me/deletions', headers, payload });
+  assert.equal((await deletion({ confirmation: 'hapus' })).statusCode, 400);
+  assert.equal((await deletion({ confirmation: 'HAPUS AKUN' })).statusCode, 400);
+  const wrong = await deletion({ confirmation: 'HAPUS AKUN', password: 'sandi yang salah' });
+  assert.equal(wrong.statusCode, 401);
+  assert.equal(wrong.json().error, 'INVALID_CREDENTIALS');
+  const accepted = await deletion({ confirmation: 'HAPUS AKUN', password });
+  assert.equal(accepted.statusCode, 202);
+  assert.equal(accepted.headers['cache-control'], 'no-store');
+  const { receiptToken } = accepted.json();
+  assert.equal(
+    (await app.inject({ url: '/v1/me', headers: ownerHeaders })).statusCode,
+    401,
+    'sesi lama ditolak setelah penghapusan',
+  );
+  const accountRow = await pool.query('SELECT 1 FROM seporsee.accounts WHERE id = $1', [ownerId]);
+  assert.equal(accountRow.rowCount, 0);
+  const status = await app.inject({
+    url: '/v1/me/deletions/status',
+    headers: { 'x-deletion-receipt': receiptToken },
+  });
+  assert.equal(status.statusCode, 200);
+  assert.equal(status.json().status, 'completed');
+  assert.equal(
+    (
+      await app.inject({
+        url: '/v1/me/deletions/status',
+        headers: { 'x-deletion-receipt': randomBytes(32).toString('base64url') },
+      })
+    ).statusCode,
+    404,
+  );
+  assert.equal(
+    (await app.inject({ url: `/v1/me/deletions/status?receipt=${receiptToken}` })).statusCode,
+    400,
+  );
+  assert.equal((await app.inject({ url: '/v1/me', headers: otherHeaders })).statusCode, 200);
+});
