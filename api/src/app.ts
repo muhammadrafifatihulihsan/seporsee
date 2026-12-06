@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
-import Fastify, { LogController, type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, LogController } from 'fastify';
 
 import type { ApiConfig } from './config/env.ts';
 import { installHttpErrors, sendApiError } from './http/errors.ts';
@@ -59,7 +59,10 @@ export function createApiServer(
       staticCSP: true,
       uiHooks: {
         onRequest: async (request, reply) => {
-          if (!docsClientAddresses.has(request.ip) || !docsHostnames.has(request.hostname.toLowerCase())) {
+          if (
+            !docsClientAddresses.has(request.ip) ||
+            !docsHostnames.has(request.hostname.toLowerCase())
+          ) {
             return sendApiError(reply, 404);
           }
           reply.header('cache-control', 'no-store');

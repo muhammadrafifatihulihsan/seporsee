@@ -7,7 +7,10 @@ import { createApiServer } from '../src/app.ts';
 import { loadApiConfig } from '../src/config/env.ts';
 
 test('runtime mengakses skema aplikasi yang telah dimigrasi dengan hak minimum', async (t) => {
-  assert.ok(process.env.TEST_DATABASE_URL, 'Set TEST_DATABASE_URL to an isolated migrated database');
+  assert.ok(
+    process.env.TEST_DATABASE_URL,
+    'Set TEST_DATABASE_URL to an isolated migrated database',
+  );
   const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
   const server = createApiServer(config);
   t.after(() => server.close());
@@ -24,15 +27,20 @@ test('runtime mengakses skema aplikasi yang telah dimigrasi dengan hak minimum',
     FROM pg_catalog.pg_roles
     WHERE rolname = current_user
   `);
-  assert.deepEqual(rows, [{
-    can_create: false,
-    can_access_history: false,
-    is_superuser: false,
-  }]);
+  assert.deepEqual(rows, [
+    {
+      can_create: false,
+      can_access_history: false,
+      is_superuser: false,
+    },
+  ]);
 });
 
 test('tamu melihat dua dokumen aktif dan runtime hanya boleh membacanya', async (t) => {
-  assert.ok(process.env.TEST_DATABASE_URL, 'Set TEST_DATABASE_URL to the isolated legal fixture DB');
+  assert.ok(
+    process.env.TEST_DATABASE_URL,
+    'Set TEST_DATABASE_URL to the isolated legal fixture DB',
+  );
   const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
   const server = createApiServer(config);
   t.after(() => server.close());
@@ -65,5 +73,7 @@ test('tamu melihat dua dokumen aktif dan runtime hanya boleh membacanya', async 
       pg_catalog.has_table_privilege('seporsee.legal_documents', 'UPDATE') AS can_update,
       pg_catalog.has_table_privilege('seporsee.legal_documents', 'DELETE') AS can_delete
   `);
-  assert.deepEqual(rows, [{ can_read: true, can_insert: false, can_update: false, can_delete: false }]);
+  assert.deepEqual(rows, [
+    { can_read: true, can_insert: false, can_update: false, can_delete: false },
+  ]);
 });

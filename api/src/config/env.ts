@@ -1,4 +1,4 @@
-import { loadDatabaseConnection, type DatabaseConnection } from './database.ts';
+import { type DatabaseConnection, loadDatabaseConnection } from './database.ts';
 import { loadRuntimeMode } from './runtime-mode.ts';
 
 export interface ApiConfig {

@@ -20,13 +20,16 @@ export async function findCurrentLegalDocuments(
   if (!pool) return undefined;
 
   // Tanggal berlaku mengikuti hari bisnis agar versi baru tidak tampil lebih awal.
-  const { rows } = await pool.query<LegalDocumentRow>(`
+  const { rows } = await pool.query<LegalDocumentRow>(
+    `
     SELECT DISTINCT ON (kind)
       kind, version, to_char(effective_on, 'YYYY-MM-DD') AS "effectiveDate", title, body
     FROM seporsee.legal_documents
     WHERE effective_on <= timezone($1::text, CURRENT_TIMESTAMP)::date
     ORDER BY kind, effective_on DESC
-  `, [timeZone]);
+  `,
+    [timeZone],
+  );
   const documents = new Map(rows.map(({ kind, ...document }) => [kind, document]));
   const terms = documents.get('terms');
   const privacy = documents.get('privacy');

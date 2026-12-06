@@ -131,7 +131,12 @@ test('URL dengan encoding rusak mendapatkan kesalahan yang aman', async (t) => {
 test('log menyimpan ID permintaan dan status tanpa mencatat data sensitif', () => {
   const appModule = new URL('../src/app.ts', import.meta.url);
   const envModule = new URL('../src/config/env.ts', import.meta.url);
-  const output = execFileSync(process.execPath, ['--input-type=module', '-e', `
+  const output = execFileSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `
     import { createApiServer } from ${JSON.stringify(appModule.href)};
     import { loadApiConfig } from ${JSON.stringify(envModule.href)};
     const server = createApiServer(loadApiConfig({ NODE_ENV: 'development' }));
@@ -147,11 +152,20 @@ test('log menyimpan ID permintaan dan status tanpa mencatat data sensitif', () =
     } finally {
       await server.close();
     }
-  `], { encoding: 'utf8', timeout: 10_000 });
+  `,
+    ],
+    { encoding: 'utf8', timeout: 10_000 },
+  );
 
   assert.doesNotMatch(output, /sensitive-(query|token|cookie|path)-canary/u);
-  const requests = output.trim().split('\n').map((line) => JSON.parse(line));
-  assert.deepEqual(requests.map((request) => request.statusCode), [400, 404]);
+  const requests = output
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  assert.deepEqual(
+    requests.map((request) => request.statusCode),
+    [400, 404],
+  );
   assert.equal(requests[0].route, '/ready');
   assert.match(requests[0].reqId, /^[0-9a-f-]{36}$/u);
 });

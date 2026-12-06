@@ -24,6 +24,8 @@ try {
 } catch (error) {
   const code = error instanceof Error && 'code' in error ? error.code : undefined;
   const detail = typeof code === 'string' && /^[A-Z0-9_]{1,32}$/u.test(code) ? ` (${code})` : '';
-  console.error(`PostgreSQL migration failed${detail}. Check MIGRATION_DATABASE_URL and database permissions.`);
+  console.error(
+    `PostgreSQL migration failed${detail}. Check MIGRATION_DATABASE_URL and database permissions.`,
+  );
   process.exitCode = 1;
 }

@@ -21,33 +21,37 @@ export function registerLegalRoutes(
   pool: Pool | undefined,
   timeZone: string,
 ): void {
-  server.get('/v1/legal/current', {
-    schema: {
-      operationId: 'getLegalVersions',
-      summary: 'Ambil syarat dan kebijakan privasi yang berlaku',
-      security: [],
-      querystring: { type: 'object', additionalProperties: false, properties: {} },
-      response: {
-        200: {
-          type: 'object',
-          additionalProperties: false,
-          required: ['terms', 'privacy'],
-          properties: { terms: legalDocumentSchema, privacy: legalDocumentSchema },
+  server.get(
+    '/v1/legal/current',
+    {
+      schema: {
+        operationId: 'getLegalVersions',
+        summary: 'Ambil syarat dan kebijakan privasi yang berlaku',
+        security: [],
+        querystring: { type: 'object', additionalProperties: false, properties: {} },
+        response: {
+          200: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['terms', 'privacy'],
+            properties: { terms: legalDocumentSchema, privacy: legalDocumentSchema },
+          },
+          400: errorResponseSchema,
+          503: errorResponseSchema,
         },
-        400: errorResponseSchema,
-        503: errorResponseSchema,
       },
     },
-  }, async (request, reply) => {
-    try {
-      const documents = await findCurrentLegalDocuments(pool, timeZone);
-      if (documents) {
-        reply.header('cache-control', 'no-store');
-        return documents;
+    async (request, reply) => {
+      try {
+        const documents = await findCurrentLegalDocuments(pool, timeZone);
+        if (documents) {
+          reply.header('cache-control', 'no-store');
+          return documents;
+        }
+      } catch {
+        request.log.warn('Legal document lookup failed');
       }
-    } catch {
-      request.log.warn('Legal document lookup failed');
-    }
-    return sendApiError(reply, 503);
-  });
+      return sendApiError(reply, 503);
+    },
+  );
 }

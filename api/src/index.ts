@@ -7,10 +7,13 @@ const server = createApiServer(config);
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
     const deadline = setTimeout(() => process.exit(1), 10_000);
-    void server.close().catch(() => {
-      server.log.error('Shutdown failed');
-      process.exitCode = 1;
-    }).finally(() => clearTimeout(deadline));
+    void server
+      .close()
+      .catch(() => {
+        server.log.error('Shutdown failed');
+        process.exitCode = 1;
+      })
+      .finally(() => clearTimeout(deadline));
   });
 }
 

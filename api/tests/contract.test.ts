@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import SwaggerParser from '@apidevtools/swagger-parser';
+import type { FastifyInstance } from 'fastify';
+
+import { createApiServer } from '../src/app.ts';
+import { loadApiConfig } from '../src/config/env.ts';
+
+const cases = [
+  { method: 'GET', url: '/', operationId: 'getRoot', statusCode: 200 },
+  { method: 'GET', url: '/health', operationId: 'getHealth', statusCode: 200 },
+  { method: 'GET', url: '/ready', operationId: 'getReadiness', statusCode: 200 },
+  { method: 'GET', url: '/v1/legal/current', operationId: 'getLegalVersions', statusCode: 503 },
+] as const;
+const operations = new Map<string, (typeof cases)[number]>(
+  cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),
+);
+
+function createContractServer(): FastifyInstance {
+  return createApiServer(loadApiConfig({ NODE_ENV: 'test', HOST: '0.0.0.0' }), async () => true);
+}
+
+async function verifyOperationCoverage(server: FastifyInstance): Promise<void> {
+  const registered = new Set<string>();
+  server.addHook('onRoute', ({ method, url }) => {
+    for (const verb of [method].flat()) {
+      registered.add(`${verb} ${url.replace(/:([A-Za-z0-9_]+)/gu, '{$1}')}`);
+    }
+  });
+  await server.ready();
+  const document = await SwaggerParser.validate(server.swagger(), {
+    resolve: { external: false },
+  });
+  const documented = new Map<string, string>();
+  for (const [path, definition] of Object.entries(document.paths ?? {})) {
+    for (const [verb, operation] of Object.entries(definition ?? {})) {
+      if (
+        operation !== null &&
+        typeof operation === 'object' &&
+        'operationId' in operation &&
+        typeof operation.operationId === 'string'
+      ) {
+        documented.set(`${verb.toUpperCase()} ${path}`, operation.operationId);
+      }
+    }
+  }
+
+  assert.equal(
+    new Set(documented.values()).size,
+    documented.size,
+    'OpenAPI operation IDs must be unique',
+  );
+  for (const route of registered) {
+    assert.ok(documented.has(route), `Missing OpenAPI operation: ${route}`);
+    assert.ok(operations.has(route), `Missing automated operation case: ${route}`);
+  }
+  assert.deepEqual(new Set(documented.keys()), registered);
+  assert.deepEqual(new Set(operations.keys()), registered);
+  for (const [route, expectation] of operations) {
+    assert.equal(documented.get(route), expectation.operationId, route);
+    const response = await server.inject({ method: expectation.method, url: expectation.url });
+    assert.equal(response.statusCode, expectation.statusCode, route);
+  }
+}
+
+test('OpenAPI valid dan setiap operasi terdaftar mempunyai kasus HTTP', async (t) => {
+  const server = createContractServer();
+  t.after(() => server.close());
+  await verifyOperationCoverage(server);
+});
+
+test('pemeriksaan gagal jika rute terdaftar tidak punya operasi OpenAPI', async (t) => {
+  const server = createContractServer();
+  t.after(() => server.close());
+  server.register(async (routes) => {
+    routes.get('/fixture-undocumented', { schema: { hide: true } }, async () => ({}));
+  });
+  await assert.rejects(verifyOperationCoverage(server), /Missing OpenAPI operation/u);
+});
+
+test('pemeriksaan gagal jika operasi baru tidak punya kasus HTTP', async (t) => {
+  const server = createContractServer();
+  t.after(() => server.close());
+  server.register(async (routes) => {
+    routes.get(
+      '/fixture-untested',
+      { schema: { operationId: 'fixtureUntested' } },
+      async () => ({}),
+    );
+  });
+  await assert.rejects(verifyOperationCoverage(server), /Missing automated operation case/u);
+});

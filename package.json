@@ -10,6 +10,7 @@
   "scripts": {
     "api:dev": "pnpm --filter @seporsee/api dev",
     "api:build": "pnpm --filter @seporsee/api build",
+    "api:lint": "biome check --error-on-warnings api/src api/tests",
     "api:typecheck": "pnpm --filter @seporsee/api typecheck",
     "api:test": "pnpm --filter @seporsee/api test",
     "api:test:postgres": "pnpm --filter @seporsee/api test:postgres",
@@ -17,6 +18,7 @@
     "api:start": "pnpm --filter @seporsee/api start"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }

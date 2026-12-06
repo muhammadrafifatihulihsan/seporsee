@@ -29,45 +29,56 @@ export function registerStatusRoutes(
   timeZone: string,
   checkDatabase: () => Promise<boolean>,
 ): void {
-  for (const [url, operationId] of [['/', 'getRoot'], ['/health', 'getHealth']] as const) {
-    server.get(url, {
-      schema: {
-        operationId,
-        summary: 'Periksa status proses API',
-        response: { 200: livenessSchema, 500: errorResponseSchema },
+  for (const [url, operationId] of [
+    ['/', 'getRoot'],
+    ['/health', 'getHealth'],
+  ] as const) {
+    server.get(
+      url,
+      {
+        schema: {
+          operationId,
+          summary: 'Periksa status proses API',
+          response: { 200: livenessSchema, 500: errorResponseSchema },
+        },
       },
-    }, async (_request, reply) => {
-      reply.header('cache-control', 'no-store');
-      return {
-        status: 'ok',
-        service: serviceName,
-        timeZone,
-        message: 'Layanan dasar backend seporsee siap dikembangkan.',
-      };
-    });
+      async (_request, reply) => {
+        reply.header('cache-control', 'no-store');
+        return {
+          status: 'ok',
+          service: serviceName,
+          timeZone,
+          message: 'Layanan dasar backend seporsee siap dikembangkan.',
+        };
+      },
+    );
   }
 
-  server.get('/ready', {
-    schema: {
-      operationId: 'getReadiness',
-      summary: 'Periksa kesiapan API dan PostgreSQL',
-      querystring: { type: 'object', additionalProperties: false, properties: {} },
-      response: {
-        200: readinessSchema,
-        400: errorResponseSchema,
-        500: errorResponseSchema,
-        503: errorResponseSchema,
+  server.get(
+    '/ready',
+    {
+      schema: {
+        operationId: 'getReadiness',
+        summary: 'Periksa kesiapan API dan PostgreSQL',
+        querystring: { type: 'object', additionalProperties: false, properties: {} },
+        response: {
+          200: readinessSchema,
+          400: errorResponseSchema,
+          500: errorResponseSchema,
+          503: errorResponseSchema,
+        },
       },
     },
-  }, async (request, reply) => {
-    try {
-      if (await checkDatabase()) {
-        reply.header('cache-control', 'no-store');
-        return { status: 'ok', service: serviceName };
+    async (request, reply) => {
+      try {
+        if (await checkDatabase()) {
+          reply.header('cache-control', 'no-store');
+          return { status: 'ok', service: serviceName };
+        }
+      } catch {
+        request.log.warn('PostgreSQL readiness check failed');
       }
-    } catch {
-      request.log.warn('PostgreSQL readiness check failed');
-    }
-    return sendApiError(reply, 503);
-  });
+      return sendApiError(reply, 503);
+    },
+  );
 }

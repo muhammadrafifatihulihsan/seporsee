@@ -35,6 +35,7 @@ Swagger UI, its assets, and the OpenAPI exports are available outside production
 | Task | Command |
 | --- | --- |
 | Install the locked dependencies | `pnpm install --frozen-lockfile` |
+| Check API formatting and lint | `pnpm api:lint` |
 | Check TypeScript | `pnpm api:typecheck` |
 | Build JavaScript into `api/dist` | `pnpm api:build` |
 | Run HTTP and configuration tests | `pnpm api:test` |
