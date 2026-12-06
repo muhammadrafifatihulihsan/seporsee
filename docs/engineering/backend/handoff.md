@@ -1,6 +1,6 @@
 # Android backend implementation handoff
 
-The Fastify and PostgreSQL foundation is implemented in [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts). See the [foundation verification](api-testing.md#foundation-verification) and [local setup](../../../api/README.md). The next product checkpoint is versioned legal documents and consent. Account routes, provider integrations, scheduled jobs, and Android flows are open.
+The Fastify and PostgreSQL foundation is implemented in [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts). See the [foundation verification](api-testing.md#foundation-verification) and [local setup](../../../api/README.md). The legal document read operation is verified. The first reviewed publication and consent recording remain open in task 1.2.
 
 ## Decisions from the conversation
 
@@ -47,7 +47,8 @@ The [OpenSpec task list](../../../openspec/changes/plan-android-backend-prototyp
 - [x] **Foundation (1.1).** Preserve the root and liveness responses in Fastify. Apply the initial PostgreSQL migration and verify readiness through database loss and recovery. Exercise Swagger and its OpenAPI export. [Foundation verification](api-testing.md#foundation-verification)
 - [x] **Foundation hardening.** Prove Swagger access is limited to loopback outside production, PostgreSQL verifies TLS where required, logs omit sensitive inputs, and the ignored local environment has the same settings as the template. [Hardening verification](api-testing.md#foundation-hardening-verification)
 - [x] **Developer PostgreSQL.** Provision a native project cluster on loopback with an ignored, populated `.env` and distinct development and test databases. Apply the migration and verify readiness, credential enforcement, and runtime permissions. [Local setup](../../../api/README.md#provisioned-windows-workspace) · [Verification](api-testing.md#developer-postgresql-verification)
-- [ ] **Legal documents and consent (1.2).** Establish the text, versions, and effective dates for terms and privacy. Verify guest access to the displayed versions and record the exact accepted versions during registration.
+- [x] **Legal document read operation (part of 1.2).** Verify guest access to the effective terms and privacy versions using isolated PostgreSQL fixtures. [Acceptance evidence](api-testing.md#legal-document-verification)
+- [ ] **First legal publication and consent (remaining 1.2).** Confirm the approved terms and privacy text and effective dates. Publish those versions and record exact consent during account creation.
 - [ ] **Accounts and onboarding (1.3–1.6).** Verify email registration and OTP locally with Mailpit. Then verify native Google sign-in, login, recovery, session revocation, onboarding, and profile changes with the applicable negative cases. [Auth contract](auth.md)
 - [ ] **Integration and CI (1.7–1.8).** Add Mailpit before email integration and SeaweedFS before upload integration. Build up CI as the checks become runnable. Prove that a missing operation schema or test fails the check.
 - [ ] **Scan and nutrition (2).** Verify on-device food and label gates, user correction, and source-backed calculation. Keep catalog, label, and design fixtures distinct.

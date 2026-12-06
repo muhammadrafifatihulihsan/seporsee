@@ -54,7 +54,7 @@ test('readiness menolak parameter query sebelum memeriksa database', async (t) =
   assert.equal(databaseChecked, false);
 });
 
-test('Swagger lokal memuat tiga operasi layanan dan responsnya', async (t) => {
+test('Swagger lokal memuat operasi layanan dan dokumen legal publik', async (t) => {
   const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
   t.after(() => server.close());
 
@@ -68,11 +68,13 @@ test('Swagger lokal memuat tiga operasi layanan dan responsnya', async (t) => {
   const document = await server.inject('/docs/json');
   assert.equal(document.statusCode, 200);
   const paths = document.json().paths;
-  assert.deepEqual(Object.keys(paths).sort(), ['/', '/health', '/ready']);
+  assert.deepEqual(Object.keys(paths).sort(), ['/', '/health', '/ready', '/v1/legal/current']);
   assert.equal(paths['/'].get.operationId, 'getRoot');
   assert.equal(paths['/health'].get.operationId, 'getHealth');
   assert.equal(paths['/ready'].get.operationId, 'getReadiness');
   assert.ok(paths['/ready'].get.responses['503'].content['application/json'].schema);
+  assert.equal(paths['/v1/legal/current'].get.operationId, 'getLegalVersions');
+  assert.deepEqual(paths['/v1/legal/current'].get.security, []);
 });
 
 test('produksi dan bind publik menutup UI, ekspor, dan aset Swagger', async (t) => {

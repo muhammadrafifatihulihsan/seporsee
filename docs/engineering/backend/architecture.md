@@ -11,6 +11,7 @@ api/
     plugins/               # Infrastructure, shared hooks and adapters
     modules/
       auth/                # Identity, OTP, sessions and recovery
+      legal/               # Effective terms and privacy document versions
       profiles/            # Preferences, allergies and consent
       food-catalog/        # Catalog, portions and nutrition calculation
       food-recognition/    # Food scans and nutrition-label input

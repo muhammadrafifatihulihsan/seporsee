@@ -81,6 +81,18 @@ On 2026-12-06, bootstrap verified 1,111 tracked files and 81 pinned bundles. The
 
 The project cluster remains running for local development. The existing Windows service on port 5432 remains running.
 
+## Legal document verification
+
+On 2026-12-06, used the provisioned native PostgreSQL databases and the compiled Fastify listener. Consulted the backend skill, OpenSpec apply workflow and account/profile contract, database architecture, and API testing requirements.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `getLegalVersions` · `GET /v1/legal/current` | Use an anonymous request to fetch current terms and privacy. The test database contains past, current, and future terms, plus current privacy. | 200 with the expected current pair, date, title and body. Superseded and future versions were absent. The response was marked `no-store`. |
+| `getLegalVersions` · controlled failures | On an empty development document table, request the same endpoint. Pass an unsupported version query in both environments. Check PostgreSQL privileges. | 503 with a request ID while documents were missing, and 400 for the unsupported query. The runtime could read documents and had no INSERT, UPDATE, or DELETE privilege. |
+| `applyPostgresMigrations` · migration 002 | Apply to development and test databases before granting table SELECT. Seed the test database with synthetic content. | One migration applied in each environment. The development document table was left empty pending approved copy. |
+
+Typecheck, build, 16 HTTP/configuration tests, two PostgreSQL integration tests, dependency audit and strict OpenSpec validation passed. Live HTTP returned 200 for readiness in both databases. Registration consent capture remains open in [task 1.2](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts).
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

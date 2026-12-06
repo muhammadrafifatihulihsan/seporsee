@@ -6,7 +6,7 @@
 
 ### Provisioned Windows workspace
 
-The verified seporsee workspace uses a dedicated native PostgreSQL 18 cluster at `127.0.0.1:55432`. Its ignored data directory is `api/.local/postgres/data`. The local `.env` points to `seporsee_dev` for the API and migrations and `seporsee_test` for integration tests. For pgAdmin, use `seporsee_dev` as the maintenance database and the database owner from `MIGRATION_DATABASE_URL` for migration administration.
+The verified seporsee workspace uses a dedicated native PostgreSQL 18 cluster at `127.0.0.1:55432`. Its ignored data directory is `api/.local/postgres/data`. The local `.env` points to `seporsee_dev` for the API and migrations and `seporsee_test` for integration tests. The local API uses `http://127.0.0.1:3001` because port 3000 was already occupied. For pgAdmin, use `seporsee_dev` as the maintenance database and the database owner from `MIGRATION_DATABASE_URL` for migration administration.
 
 After a Windows restart, start the existing project cluster from the repo root. Adjust the PostgreSQL installation path if needed.
 
@@ -25,8 +25,8 @@ pnpm.cmd api:dev
    MIGRATION_DATABASE_URL=postgresql://seporsee_migrator:LOCAL_MIGRATION_PASSWORD@127.0.0.1:5432/seporsee_dev
    ```
 
-3. Run `pnpm api:migrate` from the root. Then connect to `seporsee_dev` as the migration role and run `GRANT USAGE ON SCHEMA seporsee TO seporsee_runtime;`. Migration history lives in a separate schema owned by the migrator. Re-running the command applies only pending files.
-4. Run `pnpm api:dev`. Open Swagger at `http://127.0.0.1:3000/docs`. `GET /health` checks the API process. `GET /ready` returns 200 when PostgreSQL is reachable and the runtime role can use the migrated schema, or 503 while configuration, connectivity, or schema access is unavailable.
+3. Run `pnpm api:migrate` from the root. Then connect to `seporsee_dev` as the migration role and grant `USAGE` on schema `seporsee` and `SELECT` on `seporsee.legal_documents` to `seporsee_runtime`. Migration history lives in a separate schema owned by the migrator. Re-running the command applies only pending files.
+4. Run `pnpm api:dev`. Open Swagger at `/docs` on the port set in `.env` (3000 by default). `GET /health` checks the API process. `GET /ready` returns 200 when PostgreSQL is reachable and the runtime role can use the migrated schema, or 503 while configuration, connectivity, or schema access is unavailable.
 
 Swagger UI, its assets, and the OpenAPI exports are available outside production when both the listener and the client are on loopback and the HTTP host is `localhost`, `127.0.0.1`, or `[::1]`. Keep `/docs` and its subpaths off the public ingress, including when a reverse proxy rewrites the host. `NODE_ENV` supports `development`, `test`, `staging`, and `production`. Every non-loopback database and every staging or production connection require `?sslmode=verify-full`. In hosted environments, supply `MIGRATION_DATABASE_URL` only to the migration job. For a private CA, set `NODE_EXTRA_CA_CERTS` before launching Node.
 
@@ -45,10 +45,17 @@ Swagger UI, its assets, and the OpenAPI exports are available outside production
 
 In Windows PowerShell, use `pnpm.cmd` if script execution policy blocks `pnpm.ps1`. Include `api/migrations/` alongside `api/dist/` when shipping the compiled migration entry point.
 
+## Legal documents and integration fixtures
+
+`GET /v1/legal/current` returns the latest effective terms and privacy documents before sign-in. Each response document contains its version, effective date, title, and plain-text body. Dates follow the business time zone. The endpoint returns 503 until both document types have an effective version. The runtime role reads documents, and an operator with migration privileges inserts reviewed versions.
+
+To run the integration suite on a fresh test database, point the migration command at that database, grant its runtime role schema usage and document table SELECT, and run [the synthetic SQL fixture](tests/fixtures/legal-documents.sql) as the migration role in the test database. Set `TEST_DATABASE_URL` to the test runtime login before running `pnpm api:test:postgres`.
+
 ## Current entry points
 
 - [Server startup](src/index.ts)
 - [Fastify factory](src/app.ts) and [status routes](src/http/status-routes.ts)
+- [Legal document endpoint](src/modules/legal/routes.ts)
 - [Runtime configuration](src/config/env.ts) with `Asia/Jakarta` by default
 - [PostgreSQL migration runner](src/postgres/migrate.ts) and [SQL migrations](migrations/)
 - [Verification evidence](../docs/engineering/backend/api-testing.md#foundation-verification)

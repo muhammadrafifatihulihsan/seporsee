@@ -7,6 +7,7 @@ import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import type { ApiConfig } from './config/env.ts';
 import { installHttpErrors, sendApiError } from './http/errors.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
+import { registerLegalRoutes } from './modules/legal/routes.ts';
 import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
 
 const docsClientAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
@@ -76,6 +77,7 @@ export function createApiServer(
 
   server.register(async (routes) => {
     registerStatusRoutes(routes, config.timeZone, checkDatabase ?? (() => isDatabaseReady(pool)));
+    registerLegalRoutes(routes, pool, config.timeZone);
   });
 
   return server;
