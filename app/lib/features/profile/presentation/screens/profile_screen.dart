@@ -31,13 +31,14 @@ final class ProfileScreen extends ConsumerWidget {
     switch (tab) {
       case SeporseeNavTab.home:
         context.go(AppRoutes.home);
+      case SeporseeNavTab.history:
+        context.go(AppRoutes.history);
       case SeporseeNavTab.profile:
         break;
-      // TODO(seporsee): Hubungkan rute Asisten (11), Pindai (12), dan Riwayat (16)
+      // TODO(seporsee): Hubungkan rute Asisten (11) dan Pindai (12)
       // setelah layar terkait diimplementasikan.
       case SeporseeNavTab.assistant:
       case SeporseeNavTab.scan:
-      case SeporseeNavTab.history:
         _showFeedback(
           context,
           'Halaman ${tab.label} akan segera hadir pada tahap berikutnya.',
