@@ -15,7 +15,7 @@
 3. Run `pnpm api:migrate` from the root. Then connect to `seporsee_dev` as the migration role and run `GRANT USAGE ON SCHEMA seporsee TO seporsee_runtime;`. Migration history lives in a separate schema owned by the migrator. Re-running the command applies only pending files.
 4. Run `pnpm api:dev`. Open Swagger at `http://127.0.0.1:3000/docs`. `GET /health` checks the API process. `GET /ready` returns 200 when PostgreSQL is reachable and the runtime role can use the migrated schema, or 503 while configuration, connectivity, or schema access is unavailable.
 
-Swagger UI, its assets, and the OpenAPI exports are available outside production when both the listener and the client are on loopback and the HTTP host is `localhost`, `127.0.0.1`, or `[::1]`. Keep `/docs` and its subpaths off the public ingress, including when a reverse proxy rewrites the host. For staging or production, set `NODE_ENV` to that environment, use `?sslmode=verify-full` in the database URL, and supply `MIGRATION_DATABASE_URL` only to the migration job. If the CA is private, supply it via `NODE_EXTRA_CA_CERTS` when launching Node.
+Swagger UI, its assets, and the OpenAPI exports are available outside production when both the listener and the client are on loopback and the HTTP host is `localhost`, `127.0.0.1`, or `[::1]`. Keep `/docs` and its subpaths off the public ingress, including when a reverse proxy rewrites the host. `NODE_ENV` supports `development`, `test`, `staging`, and `production`. Every non-loopback database and every staging or production connection require `?sslmode=verify-full`. In hosted environments, supply `MIGRATION_DATABASE_URL` only to the migration job. For a private CA, set `NODE_EXTRA_CA_CERTS` before launching Node.
 
 ## Commands from the monorepo root
 
@@ -25,7 +25,7 @@ Swagger UI, its assets, and the OpenAPI exports are available outside production
 | Check TypeScript | `pnpm api:typecheck` |
 | Build JavaScript into `api/dist` | `pnpm api:build` |
 | Run HTTP and configuration tests | `pnpm api:test` |
-| Check an isolated migrated database with a runtime role | Set `TEST_DATABASE_URL`, then run `pnpm api:test:postgres` |
+| Check an isolated migrated database with a runtime role | Set `TEST_DATABASE_URL` in `.env` or the shell, then run `pnpm api:test:postgres` |
 | Apply pending PostgreSQL migrations | `pnpm api:migrate` |
 | Run local development | `pnpm api:dev` |
 | Run compiled server | `pnpm api:start` |

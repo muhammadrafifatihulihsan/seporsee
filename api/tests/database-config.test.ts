@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { loadDatabaseConnection } from '../src/config/database.ts';
+import { loadApiConfig } from '../src/config/env.ts';
 
 const fixtureUrl = 'postgresql://fixture:placeholder@db.example.invalid:5432/seporsee';
 
@@ -19,7 +20,11 @@ test('koneksi staging dan produksi mengharuskan verifikasi TLS', () => {
     NODE_ENV: 'production',
     MIGRATION_DATABASE_URL: fixtureUrl + '?sslmode=verify-full',
   }), {
-    connectionString: fixtureUrl,
+    host: 'db.example.invalid',
+    port: 5432,
+    user: 'fixture',
+    password: 'placeholder',
+    database: 'seporsee',
     ssl: { rejectUnauthorized: true },
   });
 });
@@ -30,4 +35,39 @@ test('parameter URL tidak bisa mengambil alih pengaturan koneksi', () => {
       DATABASE_URL: fixtureUrl + query,
     }), /DATABASE_URL/u);
   }
+});
+
+test('PostgreSQL nonlokal memakai TLS walaupun API berjalan dalam mode pengembangan', () => {
+  for (const mode of ['', '?sslmode=disable']) {
+    assert.throws(() => loadDatabaseConnection('DATABASE_URL', {
+      NODE_ENV: 'development',
+      DATABASE_URL: fixtureUrl + mode,
+    }), /sslmode=verify-full/u);
+  }
+
+  assert.deepEqual(loadDatabaseConnection('DATABASE_URL', {
+    DATABASE_URL: 'postgresql://uji:rahasia%40lokal@[::1]:5433/seporsee%20dev',
+  }), {
+    host: '::1',
+    port: 5433,
+    user: 'uji',
+    password: 'rahasia@lokal',
+    database: 'seporsee dev',
+    ssl: false,
+  });
+});
+
+test('konfigurasi menolak URL rusak tanpa menampilkan nilai rahasia', () => {
+  for (const password of ['canary%FF', 'canary%00', 'canary%ZZ']) {
+    assert.throws(() => loadDatabaseConnection('DATABASE_URL', {
+      DATABASE_URL: `postgresql://fixture:${password}@127.0.0.1/seporsee`,
+    }), { message: 'DATABASE_URL contains invalid PostgreSQL URL components' });
+  }
+});
+
+test('konfigurasi gagal saat mode, port, atau zona waktu tidak valid', () => {
+  assert.throws(() => loadApiConfig({ NODE_ENV: 'prod' }), /NODE_ENV/u);
+  assert.throws(() => loadApiConfig({ PORT: '0xBAD' }), /PORT/u);
+  assert.throws(() => loadApiConfig({ APP_TIMEZONE: 'Asia/Unknown' }), /APP_TIMEZONE/u);
+  assert.equal(loadApiConfig({ PORT: '0', APP_TIMEZONE: 'UTC' }).timeZone, 'UTC');
 });

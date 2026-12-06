@@ -1,14 +1,11 @@
 import { loadDatabaseConnection, type DatabaseConnection } from './database.ts';
+import { loadRuntimeMode } from './runtime-mode.ts';
 
-/**
- * Runtime configuration for the seporsee backend.
- */
 export interface ApiConfig {
-  /** TCP port where the HTTP server listens. */
+  /** Port 0 meminta sistem operasi memilih port bebas. */
   readonly port: number;
-  /** Network interface host bound by the HTTP server. */
   readonly host: string;
-  /** Default business time zone mandated by project rules. */
+  /** Zona waktu bisnis yang ditampilkan di endpoint status. */
   readonly timeZone: string;
   readonly logEnabled: boolean;
   readonly docsEnabled: boolean;
@@ -19,30 +16,28 @@ const DEFAULT_PORT = 3000;
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_TIMEZONE = 'Asia/Jakarta';
 
-/**
- * Loads validated runtime settings from [env].
- *
- * Falls back to safe local defaults when optional variables are omitted and
- * throws an [RangeError] if [PORT] is outside valid TCP port bounds.
- */
+/** Memvalidasi konfigurasi sebelum server membuka port. */
 export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
-  const rawPort = env.PORT;
-  const parsedPort = rawPort === undefined || rawPort === '' ? DEFAULT_PORT : Number(rawPort);
-
-  if (!Number.isInteger(parsedPort) || parsedPort < 0 || parsedPort > 65535) {
-    throw new RangeError(`Invalid PORT value: "${rawPort ?? ''}". Expected an integer 0..65535.`);
+  const mode = loadRuntimeMode(env);
+  const rawPort = env.PORT?.trim() || String(DEFAULT_PORT);
+  const port = Number(rawPort);
+  if (!/^[0-9]+$/u.test(rawPort) || port > 65535) {
+    throw new RangeError('PORT must be a decimal integer from 0 to 65535');
+  }
+  const timeZone = env.APP_TIMEZONE?.trim() || DEFAULT_TIMEZONE;
+  try {
+    new Intl.DateTimeFormat('id-ID', { timeZone });
+  } catch {
+    throw new RangeError('APP_TIMEZONE must be a supported time zone');
   }
 
   const host = env.HOST?.trim() || DEFAULT_HOST;
   return {
-    port: parsedPort,
-    logEnabled: env.NODE_ENV !== 'test',
-    docsEnabled: env.NODE_ENV !== 'production' && (host === '127.0.0.1' || host === '::1'),
+    port,
+    logEnabled: mode !== 'test',
+    docsEnabled: mode !== 'production' && (host === '127.0.0.1' || host === '::1'),
     database: loadDatabaseConnection('DATABASE_URL', env),
     host,
-    timeZone:
-      env.APP_TIMEZONE && env.APP_TIMEZONE.trim().length > 0
-        ? env.APP_TIMEZONE.trim()
-        : DEFAULT_TIMEZONE,
+    timeZone,
   };
 }

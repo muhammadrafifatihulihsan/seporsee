@@ -1,13 +1,20 @@
+import { loadRuntimeMode } from './runtime-mode.ts';
+
 export interface DatabaseConnection {
-  readonly connectionString: string;
+  readonly host: string;
+  readonly port: number;
+  readonly user: string;
+  readonly password: string;
+  readonly database: string;
   readonly ssl: false | { readonly rejectUnauthorized: true };
 }
 
-/** Keeps URL parameters from overriding verified TLS for hosted databases. */
+/** Mengubah URL menjadi opsi driver agar parameter URL tidak bisa mengganti kebijakan TLS. */
 export function loadDatabaseConnection(
   variable: 'DATABASE_URL' | 'MIGRATION_DATABASE_URL',
   env: NodeJS.ProcessEnv,
 ): DatabaseConnection | undefined {
+  const runtimeMode = loadRuntimeMode(env);
   const connectionString = env[variable]?.trim();
   if (!connectionString) return undefined;
 
@@ -16,8 +23,10 @@ export function loadDatabaseConnection(
     !url ||
     !['postgres:', 'postgresql:'].includes(url.protocol) ||
     !url.hostname ||
+    url.hostname.includes('%') ||
     !url.username ||
     url.pathname.length < 2 ||
+    url.port === '0' ||
     url.hash ||
     [...url.searchParams].some(([name]) => name !== 'sslmode') ||
     url.searchParams.getAll('sslmode').length > 1
@@ -25,14 +34,34 @@ export function loadDatabaseConnection(
     throw new Error(`${variable} must be a PostgreSQL URL with user, host and database`);
   }
 
+  const host = url.hostname.replace(/^\[(.+)\]$/u, '$1').toLowerCase();
   const mode = url.searchParams.get('sslmode');
-  const hosted = env.NODE_ENV === 'production' || env.NODE_ENV === 'staging';
-  if (mode !== 'verify-full' && (hosted || (mode !== null && mode !== 'disable'))) {
-    throw new Error(`${variable} requires sslmode=verify-full for hosted or TLS connections`);
+  const loopback = ['localhost', '127.0.0.1', '::1'].includes(host);
+  const hosted = runtimeMode === 'production' || runtimeMode === 'staging';
+  if (mode !== 'verify-full' && (hosted || !loopback || (mode !== null && mode !== 'disable'))) {
+    throw new Error(`${variable} requires sslmode=verify-full outside local loopback development`);
   }
-  url.search = '';
+
+  let user: string;
+  let password: string;
+  let database: string;
+  try {
+    user = decodeURIComponent(url.username);
+    password = decodeURIComponent(url.password);
+    database = decodeURIComponent(url.pathname.slice(1));
+  } catch {
+    throw new Error(`${variable} contains invalid PostgreSQL URL components`);
+  }
+  if ([user, password, database].some((value) => value.includes('\0'))) {
+    throw new Error(`${variable} contains invalid PostgreSQL URL components`);
+  }
+
   return {
-    connectionString: url.href,
+    host,
+    port: url.port ? Number(url.port) : 5432,
+    user,
+    password,
+    database,
     ssl: mode === 'verify-full' ? { rejectUnauthorized: true } : false,
   };
 }
