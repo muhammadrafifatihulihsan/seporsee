@@ -26,6 +26,14 @@ From the root, run `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm
 
 [OWASP ASVS](https://cheatsheetseries.owasp.org/IndexASVS) · [OWASP REST Security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
 
+## Pull request quality gate
+
+The [Backend quality workflow](../../../.github/workflows/backend-quality.yml) runs on pull requests into `development` and `main`. It uses read-only repository access and scans incoming commits with redacted Gitleaks output. It verifies the frozen workspace install, Biome formatting and lint, types, build, the HTTP/OpenAPI suite, and the dependency audit. It applies both migration entry points and runs integration tests on a fresh native PostgreSQL database with generated migration and runtime credentials.
+
+[The operation check](../../../api/tests/contract.test.ts) validates the generated OpenAPI document, compares it with Fastify's registered methods and paths, and issues a request for each registered operation. Add an HTTP case to this check and the applicable positive, negative, security, and manual acceptance cases when adding an operation. Two regression cases prove that the check rejects an undocumented route and a documented route without an HTTP case.
+
+On 2026-12-06, bootstrap verified 1,111 tracked files and 81 pinned bundles. The CI/CD, backend, OpenSpec, and official runner guidance informed this slice. Locally, `actionlint`, the frozen install, formatting/lint, typecheck, build, 19 HTTP/configuration tests, two PostgreSQL integration tests, dependency audit, strict OpenSpec validation, and redacted Gitleaks checks passed. Hosted execution remains a release checkpoint.
+
 ## Release evidence
 
 - [ ] CI passed for the exact artifacts and migrations built from the pinned lockfile.

@@ -50,7 +50,8 @@ The [OpenSpec task list](../../../openspec/changes/plan-android-backend-prototyp
 - [x] **Legal document read operation (part of 1.2).** Verify guest access to the effective terms and privacy versions using isolated PostgreSQL fixtures. [Acceptance evidence](api-testing.md#legal-document-verification)
 - [ ] **First legal publication and consent (remaining 1.2).** Confirm the approved terms and privacy text and effective dates. Publish those versions and record exact consent during account creation.
 - [ ] **Accounts and onboarding (1.3–1.6).** Verify email registration and OTP locally with Mailpit. Then verify native Google sign-in, login, recovery, session revocation, onboarding, and profile changes with the applicable negative cases. [Auth contract](auth.md)
-- [ ] **Integration and CI (1.7–1.8).** Add Mailpit before email integration and SeaweedFS before upload integration. Build up CI as the checks become runnable. Prove that a missing operation schema or test fails the check.
+- [ ] **Local integrations (1.7).** Verify Mailpit delivery before email integration, and verify SeaweedFS privacy and S3 operations before upload integration.
+- [x] **Backend CI definition (1.8).** Add the pull request workflow and prove locally that missing OpenAPI operations and missing HTTP cases fail the gate. Record the first hosted run separately. [CI evidence](quality.md#pull-request-quality-gate)
 - [ ] **Scan and nutrition (2).** Verify on-device food and label gates, user correction, and source-backed calculation. Keep catalog, label, and design fixtures distinct.
 - [ ] **Journal, media, and home (3).** Verify explicit save, ownership, offline retry, and undo. Use an injected clock to check the original ten-day media deadline, cleanup, and recovery.
 - [ ] **Knowledge and assistant (4).** Verify reviewed source intake, citations, account-scoped reads, and measured behavior with synthetic data and approved sources.

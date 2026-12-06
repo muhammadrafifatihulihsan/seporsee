@@ -11,7 +11,7 @@ Read the [proposal](proposal.md), [design and screen map](design.md), applicable
 - [ ] 1.5 Implement password recovery, login, refresh and session revocation. Test single-use recovery, login with the new password, logout and rejection of revoked sessions.
 - [ ] 1.6 Connect onboarding and profile. Test multiple focuses, skipped choices, custom allergens, **Tidak ada**, explanation preference and home-summary toggle.
 - [ ] 1.7 Set up local PostgreSQL, SeaweedFS S3 with the development uploads volume, and Mailpit. Test startup, isolated test volumes, private buckets, the used S3 operations and local delivery.
-- [ ] 1.8 Add CI for formatting/lint, types, unit, OpenAPI, local integration, dependency and secret checks. Prove that contract and coverage checks detect an undocumented or untested operation.
+- [x] 1.8 Add CI for formatting/lint, types, unit, OpenAPI, local integration, dependency and secret checks. Prove that contract and coverage checks detect an undocumented or untested operation.
 
 **Checkpoint.** Screens 01–09 support registration, login and onboarding. Test pending verification, lost connectivity and exact legal version consent.
 

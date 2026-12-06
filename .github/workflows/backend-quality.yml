@@ -1,0 +1,78 @@
+name: Backend quality
+
+on:
+  pull_request:
+    branches: [main, development]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend quality and PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan incoming commits for secrets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GOTOOLCHAIN: local
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --redact=100 --no-banner --log-opts="${BASE_SHA}..HEAD" .
+
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: '26.13.0'
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@c336a2788d9774dccfdeb4823a5058ccc9f07453
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting and lint
+        run: pnpm api:lint
+
+      - name: Typecheck and build
+        run: |
+          pnpm api:typecheck
+          pnpm api:build
+
+      - name: Check API behavior and OpenAPI coverage
+        run: pnpm api:test
+
+      - name: Audit dependencies
+        run: pnpm audit
+
+      - name: Verify migrations and PostgreSQL integration
+        shell: bash
+        run: |
+          sudo systemctl start postgresql.service
+          migration_password="$(openssl rand -hex 32)"
+          runtime_password="$(openssl rand -hex 32)"
+          printf '::add-mask::%s\n' "$migration_password" "$runtime_password"
+
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 <<SQL
+          CREATE ROLE seporsee_ci_migrator LOGIN PASSWORD '$migration_password';
+          CREATE ROLE seporsee_ci_runtime LOGIN PASSWORD '$runtime_password';
+          CREATE DATABASE seporsee_ci OWNER seporsee_ci_migrator;
+          REVOKE CONNECT, TEMPORARY ON DATABASE seporsee_ci FROM PUBLIC;
+          GRANT CONNECT ON DATABASE seporsee_ci TO seporsee_ci_runtime;
+          SQL
+
+          export MIGRATION_DATABASE_URL="postgresql://seporsee_ci_migrator:$migration_password@127.0.0.1:5432/seporsee_ci"
+          export TEST_DATABASE_URL="postgresql://seporsee_ci_runtime:$runtime_password@127.0.0.1:5432/seporsee_ci"
+          node api/dist/postgres/migrate.js
+          pnpm api:migrate
+
+          PGPASSWORD="$migration_password" psql -X -w -h 127.0.0.1 -U seporsee_ci_migrator -d seporsee_ci -v ON_ERROR_STOP=1 <<SQL
+          GRANT USAGE ON SCHEMA seporsee TO seporsee_ci_runtime;
+          GRANT SELECT ON TABLE seporsee.legal_documents TO seporsee_ci_runtime;
+          \i api/tests/fixtures/legal-documents.sql
+          SQL
+
+          pnpm api:test:postgres
