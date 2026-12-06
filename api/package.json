@@ -11,7 +11,9 @@
     "start": "node --env-file-if-exists=../.env dist/index.js",
     "migrate": "node --env-file-if-exists=../.env src/postgres/migrate.ts",
     "cleanup:registration": "node --env-file-if-exists=../.env src/jobs/cleanup-registration.ts",
+    "cleanup:media": "node --env-file-if-exists=../.env src/jobs/cleanup-media.ts",
     "deliver:password-resets": "node --env-file-if-exists=../.env src/jobs/deliver-password-resets.ts",
+    "intake:pdf": "node --env-file-if-exists=../.env src/jobs/intake-knowledge-pdf.ts",
     "test": "node --test \"tests/*.test.ts\"",
     "test:postgres": "node --env-file-if-exists=../.env --test tests/postgres.integration.ts",
     "test:s3": "node --test tests/seaweedfs.integration.ts",
@@ -24,6 +26,7 @@
     "fastify": "5.12.8",
     "node-pg-migrate": "9.0.1",
     "nodemailer": "10.6.3",
+    "pdfjs-dist": "6.5.438",
     "pg": "8.23.1"
   },
   "devDependencies": {

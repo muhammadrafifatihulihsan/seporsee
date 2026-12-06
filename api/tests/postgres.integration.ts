@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import pg from 'pg';
@@ -9,8 +10,16 @@ import { loadApiConfig } from '../src/config/env.ts';
 import { hashPassword } from '../src/modules/auth/password-policy.ts';
 import { cleanupRegistrationBatch } from '../src/modules/auth/registration-cleanup.ts';
 import { issueSession } from '../src/modules/auth/sessions.ts';
+import {
+  intakePdfDocument,
+  publishKnowledgeVersion,
+  revokeKnowledgeVersion,
+  rollbackKnowledgeVersion,
+  searchPublishedKnowledge,
+} from '../src/modules/knowledge/knowledge.ts';
 import { cleanupMediaBatch } from '../src/modules/media/media.ts';
 import type { ObjectStorage } from '../src/plugins/s3-storage.ts';
+import { buildSyntheticPdf } from './pdf-extractor.test.ts';
 
 async function accountFixture(pool: pg.Pool, nickname: string, passwordHash = '$argon2id$fixture') {
   const accountId = randomUUID();
@@ -1371,4 +1380,115 @@ test('katalog terkurasi menyaring sumber tidak terbit dan pemindaian hidangan me
   const home = (await app.inject({ url: '/v1/home', headers })).json();
   assert.equal(home.summary.entryCount, 1);
   assert.equal(home.summary.energyKcal, rev2.result.consumed.energyKcal);
+});
+
+test('intake PDF pengetahuan menyaring dokumen belum direview, menerbitkan sitasi halaman, dan mendukung pencabutan serta rollback', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+
+  const slug = `uji-rag-${randomUUID().slice(0, 8)}`;
+  const uniqueTokenV1 = `kaliumunik${randomUUID().slice(0, 6)}`;
+  const uniqueTokenV2 = `zinkunik${randomUUID().slice(0, 6)}`;
+
+  // PDF dengan halaman kosong tidak boleh terbit tanpa persetujuan parsial eksplisit.
+  const partialPdf = buildSyntheticPdf([
+    `Panduan gizi sintetis membahas asupan ${uniqueTokenV1} harian untuk orang dewasa sehat.`,
+    '',
+  ]);
+  const v1 = await intakePdfDocument(pool, {
+    slug,
+    title: 'Panduan Gizi Uji Sintetis',
+    publisher: 'Tim Pengujian',
+    versionLabel: 'v1',
+    pdfBuffer: partialPdf,
+  });
+  assert.equal(v1.status, 'in_review');
+  assert.equal(v1.readablePageCount, 1);
+  assert.equal((await searchPublishedKnowledge(pool, uniqueTokenV1)).length, 0);
+  assert.deepEqual(await publishKnowledgeVersion(pool, v1.versionId, 'Tolak parsial'), {
+    ok: false,
+    reason: 'PARTIAL_PAGES',
+  });
+  const publishedV1 = await publishKnowledgeVersion(pool, v1.versionId, 'Halaman 1 terverifikasi', {
+    allowPartialPages: true,
+  });
+  assert.equal(publishedV1.ok, true);
+  const hitsV1 = await searchPublishedKnowledge(pool, uniqueTokenV1);
+  assert.equal(hitsV1.length, 1);
+  assert.equal(hitsV1[0]?.pageNumber, 1);
+  assert.equal(hitsV1[0]?.citationKey, `${slug}:v1:p1:c0`);
+
+  // Terbitkan v2 -> otomatis menggantikan v1, lalu rollback kembali ke v1, lalu cabut total.
+  const v2Pdf = buildSyntheticPdf([
+    `Edisi kedua membahas asupan ${uniqueTokenV2} dan keseimbangan protein nabati harian.`,
+  ]);
+  const v2 = await intakePdfDocument(pool, {
+    slug,
+    title: 'Panduan Gizi Uji Sintetis',
+    publisher: 'Tim Pengujian',
+    versionLabel: 'v2',
+    pdfBuffer: v2Pdf,
+  });
+  assert.equal((await publishKnowledgeVersion(pool, v2.versionId, 'Terbit v2')).ok, true);
+  assert.equal((await searchPublishedKnowledge(pool, uniqueTokenV1)).length, 0);
+  assert.equal((await searchPublishedKnowledge(pool, uniqueTokenV2)).length, 1);
+
+  assert.equal(
+    await rollbackKnowledgeVersion(pool, v1.documentId, v1.versionId, 'Kembalikan ke v1'),
+    true,
+  );
+  assert.equal((await searchPublishedKnowledge(pool, uniqueTokenV1)).length, 1);
+  assert.equal((await searchPublishedKnowledge(pool, uniqueTokenV2)).length, 0);
+
+  assert.equal(await revokeKnowledgeVersion(pool, v1.versionId, 'Cabut untuk uji'), true);
+  assert.equal((await searchPublishedKnowledge(pool, uniqueTokenV1)).length, 0);
+
+  // Jika fixture lokal Peraturan BGN Nomor 5 Tahun 2026 tersedia, uji siklus penuh RAG padanya.
+  const bgnPath = new URL(
+    '../.local/knowledge/incoming/peraturan-bgn-no-5-2026-mbg.pdf',
+    import.meta.url,
+  );
+  if (existsSync(bgnPath)) {
+    const bgnSlug = `bgn-mbg-${randomUUID().slice(0, 8)}`;
+    const bgn = await intakePdfDocument(pool, {
+      slug: bgnSlug,
+      title: 'Peraturan BGN Nomor 5 Tahun 2026 tentang Standar Gizi MBG',
+      publisher: 'Badan Gizi Nasional RI',
+      versionLabel: '2026.1',
+      referenceUrl: 'https://peraturan.bpk.go.id/Details/350933/peraturan-bgn-no-5-tahun-2026',
+      pdfBuffer: readFileSync(bgnPath),
+    });
+    assert.equal(bgn.pageCount, 8);
+    assert.equal(bgn.readablePageCount, 8);
+    assert.equal(
+      (await searchPublishedKnowledge(pool, 'Angka Kecukupan Gizi MBG')).filter(
+        (h) => h.documentSlug === bgnSlug,
+      ).length,
+      0,
+    );
+
+    const pub = await publishKnowledgeVersion(pool, bgn.versionId, 'Uji RAG lokal BGN');
+    assert.equal(pub.ok, true);
+    const akgHits = (await searchPublishedKnowledge(pool, 'Angka Kecukupan Gizi MBG', 10)).filter(
+      (hit) => hit.documentSlug === bgnSlug,
+    );
+    assert.ok(akgHits.length >= 1);
+    assert.ok(akgHits.some((hit) => hit.pageNumber === 3));
+    const fortifikasiHits = (
+      await searchPublishedKnowledge(pool, 'bahan pangan terfortifikasi', 10)
+    ).filter((hit) => hit.documentSlug === bgnSlug);
+    assert.ok(fortifikasiHits.length >= 1);
+    assert.ok(fortifikasiHits.some((hit) => hit.pageNumber === 5));
+
+    // Cabut kembali agar tidak memengaruhi pengujian lain.
+    assert.equal(await revokeKnowledgeVersion(pool, bgn.versionId, 'Selesai uji RAG'), true);
+    assert.equal(
+      (await searchPublishedKnowledge(pool, 'Angka Kecukupan Gizi MBG', 10)).filter(
+        (hit) => hit.documentSlug === bgnSlug,
+      ).length,
+      0,
+    );
+  }
 });

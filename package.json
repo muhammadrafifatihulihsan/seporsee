@@ -18,7 +18,9 @@
     "api:test:mailpit": "pnpm --filter @seporsee/api test:mailpit",
     "api:migrate": "pnpm --filter @seporsee/api migrate",
     "api:cleanup:registration": "pnpm --filter @seporsee/api cleanup:registration",
+    "api:cleanup:media": "pnpm --filter @seporsee/api cleanup:media",
     "api:deliver:password-resets": "pnpm --filter @seporsee/api deliver:password-resets",
+    "api:intake:pdf": "pnpm --filter @seporsee/api intake:pdf",
     "api:start": "pnpm --filter @seporsee/api start"
   },
   "devDependencies": {
