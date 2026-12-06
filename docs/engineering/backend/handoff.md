@@ -60,6 +60,7 @@ The [OpenSpec task list](../../../openspec/changes/plan-android-backend-prototyp
 - [ ] **Scan and nutrition (2).** Verify on-device food and label gates, user correction, and source-backed calculation. Keep catalog, label, and design fixtures distinct.
 - [ ] **Journal, media, and home (3).** Verify explicit save, ownership, offline retry, and undo. Use an injected clock to check the original ten-day media deadline, cleanup, and recovery.
 - [ ] **Knowledge and assistant (4).** Verify reviewed source intake, citations, account-scoped reads, and measured behavior with synthetic data and approved sources.
+- [x] **First knowledge fixture staged locally.** The BGN program standard PDF is available for page extraction testing and stays in review. [Intake evidence](storage.md#local-knowledge-intake-samples)
 - [ ] **Cross-flow and release (5).** Run the Android flow from account to assistant. Record staging provider, ingress, TLS, restore, and rollback evidence. [Release checklist](quality.md#release-evidence)
 
 ### Order of work for each slice

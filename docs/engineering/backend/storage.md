@@ -37,3 +37,9 @@ Keep the original deadline in PostgreSQL. Claim bounded cleanup batches atomical
 For upload retry, check the original expiry before receiving a stream and again before committing the media link. If finalization races expiry or explicit deletion, clean up the pending object and keep it private. Test the result with two concurrent requests and a controlled clock.
 
 [R2 S3 API](https://developers.cloudflare.com/r2/api/s3/api/) · [R2 lifecycle](https://developers.cloudflare.com/r2/buckets/object-lifecycles/) · [OWASP upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) · [OpenSpec journal lifecycle](../../../openspec/changes/plan-android-backend-prototype/design.md#4-save-sync-and-delete)
+
+## Local knowledge intake samples
+
+Place PDFs supplied for local testing under the Git-ignored `api/.local/knowledge/incoming/`. Record the publisher, version, reference URL, checksum, readable pages, and review status. Keep samples in review until their contents and intended use are approved under [OpenSpec task 4.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#4-knowledge-and-assistant).
+
+On 2026-12-07, the workspace staged `peraturan-bgn-no-5-2026-mbg.pdf` as a retrieval sample in review. The title and publisher match [the JDIH BPK record](https://peraturan.bpk.go.id/Details/350933/peraturan-bgn-no-5-tahun-2026). All eight pages had a readable text layer and the rendered cover matched the document identification. The local copy matched the supplied PDF SHA-256 `2f16492a6d33c79c0b5d8ee3f3ba442fe98e1671e8e3b11cf6e61981d97b661a`.
