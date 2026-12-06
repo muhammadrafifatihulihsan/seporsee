@@ -3,18 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
+import '../../features/splash/presentation/screens/splash_screen.dart';
 
 /// Menyimpan konstanta jalur rute deklaratif aplikasi seporsee.
 abstract final class AppRoutes {
+  /// Jalur layar pembuka (`01-splash-screen`).
+  static const String splash = '/';
+
   /// Jalur beranda awal aplikasi.
-  static const String home = '/';
+  static const String home = '/home';
 }
 
 /// Provider untuk instans [GoRouter] utama aplikasi.
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
   (ref) => GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
     routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.splash,
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: AppRoutes.home,
         name: 'home',

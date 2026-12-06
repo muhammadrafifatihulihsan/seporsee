@@ -27,5 +27,25 @@
   "apiMarkerLabel": "Penanda Backend API",
   "@apiMarkerLabel": {
     "description": "Label untuk menunjukkan alamat endpoint penanda API."
+  },
+  "splashLoadingStatus": "Memuat aplikasi seporsee",
+  "@splashLoadingStatus": {
+    "description": "Label aksesibilitas untuk indikator pemuatan pada layar splash."
+  },
+  "splashNetworkErrorTitle": "Gagal memuat data awal",
+  "@splashNetworkErrorTitle": {
+    "description": "Judul galat saat pemeriksaan awal atau koneksi pada layar splash gagal."
+  },
+  "splashNetworkErrorBody": "Periksa koneksi internet Anda, lalu coba lagi.",
+  "@splashNetworkErrorBody": {
+    "description": "Pesan panduan pemulihan ketika pemuatan awal pada layar splash mengalami gangguan jaringan."
+  },
+  "splashRetryAction": "Coba lagi",
+  "@splashRetryAction": {
+    "description": "Label tombol untuk mengulang inisialisasi awal pada layar splash."
+  },
+  "splashSessionExpiredNotice": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+  "@splashSessionExpiredNotice": {
+    "description": "Pesan informasi saat kredensial sesi yang tersimpan sudah kedaluwarsa."
   }
 }

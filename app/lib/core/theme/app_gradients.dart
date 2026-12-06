@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+import 'app_colors.dart';
+
+/// Kumpulan token gradien resmi sistem desain seporsee.
+abstract final class AppGradients {
+  /// Gradien latar udara mint lembut untuk layar splash (`01-splash-screen`).
+  static const LinearGradient splashAir = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: <double>[0.0, 0.62, 1.0],
+    colors: <Color>[
+      AppColors.splashAirTop,
+      AppColors.splashAirMid,
+      AppColors.surface,
+    ],
+  );
+
+  /// Gradien identitas logo resmi dari lime hangat ke sage mint dan emerald.
+  static const LinearGradient freshMint = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    stops: <double>[0.0, 0.48, 1.0],
+    colors: <Color>[
+      AppColors.freshLime,
+      AppColors.freshMintMid,
+      AppColors.freshMint,
+    ],
+  );
+
+  /// Gradien mint terang untuk elemen pengisi indikator pemuatan dan aksi sekunder.
+  static const LinearGradient lightMintCta = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[
+      AppColors.lightMintCtaStart,
+      AppColors.lightMintCtaEnd,
+    ],
+  );
+}
+

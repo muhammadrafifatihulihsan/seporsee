@@ -35,6 +35,27 @@ abstract final class AppColors {
   /// Warna hijau gelap untuk kondisi tekan atau akhir gradien (`#124333`).
   static const Color primaryDark = Color(0xFF124333);
 
+  /// Warna wordmark Ink Green resmi untuk latar terang (`#183F35`).
+  static const Color wordmarkForest = Color(0xFF183F35);
+
+  /// Titik tengah gradien Fresh Mint pada logo resmi (`#8CCBA7`).
+  static const Color freshMintMid = Color(0xFF8CCBA7);
+
+  /// Warna puncak latar gradien layar splash (`#DFF5EA`).
+  static const Color splashAirTop = Color(0xFFDFF5EA);
+
+  /// Warna tengah latar gradien layar splash (`#F2FBF6`).
+  static const Color splashAirMid = Color(0xFFF2FBF6);
+
+  /// Warna lintasan indikator pemuatan pada layar splash (`#E3F5EB`).
+  static const Color splashTrack = Color(0xFFE3F5EB);
+
+  /// Awal gradien CTA mint terang dan pengisi bilah pemuatan (`#A8EBC8`).
+  static const Color lightMintCtaStart = Color(0xFFA8EBC8);
+
+  /// Akhir gradien CTA mint terang dan pengisi bilah pemuatan (`#7AD8AA`).
+  static const Color lightMintCtaEnd = Color(0xFF7AD8AA);
+
   /// Warna teks utama berintesitas kontras tinggi (`#0E2920`).
   static const Color textInk = Color(0xFF0E2920);
 

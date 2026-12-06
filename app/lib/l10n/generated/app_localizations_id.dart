@@ -30,4 +30,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get apiMarkerLabel => 'Penanda Backend API';
+
+  @override
+  String get splashLoadingStatus => 'Memuat aplikasi seporsee';
+
+  @override
+  String get splashNetworkErrorTitle => 'Gagal memuat data awal';
+
+  @override
+  String get splashNetworkErrorBody => 'Periksa koneksi internet Anda, lalu coba lagi.';
+
+  @override
+  String get splashRetryAction => 'Coba lagi';
+
+  @override
+  String get splashSessionExpiredNotice => 'Sesi Anda telah berakhir. Silakan masuk kembali.';
 }

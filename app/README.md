@@ -13,7 +13,9 @@ Untuk integrasi prototipe Android, lihat [kontrak backend](../docs/engineering/b
 
 ```text
 app/
-├── assets/fonts/              # Fon Plus Jakarta Sans beserta lisensi OFL
+├── assets/
+│   ├── brand/                 # Ikon aplikasi Fresh Mint dan wordmark Ink Green resmi
+│   └── fonts/                 # Fon Plus Jakarta Sans beserta lisensi OFL
 ├── lib/
 │   ├── app/                   # Konfigurasi aplikasi akar, bootstrap, dan GoRouter
 │   ├── core/                  # Utilitas lintas fitur (konfigurasi, galat, tema, jaringan)
@@ -21,9 +23,11 @@ app/
 │   │   ├── constants/         # Konstanta produk dan zona waktu Asia/Jakarta
 │   │   ├── error/             # AppException dan pembungkus tipe aman Result<T>
 │   │   ├── network/           # Konstanta jalur endpoint selaras backend api/
-│   │   ├── theme/             # Palet Warm Lime–Mint, tipografi, dan ThemeData Material 3
-│   │   └── utils/             # Deskriptor modul fitur terdaftar
+│   │   ├── theme/             # Palet Warm Lime–Mint, gradien, tipografi, dan ThemeData Material 3
+│   │   ├── utils/             # Deskriptor modul fitur terdaftar
+│   │   └── widgets/           # Komponen UI lintas fitur termasuk identitas merek seporsee
 │   ├── features/              # Modul fitur terisolasi per batas domain
+│   │   ├── splash/            # Layar pembuka resmi (01-splash-screen) dan alur inisialisasi
 │   │   ├── home/              # Irisan vertikal awal penampil status fondasi
 │   │   ├── auth/              # Struktur awal data/domain/presentation
 │   │   ├── onboarding/        # Struktur awal data/domain/presentation

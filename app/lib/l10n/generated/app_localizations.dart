@@ -133,6 +133,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Penanda Backend API'**
   String get apiMarkerLabel;
+
+  /// Label aksesibilitas untuk indikator pemuatan pada layar splash.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat aplikasi seporsee'**
+  String get splashLoadingStatus;
+
+  /// Judul galat saat pemeriksaan awal atau koneksi pada layar splash gagal.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat data awal'**
+  String get splashNetworkErrorTitle;
+
+  /// Pesan panduan pemulihan ketika pemuatan awal pada layar splash mengalami gangguan jaringan.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa koneksi internet Anda, lalu coba lagi.'**
+  String get splashNetworkErrorBody;
+
+  /// Label tombol untuk mengulang inisialisasi awal pada layar splash.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get splashRetryAction;
+
+  /// Pesan informasi saat kredensial sesi yang tersimpan sudah kedaluwarsa.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi Anda telah berakhir. Silakan masuk kembali.'**
+  String get splashSessionExpiredNotice;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
