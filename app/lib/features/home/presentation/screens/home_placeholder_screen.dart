@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/feature_module.dart';
@@ -54,7 +56,10 @@ final class HomePlaceholderScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 for (final module in modules) ...<Widget>[
-                  _FeatureModuleTile(module: module),
+                  _FeatureModuleTile(
+                    module: module,
+                    onTap: module.key == 'profile' ? () => context.go(AppRoutes.profile) : null,
+                  ),
                   const SizedBox(height: 10),
                 ],
               ],
@@ -323,9 +328,13 @@ final class _ApiErrorState extends StatelessWidget {
 }
 
 final class _FeatureModuleTile extends StatelessWidget {
-  const _FeatureModuleTile({required this.module});
+  const _FeatureModuleTile({
+    required this.module,
+    this.onTap,
+  });
 
   final FeatureModuleDescriptor module;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -333,46 +342,60 @@ final class _FeatureModuleTile extends StatelessWidget {
     final isActive = module.status == FeatureLayerStatus.placeholderActive;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    module.title,
-                    style: textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    module.summary,
-                    style: textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: isActive ? AppColors.softMint : AppColors.canvas,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: isActive ? AppColors.borderStrong : AppColors.borderSubtle,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      module.title,
+                      style: textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      module.summary,
+                      style: textTheme.bodyMedium,
+                    ),
+                    if (onTap != null) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Text(
+                        'Ketuk untuk membuka layar Profil Saya',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppColors.actionGreen,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              child: Text(
-                isActive ? 'Aktif' : 'Siap',
-                style: textTheme.bodySmall?.copyWith(
-                  color: isActive ? AppColors.primaryGreen : AppColors.textMuted,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isActive ? AppColors.softMint : AppColors.canvas,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isActive ? AppColors.borderStrong : AppColors.borderSubtle,
+                  ),
+                ),
+                child: Text(
+                  isActive ? 'Aktif' : 'Siap',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: isActive ? AppColors.primaryGreen : AppColors.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
