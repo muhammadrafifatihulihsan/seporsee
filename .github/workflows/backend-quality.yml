@@ -73,6 +73,7 @@ jobs:
           GRANT USAGE ON SCHEMA seporsee TO seporsee_ci_runtime;
           GRANT SELECT ON TABLE seporsee.legal_documents TO seporsee_ci_runtime;
           GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.registration_rate_limits, seporsee.pending_email_registrations TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.email_registration_replacements TO seporsee_ci_runtime;
           GRANT DELETE ON TABLE seporsee.pending_email_registrations TO seporsee_ci_runtime;
           GRANT SELECT, INSERT ON TABLE seporsee.accounts, seporsee.account_legal_consents, seporsee.auth_sessions TO seporsee_ci_runtime;
           \i api/tests/fixtures/legal-documents.sql

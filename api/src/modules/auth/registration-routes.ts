@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 
 import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
+import type { createEmailReplacement, EmailReplacement } from './email-replacement.ts';
 import type { createEmailVerification, EmailVerification } from './email-verification.ts';
 import type { createEmailRegistration, EmailRegistration } from './registration.ts';
 
@@ -10,6 +11,7 @@ export function registerEmailRoutes(
   server: FastifyInstance,
   register: ReturnType<typeof createEmailRegistration> | undefined,
   verify: ReturnType<typeof createEmailVerification> | undefined,
+  replace: ReturnType<typeof createEmailReplacement> | undefined,
 ): void {
   server.post<{ Body: EmailRegistration }>(
     '/v1/auth/register',
@@ -127,4 +129,74 @@ export function registerEmailRoutes(
       }
     },
   );
+
+  for (const { method, url, operationId, summary, change } of [
+    {
+      method: 'POST',
+      url: '/v1/auth/email/resend',
+      operationId: 'resendEmailCode',
+      summary: 'Kirim ulang kode verifikasi pendaftaran',
+      change: false,
+    },
+    {
+      method: 'PATCH',
+      url: '/v1/auth/email/address',
+      operationId: 'changePendingEmail',
+      summary: 'Ubah alamat email pendaftaran dan kirim kode baru',
+      change: true,
+    },
+  ] as const) {
+    server.route<{ Body: EmailReplacement }>({
+      method,
+      url,
+      bodyLimit: 1_024,
+      schema: {
+        operationId,
+        summary,
+        security: [],
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: change
+            ? ['challengeId', 'operationId', 'email']
+            : ['challengeId', 'operationId'],
+          properties: {
+            challengeId: { type: 'string', format: 'uuid', writeOnly: true },
+            operationId: { type: 'string', format: 'uuid', writeOnly: true },
+            ...(change ? { email: { type: 'string', format: 'email', maxLength: 254 } } : {}),
+          },
+        },
+        response: {
+          202: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['challengeId', 'email', 'expiresAt', 'resendAvailableAt'],
+            properties: {
+              challengeId: { type: 'string', format: 'uuid' },
+              email: { type: 'string', format: 'email' },
+              expiresAt: { type: 'string', format: 'date-time' },
+              resendAvailableAt: { type: 'string', format: 'date-time' },
+            },
+          },
+          400: errorResponseSchema,
+          409: errorResponseSchema,
+          413: errorResponseSchema,
+          415: errorResponseSchema,
+          429: errorResponseSchema,
+          503: errorResponseSchema,
+        },
+      },
+      async handler(request, reply) {
+        if (!replace) return sendApiError(reply, 503);
+        try {
+          const { status, ...result } = await replace(request.body, request.ip);
+          if (status !== 202) return sendApiError(reply, status);
+          return reply.code(202).header('cache-control', 'no-store').send(result);
+        } catch {
+          request.log.warn('Email registration replacement failed');
+          return sendApiError(reply, 503);
+        }
+      },
+    });
+  }
 }

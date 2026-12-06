@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import type { ApiConfig } from './config/env.ts';
 import { installHttpErrors, sendApiError } from './http/errors.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
+import { createEmailReplacement } from './modules/auth/email-replacement.ts';
 import { createEmailVerification } from './modules/auth/email-verification.ts';
 import { createEmailRegistration } from './modules/auth/registration.ts';
 import { registerEmailRoutes } from './modules/auth/registration-routes.ts';
@@ -90,9 +91,10 @@ export function createApiServer(
         ? {
             register: createEmailRegistration(pool, key, config.timeZone),
             verify: createEmailVerification(pool, key),
+            replace: createEmailReplacement(pool, key),
           }
         : undefined;
-    registerEmailRoutes(routes, emailAuth?.register, emailAuth?.verify);
+    registerEmailRoutes(routes, emailAuth?.register, emailAuth?.verify, emailAuth?.replace);
   });
 
   return server;

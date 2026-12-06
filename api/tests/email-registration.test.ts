@@ -57,3 +57,21 @@ test('verifikasi menolak format OTP yang salah dan konfigurasi lokal yang kosong
     assert.equal(response.statusCode, status);
   }
 });
+
+test('penggantian OTP memerlukan ID operasi dan alamat baru yang valid', async (t) => {
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
+  t.after(() => server.close());
+  const payload = { challengeId: randomUUID(), operationId: randomUUID() };
+  for (const request of [
+    { method: 'POST', url: '/v1/auth/email/resend', payload: { challengeId: payload.challengeId } },
+    { method: 'PATCH', url: '/v1/auth/email/address', payload: { ...payload, email: 'invalid' } },
+  ] as const) {
+    assert.equal((await server.inject(request)).statusCode, 400);
+  }
+  const unavailable = await server.inject({
+    method: 'POST',
+    url: '/v1/auth/email/resend',
+    payload,
+  });
+  assert.equal(unavailable.statusCode, 503);
+});

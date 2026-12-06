@@ -113,9 +113,21 @@ On 2026-12-06, a compiled HTTP listener used the native PostgreSQL test database
 | `verifyEmail` · controlled failures | Verify the same challenge concurrently. Try expired and unsent codes, five wrong codes, then the correct code. | One concurrent request activated the account. The competing request and each invalid state returned 400. Five mistakes locked the challenge. |
 | `registerEmail` · existing address | Submit the email again after activation. Inspect the pending table and Mailpit. | The response used the same public 202 shape. No additional pending registration or email was created. |
 
-The first reviewed legal release, dedicated resend and address change, and full session lifecycle remain open.
+The first reviewed legal release and full session lifecycle remain open.
 
 The final local check passed formatting/lint, typecheck, build, 25 HTTP/configuration cases, four Mailpit/authentication cases, two PostgreSQL cases, one S3 case, Actionlint, the dependency audit, strict OpenSpec validation, and redacted Gitleaks scans. Hosted GitHub execution and provider staging remain pending.
+
+## Email replacement verification
+
+On 2026-12-07, the local HTTP listener used native PostgreSQL and Mailpit with isolated synthetic recipients. Migration 005 applied to both local databases. The runtime roles received SELECT, INSERT, and UPDATE on the replacement table. Agent bootstrap passed with 1,111 files checked across 81 bundles. This slice consulted the backend and OpenSpec apply skills, the backend auth contract, and the account and profile spec.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `resendEmailCode` · `POST /v1/auth/email/resend` | Request a resend before cooldown. Expire the original code, submit two different operation IDs concurrently, and replay the accepted operation. | Cooldown returned 429. One operation returned 202, Mailpit captured one new code, and replay returned the same receipt. The previous challenge returned 400. |
+| `changePendingEmail` · `PATCH /v1/auth/email/address` | Reuse the resend ID with a different payload, then submit a fresh operation with a new exact address. Verify each challenge. | The reused ID returned 409. The new operation returned 202 and exactly one message reached the new address. The replaced challenge returned 400. The new code activated the account at the new address and retained the original consent timestamp. |
+| Replacement with SMTP failure | Hold delivery open. Replay the same ID, compete with a new ID, and try fresh registration at both addresses. Fail delivery and verify the predecessor code. | In-flight replay returned 503. Competing requests returned 429. The failed operation stayed at 503 without a second send, and the predecessor still activated the account. |
+
+OpenAPI and injected HTTP checks cover both operations and reject invalid replacement requests. Lint, typecheck, build, 26 HTTP and configuration cases, six Mailpit and authentication cases, two PostgreSQL cases, one S3 case, the dependency audit, Actionlint, and strict OpenSpec validation passed locally. Staging provider evidence is pending.
 
 ## Prototype manual coverage
 

@@ -7,6 +7,8 @@ import pg from 'pg';
 
 import { createApiServer } from '../src/app.ts';
 import { loadApiConfig } from '../src/config/env.ts';
+import { createEmailReplacement } from '../src/modules/auth/email-replacement.ts';
+import { createEmailVerification } from '../src/modules/auth/email-verification.ts';
 import { createLocalOtpMailer } from '../src/modules/auth/local-otp-mail.ts';
 import { createEmailRegistration } from '../src/modules/auth/registration.ts';
 
@@ -281,4 +283,200 @@ test('kode yang kedaluwarsa, belum terkirim, atau sudah lima kali salah ditolak'
     [locked.challengeId],
   );
   assert.deepEqual(state.rows, [{ attempts: 5 }]);
+});
+
+const replacementFixture = {
+  nickname: 'Pengguna Uji',
+  password: 'Sandi sintetis panjang untuk pendaftaran',
+  termsVersion: 'fixture-terms-current',
+  privacyVersion: 'fixture-privacy-current',
+};
+
+async function createReplacementFixture(pool: pg.Pool, key: Buffer) {
+  let initialCode: string | undefined;
+  const register = createEmailRegistration(pool, key, 'Asia/Jakarta', async ({ code }) => {
+    initialCode = code;
+  });
+  const email = `pending-${randomUUID()}@example.invalid`;
+  const result = await register({ ...replacementFixture, email }, '127.0.0.1');
+  assert.equal(result.status, 202);
+  assert.ok('challengeId' in result && initialCode);
+  return { challengeId: result.challengeId, email, code: initialCode };
+}
+
+async function backdateCode(pool: pg.Pool, challengeId: string, expired = false) {
+  await pool.query(
+    `UPDATE seporsee.pending_email_registrations
+     SET requested_at = CASE WHEN $2 THEN CURRENT_TIMESTAMP - INTERVAL '11 minutes'
+          ELSE CURRENT_TIMESTAMP - INTERVAL '61 seconds' END,
+       expires_at = CASE WHEN $2 THEN CURRENT_TIMESTAMP - INTERVAL '1 minute' ELSE expires_at END
+     WHERE id = $1`,
+    [challengeId, expired],
+  );
+}
+
+async function readReplacementCode(recipient: string) {
+  const response = await fetch('http://127.0.0.1:8025/api/v1/messages', {
+    signal: AbortSignal.timeout(3_000),
+  });
+  assert.equal(response.status, 200);
+  const { messages } = await response.json();
+  const matching = messages.filter(
+    (entry: { To: { Address: string }[] }) =>
+      entry.To.length === 1 && entry.To[0]?.Address === recipient,
+  );
+  assert.equal(matching.length, 1);
+  const detail = await fetch(
+    `http://127.0.0.1:8025/api/v1/message/${encodeURIComponent(matching[0].ID)}`,
+    { signal: AbortSignal.timeout(3_000) },
+  );
+  assert.equal(detail.status, 200);
+  const body = await detail.json();
+  const code = String(body.Text).match(/\b([0-9]{6})\b/u)?.[1];
+  assert.ok(code);
+  return code;
+}
+
+test('HTTP kirim ulang dan ubah email memakai satu pengiriman dan mempertahankan waktu persetujuan', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const key = randomBytes(32);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    REGISTRATION_OTP_KEY: key.toString('hex'),
+  });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const base = await app.listen({ host: '127.0.0.1', port: 0 });
+  const request = (method: string, route: string, payload: object) =>
+    fetch(`${base}/v1/auth/email/${route}`, {
+      method,
+      body: JSON.stringify(payload),
+      headers: { 'content-type': 'application/json' },
+      signal: AbortSignal.timeout(5_000),
+    });
+  const old = await createReplacementFixture(pool, key);
+  const original = await pool.query(
+    'SELECT consent_accepted_at FROM seporsee.pending_email_registrations WHERE id = $1',
+    [old.challengeId],
+  );
+  const body = { challengeId: old.challengeId, operationId: randomUUID() };
+  assert.equal((await request('POST', 'resend', body)).status, 429);
+  await backdateCode(pool, old.challengeId, true);
+  const competing = { ...body, operationId: randomUUID() };
+  const [first, second] = await Promise.all([
+    request('POST', 'resend', body),
+    request('POST', 'resend', competing),
+  ]);
+  const [accepted, other, acceptedBody] =
+    first.status === 202 ? [first, second, body] : [second, first, competing];
+  assert.equal(accepted.status, 202);
+  assert.ok([400, 429].includes(other.status));
+  assert.equal(accepted.headers.get('cache-control'), 'no-store');
+  const resend = await accepted.json();
+  assert.equal(resend.email, old.email);
+  assert.notEqual(resend.challengeId, old.challengeId);
+  assert.equal(Date.parse(resend.expiresAt) - Date.parse(resend.resendAvailableAt), 9 * 60_000);
+  const replay = await request('POST', 'resend', acceptedBody);
+  assert.equal(replay.status, 202);
+  assert.deepEqual(await replay.json(), resend);
+  const resendCode = await readReplacementCode(old.email);
+  assert.notEqual(resendCode, old.code);
+  assert.equal(
+    (await request('POST', 'verify', { challengeId: old.challengeId, code: old.code })).status,
+    400,
+  );
+
+  const newEmail = `Changed-${randomUUID()}@example.invalid`;
+  await backdateCode(pool, resend.challengeId);
+  const clash = await request('PATCH', 'address', { ...acceptedBody, email: newEmail });
+  assert.equal(clash.status, 409);
+  const changed = await request('PATCH', 'address', {
+    challengeId: resend.challengeId,
+    operationId: randomUUID(),
+    email: newEmail,
+  });
+  assert.equal(changed.status, 202);
+  const replacement = await changed.json();
+  assert.equal(replacement.email, newEmail);
+  const code = await readReplacementCode(newEmail);
+  assert.notEqual(code, resendCode);
+  assert.equal(
+    (await request('POST', 'verify', { challengeId: resend.challengeId, code: resendCode })).status,
+    400,
+  );
+  const activation = await request('POST', 'verify', {
+    challengeId: String(replacement.challengeId).toUpperCase(),
+    code,
+  });
+  assert.equal(activation.status, 200);
+  const { accountId } = await activation.json();
+  const consents = await pool.query(
+    'SELECT accepted_at FROM seporsee.account_legal_consents WHERE account_id = $1',
+    [accountId],
+  );
+  assert.deepEqual(consents.rows, [
+    { accepted_at: original.rows[0]?.consent_accepted_at },
+    { accepted_at: original.rows[0]?.consent_accepted_at },
+  ]);
+  const account = await pool.query('SELECT email FROM seporsee.accounts WHERE id = $1', [
+    accountId,
+  ]);
+  assert.equal(account.rows[0]?.email, newEmail);
+});
+
+test('SMTP gagal dan replay yang sedang diproses menjaga kode sebelumnya tetap berlaku', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const key = randomBytes(32);
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const old = await createReplacementFixture(pool, key);
+  await backdateCode(pool, old.challengeId);
+  let enter!: () => void;
+  const entered = new Promise<void>((resolve) => {
+    enter = resolve;
+  });
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let sendCount = 0;
+  const replace = createEmailReplacement(pool, key, async () => {
+    sendCount += 1;
+    enter();
+    await released;
+    throw new Error('Synthetic SMTP failure');
+  });
+  const payload = {
+    challengeId: old.challengeId,
+    operationId: randomUUID(),
+    email: `reserved-${randomUUID()}@example.invalid`,
+  };
+  const first = replace(payload, '127.0.0.1');
+  await Promise.race([entered, first]);
+  try {
+    assert.equal(sendCount, 1);
+    assert.deepEqual(await replace(payload, '127.0.0.1'), { status: 503 });
+    assert.deepEqual(await replace({ ...payload, operationId: randomUUID() }, '127.0.0.1'), {
+      status: 429,
+    });
+    const register = createEmailRegistration(pool, key, config.timeZone, async () => {
+      assert.fail('Pendaftaran paralel tidak boleh mengirim kode ke alamat yang dikunci');
+    });
+    for (const email of [old.email, payload.email.toUpperCase()]) {
+      assert.deepEqual(await register({ ...replacementFixture, email }, '127.0.0.1'), {
+        status: 429,
+      });
+    }
+  } finally {
+    release();
+  }
+  assert.deepEqual(await first, { status: 503 });
+  assert.deepEqual(await replace(payload, '127.0.0.1'), { status: 503 });
+  assert.equal(sendCount, 1);
+  const activation = await createEmailVerification(pool, key)(old);
+  assert.ok(activation?.accountId);
 });
