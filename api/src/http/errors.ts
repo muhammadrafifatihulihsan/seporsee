@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 
 const publicErrors = {
   400: { error: 'INVALID_REQUEST', message: 'Permintaan tidak valid.' },
+  401: { error: 'UNAUTHORIZED', message: 'Sesi tidak valid. Masuk kembali untuk melanjutkan.' },
   404: { error: 'NOT_FOUND', message: 'Rute tidak ditemukan.' },
   409: { error: 'CONFLICT', message: 'Informasi telah berubah. Muat ulang lalu coba lagi.' },
   413: { error: 'PAYLOAD_TOO_LARGE', message: 'Ukuran permintaan melebihi batas.' },
@@ -27,6 +28,7 @@ export const errorResponseSchema = {
 };
 
 export function sendApiError(reply: FastifyReply, code: keyof typeof publicErrors) {
+  if (code === 401) reply.header('www-authenticate', 'Bearer');
   return reply
     .code(typeof code === 'number' ? code : 400)
     .header('x-request-id', reply.request.id)
@@ -41,6 +43,7 @@ export function installHttpErrors(server: FastifyInstance): void {
       error instanceof Error && 'statusCode' in error ? error.statusCode : undefined;
     switch (statusCode) {
       case 400:
+      case 401:
       case 404:
       case 413:
       case 415:

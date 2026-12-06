@@ -36,6 +36,11 @@ The system SHALL provide email and password registration with a six-digit OTP de
 - **WHEN** the user opens the app again
 - **THEN** the app follows the available session, email and onboarding state and distinguishes expiry from temporary network failure
 
+#### Scenario: Rotate a device session
+- **WHEN** a valid refresh token is exchanged
+- **THEN** the system issues new access and refresh tokens under the existing session deadline and invalidates the previous pair
+- **AND** reuse of a consumed refresh token revokes that device session
+
 ### Requirement: Onboarding and preferences
 
 The system SHALL allow progressive collection of nutrition focuses, allergies, explanation style and home summary visibility. Users SHALL be able to skip optional choices and update them in Profile.

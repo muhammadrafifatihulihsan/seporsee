@@ -15,6 +15,9 @@ const cases = [
   { method: 'POST', url: '/v1/auth/register', operationId: 'registerEmail', statusCode: 400 },
   { method: 'POST', url: '/v1/auth/email/verify', operationId: 'verifyEmail', statusCode: 400 },
   { method: 'POST', url: '/v1/auth/email/resend', operationId: 'resendEmailCode', statusCode: 400 },
+  { method: 'POST', url: '/v1/auth/refresh', operationId: 'refreshSession', statusCode: 400 },
+  { method: 'POST', url: '/v1/auth/logout', operationId: 'logout', statusCode: 401 },
+  { method: 'GET', url: '/v1/me', operationId: 'getCurrentAccount', statusCode: 401 },
   {
     method: 'PATCH',
     url: '/v1/auth/email/address',

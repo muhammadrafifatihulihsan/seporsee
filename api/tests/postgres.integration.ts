@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
 
 import pg from 'pg';
@@ -7,6 +7,125 @@ import pg from 'pg';
 import { createApiServer } from '../src/app.ts';
 import { loadApiConfig } from '../src/config/env.ts';
 import { cleanupRegistrationBatch } from '../src/modules/auth/registration-cleanup.ts';
+import { issueSession } from '../src/modules/auth/sessions.ts';
+
+async function accountFixture(pool: pg.Pool, nickname: string) {
+  const accountId = randomUUID();
+  await pool.query(
+    `INSERT INTO seporsee.accounts (id, email, nickname, password_hash, email_verified_at)
+     VALUES ($1, $2, $3, '$argon2id$fixture', CURRENT_TIMESTAMP)`,
+    [accountId, `${accountId}@example.invalid`, nickname],
+  );
+  return accountId;
+}
+
+test('HTTP membaca akun sendiri, merotasi token dan mencabut hanya sesi terkait', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const base = await app.listen({ host: '127.0.0.1', port: 0 });
+  const accountId = await accountFixture(pool, 'Pengguna Pertama');
+  const otherAccount = await accountFixture(pool, 'Pengguna Kedua');
+  const first = await issueSession(pool, accountId);
+  const otherDevice = await issueSession(pool, accountId);
+  const other = await issueSession(pool, otherAccount);
+  const current = (token: string, query = '') =>
+    fetch(`${base}/v1/me${query}`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(5_000),
+    });
+  const rotate = (refreshToken: string) =>
+    fetch(`${base}/v1/auth/refresh`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+      signal: AbortSignal.timeout(5_000),
+    });
+  assert.equal((await current(first.accessToken, `?accountId=${otherAccount}`)).status, 400);
+  const profile = await current(first.accessToken);
+  assert.equal(profile.status, 200);
+  assert.equal(profile.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(Object.keys(await profile.clone().json()).sort(), [
+    'accountId',
+    'email',
+    'emailVerifiedAt',
+    'nickname',
+  ]);
+  assert.equal((await profile.json()).accountId, accountId);
+  assert.equal((await current(first.refreshToken)).status, 401);
+
+  const refreshed = await rotate(first.refreshToken);
+  assert.equal(refreshed.status, 200);
+  const rotated = await refreshed.json();
+  assert.notEqual(rotated.accessToken, first.accessToken);
+  assert.notEqual(rotated.refreshToken, first.refreshToken);
+  assert.equal(rotated.refreshExpiresAt, first.refreshExpiresAt);
+  assert.equal((await current(first.accessToken)).status, 401);
+  assert.equal((await current(rotated.accessToken)).status, 200);
+  assert.equal((await rotate(first.refreshToken)).status, 401);
+  assert.equal((await current(rotated.accessToken)).status, 401);
+  assert.equal((await rotate(rotated.refreshToken)).status, 401);
+
+  const logout = await fetch(`${base}/v1/auth/logout`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${otherDevice.accessToken}` },
+    signal: AbortSignal.timeout(5_000),
+  });
+  assert.equal(logout.status, 204);
+  assert.equal((await current(otherDevice.accessToken)).status, 401);
+  assert.equal((await rotate(otherDevice.refreshToken)).status, 401);
+  assert.equal((await current(other.accessToken)).status, 200);
+});
+
+test('dua rotasi paralel mencabut sesi terkait dan token kedaluwarsa ditolak', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const accountId = await accountFixture(pool, 'Pengguna Paralel');
+  const initial = await issueSession(pool, accountId);
+  const rotate = (refreshToken: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/auth/refresh',
+      payload: { refreshToken },
+    });
+  const current = (token: string) =>
+    app.inject({ url: '/v1/me', headers: { authorization: `Bearer ${token}` } });
+  const attempts = await Promise.all([rotate(initial.refreshToken), rotate(initial.refreshToken)]);
+  assert.deepEqual(attempts.map(({ statusCode }) => statusCode).sort(), [200, 401]);
+  const success = attempts.find(({ statusCode }) => statusCode === 200);
+  assert.ok(success);
+  assert.equal((await current(success.json().accessToken)).statusCode, 401);
+  assert.equal((await rotate(success.json().refreshToken)).statusCode, 401);
+
+  const expired = await issueSession(pool, accountId);
+  await pool.query(
+    `UPDATE seporsee.auth_sessions SET access_expires_at = CURRENT_TIMESTAMP - INTERVAL '2 minutes'
+     WHERE access_digest = $1`,
+    [createHash('sha256').update(expired.accessToken).digest()],
+  );
+  assert.equal((await current(expired.accessToken)).statusCode, 401);
+  assert.equal((await rotate(expired.refreshToken)).statusCode, 200);
+  const expiredRefresh = randomBytes(32).toString('base64url');
+  await pool.query(
+    `INSERT INTO seporsee.auth_sessions
+       (id, account_id, access_digest, refresh_digest, access_expires_at, refresh_expires_at)
+     VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP - INTERVAL '2 minutes', CURRENT_TIMESTAMP - INTERVAL '1 minute')`,
+    [
+      randomUUID(),
+      accountId,
+      randomBytes(32),
+      createHash('sha256').update(expiredRefresh).digest(),
+    ],
+  );
+  assert.equal((await rotate(expiredRefresh)).statusCode, 401);
+});
 
 test('runtime mengakses skema aplikasi yang telah dimigrasi dengan hak minimum', async (t) => {
   assert.ok(

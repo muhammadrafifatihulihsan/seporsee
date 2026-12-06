@@ -5,6 +5,7 @@ import type { createEmailReplacement, EmailReplacement } from './email-replaceme
 import type { createEmailVerification, EmailVerification } from './email-verification.ts';
 import { passwordMaxLength, passwordMinLength } from './password-policy.ts';
 import type { createEmailRegistration, EmailRegistration } from './registration.ts';
+import { sessionResponseSchema } from './sessions.ts';
 
 const legalVersionSchema = { type: 'string', minLength: 1, maxLength: 64 };
 
@@ -103,24 +104,7 @@ export function registerEmailRoutes(
           },
         },
         response: {
-          200: {
-            type: 'object',
-            additionalProperties: false,
-            required: [
-              'accountId',
-              'accessToken',
-              'refreshToken',
-              'accessExpiresAt',
-              'refreshExpiresAt',
-            ],
-            properties: {
-              accountId: { type: 'string', format: 'uuid' },
-              accessToken: { type: 'string' },
-              refreshToken: { type: 'string' },
-              accessExpiresAt: { type: 'string', format: 'date-time' },
-              refreshExpiresAt: { type: 'string', format: 'date-time' },
-            },
-          },
+          200: sessionResponseSchema,
           400: errorResponseSchema,
           413: errorResponseSchema,
           415: errorResponseSchema,

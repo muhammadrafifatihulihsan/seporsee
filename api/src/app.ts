@@ -11,6 +11,7 @@ import { createEmailReplacement } from './modules/auth/email-replacement.ts';
 import { createEmailVerification } from './modules/auth/email-verification.ts';
 import { createEmailRegistration } from './modules/auth/registration.ts';
 import { registerEmailRoutes } from './modules/auth/registration-routes.ts';
+import { registerSessionRoutes } from './modules/auth/session-routes.ts';
 import { registerLegalRoutes } from './modules/legal/routes.ts';
 import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
 
@@ -55,6 +56,7 @@ export function createApiServer(
   server.register(swagger, {
     openapi: {
       info: { title: 'seporsee API', version: '0.1.0' },
+      components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
     },
   });
   if (config.docsEnabled) {
@@ -95,6 +97,7 @@ export function createApiServer(
           }
         : undefined;
     registerEmailRoutes(routes, emailAuth?.register, emailAuth?.verify, emailAuth?.replace);
+    registerSessionRoutes(routes, pool);
   });
 
   return server;

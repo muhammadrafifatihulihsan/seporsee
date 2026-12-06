@@ -1,8 +1,9 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type { Pool } from 'pg';
 
 import { inTransaction } from '../../postgres/transaction.ts';
 import { registrationOtpDigest } from './registration.ts';
+import { issueSession } from './sessions.ts';
 
 export interface EmailVerification {
   readonly challengeId: string;
@@ -19,19 +20,8 @@ interface PendingRegistration {
   readonly otp_digest: Buffer;
 }
 
-interface RegistrationSession {
-  readonly accountId: string;
-  readonly accessToken: string;
-  readonly refreshToken: string;
-  readonly accessExpiresAt: string;
-  readonly refreshExpiresAt: string;
-}
-
 export function createEmailVerification(pool: Pool, key: Buffer) {
-  return async ({
-    challengeId: suppliedChallengeId,
-    code,
-  }: EmailVerification): Promise<RegistrationSession | undefined> => {
+  return async ({ challengeId: suppliedChallengeId, code }: EmailVerification) => {
     const challengeId = suppliedChallengeId.toLowerCase();
     return inTransaction(pool, async (client) => {
       // Kunci baris sampai kode dikonsumsi atau percobaan gagal dicatat.
@@ -78,32 +68,7 @@ export function createEmailVerification(pool: Pool, key: Buffer) {
         `,
         [accountId, pending.terms_version, pending.privacy_version, pending.consent_accepted_at],
       );
-      const accessToken = randomBytes(32).toString('base64url');
-      const refreshToken = randomBytes(32).toString('base64url');
-      const session = await client.query<{ access_expires_at: Date; refresh_expires_at: Date }>(
-        `
-        INSERT INTO seporsee.auth_sessions
-          (id, account_id, access_digest, refresh_digest, access_expires_at, refresh_expires_at)
-        VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP + INTERVAL '15 minutes',
-          CURRENT_TIMESTAMP + INTERVAL '30 days')
-        RETURNING access_expires_at, refresh_expires_at
-        `,
-        [
-          randomUUID(),
-          accountId,
-          createHash('sha256').update(accessToken).digest(),
-          createHash('sha256').update(refreshToken).digest(),
-        ],
-      );
-      const expiry = session.rows[0];
-      if (!expiry) throw new Error('Missing session expiration');
-      return {
-        accountId,
-        accessToken,
-        refreshToken,
-        accessExpiresAt: expiry.access_expires_at.toISOString(),
-        refreshExpiresAt: expiry.refresh_expires_at.toISOString(),
-      };
+      return issueSession(client, accountId);
     });
   };
 }

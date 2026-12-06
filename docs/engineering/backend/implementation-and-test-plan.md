@@ -1,0 +1,28 @@
+# Backend implementation and test plan
+
+The Android SVG and PNG audit found five of 34 planned product HTTP operations registered at `5d8401a`. This plan follows the prototype OpenSpec and uses native PostgreSQL, Mailpit and SeaweedFS with synthetic data. Product work lands as runnable modules with OpenAPI, defensive tests and acceptance evidence. The current scope is the backend.
+
+| Checkpoint | Backend deliverable | Verification available now |
+| --- | --- | --- |
+| [x] Session lifecycle and current account | Shared issuance and bearer validation, current-account read, refresh rotation/reuse detection and device logout. | PostgreSQL and loopback HTTP verified expiry, ownership, simultaneous refresh, predecessor reuse and per-session revocation. |
+| [ ] Password login and recovery | Neutral password login, shared durable throttling, purpose-bound single-use password reset and session revocation. | Test unknown email, wrong password, rate limits, replay, expiry, delivery and failures using synthetic accounts and Mailpit. |
+| [ ] Profile and onboarding | Read and update owned profile, focuses, allergies, explanation style, summary visibility and onboarding state. | Test authorization, invalid fields, skip versus explicit no allergies and preservation of untouched fields. |
+| [ ] Google identity and legal publication | Challenge and token verification, provider identity linkage with collision checks, and approved legal releases. | Test failure states with synthetic identity fixtures. Real Android credentials and approved documents are separate acceptance inputs. |
+| [ ] Labels, catalog and versioned calculation | Owned scan drafts and confirmations, normalized units, distinct per-serving/package/consumed figures, reviewed composition data. | Test missing versus zero, unknown serving count, stale revisions, an explicit serving and a whole package with synthetic fixtures. |
+| [ ] Journal and home | Deliberate save, stable save ID, history, edit, remove/undo, sync and Jakarta-day aggregates. | Test duplicate and offline retries, ownership, date rollover, aggregation after edits, and absence of a journal entry when a result is only viewed. |
+| [ ] Meal recognition and private media | Bounded temporary uploads, meal candidates and corrections, media authorization, original ten-day deadline, deletion jobs and account deletion receipt. | Test local SeaweedFS, format and size limits, owned reads, old revisions, clock boundaries, concurrent delete and retries. Exercise a provider adapter against controlled responses until staging is available. |
+| [ ] Knowledge and assistant | Private PDF intake, page provenance, review/publish/revoke, owned conversations and validated answers from catalog and journal. | Test good and unreadable pages, unpublished citations, stale sources, units, provider failure, restricted tools and references across accounts. |
+| [ ] Release verification | Isolated staging, hosted CI, approved data, hosted cleanup, ingress, backups/restore and rollback. | Keep local and provider results distinct. Re-run the full verified backend flow against the same release artifact. |
+
+## Inputs for real-provider acceptance
+
+| Input | Required for |
+| --- | --- |
+| Approved Terms and Privacy text, document versions and effective dates | Publish the legal pair and test consent with the release copy. Synthetic versions already cover the local contract. |
+| OAuth project, Android package and signing fingerprints, expected audience/client IDs and test users | Verify the release-signed Google exchange and account linking. Share public identifiers in an approved channel and keep provider secrets in server-side secret storage. |
+| Resend test sender with verified domain, scoped key and test inboxes | Verify actual delivery and provider failure handling without contacting customers. |
+| Isolated staging PostgreSQL, private R2 bucket with scoped access and a dedicated DeepSeek staging key with agreed quota | Verify provider interoperability, ownership, retention and realistic model responses. |
+| Approved nutrition sources and synthetic or consented samples with expected values | Review catalog basis and citations. Supply composition tables, including preparation and units, and Indonesian meal/label samples. The existing BGN PDF covers a source-intake fixture. |
+| Authorized GitHub PR run and assigned staging operator | Capture hosted CI and recovery evidence for the release commit. |
+
+Keep real credentials in the ignored environment or the staging secret store. Local fixtures remain synthetic. Record observed outcomes in [API testing](api-testing.md) and update [handoff checkpoints](handoff.md#implementation-checkpoints) after verification.

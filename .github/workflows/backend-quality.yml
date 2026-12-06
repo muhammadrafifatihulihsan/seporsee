@@ -82,6 +82,8 @@ jobs:
           GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.email_registration_replacements TO seporsee_ci_runtime;
           GRANT DELETE ON TABLE seporsee.pending_email_registrations, seporsee.email_registration_replacements, seporsee.registration_rate_limits TO seporsee_ci_runtime;
           GRANT SELECT, INSERT ON TABLE seporsee.accounts, seporsee.account_legal_consents, seporsee.auth_sessions TO seporsee_ci_runtime;
+          GRANT UPDATE (access_digest, refresh_digest, access_expires_at, revoked_at) ON TABLE seporsee.auth_sessions TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT ON TABLE seporsee.consumed_refresh_tokens TO seporsee_ci_runtime;
           \i api/tests/fixtures/legal-documents.sql
           SQL
 

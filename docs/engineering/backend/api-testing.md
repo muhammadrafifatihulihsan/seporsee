@@ -113,7 +113,7 @@ On 2026-12-06, a compiled HTTP listener used the native PostgreSQL test database
 | `verifyEmail` · controlled failures | Verify the same challenge concurrently. Try expired and unsent codes, five wrong codes, then the correct code. | One concurrent request activated the account. The competing request and each invalid state returned 400. Five mistakes locked the challenge. |
 | `registerEmail` · existing address | Submit the email again after activation. Inspect the pending table and Mailpit. | The response used the same public 202 shape. No additional pending registration or email was created. |
 
-The first reviewed legal release and full session lifecycle remain open.
+The first reviewed legal release remains open. See the later [session lifecycle verification](#session-lifecycle-verification).
 
 The final local check passed formatting/lint, typecheck, build, 25 HTTP/configuration cases, four Mailpit/authentication cases, two PostgreSQL cases, one S3 case, Actionlint, the dependency audit, strict OpenSpec validation, and redacted Gitleaks scans. Hosted GitHub execution and provider staging remain pending.
 
@@ -149,6 +149,16 @@ On 2026-12-07, `pnpm api:test` verified the 15–128 code-point boundaries, an i
 | `registerEmail` · Unicode passphrase | Submit a synthetic passphrase with spaces at both ends, an accented character and an emoji. Verify the resulting Argon2id hash with the exact input. | The registration returned 202 and dispatched an OTP. Verification against the stored hash accepted the unmodified passphrase. |
 
 The screen 03 [design preview](../../../assets/ui-design/preview/03-daftar-akun.png) was rendered from its SVG with Chromium at 2× scale. The comparison with a baseline render placed all changed pixels inside the password hint. Native form and TalkBack verification remain part of the Android implementation.
+
+## Session lifecycle verification
+
+On 2026-12-07, migration 007 applied to the native development and isolated test databases. Bootstrap verified 1,111 tracked files and 81 bundles. The backend, TDD, OpenSpec apply, PostgreSQL and security guidance informed this slice. The OpenAPI case first failed for the three missing operations and passed after registration.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `getCurrentAccount` · `GET /v1/me` | Request with an access token in a loopback listener. Supply a second account's ID, a refresh token, and an expired access token. | The owner read returned 200 with safe fields. The extra account selector returned 400. Refresh or expired access credentials returned 401. |
+| `refreshSession` · `POST /v1/auth/refresh` | Exchange an active refresh token, replay the predecessor, race two requests, and try an expired refresh token. | Rotation returned 200 with new tokens and the same deadline. Reuse returned 401 and revoked the rotated session. Concurrent calls returned 200 and 401 and the resulting session was revoked. An expired refresh token returned 401. |
+| `logout` · `POST /v1/auth/logout` | Use the access token on a loopback listener and retry reads and refresh after logout. Check an independent session. | Logout returned 204. The revoked session's access and refresh tokens returned 401. An independent session still read its account. |
 
 ## Prototype manual coverage
 
