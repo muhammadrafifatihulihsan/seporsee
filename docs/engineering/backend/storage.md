@@ -14,7 +14,7 @@ seporsee-knowledge-<env>/
   sources/<document-id>/<version-id>/source.pdf
 ```
 
-Use `dev`, `test`, `staging`, or `production` in bucket names. Compose mounts `api/.local/uploads/` as SeaweedFS's development data volume. Git ignores that directory. Inspect objects through local S3 so SeaweedFS stays responsible for its metadata. Automated tests use isolated volumes. Production uses private Cloudflare R2 and the same Fastify S3 operations through endpoint configuration. [Synthetic assets](../../../assets/illustrations/README.md)
+Use `dev`, `test`, `staging`, or `production` in bucket names. The local SeaweedFS development data directory is `api/.local/uploads/`. The separate test volume is `api/.local/uploads-test/`. Git ignores both directories. Inspect objects through local S3 so SeaweedFS stays responsible for its metadata. Production uses private Cloudflare R2 and the same Fastify S3 operations through endpoint configuration. [Native setup and smoke test](deployment.md#native-seaweedfs-on-windows) · [Synthetic assets](../../../assets/illustrations/README.md)
 
 ## Intake and access
 

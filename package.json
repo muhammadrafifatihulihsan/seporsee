@@ -14,6 +14,7 @@
     "api:typecheck": "pnpm --filter @seporsee/api typecheck",
     "api:test": "pnpm --filter @seporsee/api test",
     "api:test:postgres": "pnpm --filter @seporsee/api test:postgres",
+    "api:test:s3": "pnpm --filter @seporsee/api test:s3",
     "api:migrate": "pnpm --filter @seporsee/api migrate",
     "api:start": "pnpm --filter @seporsee/api start"
   },

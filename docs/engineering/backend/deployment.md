@@ -58,6 +58,31 @@ The verified workspace binary is `api/.local/mailpit/mailpit.exe` from the offic
 
 The bootstrap verified the release archive SHA-256 `6a562cb4d37d5806fa024e0614de7513e0b132934d47bd9b249bed1ff31eced3`. A synthetic SMTP message was captured at the expected address, the UI API returned it, and a nonlocal HTTP Host header was rejected with 403. SMTP and HTTP both listened only on `127.0.0.1`. [Mailpit runtime options](https://mailpit.axllent.org/docs/configuration/runtime-options/)
 
+## Native SeaweedFS on Windows
+
+The verified workspace uses the official SeaweedFS 4.56 binary at `api/.local/seaweedfs/weed.exe`. The Windows amd64 release archive matched SHA-256 `b794397c569fbfc8395db88473a48cc8d28442d2f59156455f4d33159fba2fd1`. The local bootstrap generated separate bucket-scoped READ, WRITE, and LIST access keys and stored them in ignored credential files with user-only access.
+
+| Environment | Data directory | S3 endpoint | Bucket | Credential file under `api/.local/seaweedfs/` |
+| --- | --- | --- | --- | --- |
+| Development | `api/.local/uploads` | `http://127.0.0.1:8333` | `seporsee-media-dev` | `s3-dev.json` |
+| Test | `api/.local/uploads-test` | `http://127.0.0.1:28333` | `seporsee-media-test` | `s3-test.json` |
+
+From the repository root, run the development and test commands in separate terminals if both instances are stopped. The files and data directories above must already exist.
+
+```powershell
+$weed = 'api/.local/seaweedfs/weed.exe'
+$local = @('mini', '-ip=127.0.0.1', '-ip.bind=127.0.0.1', '-master.telemetry=false', '-webdav=false', '-admin.ui=false', '-admin.port.legacy=0', '-s3.iam=false', '-s3.port.iceberg=0', '-s3.port.lance=0')
+& $weed @local -dir=api/.local/uploads -bucket=seporsee-media-dev -s3.config=api/.local/seaweedfs/s3-dev.json -s3.port=8333 -master.port=9333 -filer.port=8888 -volume.port=9340 -admin.port=12535
+```
+
+```powershell
+$weed = 'api/.local/seaweedfs/weed.exe'
+$local = @('mini', '-ip=127.0.0.1', '-ip.bind=127.0.0.1', '-master.telemetry=false', '-webdav=false', '-admin.ui=false', '-admin.port.legacy=0', '-s3.iam=false', '-s3.port.iceberg=0', '-s3.port.lance=0')
+& $weed @local -dir=api/.local/uploads-test -bucket=seporsee-media-test -s3.config=api/.local/seaweedfs/s3-test.json -s3.port=28333 -master.port=29333 -filer.port=28888 -volume.port=29340 -admin.port=12536
+```
+
+Run `pnpm api:test:s3` with both services running. The check uses curl's S3 signing and reads the generated credentials locally. It verifies authenticated PUT, HEAD, GET, and DELETE, followed by a 404 for the removed fixture. Anonymous requests and credentials from the other environment returned 403. All sockets owned by both SeaweedFS processes were bound to loopback. [SeaweedFS S3 setup](https://github.com/seaweedfs/seaweedfs#quick-start)
+
 ## Deploy, migrate, and roll back
 
 1. Build a traceable Node/container artifact from the commit and lockfile. Run as a non-root process. Bind to the platform's host/port convention, typically `0.0.0.0` and `PORT` in a container. Keep server, migration and single cleanup-batch commands available from the same artifact.
