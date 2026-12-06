@@ -13,6 +13,7 @@ import { registerPasswordLoginRoute } from './modules/auth/password-login-route.
 import { createEmailRegistration } from './modules/auth/registration.ts';
 import { registerEmailRoutes } from './modules/auth/registration-routes.ts';
 import { registerSessionRoutes } from './modules/auth/session-routes.ts';
+import { registerJournalRoutes } from './modules/journal/journal-routes.ts';
 import { registerLegalRoutes } from './modules/legal/routes.ts';
 import { registerProfileRoutes } from './modules/profiles/profile-routes.ts';
 import { registerScanRoutes } from './modules/scans/scan-routes.ts';
@@ -104,6 +105,7 @@ export function createApiServer(
     registerPasswordLoginRoute(routes, pool, config.authRateLimitKey);
     registerProfileRoutes(routes, pool);
     registerScanRoutes(routes, pool);
+    registerJournalRoutes(routes, pool, config.timeZone);
   });
 
   return server;

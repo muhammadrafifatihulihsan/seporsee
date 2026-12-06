@@ -22,6 +22,15 @@ const cases = [
   { method: 'PATCH', url: '/v1/me/profile', operationId: 'updateProfile', statusCode: 400 },
   { method: 'PATCH', url: '/v1/me/preferences', operationId: 'updatePreferences', statusCode: 400 },
   { method: 'POST', url: '/v1/scans', operationId: 'createScan', statusCode: 400 },
+  { method: 'POST', url: '/v1/journal-entries', operationId: 'addJournalEntry', statusCode: 400 },
+  { method: 'GET', url: '/v1/journal-entries', operationId: 'listJournalEntries', statusCode: 401 },
+  {
+    method: 'GET',
+    url: '/v1/journal-entries/{id}',
+    operationId: 'getJournalEntry',
+    statusCode: 401,
+  },
+  { method: 'GET', url: '/v1/home', operationId: 'getHome', statusCode: 401 },
   { method: 'GET', url: '/v1/scans/{id}', operationId: 'getScan', statusCode: 401 },
   {
     method: 'POST',

@@ -186,6 +186,19 @@ On 2026-12-07, migration 010 added scan and immutable revision tables to both na
 
 The calculator unit tests cover unknown package counts, zero versus missing values, and basis conversion without intermediate rounding. Android OCR, the meal-vision path and the composition catalog remain separate checkpoints.
 
+## Journal and home verification
+
+On 2026-12-07, migration 011 applied to the native development and test databases. A journal save references a confirmed scan revision, its consumption amount, the meal category, consumption instant and original save instant. The endpoint caps future times at first receipt. A stable save ID binds the full submitted intent to its account. An unchanged retry returns the same entry; a different intent under the same ID returns 409. The photo deadline stores 240 hours from the original save instant for later media support.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `addJournalEntry` | Try a draft, a different account's confirmed scan, then two concurrent explicit saves of one confirmed revision. | Draft and foreign reference returned 404. The first save returned 201 and the same save ID returned 200 with identical fields and deadline. A changed retry returned 409. |
+| `listJournalEntries` | Save entries at different instants and use the first page's cursor. | Pages returned the owned entries once each, latest first. |
+| `getJournalEntry` | Read the entry after correcting the underlying scan and try the same read as another account. | The saved entry retained its original 140 kcal result. The second account received 404. |
+| `getHome` | Open without opting in, then enable summaries and save entries on either side of Jakarta midnight. | The hidden view omitted summary and trend. The seven-day series assigned 140 kcal to the preceding day, preserved a measured zero on the current day, and used null on a day without records. Confirmation alone created no journal entry. |
+
+Photo delivery, edit, undo, and cross-device sync are still tracked separately.
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

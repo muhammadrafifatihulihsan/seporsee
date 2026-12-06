@@ -327,6 +327,118 @@ test('pemindaian label memakai revisi, batas pemilik, dan kalkulasi asli saat ko
   assert.equal(next.json().result.consumed.energyKcal, '70');
 });
 
+test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurnal pemilik', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const owner = await issueSession(pool, await accountFixture(pool, 'Pemilik Jurnal'));
+  const other = await issueSession(pool, await accountFixture(pool, 'Pemilik Lain'));
+  const ownerHeaders = { authorization: `Bearer ${owner.accessToken}` };
+  const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
+  const label = {
+    productName: 'Biskuit Jurnal',
+    basis: 'serving',
+    servingSize: { amount: '30', unit: 'g' },
+    packageServings: '4',
+    consumedServings: '1',
+    nutrients: { energyKcal: '140', sugarG: '0' },
+  };
+  const draft = await app.inject({
+    method: 'POST',
+    url: '/v1/scans',
+    headers: ownerHeaders,
+    payload: { kind: 'label', label },
+  });
+  assert.equal(draft.statusCode, 201);
+  const scanId = draft.json().scanId;
+  const confirm = (expectedRevision: number, energyKcal: string) =>
+    app.inject({
+      method: 'POST',
+      url: `/v1/scans/${scanId}/confirmations`,
+      headers: ownerHeaders,
+      payload: { expectedRevision, label: { ...label, nutrients: { energyKcal, sugarG: '0' } } },
+    });
+  const home = () => app.inject({ url: '/v1/home', headers: ownerHeaders });
+  const hidden = (await home()).json();
+  assert.equal(hidden.summary, null);
+  assert.deepEqual(hidden.latestEntries, []);
+  const midnight = new Date(`${hidden.date}T00:00:00+07:00`);
+  const yesterday = new Date(midnight.getTime() - 1).toISOString();
+  const original = {
+    scanId,
+    scanRevision: 2,
+    saveId: randomUUID(),
+    mealType: 'snack',
+    consumedAt: yesterday,
+    savedAt: yesterday,
+  };
+  const save = (payload: object, headers = ownerHeaders) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/journal-entries',
+      headers,
+      payload,
+    });
+  assert.equal((await save({ ...original, scanRevision: 1 })).statusCode, 404);
+  assert.equal((await confirm(1, '140')).statusCode, 201);
+  assert.deepEqual((await home()).json().latestEntries, []);
+  assert.equal((await save(original, otherHeaders)).statusCode, 404);
+  const retries = await Promise.all([save(original), save(original)]);
+  assert.deepEqual(retries.map(({ statusCode }) => statusCode).sort(), [200, 201]);
+  assert.deepEqual(retries[0].json(), retries[1].json());
+  const entry = retries[0].json();
+  assert.equal(Date.parse(entry.photoExpiresAt) - Date.parse(entry.savedAt), 10 * 24 * 60 * 60_000);
+  assert.equal((await save({ ...original, mealType: 'lunch' })).statusCode, 409);
+  assert.equal(
+    (await app.inject({ url: `/v1/journal-entries/${entry.entryId}`, headers: otherHeaders }))
+      .statusCode,
+    404,
+  );
+  assert.equal((await confirm(2, '0')).statusCode, 201);
+  assert.equal(
+    (
+      await app.inject({ url: `/v1/journal-entries/${entry.entryId}`, headers: ownerHeaders })
+    ).json().consumed.energyKcal,
+    '140',
+  );
+  const today = await save({
+    ...original,
+    scanRevision: 3,
+    saveId: randomUUID(),
+    consumedAt: midnight.toISOString(),
+    savedAt: midnight.toISOString(),
+  });
+  assert.equal(today.statusCode, 201);
+  const pageOne = await app.inject({ url: '/v1/journal-entries?limit=1', headers: ownerHeaders });
+  assert.equal(pageOne.json().entries[0].entryId, today.json().entryId);
+  const pageTwo = await app.inject({
+    url: `/v1/journal-entries?limit=1&before=${pageOne.json().nextCursor}`,
+    headers: ownerHeaders,
+  });
+  assert.equal(pageTwo.json().entries[0].entryId, entry.entryId);
+  assert.equal(pageTwo.json().nextCursor, null);
+
+  const settings = await app.inject({
+    method: 'PATCH',
+    url: '/v1/me/preferences',
+    headers: ownerHeaders,
+    payload: { showHomeSummary: true },
+  });
+  assert.equal(settings.statusCode, 200);
+  const view = await home();
+  assert.equal(view.statusCode, 200);
+  assert.equal(view.json().summary.energyKcal, '0');
+  assert.equal(view.json().summary.entryCount, 1);
+  assert.equal(view.json().trend.length, 7);
+  assert.equal(view.json().trend[5].energyKcal, '140');
+  assert.equal(view.json().trend[5].entryCount, 1);
+  assert.equal(view.json().trend[4].energyKcal, null);
+  assert.equal(view.json().latestEntries.length, 2);
+});
+
 test('runtime mengakses skema aplikasi yang telah dimigrasi dengan hak minimum', async (t) => {
   assert.ok(
     process.env.TEST_DATABASE_URL,

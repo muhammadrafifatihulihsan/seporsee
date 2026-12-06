@@ -65,6 +65,7 @@ The [OpenSpec task list](../../../openspec/changes/plan-android-backend-prototyp
 - [x] **Local SeaweedFS (completes 1.7).** Verify separate development and test volumes and credentials, private buckets, and PUT, HEAD, GET, and DELETE. [Verification and startup](deployment.md#native-seaweedfs-on-windows)
 - [x] **Backend CI definition (1.8).** Check OpenAPI coverage, native PostgreSQL migrations, and registration recovery against a pinned Mailpit service on pull requests. Record the first hosted run separately. [CI evidence](quality.md#pull-request-quality-gate)
 - [x] **Structured label API (parts of 2.5 and 2.8).** Create owned drafts, confirm revisions and calculate serving, package and consumed quantities independently. [Acceptance evidence](api-testing.md#label-scan-verification)
+- [x] **Journal save, reads and home summary (parts of 3.1, 3.3 and 3.5).** Save an explicit confirmed revision once, list and read owned entries, and aggregate by Jakarta business day. [Acceptance evidence](api-testing.md#journal-and-home-verification)
 - [ ] **Scan and nutrition (2).** Verify on-device food and label gates, user correction, and source-backed calculation. Keep catalog, label, and design fixtures distinct.
 - [ ] **Journal, media, and home (3).** Verify explicit save, ownership, offline retry, and undo. Use an injected clock to check the original ten-day media deadline, cleanup, and recovery.
 - [ ] **Knowledge and assistant (4).** Verify reviewed source intake, citations, account-scoped reads, and measured behavior with synthetic data and approved sources.
