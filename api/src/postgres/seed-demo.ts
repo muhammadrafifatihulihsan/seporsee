@@ -2,11 +2,16 @@ import { createHash } from 'node:crypto';
 import type { Client } from 'pg';
 
 import { hashPassword } from '../modules/auth/password-policy.ts';
-import { calculateLabel, type LabelInput } from '../modules/scans/label-nutrition.ts';
+import { calculateLabel } from '../modules/scans/label-nutrition.ts';
+import {
+  DEMO_ACCOUNT_EMAIL,
+  DEMO_ACCOUNT_ID,
+  DEMO_ACCOUNT_PASSWORD,
+  DEMO_ACCOUNTS,
+  DEMO_LABEL,
+} from './seed-demo-accounts.ts';
 
-export const DEMO_ACCOUNT_ID = '00000000-0000-4000-8000-000000000001';
-export const DEMO_ACCOUNT_EMAIL = 'demo@seporsee.local';
-export const DEMO_ACCOUNT_PASSWORD = 'seporsee-demo-akun-2026';
+export { DEMO_ACCOUNT_EMAIL, DEMO_ACCOUNT_ID, DEMO_ACCOUNT_PASSWORD, DEMO_ACCOUNTS };
 
 const DEMO_SCAN_ID = '00000000-0000-4000-8000-000000000010';
 const DEMO_ENTRY_ID = '00000000-0000-4000-8000-000000000020';
@@ -15,77 +20,68 @@ const DEMO_CONVERSATION_ID = '00000000-0000-4000-8000-000000000030';
 const DEMO_USER_MSG_ID = '00000000-0000-4000-8000-000000000031';
 const DEMO_ASSISTANT_MSG_ID = '00000000-0000-4000-8000-000000000032';
 
-const DEMO_LABEL: LabelInput = {
-  productName: 'Susu Kedelai Rendah Gula',
-  basis: 'serving',
-  servingSize: { amount: '250', unit: 'ml' },
-  consumedServings: '1',
-  nutrients: {
-    energyKcal: '140',
-    carbohydrateG: '12',
-    sugarG: '6',
-    proteinG: '7',
-    fatG: '5',
-    fibreG: '2',
-    sodiumMg: '95',
-  },
-};
-
 /**
- * Menanam akun demo terverifikasi beserta 1 contoh scan, 1 entri jurnal, dan 1 percakapan asisten.
- * Idempoten (ON CONFLICT DO NOTHING) dan otomatis dilewati pada mode produksi.
+ * Menanam 5 akun seed demo terverifikasi beserta contoh scan, entri jurnal, dan percakapan asisten.
+ * Idempoten (aman dijalankan berulang kali) dan otomatis dilewati pada mode produksi.
  */
 export async function seedDemoAccount(client: Client, mode: string): Promise<boolean> {
   if (mode === 'production') {
-    console.info('Skipped demo seed account because NODE_ENV=production');
+    console.info('Skipped demo seed accounts because NODE_ENV=production');
     return false;
   }
 
   const passwordHash = await hashPassword(DEMO_ACCOUNT_PASSWORD);
-  await client.query(
-    `INSERT INTO seporsee.accounts (
-       id, email, nickname, password_hash, email_verified_at,
-       focuses, allergies, explanation_style, show_home_summary, onboarding_step
-     )
-     VALUES (
-       $1, $2, 'Rafi Demo', $3, clock_timestamp(),
-       ARRAY['daily-nutrition', 'compare-labels'],
-       '{"status":"none"}'::jsonb,
-       'concise', true, 4
-     )
-     ON CONFLICT (email_key) DO NOTHING`,
-    [DEMO_ACCOUNT_ID, DEMO_ACCOUNT_EMAIL, passwordHash],
-  );
+  let primaryAccountId: string | undefined;
 
-  const accountRes = await client.query<{ id: string }>(
-    'SELECT id FROM seporsee.accounts WHERE email_key = lower($1::text)',
-    [DEMO_ACCOUNT_EMAIL],
-  );
-  const accountId = accountRes.rows[0]?.id;
-  if (!accountId) return false;
+  for (const spec of DEMO_ACCOUNTS) {
+    const { rows } = await client.query<{ id: string }>(
+      `INSERT INTO seporsee.accounts (
+         id, email, nickname, password_hash, email_verified_at,
+         focuses, allergies, explanation_style, show_home_summary, onboarding_step
+       )
+       VALUES ($1, $2, $3, $4, statement_timestamp(), $5, $6::jsonb, $7, $8, $9)
+       ON CONFLICT (email_key) DO UPDATE SET
+         password_hash = EXCLUDED.password_hash,
+         nickname = EXCLUDED.nickname
+       RETURNING id`,
+      [
+        spec.id,
+        spec.email,
+        spec.nickname,
+        passwordHash,
+        spec.focuses,
+        JSON.stringify(spec.allergies),
+        spec.explanationStyle,
+        spec.showHomeSummary,
+        spec.onboardingStep,
+      ],
+    );
+    const accountId = rows[0]?.id;
+    if (!accountId) continue;
+    if (spec.email === DEMO_ACCOUNT_EMAIL) primaryAccountId = accountId;
 
-  await client.query(
-    `INSERT INTO seporsee.account_legal_consents (account_id, kind, version, accepted_at)
-     VALUES
-       ($1, 'terms', 'fixture-terms-current', clock_timestamp()),
-       ($1, 'privacy', 'fixture-privacy-current', clock_timestamp())
-     ON CONFLICT (account_id, kind, version) DO NOTHING`,
-    [accountId],
-  );
+    await client.query(
+      `INSERT INTO seporsee.account_legal_consents (account_id, kind, version, accepted_at)
+       VALUES
+         ($1, 'terms', 'fixture-terms-current', statement_timestamp()),
+         ($1, 'privacy', 'fixture-privacy-current', statement_timestamp())
+       ON CONFLICT (account_id, kind, version) DO NOTHING`,
+      [accountId],
+    );
+  }
 
+  if (!primaryAccountId) return false;
   const calc = calculateLabel(DEMO_LABEL);
   if (!calc) throw new Error('Demo label nutrition calculation failed');
 
   await client.query(
     `INSERT INTO seporsee.scans (id, account_id, kind, current_revision)
-     VALUES ($1, $2, 'label', 2)
-     ON CONFLICT (id) DO NOTHING`,
-    [DEMO_SCAN_ID, accountId],
+     VALUES ($1, $2, 'label', 2) ON CONFLICT (id) DO NOTHING`,
+    [DEMO_SCAN_ID, primaryAccountId],
   );
   await client.query(
     `INSERT INTO seporsee.scan_revisions (scan_id, revision, label, result)
-     VALUES ($1, 1, $2, NULL), ($1, 2, $2, $3)
-     ON CONFLICT (scan_id, revision) DO NOTHING`,
+     VALUES ($1, 1, $2, NULL), ($1, 2, $2, $3) ON CONFLICT (scan_id, revision) DO NOTHING`,
     [DEMO_SCAN_ID, DEMO_LABEL, calc],
   );
   const requestDigest = createHash('sha256').update(DEMO_SAVE_ID).digest();
@@ -96,18 +92,16 @@ export async function seedDemoAccount(client: Client, mode: string): Promise<boo
      )
      VALUES (
        $1, $2, $3, $4, $5, 2, 'breakfast',
-       clock_timestamp(), clock_timestamp(), clock_timestamp() + INTERVAL '10 days',
+       statement_timestamp(), statement_timestamp(), statement_timestamp() + INTERVAL '240 hours',
        nextval('seporsee.journal_change_seq')
      )
      ON CONFLICT (account_id, save_id) DO NOTHING`,
-    [DEMO_ENTRY_ID, accountId, DEMO_SAVE_ID, requestDigest, DEMO_SCAN_ID],
+    [DEMO_ENTRY_ID, primaryAccountId, DEMO_SAVE_ID, requestDigest, DEMO_SCAN_ID],
   );
-
   await client.query(
     `INSERT INTO seporsee.assistant_conversations (id, account_id, mode, title, journal_entry_id)
-     VALUES ($1, $2, 'consultation', 'Tips Sarapan Seimbang', $3)
-     ON CONFLICT (id) DO NOTHING`,
-    [DEMO_CONVERSATION_ID, accountId, DEMO_ENTRY_ID],
+     VALUES ($1, $2, 'consultation', 'Tips Sarapan Seimbang', $3) ON CONFLICT (id) DO NOTHING`,
+    [DEMO_CONVERSATION_ID, primaryAccountId, DEMO_ENTRY_ID],
   );
   const demoStructured = {
     summary:

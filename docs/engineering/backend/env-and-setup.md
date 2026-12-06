@@ -119,13 +119,17 @@ All cross-platform helper scripts live in [scripts/](../../../scripts/README.md)
    # Open Swagger UI at http://127.0.0.1:8888/docs
    ```
 
-### Demo Seed Account (Non-Production Only)
+### Demo Seed Accounts (Non-Production Only)
 
-Running `pnpm api:db:seed` in `development` or `test` idempotently creates a verified demo account with completed onboarding, one confirmed label scan (`Susu Kedelai Rendah Gula`), one journal entry (visible in Home & Journal), and one assistant conversation:
+Running `pnpm api:db:seed` in `development` or `test` idempotently creates **5 verified demo accounts** sharing one memorable password (**`seporsee-demo-2026`**). When `NODE_ENV=production`, `pnpm api:db:seed` automatically skips all demo accounts.
 
-- **Email**: `demo@seporsee.local`
-- **Password**: `seporsee-demo-akun-2026`
-- **Production guard**: When `NODE_ENV=production`, `pnpm api:db:seed` automatically skips creating the demo account so no development credentials ever enter production.
+| Email | Nickname | Onboarding | Allergies | Home Summary | Sample Data / Purpose |
+| --- | --- | --- | --- | --- | --- |
+| `demo@seporsee.local` | Rafi Demo | Completed (`4`) | None | Shown | 1 confirmed scan, 1 journal entry, 1 assistant chat |
+| `melia@seporsee.local` | Melia | Completed (`4`) | Peanut, soy, sesame | Shown | Allergy warning tests in assistant & comparison |
+| `hasan@seporsee.local` | Hasan | Completed (`4`) | Shellfish, milk | Hidden | Hidden Home summary state (`summary: null`) |
+| `budi@seporsee.local` | Budi Baru | Fresh (`1`) | Unanswered | Hidden | Full onboarding flow (`05`–`08`) |
+| `siti@seporsee.local` | Siti | Completed (`4`) | None | Shown | Cross-account isolation tests (`404`) |
 
 ---
 

@@ -4,7 +4,7 @@ import pg from 'pg';
 
 import { loadDatabaseConnection } from '../config/database.ts';
 import { loadRuntimeMode } from '../config/runtime-mode.ts';
-import { DEMO_ACCOUNT_EMAIL, seedDemoAccount } from './seed-demo.ts';
+import { DEMO_ACCOUNTS, seedDemoAccount } from './seed-demo.ts';
 
 const FIXTURES = [
   '../../tests/fixtures/legal-documents.sql',
@@ -31,7 +31,8 @@ async function main() {
     console.info(`Seeded ${FIXTURES.length} baseline SQL fixtures successfully`);
     const demoSeeded = await seedDemoAccount(client, mode);
     if (demoSeeded) {
-      console.info(`Seeded demo account ready for login: ${DEMO_ACCOUNT_EMAIL}`);
+      const emails = DEMO_ACCOUNTS.map((account) => account.email).join(', ');
+      console.info(`Seeded ${DEMO_ACCOUNTS.length} demo accounts ready for login: ${emails}`);
     }
   } finally {
     await client.end();

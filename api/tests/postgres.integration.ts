@@ -22,6 +22,7 @@ import type { ObjectStorage } from '../src/plugins/s3-storage.ts';
 import {
   DEMO_ACCOUNT_EMAIL,
   DEMO_ACCOUNT_PASSWORD,
+  DEMO_ACCOUNTS,
   seedDemoAccount,
 } from '../src/postgres/seed-demo.ts';
 import { buildSyntheticPdf } from './pdf-extractor.test.ts';
@@ -1996,6 +1997,16 @@ test('streaming SSE asisten gizi mengirim event status, delta, done dan akun see
     assert.equal(await seedDemoAccount(seedClient, 'development'), true);
   } finally {
     await seedClient.end();
+  }
+
+  assert.equal(DEMO_ACCOUNTS.length, 5);
+  for (const spec of DEMO_ACCOUNTS) {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/auth/login',
+      payload: { email: spec.email, password: DEMO_ACCOUNT_PASSWORD },
+    });
+    assert.equal(res.statusCode, 200, `login akun seed ${spec.email}`);
   }
 
   const login = await app.inject({

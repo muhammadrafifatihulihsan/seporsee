@@ -35,7 +35,14 @@ Semua skrip ada di [scripts/](../../scripts/README.md):
 - **Base URL Lokal**: `http://127.0.0.1:8888`
 - **Base URL Produksi (Cloudflare Tunnel)**: `https://api.rafitesting.cloud` → `http://localhost:8888`
 - **Swagger UI**: `http://127.0.0.1:8888/docs` (di produksi tertutup; buka dengan header `x-docs-token`)
-- **Akun Seed Demo (non-produksi, dari `pnpm api:db:seed`)**:
-  - Email: `demo@seporsee.local`
-  - Password: `seporsee-demo-akun-2026`
-  - Sudah memiliki profil selesai onboarding (`Rafi Demo`), 1 scan label terkonfirmasi, 1 entri jurnal, dan 1 percakapan asisten.
+## 5 Akun Seed Demo (Non-Produksi — dari `pnpm api:db:seed`)
+
+Semua akun demo memakai **password yang sama**: **`seporsee-demo-2026`** (otomatis dilewati saat `NODE_ENV=production`).
+
+| Email | Nama | Onboarding | Alergi | Ringkasan Beranda | Cocok Untuk Uji |
+| --- | --- | --- | --- | --- | --- |
+| `demo@seporsee.local` | Rafi Demo | Selesai (`4`) | Tidak ada | Tampil | Akun utama (sudah ada 1 scan, 1 jurnal hari ini, 1 chat asisten) |
+| `melia@seporsee.local` | Melia | Selesai (`4`) | Kacang, kedelai, wijen | Tampil | Uji peringatan alergi pada Asisten Gizi & Perbandingan |
+| `hasan@seporsee.local` | Hasan | Selesai (`4`) | Kerang, susu | Tersembunyi | Uji tampilan Beranda saat ringkasan dimatikan (`summary: null`) |
+| `budi@seporsee.local` | Budi Baru | Baru (`1`) | Belum diisi | Tersembunyi | Uji alur Onboarding dari awal (layar `05`–`08`) |
+| `siti@seporsee.local` | Siti | Selesai (`4`) | Tidak ada | Tampil | Akun pembanding untuk uji isolasi data lintas akun (`404`) |

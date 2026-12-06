@@ -22,10 +22,10 @@
 curl -sS http://127.0.0.1:8888/health
 curl -sS http://127.0.0.1:8888/ready
 
-# 2. Login akun demo hasil `pnpm api:db:seed` -> ambil accessToken
+# 2. Login salah satu dari 5 akun seed demo (password sama: seporsee-demo-2026) -> ambil accessToken
 curl -sS -X POST http://127.0.0.1:8888/v1/auth/login \
   -H "content-type: application/json" \
-  -d '{"email":"demo@seporsee.local","password":"seporsee-demo-akun-2026"}'
+  -d '{"email":"demo@seporsee.local","password":"seporsee-demo-2026"}'
 ```
 
 ### B. Cek Profil, Beranda, & Pencarian RAG

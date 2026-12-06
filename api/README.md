@@ -42,13 +42,17 @@ pnpm api:doctor
 pnpm api:dev
 ```
 
-### Akun Seed Demo (Langsung Bisa Login)
+### 5 Akun Seed Demo (Langsung Bisa Login)
 
-`pnpm api:db:seed` menanam data legal, katalog pangan TKPI, dokumen RAG dasar, serta **1 akun demo terverifikasi** (lengkap dengan profil selesai onboarding, 1 scan terkonfirmasi, 1 entri jurnal hari ini, dan 1 percakapan asisten):
+`pnpm api:db:seed` menanam data legal, katalog pangan TKPI, dokumen RAG dasar, serta **5 akun demo terverifikasi** dengan **password yang sama: `seporsee-demo-2026`** (otomatis dilewati saat `NODE_ENV=production`):
 
-- **Email**: `demo@seporsee.local`
-- **Password**: `seporsee-demo-akun-2026`
-- **Catatan keamanan**: akun demo otomatis **dilewati** saat `NODE_ENV=production`.
+| Email | Nama | Kondisi Profil |
+| --- | --- | --- |
+| `demo@seporsee.local` | Rafi Demo | Selesai onboarding (`4`), beranda tampil, punya 1 scan + 1 jurnal + 1 chat |
+| `melia@seporsee.local` | Melia | Selesai onboarding (`4`), alergi kacang/kedelai/wijen, gaya detail |
+| `hasan@seporsee.local` | Hasan | Selesai onboarding (`4`), alergi kerang/susu, ringkasan beranda tersembunyi |
+| `budi@seporsee.local` | Budi Baru | Belum onboarding (`1`), alergi belum dijawab (untuk uji layar `05`–`08`) |
+| `siti@seporsee.local` | Siti | Selesai onboarding (`4`), tanpa alergi (akun kedua untuk uji isolasi lintas akun) |
 
 ---
 
