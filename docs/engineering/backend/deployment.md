@@ -48,6 +48,16 @@ At 100 saved entries/day, 10 active days and 300 KB for the photo plus thumbnail
 
 Validate configuration at startup and fail clearly when production-required controls are absent. Keep local configuration ignored by Git and secrets in managed storage for staging/production. Document environment fields as code accepts them.
 
+## Native Mailpit on Windows
+
+The verified workspace binary is `api/.local/mailpit/mailpit.exe` from the official Mailpit v1.34.1 Windows amd64 release. Bind SMTP and the UI to loopback when testing. The capture inbox uses temporary storage and accepts synthetic recipients for local delivery tests.
+
+```powershell
+& api/.local/mailpit/mailpit.exe --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025 --allowed-hosts localhost:8025,127.0.0.1:8025 --disable-version-check --max-age 1d
+```
+
+The bootstrap verified the release archive SHA-256 `6a562cb4d37d5806fa024e0614de7513e0b132934d47bd9b249bed1ff31eced3`. A synthetic SMTP message was captured at the expected address, the UI API returned it, and a nonlocal HTTP Host header was rejected with 403. SMTP and HTTP both listened only on `127.0.0.1`. [Mailpit runtime options](https://mailpit.axllent.org/docs/configuration/runtime-options/)
+
 ## Deploy, migrate, and roll back
 
 1. Build a traceable Node/container artifact from the commit and lockfile. Run as a non-root process. Bind to the platform's host/port convention, typically `0.0.0.0` and `PORT` in a container. Keep server, migration and single cleanup-batch commands available from the same artifact.
