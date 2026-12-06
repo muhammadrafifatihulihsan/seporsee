@@ -36,13 +36,19 @@ export async function createLabelScan(pool: Pool, accountId: string, label: Labe
   });
 }
 
-export async function getLabelScan(pool: Pick<Pool, 'query'>, accountId: string, scanId: string) {
+export async function getLabelScan(
+  pool: Pick<Pool, 'query'>,
+  accountId: string,
+  scanId: string,
+  revision?: number,
+) {
   const { rows } = await pool.query<ScanRevision>(
     `SELECT scan.id AS "scanId", revision.revision, revision.label, revision.result
      FROM seporsee.scans AS scan JOIN seporsee.scan_revisions AS revision
-       ON scan.id = revision.scan_id AND scan.current_revision = revision.revision
+       ON scan.id = revision.scan_id
+       AND revision.revision = COALESCE($3::integer, scan.current_revision)
      WHERE scan.account_id = $1 AND scan.id = $2 AND scan.kind = 'label'`,
-    [accountId, scanId],
+    [accountId, scanId, revision ?? null],
   );
   const row = rows[0];
   return row ? scanResponse(row) : undefined;

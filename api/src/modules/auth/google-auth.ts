@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 
 import { inTransaction } from '../../postgres/transaction.ts';
@@ -14,8 +14,31 @@ import { hashSessionToken, issueSession } from './sessions.ts';
 export { createGoogleIdTokenVerifier, type GoogleTokenVerifier, verifyGoogleJwtWithKeys };
 
 const CHALLENGE_TTL_MINUTES = 5;
+const MAX_CHALLENGES_PER_ORIGIN = 30;
 
-export async function createGoogleChallenge(pool: Pool) {
+async function allowGoogleChallengeOrigin(pool: Pool, key: Buffer, origin: string) {
+  const digest = createHmac('sha256', key)
+    .update(JSON.stringify(['google-challenge', 'origin', origin]))
+    .digest();
+  const result = await pool.query(
+    `INSERT INTO seporsee.password_login_limits AS limit_row
+       (attempt_digest, window_started_at, attempts)
+     VALUES ($1, date_bin(INTERVAL '15 minutes', statement_timestamp(), TIMESTAMPTZ '2000-01-01 00:00:00Z'), 1)
+     ON CONFLICT (attempt_digest) DO UPDATE SET
+       window_started_at = EXCLUDED.window_started_at,
+       attempts = CASE WHEN limit_row.window_started_at = EXCLUDED.window_started_at
+         THEN limit_row.attempts + 1 ELSE 1 END
+     WHERE limit_row.window_started_at < EXCLUDED.window_started_at
+       OR (limit_row.window_started_at = EXCLUDED.window_started_at AND limit_row.attempts < $2)`,
+    [digest, MAX_CHALLENGES_PER_ORIGIN],
+  );
+  return result.rowCount === 1;
+}
+
+export async function createGoogleChallenge(pool: Pool, rateLimitKey?: Buffer, origin?: string) {
+  if (rateLimitKey && origin && !(await allowGoogleChallengeOrigin(pool, rateLimitKey, origin))) {
+    return { status: 429 } as const;
+  }
   const challengeId = randomUUID();
   const nonce = randomBytes(24).toString('base64url');
   const { rows } = await pool.query<{ expiresAt: Date }>(
@@ -26,7 +49,10 @@ export async function createGoogleChallenge(pool: Pool) {
   );
   const row = rows[0];
   if (!row) throw new Error('Google challenge insert returned no row');
-  return { challengeId, nonce, expiresAt: row.expiresAt.toISOString() };
+  return {
+    status: 201,
+    challenge: { challengeId, nonce, expiresAt: row.expiresAt.toISOString() },
+  } as const;
 }
 
 async function consumeChallenge(

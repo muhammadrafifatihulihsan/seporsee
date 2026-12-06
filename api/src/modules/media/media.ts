@@ -1,4 +1,9 @@
 export {
+  type AccountMediaItem,
+  deleteAllAccountMedia,
+  listAccountMedia,
+} from './media-account.ts';
+export {
   cleanupMediaBatch,
   completePendingAccountDeletions,
   deleteJournalMedia,

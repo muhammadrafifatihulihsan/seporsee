@@ -1,4 +1,4 @@
-import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import type { ApiConfig } from './config/env.ts';
 import { installCors } from './http/cors.ts';
 import { installHttpErrors, sendApiError } from './http/errors.ts';
+import { guardDocsRequest, installSecurityHeaders } from './http/security.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
 import { registerAssistantRoutes } from './modules/assistant/assistant-routes.ts';
 import {
@@ -49,17 +50,6 @@ export interface ApiOverrides {
   readonly assistantProvider?: AssistantProvider;
 }
 
-const docsClientAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-const docsHostnames = new Set(['localhost', '127.0.0.1', '[::1]']);
-
-function matchesToken(provided: string | undefined, expected: string | undefined): boolean {
-  if (!provided || !expected) return false;
-  return timingSafeEqual(
-    createHash('sha256').update(provided).digest(),
-    createHash('sha256').update(expected).digest(),
-  );
-}
-
 /** Membuat layanan HTTP tanpa membuka port. */
 export function createApiServer(
   config: ApiConfig,
@@ -84,10 +74,7 @@ export function createApiServer(
     },
   });
 
-  server.addHook('onRequest', async (request, reply) => {
-    reply.header('x-request-id', request.id);
-    reply.header('x-content-type-options', 'nosniff');
-  });
+  installSecurityHeaders(server);
   installCors(server, config.corsAllowedOrigins);
   server.addHook('onResponse', async (request, reply) => {
     request.log.info(
@@ -104,8 +91,19 @@ export function createApiServer(
 
   server.register(swagger, {
     openapi: {
-      info: { title: 'seporsee API', version: '0.1.0' },
-      components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
+      info: {
+        title: 'seporsee API',
+        version: '0.1.0',
+        description:
+          'Backend API aplikasi Android seporsee (auth, pemindaian, jurnal, media privat, RAG, asisten gizi).',
+      },
+      components: {
+        securitySchemes: {
+          bearerAuth: { type: 'http', scheme: 'bearer' },
+          operatorToken: { type: 'apiKey', in: 'header', name: 'x-operator-token' },
+          docsToken: { type: 'apiKey', in: 'header', name: 'x-docs-token' },
+        },
+      },
     },
   });
   if (config.docsEnabled) {
@@ -113,17 +111,7 @@ export function createApiServer(
       routePrefix: '/docs',
       staticCSP: true,
       uiHooks: {
-        onRequest: async (request, reply) => {
-          const isLocalLoopback =
-            config.mode !== 'production' &&
-            docsClientAddresses.has(request.ip) &&
-            docsHostnames.has(request.hostname.toLowerCase());
-          const tokenHeader = request.headers['x-docs-token'];
-          const hasOperatorToken =
-            typeof tokenHeader === 'string' && matchesToken(tokenHeader, config.docsToken);
-          if (!isLocalLoopback && !hasOperatorToken) return sendApiError(reply, 404);
-          reply.header('cache-control', 'no-store');
-        },
+        onRequest: (request, reply) => guardDocsRequest(config, request, reply),
       },
       uiConfig: { persistAuthorization: false },
     });
@@ -166,7 +154,13 @@ export function createApiServer(
           }
         : undefined;
     registerEmailRoutes(routes, emailAuth?.register, emailAuth?.verify, emailAuth?.replace);
-    registerGoogleAuthRoutes(routes, pool, config.timeZone, googleVerifier);
+    registerGoogleAuthRoutes(
+      routes,
+      pool,
+      config.timeZone,
+      googleVerifier,
+      config.authRateLimitKey,
+    );
     registerSessionRoutes(routes, pool);
     registerPasswordLoginRoute(routes, pool, config.authRateLimitKey);
     registerPasswordRecoveryRoutes(routes, pool, key);

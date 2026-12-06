@@ -66,13 +66,9 @@ export async function createMealScan(
     imageBase64,
     imageContentType,
   });
-
   const scanId = randomUUID();
-  const title =
-    candidates
-      .slice(0, 3)
-      .map((item) => item.name)
-      .join(' & ') || 'Hidangan Perlu Konfirmasi';
+  const names = candidates.slice(0, 3).map((item) => item.name);
+  const title = names.join(' & ') || 'Hidangan Perlu Konfirmasi';
   const storedMeal: StoredMealPayload = {
     title,
     portionSize: input.portionSize,
@@ -110,18 +106,22 @@ export async function createMealScan(
   });
 }
 
-export async function getMealScan(pool: Pick<Pool, 'query'>, accountId: string, scanId: string) {
+export async function getMealScan(
+  pool: Pick<Pool, 'query'>,
+  accountId: string,
+  scanId: string,
+  revision?: number,
+) {
   const { rows } = await pool.query<MealScanRow>(
     `SELECT scan.id AS "scanId", revision.revision, scan.media_id AS "mediaId",
        revision.meal, revision.candidates, revision.result
-     FROM seporsee.scans AS scan
-     JOIN seporsee.scan_revisions AS revision
-       ON scan.id = revision.scan_id AND scan.current_revision = revision.revision
+     FROM seporsee.scans AS scan JOIN seporsee.scan_revisions AS revision
+       ON scan.id = revision.scan_id
+       AND revision.revision = COALESCE($3::integer, scan.current_revision)
      WHERE scan.account_id = $1 AND scan.id = $2 AND scan.kind = 'meal'`,
-    [accountId, scanId],
+    [accountId, scanId, revision ?? null],
   );
-  const row = rows[0];
-  return row ? formatMealScan(row) : undefined;
+  return rows[0] ? formatMealScan(rows[0]) : undefined;
 }
 
 /** Mengonfirmasi komponen/porsi hidangan dan menghitung gizi dari katalog tanpa memanggil vision lagi. */

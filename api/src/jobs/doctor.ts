@@ -39,6 +39,15 @@ async function main() {
       detail: `trustProxy=${String(config.trustProxy)}, corsOrigins=${config.corsAllowedOrigins.length}`,
     },
     {
+      name: 'Auth rate-limit & operator tokens',
+      status: config.authRateLimitKey
+        ? 'OK'
+        : config.mode === 'production' || config.mode === 'staging'
+          ? 'FAIL'
+          : 'WARN',
+      detail: `rateLimitKey=${config.authRateLimitKey ? 'set' : 'unset'}, operatorKey=${config.operatorApiKey ? 'set' : 'unset'}, docsToken=${config.docsToken ? 'set' : 'unset'}`,
+    },
+    {
       name: 'Email transport',
       status: config.registrationOtpKey ? 'OK' : 'WARN',
       detail:

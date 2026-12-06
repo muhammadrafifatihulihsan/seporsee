@@ -190,6 +190,24 @@ const cases = [
     operationId: 'revokeKnowledgeVersionOp',
     statusCode: 400,
   },
+  {
+    method: 'GET',
+    url: '/v1/me/media',
+    operationId: 'listAccountMedia',
+    statusCode: 401,
+  },
+  {
+    method: 'DELETE',
+    url: '/v1/me/media',
+    operationId: 'deleteAllAccountMedia',
+    statusCode: 401,
+  },
+  {
+    method: 'DELETE',
+    url: '/v1/conversations/{id}',
+    operationId: 'deleteConversation',
+    statusCode: 401,
+  },
 ] as const;
 const operations = new Map<string, (typeof cases)[number]>(
   cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),

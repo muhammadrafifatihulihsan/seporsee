@@ -6,24 +6,25 @@ The stack is defined in [ADR 0001](../../decisions/0001-backend-stack.md). This 
 api/
   src/
     app.ts                 # App factory, plugin and route registration
-    index.ts               # Configuration, listen, graceful shutdown
-    config/                # Startup configuration validation (env, database, s3)
-    http/                  # Shared error mapper, auth guard, status routes
+    index.ts               # Configuration, production fail-fast, listen, graceful shutdown
+    config/                # Startup validation (env, database, http/CORS/SSRF, s3, runtime-mode)
+    http/                  # Security headers, CORS, error mapper, auth guard, status routes
+    postgres/              # Pool, transaction helper, canonical grants.sql, db:setup & db:seed
     plugins/               # S3 SigV4 storage adapter
     modules/
-      auth/                # Identity, Google OIDC, OTP, Resend/SMTP, sessions, recovery
+      auth/                # Identity, Google OIDC + throttling, OTP, Resend/SMTP, sessions, recovery
       legal/               # Effective terms and privacy document versions
       profiles/            # Preferences, allergies, data summary and account deletion
       food-catalog/        # Reviewed catalog search and deterministic meal nutrition
-      scans/               # Label OCR and meal candidate/confirmation revisions
+      scans/               # Label OCR and meal candidate/confirmation + historical revisions
       journal/             # Entries, sync tombstones, edits, undo and permanent delete
       home/                # Jakarta-day nutrition summary and 7-day trend
-      media/               # Private image validation/EXIF strip, streaming and 10-day cleanup
+      media/               # Private image validation/EXIF strip, account media controls, 10-day cleanup
       assistant/           # Conversations, read-only tools, response validator and provider
-      knowledge/           # PDF intake, page provenance and full-text RAG search
-    jobs/                  # Registration, password-reset, media cleanup and PDF intake CLIs
+      knowledge/           # PDF intake, page provenance, full-text RAG search and HTTP routes
+    jobs/                  # Unified worker, doctor, cleanup, password-reset and PDF intake CLIs
   migrations/              # Versioned SQL owned by the application (001–019)
-  tests/                   # Unit, HTTP/OpenAPI contract, Postgres, Mailpit and S3 suites
+  tests/                   # Unit, 50-op OpenAPI contract, security, Postgres, Mailpit and S3 suites
 ```
 
 ## Fastify and module boundaries

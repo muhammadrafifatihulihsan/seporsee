@@ -121,3 +121,12 @@ export async function getConversation(pool: Pool, accountId: string, conversatio
     preferenceProposals: proposals.rows,
   };
 }
+
+/** Menghapus percakapan milik akun beserta pesan dan usulan preferensinya. */
+export async function deleteConversation(pool: Pool, accountId: string, conversationId: string) {
+  const deleted = await pool.query(
+    'DELETE FROM seporsee.assistant_conversations WHERE account_id = $1 AND id = $2',
+    [accountId, conversationId],
+  );
+  return deleted.rowCount === 1 ? ({ status: 204 } as const) : ({ status: 404 } as const);
+}

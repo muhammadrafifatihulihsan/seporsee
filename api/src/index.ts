@@ -3,6 +3,13 @@ import { loadApiConfig } from './config/env.ts';
 import { startBackgroundWorker } from './jobs/worker.ts';
 
 const config = loadApiConfig();
+if (
+  (config.mode === 'production' || config.mode === 'staging') &&
+  (!config.database || !config.authRateLimitKey)
+) {
+  console.error('DATABASE_URL and AUTH_RATE_LIMIT_KEY are required in staging and production');
+  process.exit(1);
+}
 const server = createApiServer(config);
 const stopWorker =
   config.enableInProcessJobs && config.database ? startBackgroundWorker(config) : undefined;

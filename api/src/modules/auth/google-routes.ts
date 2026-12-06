@@ -26,6 +26,7 @@ export function registerGoogleAuthRoutes(
   pool: Pool | undefined,
   timeZone: string,
   verifier: GoogleTokenVerifier | undefined,
+  authRateLimitKey?: Buffer,
 ): void {
   server.post(
     '/v1/auth/google/challenges',
@@ -45,6 +46,7 @@ export function registerGoogleAuthRoutes(
               expiresAt: { type: 'string', format: 'date-time' },
             },
           },
+          429: errorResponseSchema,
           503: errorResponseSchema,
         },
       },
@@ -52,8 +54,9 @@ export function registerGoogleAuthRoutes(
     async (request, reply) => {
       if (!pool || !verifier) return sendApiError(reply, 503);
       try {
-        const challenge = await createGoogleChallenge(pool);
-        return reply.code(201).header('cache-control', 'no-store').send(challenge);
+        const result = await createGoogleChallenge(pool, authRateLimitKey, request.ip);
+        if (!('challenge' in result)) return sendApiError(reply, result.status);
+        return reply.code(201).header('cache-control', 'no-store').send(result.challenge);
       } catch {
         request.log.warn('Google challenge issuance failed');
         return sendApiError(reply, 503);

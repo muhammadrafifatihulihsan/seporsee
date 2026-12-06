@@ -8,6 +8,7 @@ import { getJournalEntry } from '../journal/journal.ts';
 import { entrySchema } from '../journal/journal-routes.ts';
 import { MAX_IMAGE_BYTES, sanitizeImage } from './image-validator.ts';
 import { deleteJournalMedia, type MediaPurpose, readMediaContent, uploadMedia } from './media.ts';
+import { registerAccountMediaRoutes } from './media-account-routes.ts';
 
 const uuid = { type: 'string', format: 'uuid' };
 const mediaSchema = {
@@ -159,4 +160,6 @@ export function registerMediaRoutes(
         return entry ? reply.send(entry) : sendApiError(reply, 404);
       }),
   );
+
+  registerAccountMediaRoutes(server, pool, storage);
 }

@@ -91,22 +91,28 @@ export function registerScanRoutes(
       ),
   );
 
-  server.get<{ Params: { id: string } }>(
+  server.get<{ Params: { id: string }; Querystring: { revision?: string } }>(
     '/v1/scans/:id',
     {
       schema: {
         operationId: 'getScan',
-        summary: 'Lihat revisi aktif pemindaian milik akun',
+        summary: 'Lihat revisi aktif atau revisi historis pemindaian milik akun',
         security: bearerSecurity,
         params: scanParamsSchema,
+        querystring: {
+          type: 'object',
+          additionalProperties: false,
+          properties: { revision: { type: 'string', pattern: '^[1-9][0-9]{0,9}$' } },
+        },
         response: { 200: scanSchema, ...scanErrorResponses },
       },
     },
     (request, reply) =>
       handle(request, reply, async (db, accountId) => {
-        const label = await getLabelScan(db, accountId, request.params.id);
+        const rev = request.query.revision ? Number(request.query.revision) : undefined;
+        const label = await getLabelScan(db, accountId, request.params.id, rev);
         if (label) return { status: 200, scan: label };
-        const meal = await getMealScan(db, accountId, request.params.id);
+        const meal = await getMealScan(db, accountId, request.params.id, rev);
         return meal ? { status: 200, scan: meal } : { status: 404 };
       }),
   );

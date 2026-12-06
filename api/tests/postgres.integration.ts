@@ -1769,3 +1769,203 @@ test('rute HTTP RAG mengembalikan dokumen terbit, pencarian sitasi halaman, dan 
     0,
   );
 });
+
+test('revisi historis scan, daftar/hapus massal media profil, hapus percakapan, throttle Google challenge, dan ketahanan injeksi pencarian', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    AUTH_RATE_LIMIT_KEY: randomBytes(32).toString('hex'),
+  });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const { objects, storage } = createMemoryStorage();
+  const app = createApiServer(config, undefined, {
+    storage,
+    googleVerifier: async () => undefined,
+  });
+  t.after(() => app.close());
+
+  const owner = await issueSession(pool, await accountFixture(pool, 'Pemilik Audit Akhir'));
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain Audit Akhir'));
+  const ownerHeaders = { authorization: `Bearer ${owner.accessToken}` };
+  const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
+
+  // 1. Baca revisi historis scan (?revision=2) setelah scan naik ke revisi 3.
+  const baseLabel = {
+    productName: 'Susu Oat Historis',
+    basis: 'serving',
+    servingSize: { amount: '200', unit: 'ml' },
+    consumedServings: '1',
+    nutrients: { energyKcal: '120', sugarG: '8' },
+  };
+  const draft = (
+    await app.inject({
+      method: 'POST',
+      url: '/v1/scans',
+      headers: ownerHeaders,
+      payload: { kind: 'label', label: baseLabel },
+    })
+  ).json();
+  await app.inject({
+    method: 'POST',
+    url: `/v1/scans/${draft.scanId}/confirmations`,
+    headers: ownerHeaders,
+    payload: { expectedRevision: 1, label: baseLabel },
+  });
+  await app.inject({
+    method: 'POST',
+    url: `/v1/scans/${draft.scanId}/confirmations`,
+    headers: ownerHeaders,
+    payload: { expectedRevision: 2, label: { ...baseLabel, consumedServings: '2' } },
+  });
+  const latestScan = (
+    await app.inject({ url: `/v1/scans/${draft.scanId}`, headers: ownerHeaders })
+  ).json();
+  assert.equal(latestScan.revision, 3);
+  assert.equal(latestScan.result.consumed.energyKcal, '240');
+
+  const histScan = await app.inject({
+    url: `/v1/scans/${draft.scanId}?revision=2`,
+    headers: ownerHeaders,
+  });
+  assert.equal(histScan.statusCode, 200);
+  assert.equal(histScan.json().revision, 2);
+  assert.equal(histScan.json().result.consumed.energyKcal, '120');
+  assert.equal(
+    (await app.inject({ url: `/v1/scans/${draft.scanId}?revision=99`, headers: ownerHeaders }))
+      .statusCode,
+    404,
+  );
+  assert.equal(
+    (await app.inject({ url: `/v1/scans/${draft.scanId}?revision=0`, headers: ownerHeaders }))
+      .statusCode,
+    400,
+  );
+  assert.equal(
+    (await app.inject({ url: `/v1/scans/${draft.scanId}?revision=2`, headers: otherHeaders }))
+      .statusCode,
+    404,
+  );
+
+  // 2. Kelola daftar & hapus massal foto privat di profil (Screen 17) tanpa menghapus data gizi.
+  const now = new Date().toISOString();
+  const entry = (
+    await app.inject({
+      method: 'POST',
+      url: '/v1/journal-entries',
+      headers: ownerHeaders,
+      payload: {
+        saveId: randomUUID(),
+        scanId: draft.scanId,
+        scanRevision: 2,
+        mealType: 'breakfast',
+        consumedAt: now,
+        savedAt: now,
+      },
+    })
+  ).json();
+  const uploaded = await app.inject({
+    method: 'POST',
+    url: `/v1/media/uploads?purpose=journal_photo&entryId=${entry.entryId}`,
+    headers: { ...ownerHeaders, 'content-type': 'image/jpeg' },
+    payload: sampleJpeg('PROFILE_BULK'),
+  });
+  assert.equal(uploaded.statusCode, 201);
+  assert.equal(objects.size, 1);
+
+  const mediaList = await app.inject({ url: '/v1/me/media', headers: ownerHeaders });
+  assert.equal(mediaList.statusCode, 200);
+  assert.equal(mediaList.json().items.length, 1);
+  assert.equal(mediaList.json().items[0].journalEntryId, entry.entryId);
+
+  const bulkDel = await app.inject({
+    method: 'DELETE',
+    url: '/v1/me/media',
+    headers: ownerHeaders,
+  });
+  assert.equal(bulkDel.statusCode, 200);
+  assert.equal(bulkDel.json().deletedCount, 1);
+  assert.equal(bulkDel.json().affectedEntries, 1);
+  assert.equal(objects.size, 0);
+  const keptEntry = (
+    await app.inject({ url: `/v1/journal-entries/${entry.entryId}`, headers: ownerHeaders })
+  ).json();
+  assert.equal(keptEntry.mediaState, 'deleted');
+  assert.equal(keptEntry.consumed.energyKcal, '120');
+
+  // 3. Hapus percakapan Asisten Gizi oleh pemilik; akun lain ditolak 404.
+  const conv = (
+    await app.inject({
+      method: 'POST',
+      url: '/v1/conversations',
+      headers: ownerHeaders,
+      payload: { mode: 'consultation', title: 'Percakapan Hapus Uji' },
+    })
+  ).json();
+  assert.equal(
+    (
+      await app.inject({
+        method: 'DELETE',
+        url: `/v1/conversations/${conv.conversationId}`,
+        headers: otherHeaders,
+      })
+    ).statusCode,
+    404,
+  );
+  assert.equal(
+    (
+      await app.inject({
+        method: 'DELETE',
+        url: `/v1/conversations/${conv.conversationId}`,
+        headers: ownerHeaders,
+      })
+    ).statusCode,
+    204,
+  );
+  assert.equal(
+    (
+      await app.inject({
+        url: `/v1/conversations/${conv.conversationId}`,
+        headers: ownerHeaders,
+      })
+    ).statusCode,
+    404,
+  );
+
+  // 4. Payload injeksi SQL / operator tsquery / XSS / path traversal aman ditangani (tidak 500).
+  const fuzzPayloads = [
+    "' OR 1=1 --",
+    'foo & !bar:*() <-> baz',
+    '<script>alert(1)</script>',
+    '../../../etc/passwd',
+  ];
+  for (const payload of fuzzPayloads) {
+    const q = encodeURIComponent(payload);
+    assert.equal(
+      (await app.inject({ url: `/v1/knowledge/search?q=${q}`, headers: ownerHeaders })).statusCode,
+      200,
+    );
+    assert.equal(
+      (await app.inject({ url: `/v1/catalog/foods?q=${q}`, headers: ownerHeaders })).statusCode,
+      200,
+    );
+  }
+
+  // 5. Pembatasan laju (rate limit) Google challenge menolak permintaan ke-31 dari asal sama (429).
+  const testOrigin = `198.51.100.${Math.floor(Math.random() * 200) + 10}`;
+  for (let i = 0; i < 30; i += 1) {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/auth/google/challenges',
+      remoteAddress: testOrigin,
+    });
+    assert.equal(res.statusCode, 201);
+  }
+  const throttled = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/google/challenges',
+    remoteAddress: testOrigin,
+  });
+  assert.equal(throttled.statusCode, 429);
+});

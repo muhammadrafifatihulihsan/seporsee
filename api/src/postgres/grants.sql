@@ -46,9 +46,9 @@ GRANT UPDATE (state, deleted_at, cleanup_claimed_until)
 GRANT SELECT, INSERT, UPDATE ON TABLE
   seporsee.knowledge_documents,
   seporsee.knowledge_versions,
-  seporsee.assistant_conversations,
   seporsee.assistant_preference_proposals
 TO {{RUNTIME_ROLE}};
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE seporsee.assistant_conversations TO {{RUNTIME_ROLE}};
 GRANT SELECT, INSERT ON TABLE
   seporsee.knowledge_pages,
   seporsee.knowledge_chunks,

@@ -14,7 +14,7 @@ function quoteIdentifier(identifier: string): string {
 }
 
 /**
- * Menjalankan seluruh migrasi SQL lalu menerapkan `api/migrations/grants.sql` ke role runtime.
+ * Menjalankan seluruh migrasi SQL lalu menerapkan `api/src/postgres/grants.sql` ke role runtime.
  * Satu perintah yang sama berlaku untuk lokal, mesin rekan tim, CI, staging, dan produksi.
  */
 async function main() {

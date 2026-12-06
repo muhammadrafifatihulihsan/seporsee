@@ -27,10 +27,28 @@ export function loadCorsOrigins(env: NodeJS.ProcessEnv): readonly string[] {
     });
 }
 
+const loopbackHosts = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+function parseOutboundUrl(name: 'RESEND_ENDPOINT' | 'DEEPSEEK_BASE_URL', raw: string): string {
+  const parsed = URL.parse(raw);
+  if (!parsed || parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error(`${name} must be a clean https URL without credentials or query parameters`);
+  }
+  const isLoopbackHttp =
+    parsed.protocol === 'http:' && loopbackHosts.has(parsed.hostname.toLowerCase());
+  if (parsed.protocol !== 'https:' && !isLoopbackHttp) {
+    throw new Error(`${name} must use https (http is allowed only on loopback)`);
+  }
+  return `${parsed.origin}${parsed.pathname.replace(/\/+$/u, '')}`;
+}
+
 export function loadEmailTransportConfig(env: NodeJS.ProcessEnv): EmailTransportConfig {
   const rawTransport = (env.EMAIL_TRANSPORT?.trim() || 'smtp').toLowerCase();
   if (rawTransport === 'smtp') {
     const smtpHost = env.SMTP_HOST?.trim() || '127.0.0.1';
+    if (!/^[a-zA-Z0-9.:[\]-]+$/u.test(smtpHost)) {
+      throw new Error('SMTP_HOST must be a valid hostname or IP address');
+    }
     const rawSmtpPort = env.SMTP_PORT?.trim() || '1025';
     const smtpPort = Number(rawSmtpPort);
     if (!/^[0-9]+$/u.test(rawSmtpPort) || smtpPort < 1 || smtpPort > 65535) {
@@ -41,7 +59,10 @@ export function loadEmailTransportConfig(env: NodeJS.ProcessEnv): EmailTransport
   if (rawTransport === 'resend') {
     const apiKey = env.RESEND_API_KEY?.trim() ?? '';
     const from = env.EMAIL_FROM?.trim() ?? '';
-    const endpoint = env.RESEND_ENDPOINT?.trim() || 'https://api.resend.com';
+    const endpoint = parseOutboundUrl(
+      'RESEND_ENDPOINT',
+      env.RESEND_ENDPOINT?.trim() || 'https://api.resend.com',
+    );
     if (!apiKey || !from) {
       throw new Error('RESEND_API_KEY and EMAIL_FROM are required when EMAIL_TRANSPORT=resend');
     }
@@ -55,7 +76,10 @@ export function loadDeepSeekConfig(env: NodeJS.ProcessEnv): DeepSeekConfig | und
   if (!apiKey) return undefined;
   return {
     apiKey,
-    baseUrl: env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com',
+    baseUrl: parseOutboundUrl(
+      'DEEPSEEK_BASE_URL',
+      env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com',
+    ),
     visionModel: env.DEEPSEEK_VISION_MODEL?.trim() || 'deepseek-chat',
     chatModel: env.DEEPSEEK_CHAT_MODEL?.trim() || 'deepseek-chat',
   };

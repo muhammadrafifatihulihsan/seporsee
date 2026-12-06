@@ -3,7 +3,12 @@ import type { Pool } from 'pg';
 
 import { bearerSecurity, withAuthenticatedAccount } from '../../http/auth-guard.ts';
 import { sendApiError } from '../../http/errors.ts';
-import { createConversation, getConversation, listConversations } from './assistant.ts';
+import {
+  createConversation,
+  deleteConversation,
+  getConversation,
+  listConversations,
+} from './assistant.ts';
 import { registerAssistantMessageRoutes } from './assistant-message-routes.ts';
 import {
   assistantErrors,
@@ -129,6 +134,35 @@ export function registerAssistantRoutes(
         const detail = await getConversation(db, id, request.params.id);
         return detail ? reply.send(detail) : sendApiError(reply, 404);
       }),
+  );
+
+  server.delete<{ Params: { id: string } }>(
+    '/v1/conversations/:id',
+    {
+      schema: {
+        operationId: 'deleteConversation',
+        summary: 'Hapus percakapan Asisten Gizi AI milik akun aktif',
+        security: bearerSecurity,
+        params: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['id'],
+          properties: { id: uuid },
+        },
+        response: { ...assistantErrors, 204: { type: 'null' } },
+      },
+    },
+    (request, reply) =>
+      withAuthenticatedAccount(
+        request,
+        reply,
+        pool,
+        'Conversation delete failed',
+        async (db, id) => {
+          const result = await deleteConversation(db, id, request.params.id);
+          return result.status === 204 ? reply.code(204).send() : sendApiError(reply, 404);
+        },
+      ),
   );
 
   registerAssistantMessageRoutes(server, pool, provider);

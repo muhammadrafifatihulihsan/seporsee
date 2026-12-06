@@ -105,6 +105,7 @@ test('Swagger lokal memuat operasi layanan dan dokumen legal publik', async (t) 
     '/v1/me/data-summary',
     '/v1/me/deletions',
     '/v1/me/deletions/status',
+    '/v1/me/media',
     '/v1/me/preferences',
     '/v1/me/profile',
     '/v1/media/uploads',
