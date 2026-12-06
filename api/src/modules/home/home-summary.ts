@@ -16,6 +16,10 @@ interface DayTotals {
   fatG: string | null;
 }
 
+/**
+ * Membaca ringkasan gizi harian dan seri tren 7 hari dalam transaksi `REPEATABLE READ READ ONLY`.
+ * Membedakan nilai terukur nol dari data kosong (`null`) memakai jumlah entri kontributor per zat gizi.
+ */
 export async function readHome(pool: Pool, accountId: string, timeZone: string) {
   return inTransaction(pool, async (client) => {
     // Ringkasan dan riwayat pendek dibaca dari cuplikan data yang sama.

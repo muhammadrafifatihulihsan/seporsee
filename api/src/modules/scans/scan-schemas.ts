@@ -1,3 +1,4 @@
+/** Skema JSON Schema / OpenAPI bersama untuk pemindaian label gizi (`serving`/`100g`/`100ml`) dan respons gabungan. */
 import { errorResponseSchema } from '../../http/errors.ts';
 import { decimalPattern, nutrientFields } from './label-nutrition.ts';
 import {

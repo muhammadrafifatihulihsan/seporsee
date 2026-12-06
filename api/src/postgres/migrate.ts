@@ -1,3 +1,7 @@
+/**
+ * CLI migrasi SQL (`pnpm api:migrate`) menggunakan role migrator terpisah (`MIGRATION_DATABASE_URL`).
+ * Menjalankan seluruh migrasi tertunda dalam satu transaksi dengan `lock_timeout` 5 detik.
+ */
 import { fileURLToPath } from 'node:url';
 
 import { runner } from 'node-pg-migrate';

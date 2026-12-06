@@ -15,6 +15,10 @@ import { registerAssistantStreamRoute } from './assistant-stream.ts';
 import type { AssistantProvider } from './provider.ts';
 import type { AssistantMode } from './tools.ts';
 
+/**
+ * Mendaftarkan rute pesan Asisten Gizi AI (`POST .../messages` JSON, `POST .../messages/stream` SSE,
+ * dan `POST .../preference-proposals/:proposalId/resolve`).
+ */
 export function registerAssistantMessageRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

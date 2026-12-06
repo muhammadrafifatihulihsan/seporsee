@@ -9,6 +9,7 @@ import { sessionResponseSchema } from './sessions.ts';
 
 const legalVersionSchema = { type: 'string', minLength: 1, maxLength: 64 };
 
+/** Mendaftarkan rute pendaftaran email, verifikasi OTP, kirim ulang kode, dan ganti alamat email tertunda. */
 export function registerEmailRoutes(
   server: FastifyInstance,
   register: ReturnType<typeof createEmailRegistration> | undefined,

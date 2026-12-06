@@ -34,6 +34,10 @@ async function claimAttempt(
   return result.rowCount === 1;
 }
 
+/**
+ * Memverifikasi login email+sandi dengan pembatasan laju per asal (30/15 mnt) dan per alamat (6/15 mnt).
+ * Menjalankan verifikasi Argon2id sintetis untuk akun tak dikenal agar waktu respons tetap netral.
+ */
 export async function signInWithPassword(
   pool: Pool,
   key: Buffer,

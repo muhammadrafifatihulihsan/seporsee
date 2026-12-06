@@ -77,6 +77,7 @@ const profileResponses = {
   503: errorResponseSchema,
 };
 
+/** Mendaftarkan rute profil & onboarding (`GET /v1/me`, `PATCH /v1/me/profile`, `PATCH /v1/me/preferences`). */
 export function registerProfileRoutes(server: FastifyInstance, pool: Pool | undefined): void {
   async function sendProfile(
     request: FastifyRequest,

@@ -80,6 +80,28 @@ node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"
 
 ## 2. Step-by-Step Setup (Local & Teammates)
 
+### One-Command Runner (`scripts/`)
+
+All cross-platform helper scripts live in [scripts/](../../../scripts/README.md):
+
+```bash
+# Linux / macOS / WSL / Git Bash
+./scripts/seporsee.sh setup      # pnpm install + .env + db:setup + db:seed + doctor
+./scripts/seporsee.sh dev        # doctor + start dev API on port 8888
+./scripts/seporsee.sh test-all   # skills + lint + typecheck + build + audit + all 76 tests
+./scripts/seporsee.sh docker-up  # Docker build + migrations + API & worker (add --with-db for Postgres)
+```
+
+```powershell
+# Windows PowerShell 5.1 / 7+
+.\scripts\seporsee.ps1 setup
+.\scripts\seporsee.ps1 dev
+.\scripts\seporsee.ps1 test-all
+.\scripts\seporsee.ps1 docker-up # add -WithDb for Docker Postgres
+```
+
+### Equivalent Manual Steps
+
 1. **Install dependencies**: `pnpm install --frozen-lockfile`
 2. **Create `.env`**: `Copy-Item .env.example .env` and fill at minimum `DATABASE_URL`, `MIGRATION_DATABASE_URL`, `REGISTRATION_OTP_KEY`, and `AUTH_RATE_LIMIT_KEY`.
 3. **Run migrations, least-privilege grants, and seed data**:

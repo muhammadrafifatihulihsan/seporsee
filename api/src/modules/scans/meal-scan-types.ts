@@ -1,3 +1,4 @@
+/** Tipe data dan pemformat respons pemindaian hidangan (kandidat komponen, porsi, dan hasil kalkulasi gizi). */
 import type {
   CookingMethod,
   MealCalculationResult,

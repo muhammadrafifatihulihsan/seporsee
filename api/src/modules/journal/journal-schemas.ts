@@ -1,3 +1,4 @@
+/** Skema JSON Schema / OpenAPI bersama untuk entri jurnal, pagination kursor, dan status media privat. */
 import { errorResponseSchema } from '../../http/errors.ts';
 import { nutrientFields } from '../scans/label-nutrition.ts';
 import { mealTypes } from './journal-queries.ts';

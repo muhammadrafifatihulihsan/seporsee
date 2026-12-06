@@ -1,3 +1,8 @@
+/**
+ * Titik masuk utama server HTTP seporsee API.
+ * Memvalidasi konfigurasi, menegakkan fail-fast pada staging/produksi,
+ * serta menangani penutupan teratur (graceful shutdown) saat menerima SIGINT/SIGTERM.
+ */
 import { createApiServer } from './app.ts';
 import { loadApiConfig } from './config/env.ts';
 import { startBackgroundWorker } from './jobs/worker.ts';

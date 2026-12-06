@@ -35,6 +35,7 @@ async function allowGoogleChallengeOrigin(pool: Pool, key: Buffer, origin: strin
   return result.rowCount === 1;
 }
 
+/** Menerbitkan nonce sekali pakai (TTL 5 menit) untuk alur masuk Google, dibatasi 30/15 mnt per asal. */
 export async function createGoogleChallenge(pool: Pool, rateLimitKey?: Buffer, origin?: string) {
   if (rateLimitKey && origin && !(await allowGoogleChallengeOrigin(pool, rateLimitKey, origin))) {
     return { status: 429 } as const;
@@ -75,6 +76,7 @@ function fallbackNickname(identity: VerifiedGoogleIdentity) {
   return localPart.slice(0, 100);
 }
 
+/** Memverifikasi ID token Google & nonce sekali pakai; menolak penautan otomatis saat email bertabrakan (`409`). */
 export async function signInWithGoogle(
   pool: Pool,
   verifier: GoogleTokenVerifier,
@@ -141,6 +143,7 @@ export async function signInWithGoogle(
   });
 }
 
+/** Menautkan identitas Google ke akun aktif setelah pemilik terautentikasi membuktikan kepemilikan sesi. */
 export async function linkGoogleAccount(
   pool: Pool,
   verifier: GoogleTokenVerifier,

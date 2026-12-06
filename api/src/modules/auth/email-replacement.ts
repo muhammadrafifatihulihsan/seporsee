@@ -18,6 +18,10 @@ import {
 
 export type { EmailReplacement };
 
+/**
+ * Menangani kirim ulang OTP dan penggantian alamat email pendaftaran tertunda secara idempoten.
+ * Mempertahankan waktu persetujuan legal asli dan membatalkan challenge lama bila pengiriman baru berhasil.
+ */
 export function createEmailReplacement(pool: Pool, key: Buffer, send = createLocalOtpMailer()) {
   return async (input: EmailReplacement, origin: string): Promise<ReplacementResult> => {
     const operationId = input.operationId.toLowerCase();

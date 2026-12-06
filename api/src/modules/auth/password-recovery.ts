@@ -11,6 +11,7 @@ function resetToken(key: Buffer, requestId: string) {
   return createHmac('sha256', key).update(`password-reset-token:${requestId}`).digest('base64url');
 }
 
+/** Mengantrekan permintaan reset sandi (TTL 10 menit, cooldown 60 detik) tanpa membocorkan status email. */
 export async function requestPasswordReset(pool: Pool, key: Buffer, email: string, origin: string) {
   if (!(await claimRegistrationAttempt(pool, key, `password-reset:${origin}`))) return;
   await inTransaction(pool, async (client) => {
@@ -31,6 +32,7 @@ export async function requestPasswordReset(pool: Pool, key: Buffer, email: strin
   });
 }
 
+/** Mengirim satu batch email reset sandi tertunda secara aman memakai lease `FOR UPDATE SKIP LOCKED`. */
 export async function deliverPasswordResetBatch(
   pool: Pool,
   key: Buffer,

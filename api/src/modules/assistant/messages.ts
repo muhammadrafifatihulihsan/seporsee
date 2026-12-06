@@ -19,6 +19,10 @@ import {
 } from './tools.ts';
 import { type AssistantStructuredResponse, validateAssistantOutput } from './validator.ts';
 
+/**
+ * Memproses satu giliran konsultasi/perbandingan Asisten Gizi AI: mengumpulkan konteks baca-saja milik pemilik,
+ * memanggil penyedia AI, memvalidasi sitasi/alergi/larangan mutasi, lalu menyimpan pesan & usulan preferensi atomik.
+ */
 export async function sendAssistantMessage(
   pool: Pool,
   accountId: string,
@@ -146,6 +150,7 @@ export async function sendAssistantMessage(
   });
 }
 
+/** Menyelesaikan usulan preferensi berstatus `pending` menjadi `confirmed` atau `dismissed` tepat satu kali. */
 export async function resolvePreferenceProposal(
   pool: Pool,
   accountId: string,

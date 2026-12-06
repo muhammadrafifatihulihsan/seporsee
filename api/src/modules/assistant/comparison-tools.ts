@@ -1,3 +1,7 @@
+/**
+ * Alat baca-saja (read-only) untuk menyusun tabel perbandingan dua pangan terkurasi per 100 g
+ * dan mengambil potongan pengetahuan RAG berstatus `published` dengan nomor halaman sitasi.
+ */
 import type { Pool } from 'pg';
 
 import { searchPublishedCatalogFoods } from '../food-catalog/catalog.ts';

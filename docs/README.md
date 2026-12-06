@@ -11,7 +11,7 @@
 | Tooltips, confirmation, dialogs and recovery | [Interaction guidelines](engineering/ui-interaction-guidelines.md) |
 | Security and package management | [Security baseline](engineering/security-baseline.md) · [Monorepo policy](engineering/monorepo-dependency-policy.md) |
 | Design assets and synthetic fixtures | [Android SVG and PNG assets](../assets/ui-design/README.md) · [Brand assets](../assets/brand/README.md) · [Illustrations and food fixtures](../assets/illustrations/README.md) |
-| Current app and API baseline | [Flutter app instructions](../app/README.md) · [API commands](../api/README.md) |
+| Current app, API baseline, and runner scripts | [Flutter app instructions](../app/README.md) · [API commands](../api/README.md) · [Cross-platform scripts](../scripts/README.md) |
 
 ## Module entry points and baseline checks
 

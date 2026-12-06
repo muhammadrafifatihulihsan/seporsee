@@ -26,6 +26,7 @@ const publicErrors = {
   },
 } as const;
 
+/** Skema OpenAPI standar untuk setiap respons galat terstruktur dengan kode mesin, pesan Indonesia, dan `requestId`. */
 export const errorResponseSchema = {
   type: 'object',
   additionalProperties: false,
@@ -37,6 +38,10 @@ export const errorResponseSchema = {
   },
 };
 
+/**
+ * Mengirim respons galat JSON yang aman bagi klien tanpa membocorkan detail internal/penyedia.
+ * Selalu memasang `cache-control: no-store` dan header `www-authenticate: Bearer` pada status 401.
+ */
 export function sendApiError(reply: FastifyReply, code: keyof typeof publicErrors) {
   if (code === 401) reply.header('www-authenticate', 'Bearer');
   const status =
@@ -54,6 +59,7 @@ export function sendApiError(reply: FastifyReply, code: keyof typeof publicError
     .send({ ...publicErrors[code], requestId: reply.request.id });
 }
 
+/** Memasang penangan terpusat untuk rute 404 dan pengecualian Fastify agar seluruh galat seragam. */
 export function installHttpErrors(server: FastifyInstance): void {
   server.setNotFoundHandler((_request, reply) => sendApiError(reply, 404));
   server.setErrorHandler((error, request, reply) => {

@@ -24,6 +24,10 @@ const readinessSchema = {
   properties: statusProperties,
 };
 
+/**
+ * Mendaftarkan endpoint liveness (`GET /`, `GET /health`) dan readiness PostgreSQL (`GET /ready`).
+ * Readiness sengaja dipisah dari DeepSeek dan pengiriman email agar gangguan pihak ketiga tidak menjatuhkan API.
+ */
 export function registerStatusRoutes(
   server: FastifyInstance,
   timeZone: string,

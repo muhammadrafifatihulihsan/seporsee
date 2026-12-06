@@ -1,3 +1,4 @@
+/** Skema JSON Schema / OpenAPI bersama untuk percakapan, pesan terstruktur, tabel perbandingan, sitasi, dan usulan preferensi. */
 import { errorResponseSchema } from '../../http/errors.ts';
 
 export const uuid = { type: 'string', format: 'uuid' };

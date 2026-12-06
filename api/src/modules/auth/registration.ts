@@ -18,6 +18,7 @@ type RegistrationResult =
   | { status: 202; challengeId: string; expiresAt: string }
   | { status: 400 | 409 | 429 | 503 };
 
+/** Menghitung HMAC-SHA256 OTP pendaftaran yang terikat pada `challengeId`, email tepat, dan kode 6 digit. */
 export function registrationOtpDigest(
   key: Buffer,
   challengeId: string,
@@ -29,6 +30,10 @@ export function registrationOtpDigest(
     .digest();
 }
 
+/**
+ * Membuat pendaftaran tertunda, memvalidasi versi dokumen legal aktif, menahan sandi bocor,
+ * dan mengirim satu kode OTP ke alamat tujuan sambil menyamarkan keberadaan akun lama.
+ */
 export function createEmailRegistration(
   pool: Pool,
   key: Buffer,

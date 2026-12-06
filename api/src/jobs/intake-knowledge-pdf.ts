@@ -1,3 +1,7 @@
+/**
+ * CLI operator untuk mengekstrak PDF pengetahuan gizi ke status `in_review`, menerbitkan (`--publish`),
+ * atau mencabut (`--revoke`) versi dokumen RAG pada PostgreSQL.
+ */
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 

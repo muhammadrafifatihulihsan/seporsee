@@ -16,6 +16,7 @@ function scanResponse(row: ScanRevision) {
   return { ...row, kind: 'label', status: row.result ? 'confirmed' : 'draft' };
 }
 
+/** Membuat draf pemindaian label kemasan baru (revisi 1) milik akun aktif setelah validasi basis & angka. */
 export async function createLabelScan(pool: Pool, accountId: string, label: LabelInput) {
   if (!calculateLabel(label)) return { status: 400 } as const;
   const scanId = randomUUID();
@@ -36,6 +37,7 @@ export async function createLabelScan(pool: Pool, accountId: string, label: Labe
   });
 }
 
+/** Membaca revisi aktif atau revisi historis tertentu (`revision`) dari pemindaian label milik akun. */
 export async function getLabelScan(
   pool: Pick<Pool, 'query'>,
   accountId: string,
@@ -54,6 +56,7 @@ export async function getLabelScan(
   return row ? scanResponse(row) : undefined;
 }
 
+/** Mengonfirmasi label dengan optimistic locking (`expectedRevision`) lalu menyimpan revisi baru yang tidak dapat diubah. */
 export async function confirmLabelScan(
   pool: Pool,
   accountId: string,

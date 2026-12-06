@@ -18,6 +18,10 @@ const errors = {
   503: errorResponseSchema,
 };
 
+/**
+ * Mendaftarkan endpoint pemulihan kata sandi (`reset-requests` netral 202 dan `resets` sekali pakai 204).
+ * Memvalidasi sandi baru terhadap kebijakan panjang 15–128 karakter dan daftar sandi bocor.
+ */
 export function registerPasswordRecoveryRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

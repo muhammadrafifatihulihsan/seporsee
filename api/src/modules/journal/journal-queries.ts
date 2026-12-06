@@ -1,3 +1,7 @@
+/**
+ * Operasi baca dan simpan idempoten (`saveId` + `request_digest`) untuk entri jurnal makanan.
+ * Mengunci tenggat retensi foto 10 hari (`240 jam`) sejak waktu simpan asli, termasuk untuk entri offline.
+ */
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { Pool } from 'pg';
 

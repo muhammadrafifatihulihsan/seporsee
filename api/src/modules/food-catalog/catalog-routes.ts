@@ -56,6 +56,7 @@ const catalogItemSchema = {
   },
 };
 
+/** Mendaftarkan `GET /v1/catalog/foods` untuk mencari item pangan hanya dari sumber katalog berstatus `published`. */
 export function registerCatalogRoutes(server: FastifyInstance, pool: Pool | undefined): void {
   server.get<{
     Querystring: { q?: string; preparation?: CatalogPreparation; limit?: string };

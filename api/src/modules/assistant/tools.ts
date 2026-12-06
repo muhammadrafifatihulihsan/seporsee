@@ -1,3 +1,4 @@
+/** Titik ekspor publik alat baca-saja (read-only tools) konteks profil, jurnal, perbandingan katalog, dan RAG untuk Asisten Gizi AI. */
 export {
   type AuthorizedCitation,
   buildCatalogComparison,

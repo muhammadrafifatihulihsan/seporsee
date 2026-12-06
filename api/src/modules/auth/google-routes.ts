@@ -21,6 +21,10 @@ const errors = {
   503: errorResponseSchema,
 };
 
+/**
+ * Mendaftarkan rute autentikasi Google Android (`challenges`, `google`, dan `google/link`).
+ * Seluruh respons sesi diberi header `cache-control: no-store`.
+ */
 export function registerGoogleAuthRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

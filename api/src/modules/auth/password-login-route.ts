@@ -6,6 +6,7 @@ import { signInWithPassword } from './password-login.ts';
 import { passwordMaxLength, passwordUnicodePattern } from './password-policy.ts';
 import { sessionResponseSchema } from './sessions.ts';
 
+/** Mendaftarkan endpoint `POST /v1/auth/login` dengan pesan kesalahan kredensial yang netral (`INVALID_CREDENTIALS`). */
 export function registerPasswordLoginRoute(
   server: FastifyInstance,
   pool: Pool | undefined,

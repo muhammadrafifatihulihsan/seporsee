@@ -26,6 +26,7 @@ const daySchema = {
   properties: dayProperties,
 };
 
+/** Mendaftarkan `GET /v1/home` untuk menyajikan ringkasan harian `Asia/Jakarta`, tren 7 hari, dan entri terbaru. */
 export function registerHomeRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

@@ -1,3 +1,7 @@
+/**
+ * CLI pengirim satu batch antrean email pemulihan kata sandi (`pnpm api:deliver:password-resets`).
+ * Menggunakan lease database agar banyak worker paralel tidak mengirim email duplikat.
+ */
 import { loadApiConfig } from '../config/env.ts';
 import { createAuthEmailSender } from '../modules/auth/email-transport.ts';
 import { deliverPasswordResetBatch } from '../modules/auth/password-recovery.ts';

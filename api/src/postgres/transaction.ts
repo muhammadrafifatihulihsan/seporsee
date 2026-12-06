@@ -1,5 +1,9 @@
 import type { Pool, PoolClient } from 'pg';
 
+/**
+ * Menjalankan pekerjaan database secara atomik dalam satu transaksi PostgreSQL (`BEGIN` / `COMMIT`).
+ * Jika `ROLLBACK` gagal saat terjadi kesalahan, koneksi dibuang dari pool agar tidak meninggalkan state rusak.
+ */
 export async function inTransaction<T>(
   pool: Pool,
   work: (client: PoolClient) => Promise<T>,

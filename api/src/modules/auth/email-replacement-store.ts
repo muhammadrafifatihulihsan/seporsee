@@ -25,6 +25,7 @@ export interface ReplacementReservation {
   readonly expires_at: Date | null;
 }
 
+/** Membaca status reservasi operasi kirim ulang atau ganti alamat berdasarkan `operationId`. */
 export async function readReplacementOperation(db: Pick<Pool, 'query'>, operationId: string) {
   const { rows } = await db.query<ReplacementReservation>(
     `SELECT request_digest, replacement_id, destination, state, expires_at
@@ -34,6 +35,7 @@ export async function readReplacementOperation(db: Pick<Pool, 'query'>, operatio
   return rows[0];
 }
 
+/** Memformat tanda terima operasi idempoten; menolak 409 jika payload berbeda untuk `operationId` yang sama. */
 export function formatReplacementReceipt(
   operation: ReplacementReservation,
   digest: Buffer,
@@ -50,6 +52,7 @@ export function formatReplacementReceipt(
   };
 }
 
+/** Menandai operasi penggantian yang sedang berjalan menjadi gagal atau konflik secara aman. */
 export async function endReplacementOperation(
   db: Pick<Pool, 'query'>,
   operationId: string,

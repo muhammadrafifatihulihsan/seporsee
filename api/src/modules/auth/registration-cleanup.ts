@@ -2,6 +2,10 @@ import type { Pool } from 'pg';
 
 const batchSize = 200;
 
+/**
+ * Membersihkan satu batch (maksimal 200 baris per tabel) state autentikasi kedaluwarsa memakai `SKIP LOCKED`.
+ * Menjaga OTP aktif, jendela rate limit berjalan, dan sesi yang masih berlaku agar tetap aman.
+ */
 export async function cleanupRegistrationBatch(pool: Pool) {
   const { rows } = await pool.query<{
     pending: number;

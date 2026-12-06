@@ -1,3 +1,7 @@
+/**
+ * CLI pembersihan satu batch media privat (`pnpm api:cleanup:media`).
+ * Menghapus objek S3/R2 yang melewati retensi 10 hari dan menuntaskan penghapusan akun tertunda.
+ */
 import { loadDatabaseConnection } from '../config/database.ts';
 import { loadS3Config } from '../config/s3.ts';
 import { cleanupMediaBatch } from '../modules/media/media.ts';

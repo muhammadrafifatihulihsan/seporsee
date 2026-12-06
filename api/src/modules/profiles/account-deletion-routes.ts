@@ -12,6 +12,10 @@ import {
 
 const instant = { type: 'string', format: 'date-time' };
 
+/**
+ * Mendaftarkan rute ringkasan data akun (`GET /v1/me/data-summary`), permintaan hapus akun (`POST /v1/me/deletions`),
+ * dan pengecekan status penghapusan berbasis header `x-deletion-receipt` (`GET /v1/me/deletions/status`).
+ */
 export function registerAccountDeletionRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

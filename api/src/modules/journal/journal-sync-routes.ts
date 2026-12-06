@@ -8,6 +8,10 @@ import { purgeMediaObjects } from '../media/media.ts';
 import { deleteJournalEntryPermanently, syncJournalChanges } from './journal.ts';
 import { entriesSchema, instant, journalErrors, paramsSchema, uuid } from './journal-schemas.ts';
 
+/**
+ * Mendaftarkan rute sinkronisasi lintas perangkat (`GET /v1/journal-entries/sync` berbasis `change_seq`)
+ * dan penghapusan permanen entri jurnal beserta penanda tombstone (`DELETE /v1/journal-entries/:id`).
+ */
 export function registerJournalSyncRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

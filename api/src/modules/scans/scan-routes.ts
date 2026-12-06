@@ -35,6 +35,10 @@ type ConfirmBody =
       readonly meal: MealConfirmationInput;
     };
 
+/**
+ * Mendaftarkan rute pemindaian label dan hidangan (`POST /v1/scans`, `GET /v1/scans/:id?revision=`,
+ * dan `POST /v1/scans/:id/confirmations`) dengan isolasi kepemilikan per akun.
+ */
 export function registerScanRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

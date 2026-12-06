@@ -12,6 +12,10 @@ import {
   paramsSchema,
 } from './journal-schemas.ts';
 
+/**
+ * Mendaftarkan rute mutasi entri jurnal berversi (`PATCH /v1/journal-entries/:id`, `POST .../removals`,
+ * dan `POST .../restorations` dalam jendela undo 5 menit) memakai `expectedVersion`.
+ */
 export function registerJournalMutationRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

@@ -26,6 +26,10 @@ import { registerJournalSyncRoutes } from './journal-sync-routes.ts';
 
 export { entrySchema };
 
+/**
+ * Mendaftarkan seluruh rute jurnal (`POST/GET /v1/journal-entries`, `GET /v1/journal-entries/:id`),
+ * mutasi berversi, sinkronisasi kursor, hapus permanen, serta ringkasan Beranda (`GET /v1/home`).
+ */
 export function registerJournalRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

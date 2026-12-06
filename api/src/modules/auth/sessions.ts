@@ -25,14 +25,17 @@ export const sessionResponseSchema = {
   },
 };
 
+/** Menghasilkan digest SHA-256 token sesi/refresh sehingga nilai mentah tidak pernah disimpan di database. */
 export function hashSessionToken(token: string) {
   return createHash('sha256').update(token).digest();
 }
 
+/** Mengekstrak bearer token 43 karakter base64url dari header `Authorization`. */
 export function readBearerToken(header: string | undefined) {
   return header?.match(/^Bearer ([A-Za-z0-9_-]{43})$/iu)?.[1];
 }
 
+/** Mencocokkan access token aktif (belum dicabut & belum kedaluwarsa) ke `accountId` pemiliknya. */
 export async function resolveAccessOwner(pool: Pool, token: string) {
   const { rows } = await pool.query<{ account_id: string }>(
     `SELECT account_id FROM seporsee.auth_sessions

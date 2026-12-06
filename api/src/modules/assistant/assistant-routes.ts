@@ -21,6 +21,10 @@ import {
 import { type AssistantProvider, runGroundedLocalAssistant } from './provider.ts';
 import type { AssistantMode } from './tools.ts';
 
+/**
+ * Mendaftarkan rute siklus hidup percakapan Asisten Gizi AI (`POST/GET /v1/conversations`,
+ * `GET/DELETE /v1/conversations/:id`) beserta sub-rute pengiriman pesan dan resolusi preferensi.
+ */
 export function registerAssistantRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

@@ -3,6 +3,7 @@ import type { DeepSeekConfig } from '../modules/scans/vision-provider.ts';
 
 export type TrustProxyConfig = boolean | number | string;
 
+/** Memuat pengaturan `TRUST_PROXY` (`false`, `loopback`, atau 1–5 hop di belakang Cloudflare Tunnel). */
 export function loadTrustProxy(env: NodeJS.ProcessEnv): TrustProxyConfig {
   const raw = env.TRUST_PROXY?.trim().toLowerCase();
   if (!raw || raw === 'false' || raw === '0') return false;
@@ -11,6 +12,7 @@ export function loadTrustProxy(env: NodeJS.ProcessEnv): TrustProxyConfig {
   throw new Error('TRUST_PROXY must be false, loopback, or an integer hop count from 1 to 5');
 }
 
+/** Memvalidasi daftar origin `CORS_ALLOWED_ORIGINS` (hanya origin http/https bersih tanpa path). */
 export function loadCorsOrigins(env: NodeJS.ProcessEnv): readonly string[] {
   const raw = env.CORS_ALLOWED_ORIGINS?.trim();
   if (!raw) return [];
@@ -42,6 +44,10 @@ function parseOutboundUrl(name: 'RESEND_ENDPOINT' | 'DEEPSEEK_BASE_URL', raw: st
   return `${parsed.origin}${parsed.pathname.replace(/\/+$/u, '')}`;
 }
 
+/**
+ * Memuat konfigurasi pengiriman email OTP & pemulihan sandi (`smtp` untuk Mailpit lokal, `resend` untuk staging/produksi).
+ * Menolak host SMTP cacat dan endpoint non-HTTPS di luar loopback untuk mencegah SSRF.
+ */
 export function loadEmailTransportConfig(env: NodeJS.ProcessEnv): EmailTransportConfig {
   const rawTransport = (env.EMAIL_TRANSPORT?.trim() || 'smtp').toLowerCase();
   if (rawTransport === 'smtp') {
@@ -71,6 +77,7 @@ export function loadEmailTransportConfig(env: NodeJS.ProcessEnv): EmailTransport
   throw new Error('EMAIL_TRANSPORT must be smtp or resend');
 }
 
+/** Memuat kredensial & model DeepSeek sisi server; mengembalikan `undefined` bila kunci kosong agar mode lokal aktif. */
 export function loadDeepSeekConfig(env: NodeJS.ProcessEnv): DeepSeekConfig | undefined {
   const apiKey = env.DEEPSEEK_API_KEY?.trim() || undefined;
   if (!apiKey) return undefined;
@@ -85,6 +92,7 @@ export function loadDeepSeekConfig(env: NodeJS.ProcessEnv): DeepSeekConfig | und
   };
 }
 
+/** Memvalidasi token operator (`DOCS_TOKEN` / `OPERATOR_API_KEY`) dengan panjang minimal 32 karakter. */
 export function loadOperatorSecret(
   name: 'DOCS_TOKEN' | 'OPERATOR_API_KEY',
   env: NodeJS.ProcessEnv,

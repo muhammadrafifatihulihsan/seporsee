@@ -13,6 +13,10 @@ interface LegalDocumentRow extends LegalDocument {
   readonly kind: LegalDocumentKind;
 }
 
+/**
+ * Mengambil pasangan dokumen legal (`terms` dan `privacy`) terbaru yang sudah berlaku pada hari bisnis `timeZone`.
+ * Versi terjadwal di masa depan diabaikan dan mengembalikan `undefined` jika salah satu jenis belum tersedia.
+ */
 export async function findCurrentLegalDocuments(
   pool: Pick<Pool, 'query'> | undefined,
   timeZone: string,

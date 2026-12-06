@@ -1,3 +1,8 @@
+/**
+ * Kalkulator gizi label pangan kemasan deterministik berbasis aritmetika `BigInt` (skala 1.000).
+ * Mengonversi basis `serving`, `100g`, dan `100ml` tanpa pembulatan antara, lalu membulatkan half-up
+ * ke 3 angka desimal sambil mempertahankan perbedaan antara nol terukur (`"0"`) dan nilai kosong.
+ */
 export const nutrientFields = [
   'energyKcal',
   'proteinG',

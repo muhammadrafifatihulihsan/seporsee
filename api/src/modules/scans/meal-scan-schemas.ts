@@ -1,3 +1,4 @@
+/** Skema JSON Schema / OpenAPI untuk draf, konfirmasi, dan respons pemindaian hidangan siap santap. */
 import {
   catalogPreparations,
   cookingMethods,

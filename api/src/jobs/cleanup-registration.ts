@@ -1,3 +1,7 @@
+/**
+ * CLI pembersihan satu batch state autentikasi kedaluwarsa (`pnpm api:cleanup:registration`).
+ * Memangkas OTP pendaftaran, batas laju lama, token reset sandi, dan sesi yang telah berakhir.
+ */
 import { loadDatabaseConnection } from '../config/database.ts';
 import { cleanupRegistrationBatch } from '../modules/auth/registration-cleanup.ts';
 import { createDatabasePool } from '../postgres/pool.ts';

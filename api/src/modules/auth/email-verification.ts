@@ -20,6 +20,10 @@ interface PendingRegistration {
   readonly otp_digest: Buffer;
 }
 
+/**
+ * Memverifikasi kode OTP 6 digit sekali pakai secara atomik dengan `FOR UPDATE` (maksimal 5 salah).
+ * Mengaktifkan akun, mencatat persetujuan legal asli, dan langsung menerbitkan sesi bearer.
+ */
 export function createEmailVerification(pool: Pool, key: Buffer) {
   return async ({ challengeId: suppliedChallengeId, code }: EmailVerification) => {
     const challengeId = suppliedChallengeId.toLowerCase();

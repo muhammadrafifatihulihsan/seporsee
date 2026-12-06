@@ -16,6 +16,7 @@ const legalDocumentSchema = {
   },
 };
 
+/** Mendaftarkan endpoint publik `GET /v1/legal/current` untuk membaca syarat & kebijakan privasi aktif. */
 export function registerLegalRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,

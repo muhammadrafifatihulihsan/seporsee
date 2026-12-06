@@ -1,4 +1,7 @@
-// Digest snapshot NCSC; lihat atribusi dan cara pembaruan di docs/engineering/backend/auth.md.
+/**
+ * Himpunan digest SHA-256 (UTF-8 NFC) kata sandi bocor dari snapshot NCSC yang disematkan.
+ * Digunakan untuk menolak sandi umum tanpa mengirim kata sandi pengguna ke layanan luar.
+ */
 export const compromisedPasswordDigests: ReadonlySet<string> = new Set([
   '0077f6e621578710ece6f14d897c6fed775fe8f8aa2ddfe5acdf050acb585528',
   '0083340d52a44b24b134b388c472c7bdc0fae4abb05c9e4fef525d013be65aa9',

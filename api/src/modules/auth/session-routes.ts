@@ -11,6 +11,7 @@ import {
   tokenPattern,
 } from './sessions.ts';
 
+/** Mendaftarkan rute rotasi refresh token (`POST /v1/auth/refresh`) dan keluar sesi (`POST /v1/auth/logout`). */
 export function registerSessionRoutes(server: FastifyInstance, pool: Pool | undefined): void {
   server.post<{ Body: { refreshToken: string } }>(
     '/v1/auth/refresh',

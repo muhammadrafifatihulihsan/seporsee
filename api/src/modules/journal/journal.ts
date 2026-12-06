@@ -1,3 +1,4 @@
+/** Titik ekspor publik modul jurnal makanan (simpan idempoten, daftar/detail, edit berversi, undo, hapus permanen, dan sync). */
 export {
   changeJournalRemoval,
   deleteJournalEntryPermanently,

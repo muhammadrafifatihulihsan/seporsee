@@ -4,9 +4,27 @@ Layanan backend **Fastify + strict TypeScript + PostgreSQL** untuk aplikasi Andr
 
 ---
 
-## 1. Mulai Cepat Lokal (4 Langkah)
+## 1. Mulai Cepat 1 Perintah (Linux / macOS / WSL / Windows PowerShell)
 
-Jalankan seluruh perintah dari **root repositori** (di Windows PowerShell ketat, pakai `pnpm.cmd`):
+Seluruh skrip runner terpusat rapi di [scripts/](../scripts/README.md) agar tidak perlu mengetik perintah satu per satu:
+
+```bash
+# Linux / macOS / WSL / Git Bash
+./scripts/seporsee.sh setup       # install + siapkan .env + migrasi + seed (akun demo) + doctor
+./scripts/seporsee.sh dev         # cek doctor lalu jalankan server dev pada port 8888
+./scripts/seporsee.sh test-all    # jalankan skills, lint, typecheck, build, audit + 76 tes
+./scripts/seporsee.sh docker-up   # build Docker produksi + migrasi + jalankan API & worker
+```
+
+```powershell
+# Windows PowerShell 5.1 / 7+
+.\scripts\seporsee.ps1 setup
+.\scripts\seporsee.ps1 dev
+.\scripts\seporsee.ps1 test-all
+.\scripts\seporsee.ps1 docker-up
+```
+
+Atau jalankan langkah manual dari **root repositori** (di Windows PowerShell ketat, pakai `pnpm.cmd`):
 
 ```powershell
 # 1. Pasang dependensi sesuai lockfile

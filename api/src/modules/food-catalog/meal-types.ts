@@ -1,3 +1,7 @@
+/**
+ * Kontrak tipe domain untuk katalog pangan terkurasi dan perhitungan estimasi gizi hidangan
+ * (skala porsi, cara olah, rasio bagian dapat dimakan, serta satuan gram/kkal/mg).
+ */
 import type { Nutrients } from '../scans/label-nutrition.ts';
 
 export const portionSizes = ['small', 'medium', 'large', 'grams'] as const;

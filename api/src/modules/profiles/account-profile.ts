@@ -55,6 +55,7 @@ const selectedFields = `account.id AS "accountId", account.email, account.nickna
 const activeOwner = `session.account_id = account.id AND session.access_digest = $1
   AND session.revoked_at IS NULL AND session.access_expires_at > clock_timestamp()`;
 
+/** Menormalisasi daftar alergi kustom (trim + NFC) dan menolak duplikat atau status `reported` tanpa isi. */
 export function normalizePreferences(input: PreferencesUpdate): PreferencesUpdate | undefined {
   const allergies = input.allergies;
   if (allergies?.status !== 'reported') return input;
@@ -64,6 +65,7 @@ export function normalizePreferences(input: PreferencesUpdate): PreferencesUpdat
   return { ...input, allergies: { ...allergies, custom } };
 }
 
+/** Membaca profil dan preferensi milik pemilik access token aktif tanpa mengizinkan pemilihan akun lewat klien. */
 export async function getAccountProfile(pool: Pool, token: string) {
   const { rows } = await pool.query<ProfileRow>(
     `SELECT ${selectedFields} FROM seporsee.accounts AS account
@@ -73,6 +75,7 @@ export async function getAccountProfile(pool: Pool, token: string) {
   return rows[0];
 }
 
+/** Memperbarui nama panggilan (trimmed) milik pemilik sesi aktif. */
 export async function updateNickname(pool: Pool, token: string, nickname: string) {
   const { rows } = await pool.query<ProfileRow>(
     `UPDATE seporsee.accounts AS account SET nickname = $2
@@ -83,6 +86,7 @@ export async function updateNickname(pool: Pool, token: string, nickname: string
   return rows[0];
 }
 
+/** Memperbarui preferensi fokus, alergi, gaya penjelasan, visibilitas beranda, dan kemajuan onboarding secara parsial. */
 export async function updateAccountPreferences(
   pool: Pool,
   token: string,

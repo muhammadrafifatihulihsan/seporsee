@@ -1,3 +1,4 @@
+/** Titik ekspor publik modul media privat (unggah EXIF-stripped, baca aman, kontrol akun, dan cleanup 10 hari). */
 export {
   type AccountMediaItem,
   deleteAllAccountMedia,

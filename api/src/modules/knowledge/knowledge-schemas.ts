@@ -1,3 +1,4 @@
+/** Skema JSON Schema / OpenAPI bersama untuk rute daftar dokumen RAG, pencarian sitasi, dan aksi operator. */
 import { errorResponseSchema } from '../../http/errors.ts';
 
 export const uuid = { type: 'string', format: 'uuid' };
