@@ -68,6 +68,19 @@ The follow-up on 2026-12-06 used the same Windows toolchain and isolated Postgre
 
 `pnpm api:typecheck`, `pnpm api:build`, all 14 HTTP/configuration tests, the PostgreSQL integration test, and strict OpenSpec validation passed. `pnpm audit --prod` reported no known vulnerabilities. The isolated PostgreSQL service was stopped. The developer database and hosted ingress are separate checks.
 
+## Developer PostgreSQL verification
+
+On 2026-12-06, bootstrap verified 1,111 tracked files and 81 pinned bundles. The backend handoff, database architecture, deployment guide, and PostgreSQL 18 documentation informed the setup. The existing Windows PostgreSQL service on port 5432 required credentials. The workspace now uses a dedicated native cluster on `127.0.0.1:55432`, with separate development and test databases and a scoped migration login. Both runtime users authenticate with SCRAM. The ignored `.env` has the same keys as the template and three locally generated connection URLs. The temporary initialization password file was removed.
+
+| Order | Verification | Observed result |
+| --- | --- | --- |
+| 1 | Apply `pnpm api:migrate` to the development database and apply the compiled migration command to the test database. | One migration applied to each empty database. |
+| 2 | Grant only application schema usage to each runtime user and run `pnpm api:test:postgres` using the configured environment. | Test passed. The runtime has no schema creation privilege or migration history access. |
+| 3 | Start the compiled listener using `.env` on an ephemeral loopback port. | `GET /ready` and `GET /docs` returned 200 over HTTP. |
+| 4 | Try a fixture password and target the test database with the development runtime login. | PostgreSQL rejected incorrect authentication and denied the cross-database connection. |
+
+The project cluster remains running for local development. The existing Windows service on port 5432 remains running.
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

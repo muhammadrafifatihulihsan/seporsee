@@ -4,6 +4,19 @@
 
 ## Connect local PostgreSQL
 
+### Provisioned Windows workspace
+
+The verified seporsee workspace uses a dedicated native PostgreSQL 18 cluster at `127.0.0.1:55432`. Its ignored data directory is `api/.local/postgres/data`. The local `.env` points to `seporsee_dev` for the API and migrations and `seporsee_test` for integration tests. For pgAdmin, use `seporsee_dev` as the maintenance database and the database owner from `MIGRATION_DATABASE_URL` for migration administration.
+
+After a Windows restart, start the existing project cluster from the repo root. Adjust the PostgreSQL installation path if needed.
+
+```powershell
+& 'C:/Program Files/PostgreSQL/18/bin/pg_ctl.exe' -D api/.local/postgres/data -l api/.local/postgres/postgres.log -w start
+pnpm.cmd api:dev
+```
+
+### Other native instances
+
 1. Connect to the PostgreSQL service from pgAdmin or `psql`. Create a dedicated database named `seporsee_dev` and two login roles with local passwords. Give `seporsee_migrator` ownership of that database and give `seporsee_runtime` permission to connect. Both login roles can be ordinary users.
 2. Copy [`.env.example`](../.env.example) to `.env` at the workspace root. Set the two URLs below using your local passwords and port. Percent-encode reserved characters in either credential. The runtime and migration commands load the ignored root `.env` automatically. A variable supplied by the shell takes precedence.
 
