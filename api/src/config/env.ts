@@ -37,7 +37,7 @@ export interface ApiConfig {
   readonly deepSeek: DeepSeekConfig | undefined;
 }
 
-const DEFAULT_PORT = 3000;
+const DEFAULT_PORT = 8888;
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_TIMEZONE = 'Asia/Jakarta';
 

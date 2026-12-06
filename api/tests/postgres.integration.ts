@@ -19,6 +19,11 @@ import {
 } from '../src/modules/knowledge/knowledge.ts';
 import { cleanupMediaBatch } from '../src/modules/media/media.ts';
 import type { ObjectStorage } from '../src/plugins/s3-storage.ts';
+import {
+  DEMO_ACCOUNT_EMAIL,
+  DEMO_ACCOUNT_PASSWORD,
+  seedDemoAccount,
+} from '../src/postgres/seed-demo.ts';
 import { buildSyntheticPdf } from './pdf-extractor.test.ts';
 
 async function accountFixture(pool: pg.Pool, nickname: string, passwordHash = '$argon2id$fixture') {
@@ -1968,4 +1973,98 @@ test('revisi historis scan, daftar/hapus massal media profil, hapus percakapan, 
     remoteAddress: testOrigin,
   });
   assert.equal(throttled.statusCode, 429);
+});
+
+test('streaming SSE asisten gizi mengirim event status, delta, done dan akun seed demo bisa login langsung', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    AUTH_RATE_LIMIT_KEY: randomBytes(32).toString('hex'),
+  });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+
+  // 1. Akun seed demo dilewati di production, tetapi aktif & bisa login di non-production.
+  const seedClient = new pg.Client(config.database);
+  await seedClient.connect();
+  try {
+    assert.equal(await seedDemoAccount(seedClient, 'production'), false);
+    assert.equal(await seedDemoAccount(seedClient, 'development'), true);
+    assert.equal(await seedDemoAccount(seedClient, 'development'), true);
+  } finally {
+    await seedClient.end();
+  }
+
+  const login = await app.inject({
+    method: 'POST',
+    url: '/v1/auth/login',
+    payload: { email: DEMO_ACCOUNT_EMAIL, password: DEMO_ACCOUNT_PASSWORD },
+  });
+  assert.equal(login.statusCode, 200);
+  const demoHeaders = { authorization: `Bearer ${login.json().accessToken}` };
+
+  const me = (await app.inject({ url: '/v1/me', headers: demoHeaders })).json();
+  assert.equal(me.nickname, 'Rafi Demo');
+  assert.equal(me.onboardingStep, 4);
+  const home = (await app.inject({ url: '/v1/home', headers: demoHeaders })).json();
+  assert.ok(home.summary.entryCount >= 1);
+
+  // 2. Streaming SSE real-time untuk percakapan milik pemilik (dan tolak akun lain 404).
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain Stream'));
+  const conv = (
+    await app.inject({
+      method: 'POST',
+      url: '/v1/conversations',
+      headers: demoHeaders,
+      payload: { mode: 'comparison', title: 'Uji Stream SSE' },
+    })
+  ).json();
+
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: `/v1/conversations/${conv.conversationId}/messages/stream`,
+        headers: { authorization: `Bearer ${other.accessToken}` },
+        payload: { mode: 'comparison', message: 'Bandingkan tempe goreng dan tempe rebus' },
+      })
+    ).statusCode,
+    404,
+  );
+
+  const streamed = await app.inject({
+    method: 'POST',
+    url: `/v1/conversations/${conv.conversationId}/messages/stream`,
+    headers: demoHeaders,
+    payload: {
+      mode: 'comparison',
+      message: 'Bandingkan protein tempe goreng dan tempe rebus per 100 gram.',
+    },
+  });
+  assert.equal(streamed.statusCode, 200);
+  assert.match(String(streamed.headers['content-type']), /^text\/event-stream/u);
+  assert.equal(streamed.headers['x-accel-buffering'], 'no');
+
+  const events = streamed.body
+    .trim()
+    .split('\n\n')
+    .map((block) => {
+      const eventLine = block.split('\n').find((l) => l.startsWith('event: ')) ?? '';
+      const dataLine = block.split('\n').find((l) => l.startsWith('data: ')) ?? '';
+      return {
+        event: eventLine.slice('event: '.length),
+        data: JSON.parse(dataLine.slice('data: '.length)),
+      };
+    });
+  assert.ok(events.some((e) => e.event === 'status'));
+  const deltas = events.filter((e) => e.event === 'delta');
+  assert.ok(deltas.length >= 1);
+  const doneEvent = events.find((e) => e.event === 'done');
+  assert.ok(doneEvent);
+  const combinedDelta = deltas.map((d) => String(d.data.text)).join('');
+  assert.equal(combinedDelta, doneEvent.data.assistantMessage.content);
+  assert.ok(doneEvent.data.assistantMessage.structured.comparisonTable);
 });

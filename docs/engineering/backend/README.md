@@ -4,6 +4,7 @@ The Android backend uses strict TypeScript, Fastify, and PostgreSQL. The service
 
 | Need | Reference |
 | --- | --- |
+| Step-by-step `.env`, credentials, demo account, SSE chat & Docker deploy | [Environment, credentials & Docker setup](env-and-setup.md) · [API quickstart](../../../api/README.md) |
 | Check delivery progress or start the next slice | [Implementation checkpoints](handoff.md#implementation-checkpoints) · [Handoff and conversation decisions](handoff.md) |
 | Backend module order, local test coverage, and staging inputs | [Implementation and test plan](implementation-and-test-plan.md) |
 | Stack, service boundaries, and portability | [ADR 0001](../../decisions/0001-backend-stack.md) |

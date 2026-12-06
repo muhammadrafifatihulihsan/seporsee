@@ -162,6 +162,12 @@ const cases = [
   },
   {
     method: 'POST',
+    url: '/v1/conversations/{id}/messages/stream',
+    operationId: 'streamAssistantMessage',
+    statusCode: 400,
+  },
+  {
+    method: 'POST',
     url: '/v1/conversations/{id}/preference-proposals/{proposalId}/resolve',
     operationId: 'resolvePreferenceProposal',
     statusCode: 400,

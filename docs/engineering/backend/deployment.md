@@ -67,18 +67,18 @@ The verified workspace uses the official SeaweedFS 4.56 binary at `api/.local/se
 | Development | `api/.local/uploads` | `http://127.0.0.1:8333` | `seporsee-media-dev` | `s3-dev.json` |
 | Test | `api/.local/uploads-test` | `http://127.0.0.1:28333` | `seporsee-media-test` | `s3-test.json` |
 
-From the repository root, run the development and test commands in separate terminals if both instances are stopped. The files and data directories above must already exist.
+From the repository root, run the development and test commands in separate terminals if both instances are stopped. The files and data directories above must already exist. Note that dev SeaweedFS uses `-filer.port=18889` so `127.0.0.1:8888` stays free for the API and Cloudflare Tunnel (`api.rafitesting.cloud` → `http://localhost:8888`), and all flags are quoted so Windows PowerShell 5.1 does not split dotted flags.
 
 ```powershell
 $weed = 'api/.local/seaweedfs/weed.exe'
-$local = @('mini', '-ip=127.0.0.1', '-ip.bind=127.0.0.1', '-master.telemetry=false', '-webdav=false', '-admin.ui=false', '-admin.port.legacy=0', '-s3.iam=false', '-s3.port.iceberg=0', '-s3.port.lance=0')
-& $weed @local -dir=api/.local/uploads -bucket=seporsee-media-dev -s3.config=api/.local/seaweedfs/s3-dev.json -s3.port=8333 -master.port=9333 -filer.port=8888 -volume.port=9340 -admin.port=12535
+$devArgs = @('mini', '-ip=127.0.0.1', '-ip.bind=127.0.0.1', '-master.telemetry=false', '-webdav=false', '-admin.ui=false', '-admin.port.legacy=0', '-s3.iam=false', '-s3.port.iceberg=0', '-s3.port.lance=0', '-dir=api/.local/uploads', '-bucket=seporsee-media-dev', '-s3.config=api/.local/seaweedfs/s3-dev.json', '-s3.port=8333', '-master.port=9333', '-filer.port=18889', '-volume.port=9340', '-admin.port=12535')
+& $weed @devArgs
 ```
 
 ```powershell
 $weed = 'api/.local/seaweedfs/weed.exe'
-$local = @('mini', '-ip=127.0.0.1', '-ip.bind=127.0.0.1', '-master.telemetry=false', '-webdav=false', '-admin.ui=false', '-admin.port.legacy=0', '-s3.iam=false', '-s3.port.iceberg=0', '-s3.port.lance=0')
-& $weed @local -dir=api/.local/uploads-test -bucket=seporsee-media-test -s3.config=api/.local/seaweedfs/s3-test.json -s3.port=28333 -master.port=29333 -filer.port=28888 -volume.port=29340 -admin.port=12536
+$testArgs = @('mini', '-ip=127.0.0.1', '-ip.bind=127.0.0.1', '-master.telemetry=false', '-webdav=false', '-admin.ui=false', '-admin.port.legacy=0', '-s3.iam=false', '-s3.port.iceberg=0', '-s3.port.lance=0', '-dir=api/.local/uploads-test', '-bucket=seporsee-media-test', '-s3.config=api/.local/seaweedfs/s3-test.json', '-s3.port=28333', '-master.port=29333', '-filer.port=28888', '-volume.port=29340', '-admin.port=12536')
+& $weed @testArgs
 ```
 
 Run `pnpm api:test:s3` with both services running. The check uses curl's S3 signing and reads the generated credentials locally. It verifies authenticated PUT, HEAD, GET, and DELETE, followed by a 404 for the removed fixture. Anonymous requests and credentials from the other environment returned 403. All sockets owned by both SeaweedFS processes were bound to loopback. [SeaweedFS S3 setup](https://github.com/seaweedfs/seaweedfs#quick-start)
@@ -92,6 +92,10 @@ Schedule the job every five minutes during deployment, independently of the API.
 ## Local password reset delivery
 
 After migration 012, grant the runtime SELECT, INSERT, UPDATE and DELETE on `seporsee.password_resets`, UPDATE on `seporsee.accounts.password_hash`, and DELETE on expired session rows through the existing job role. Run `pnpm api:deliver:password-resets` against the same local database and environment as the API, with native Mailpit running. The built entry point is `node api/dist/jobs/deliver-password-resets.js`. A local operator can invoke the worker after an enqueue request or schedule it every 30 seconds during a test session. It logs claim and delivery counts, and an incomplete delivery exits nonzero. A later invocation retries eligible leased requests. Hosted delivery and scheduling require staging evidence.
+
+## Docker production deployment
+
+Production containers are defined in [api/Dockerfile](../../../api/Dockerfile) (multi-stage `node:22-slim`, non-root `node` user, read-only root filesystem, `/health` probe) and [compose.yaml](../../../compose.yaml). The `api` service binds `127.0.0.1:8888:8888` to match Cloudflare Tunnel `api.rafitesting.cloud` → `http://localhost:8888`, while `worker` runs `api/dist/jobs/worker.js` independently. See [Environment, credentials & Docker setup](env-and-setup.md#4-production-deployment-with-docker--cloudflare-tunnel) for step-by-step commands.
 
 ## Deploy, migrate, and roll back
 

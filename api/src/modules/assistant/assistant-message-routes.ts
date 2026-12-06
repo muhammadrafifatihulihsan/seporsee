@@ -11,6 +11,7 @@ import {
   messageSchema,
   uuid,
 } from './assistant-schemas.ts';
+import { registerAssistantStreamRoute } from './assistant-stream.ts';
 import type { AssistantProvider } from './provider.ts';
 import type { AssistantMode } from './tools.ts';
 
@@ -140,4 +141,6 @@ export function registerAssistantMessageRoutes(
         },
       ),
   );
+
+  registerAssistantStreamRoute(server, pool, provider);
 }

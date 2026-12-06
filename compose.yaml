@@ -1,0 +1,71 @@
+# Stack produksi seporsee API + Worker latar belakang.
+# Port host 127.0.0.1:8888 diselaraskan langsung dengan Cloudflare Tunnel:
+#   api.rafitesting.cloud -> http://localhost:8888
+#
+# Perintah umum:
+#   docker compose build
+#   docker compose run --rm api node api/dist/postgres/setup.js
+#   docker compose up -d
+#   docker compose --profile with-db up -d   # jika ingin PostgreSQL self-hosted dalam Docker
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: seporsee-api:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: ${PORT:-8888}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      ENABLE_IN_PROCESS_JOBS: "false"
+    ports:
+      - "127.0.0.1:${PORT:-8888}:${PORT:-8888}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  worker:
+    image: seporsee-api:latest
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    env_file:
+      - .env
+    command: ["node", "api/dist/jobs/worker.js"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  postgres:
+    image: postgres:18-alpine
+    profiles: ["with-db"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-seporsee}
+      POSTGRES_USER: ${POSTGRES_USER:-seporsee_migrator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD when using with-db profile}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - seporsee_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  seporsee_pgdata:

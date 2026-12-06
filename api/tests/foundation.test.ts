@@ -88,6 +88,7 @@ test('Swagger lokal memuat operasi layanan dan dokumen legal publik', async (t) 
     '/v1/conversations',
     '/v1/conversations/{id}',
     '/v1/conversations/{id}/messages',
+    '/v1/conversations/{id}/messages/stream',
     '/v1/conversations/{id}/preference-proposals/{proposalId}/resolve',
     '/v1/home',
     '/v1/internal/knowledge/versions/{id}/publish',
@@ -114,6 +115,7 @@ test('Swagger lokal memuat operasi layanan dan dokumen legal publik', async (t) 
     '/v1/scans/{id}',
     '/v1/scans/{id}/confirmations',
   ]);
+  assert.equal(loadApiConfig({ NODE_ENV: 'test' }).port, 8888);
   assert.equal(paths['/'].get.operationId, 'getRoot');
   assert.equal(paths['/health'].get.operationId, 'getHealth');
   assert.equal(paths['/ready'].get.operationId, 'getReadiness');

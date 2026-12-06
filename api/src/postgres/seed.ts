@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import pg from 'pg';
 
 import { loadDatabaseConnection } from '../config/database.ts';
+import { loadRuntimeMode } from '../config/runtime-mode.ts';
+import { DEMO_ACCOUNT_EMAIL, seedDemoAccount } from './seed-demo.ts';
 
 const FIXTURES = [
   '../../tests/fixtures/legal-documents.sql',
@@ -11,10 +13,11 @@ const FIXTURES = [
 ] as const;
 
 /**
- * Mengisi data awal legal, katalog pangan terkurasi, dan dokumen RAG sampel secara idempoten.
+ * Mengisi data awal legal, katalog pangan terkurasi, dokumen RAG sampel, dan akun demo (non-produksi).
  * Aman dijalankan berulang kali (ON CONFLICT DO NOTHING) pada lokal, CI, maupun staging awal.
  */
 async function main() {
+  const mode = loadRuntimeMode(process.env);
   const connection = loadDatabaseConnection('MIGRATION_DATABASE_URL', process.env);
   if (!connection) {
     throw new Error('Set MIGRATION_DATABASE_URL to seed initial data');
@@ -26,6 +29,10 @@ async function main() {
       await client.query(readFileSync(new URL(relative, import.meta.url), 'utf8'));
     }
     console.info(`Seeded ${FIXTURES.length} baseline SQL fixtures successfully`);
+    const demoSeeded = await seedDemoAccount(client, mode);
+    if (demoSeeded) {
+      console.info(`Seeded demo account ready for login: ${DEMO_ACCOUNT_EMAIL}`);
+    }
   } finally {
     await client.end();
   }

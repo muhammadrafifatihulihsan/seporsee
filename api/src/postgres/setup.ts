@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { runner } from 'node-pg-migrate';
@@ -42,7 +42,10 @@ async function main() {
     console.info('Skipped runtime grants because DATABASE_URL and RUNTIME_DB_ROLE are unset');
     return;
   }
-  const grantsSql = readFileSync(new URL('./grants.sql', import.meta.url), 'utf8').replaceAll(
+  const grantsUrl = existsSync(new URL('./grants.sql', import.meta.url))
+    ? new URL('./grants.sql', import.meta.url)
+    : new URL('../../src/postgres/grants.sql', import.meta.url);
+  const grantsSql = readFileSync(grantsUrl, 'utf8').replaceAll(
     '{{RUNTIME_ROLE}}',
     quoteIdentifier(runtimeRole),
   );
