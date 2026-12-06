@@ -110,6 +110,8 @@ jobs:
           GRANT SELECT ON TABLE seporsee.catalog_sources, seporsee.food_catalog_items TO seporsee_ci_runtime;
           GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.knowledge_documents, seporsee.knowledge_versions TO seporsee_ci_runtime;
           GRANT SELECT, INSERT ON TABLE seporsee.knowledge_pages, seporsee.knowledge_chunks TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT, UPDATE ON TABLE seporsee.assistant_conversations, seporsee.assistant_preference_proposals TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT ON TABLE seporsee.assistant_messages TO seporsee_ci_runtime;
           \i api/tests/fixtures/legal-documents.sql
           \i api/tests/fixtures/food-catalog.sql
           SQL

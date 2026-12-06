@@ -1492,3 +1492,204 @@ test('intake PDF pengetahuan menyaring dokumen belum direview, menerbitkan sitas
     );
   }
 });
+
+test('asisten gizi menghasilkan tabel perbandingan per 100 g, sitasi RAG BGN, konteks entri kedaluwarsa, dan konfirmasi preferensi', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+
+  const owner = await issueSession(pool, await accountFixture(pool, 'Pemilik Asisten'));
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain Asisten'));
+  const ownerHeaders = { authorization: `Bearer ${owner.accessToken}` };
+  const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
+
+  // Setel alergi kedelai agar perbandingan tempe memunculkan peringatan alergi profil.
+  await app.inject({
+    method: 'PATCH',
+    url: '/v1/me/preferences',
+    headers: ownerHeaders,
+    payload: { allergies: { status: 'reported', known: ['soy'], custom: [] } },
+  });
+
+  // 1. Mode perbandingan (Screen 11): Tempe Goreng vs Tempe Rebus per 100 g.
+  const convRes = await app.inject({
+    method: 'POST',
+    url: '/v1/conversations',
+    headers: ownerHeaders,
+    payload: { mode: 'comparison', title: 'Bandingkan Tempe' },
+  });
+  assert.equal(convRes.statusCode, 201);
+  const convId = convRes.json().conversationId;
+  assert.equal(
+    (await app.inject({ url: `/v1/conversations/${convId}`, headers: otherHeaders })).statusCode,
+    404,
+  );
+
+  const compare = await app.inject({
+    method: 'POST',
+    url: `/v1/conversations/${convId}/messages`,
+    headers: ownerHeaders,
+    payload: {
+      mode: 'comparison',
+      message: 'Bandingkan protein tempe goreng dan tempe rebus per 100 gram.',
+    },
+  });
+  assert.equal(compare.statusCode, 201);
+  const compStructured = compare.json().assistantMessage.structured;
+  assert.ok(compStructured.comparisonTable);
+  assert.equal(compStructured.comparisonTable.basisLabel, 'Zat gizi / 100 g');
+  assert.match(compStructured.allergyNotice ?? '', /kedelai/iu);
+  assert.ok(compStructured.citations.some((c: { kind: string }) => c.kind === 'catalog'));
+
+  // 2. Tanya AI dari entri jurnal yang foto servernya sudah kedaluwarsa (>10 hari).
+  const label = {
+    productName: 'Biskuit Lama',
+    basis: 'serving',
+    servingSize: { amount: '30', unit: 'g' },
+    consumedServings: '1',
+    nutrients: { energyKcal: '140', sugarG: '6' },
+  };
+  const scan = (
+    await app.inject({
+      method: 'POST',
+      url: '/v1/scans',
+      headers: ownerHeaders,
+      payload: { kind: 'label', label },
+    })
+  ).json();
+  await app.inject({
+    method: 'POST',
+    url: `/v1/scans/${scan.scanId}/confirmations`,
+    headers: ownerHeaders,
+    payload: { expectedRevision: 1, label },
+  });
+  const oldDate = new Date(Date.now() - 12 * 24 * 60 * 60_000).toISOString();
+  const entry = (
+    await app.inject({
+      method: 'POST',
+      url: '/v1/journal-entries',
+      headers: ownerHeaders,
+      payload: {
+        saveId: randomUUID(),
+        scanId: scan.scanId,
+        scanRevision: 2,
+        mealType: 'snack',
+        consumedAt: oldDate,
+        savedAt: oldDate,
+      },
+    })
+  ).json();
+
+  // Akun lain tidak boleh menautkan entri jurnal milik pemilik ke percakapan.
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: '/v1/conversations',
+        headers: otherHeaders,
+        payload: { mode: 'consultation', journalEntryId: entry.entryId },
+      })
+    ).statusCode,
+    404,
+  );
+
+  const followUpConv = (
+    await app.inject({
+      method: 'POST',
+      url: '/v1/conversations',
+      headers: ownerHeaders,
+      payload: { mode: 'consultation', journalEntryId: entry.entryId },
+    })
+  ).json();
+  const followUpMsg = await app.inject({
+    method: 'POST',
+    url: `/v1/conversations/${followUpConv.conversationId}/messages`,
+    headers: ownerHeaders,
+    payload: {
+      mode: 'consultation',
+      message: 'Hari ini ingin yang manis, jelaskan kandungan camilan tadi.',
+    },
+  });
+  assert.equal(followUpMsg.statusCode, 201);
+  const followStructured = followUpMsg.json().assistantMessage.structured;
+  assert.match(followStructured.summary, /Biskuit Lama/u);
+  assert.match(followStructured.summary, /kedaluwarsa/iu);
+  assert.ok(followStructured.preferenceProposal);
+  assert.equal(followStructured.preferenceProposal.status, 'pending');
+
+  // Konfirmasi saran preferensi sekali, lalu percobaan ulang mengembalikan 409.
+  const proposalId = followStructured.preferenceProposal.proposalId;
+  const resolved = await app.inject({
+    method: 'POST',
+    url: `/v1/conversations/${followUpConv.conversationId}/preference-proposals/${proposalId}/resolve`,
+    headers: ownerHeaders,
+    payload: { action: 'confirm' },
+  });
+  assert.equal(resolved.statusCode, 200);
+  assert.equal(resolved.json().status, 'confirmed');
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: `/v1/conversations/${followUpConv.conversationId}/preference-proposals/${proposalId}/resolve`,
+        headers: ownerHeaders,
+        payload: { action: 'dismiss' },
+      })
+    ).statusCode,
+    409,
+  );
+
+  // 3. Sitasi RAG dari PDF terbit (memakai Peraturan BGN lokal bila ada, atau PDF sintetis).
+  const bgnPath = new URL(
+    '../.local/knowledge/incoming/peraturan-bgn-no-5-2026-mbg.pdf',
+    import.meta.url,
+  );
+  const ragSlug = `asisten-rag-${randomUUID().slice(0, 8)}`;
+  const ragToken = existsSync(bgnPath)
+    ? 'Angka Kecukupan Gizi MBG'
+    : `fortifikasirag${randomUUID().slice(0, 6)}`;
+  const staged = await intakePdfDocument(pool, {
+    slug: ragSlug,
+    title: existsSync(bgnPath)
+      ? 'Peraturan BGN Nomor 5 Tahun 2026 tentang Standar Gizi MBG'
+      : 'Dokumen RAG Uji Asisten',
+    publisher: existsSync(bgnPath) ? 'Badan Gizi Nasional RI' : 'Tim Pengujian',
+    versionLabel: '2026.1',
+    pdfBuffer: existsSync(bgnPath)
+      ? readFileSync(bgnPath)
+      : buildSyntheticPdf([`Dokumen resmi tentang ${ragToken} sebagai acuan standar gizi.`]),
+  });
+  try {
+    await publishKnowledgeVersion(pool, staged.versionId, 'Terbit untuk uji asisten');
+
+    const ragMsg = await app.inject({
+      method: 'POST',
+      url: `/v1/conversations/${convId}/messages`,
+      headers: ownerHeaders,
+      payload: { mode: 'consultation', message: `Jelaskan aturan ${ragToken}` },
+    });
+    assert.equal(ragMsg.statusCode, 201);
+    const ragCitations = ragMsg.json().assistantMessage.structured.citations as Array<{
+      kind: string;
+      pageNumber: number | null;
+      citationKey: string;
+    }>;
+    assert.ok(
+      ragCitations.some(
+        (c) =>
+          c.kind === 'knowledge' &&
+          c.citationKey.startsWith(`${ragSlug}:`) &&
+          c.pageNumber !== null,
+      ),
+    );
+  } finally {
+    await revokeKnowledgeVersion(pool, staged.versionId, 'Bersihkan setelah uji asisten');
+  }
+
+  // Ringkasan data akun mencerminkan jumlah percakapan yang dibuat.
+  const summary = (await app.inject({ url: '/v1/me/data-summary', headers: ownerHeaders })).json();
+  assert.equal(summary.conversationCount, 2);
+});

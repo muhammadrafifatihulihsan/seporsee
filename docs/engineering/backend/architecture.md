@@ -7,21 +7,23 @@ api/
   src/
     app.ts                 # App factory, plugin and route registration
     index.ts               # Configuration, listen, graceful shutdown
-    config/                # Startup configuration validation
-    plugins/               # Infrastructure, shared hooks and adapters
+    config/                # Startup configuration validation (env, database, s3)
+    http/                  # Shared error mapper, auth guard, status routes
+    plugins/               # S3 SigV4 storage adapter
     modules/
-      auth/                # Identity, OTP, sessions and recovery
+      auth/                # Identity, Google OIDC, OTP, Resend/SMTP, sessions, recovery
       legal/               # Effective terms and privacy document versions
-      profiles/            # Preferences, allergies and consent
-      food-catalog/        # Catalog, portions and nutrition calculation
-      food-recognition/    # Food scans and nutrition-label input
-      journal/             # Entries, summaries and synchronization
-      media/               # File authorization, lifecycle and expiry
-      assistant/           # Conversations, read tools and response validation
-      knowledge/           # PDF import, retrieval and source versions
-    jobs/                  # Media cleanup and import entry points
-  migrations/              # Versioned SQL owned by the application
-  tests/                   # Unit, HTTP, integration and synthetic fixtures
+      profiles/            # Preferences, allergies, data summary and account deletion
+      food-catalog/        # Reviewed catalog search and deterministic meal nutrition
+      scans/               # Label OCR and meal candidate/confirmation revisions
+      journal/             # Entries, sync tombstones, edits, undo and permanent delete
+      home/                # Jakarta-day nutrition summary and 7-day trend
+      media/               # Private image validation/EXIF strip, streaming and 10-day cleanup
+      assistant/           # Conversations, read-only tools, response validator and provider
+      knowledge/           # PDF intake, page provenance and full-text RAG search
+    jobs/                  # Registration, password-reset, media cleanup and PDF intake CLIs
+  migrations/              # Versioned SQL owned by the application (001–019)
+  tests/                   # Unit, HTTP/OpenAPI contract, Postgres, Mailpit and S3 suites
 ```
 
 ## Fastify and module boundaries

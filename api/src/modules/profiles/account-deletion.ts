@@ -20,7 +20,7 @@ export async function getAccountDataSummary(
   pool: Pool,
   accountId: string,
 ): Promise<AccountDataSummary> {
-  const [journal, media] = await Promise.all([
+  const [journal, media, conversations] = await Promise.all([
     pool.query<{ journalEntryCount: number }>(
       `SELECT count(*)::integer AS "journalEntryCount" FROM seporsee.journal_entries
        WHERE account_id = $1 AND removed_at IS NULL`,
@@ -38,6 +38,11 @@ export async function getAccountDataSummary(
        FROM seporsee.media_objects WHERE account_id = $1`,
       [accountId],
     ),
+    pool.query<{ conversationCount: number }>(
+      `SELECT count(*)::integer AS "conversationCount"
+       FROM seporsee.assistant_conversations WHERE account_id = $1`,
+      [accountId],
+    ),
   ]);
   const mediaRow = media.rows[0];
   return {
@@ -45,7 +50,7 @@ export async function getAccountDataSummary(
     activeMediaCount: mediaRow?.activeMediaCount ?? 0,
     expiredMediaCount: mediaRow?.expiredMediaCount ?? 0,
     earliestMediaExpiresAt: mediaRow?.earliestMediaExpiresAt?.toISOString() ?? null,
-    conversationCount: 0,
+    conversationCount: conversations.rows[0]?.conversationCount ?? 0,
   };
 }
 

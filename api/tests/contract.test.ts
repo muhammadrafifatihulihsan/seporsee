@@ -136,6 +136,36 @@ const cases = [
     operationId: 'searchCatalogFoods',
     statusCode: 401,
   },
+  {
+    method: 'POST',
+    url: '/v1/conversations',
+    operationId: 'createConversation',
+    statusCode: 400,
+  },
+  {
+    method: 'GET',
+    url: '/v1/conversations',
+    operationId: 'listConversations',
+    statusCode: 401,
+  },
+  {
+    method: 'GET',
+    url: '/v1/conversations/{id}',
+    operationId: 'getConversation',
+    statusCode: 401,
+  },
+  {
+    method: 'POST',
+    url: '/v1/conversations/{id}/messages',
+    operationId: 'sendAssistantMessage',
+    statusCode: 400,
+  },
+  {
+    method: 'POST',
+    url: '/v1/conversations/{id}/preference-proposals/{proposalId}/resolve',
+    operationId: 'resolvePreferenceProposal',
+    statusCode: 400,
+  },
 ] as const;
 const operations = new Map<string, (typeof cases)[number]>(
   cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),

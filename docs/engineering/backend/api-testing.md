@@ -278,3 +278,14 @@ Use this as the initial implementation and coverage register. Paths and status c
 | `publishKnowledgeVersion` | Operator review/publish/revoke | Show valid page references only after publish, and prove rollback and historical provenance. |
 | `cleanupMediaBatch` | Scheduled job | At an injected deadline, deny expired reads, delete objects and derivatives, and verify retry/resume after transient storage failure. |
 | `cleanupAccountBatch` | Background job | Revoke access before deleting account data. Verify progress and resume with the same deletion record. |
+
+## Full Android Prototype Backend Verification (2026-12-07)
+
+All 43 registered HTTP operations (3 system + 40 product operations covering Screens 00–17) were verified locally on `rafi` across migrations `001`–`019`:
+
+- **Permanent journal delete, sync tombstones & account deletion (`014`)**: Verified `DELETE /v1/journal-entries/{id}?expectedVersion`, `GET /v1/journal-entries/sync`, tombstone `409` blocking old-client re-save, `GET /v1/me/data-summary`, `POST /v1/me/deletions`, and header-only `GET /v1/me/deletions/status`.
+- **Private media & 10-day retention (`015`)**: Verified JPEG/PNG EXIF stripping, `POST /v1/media/uploads`, owner-only `GET /v1/media/{id}/content` (`404` foreign, `410` expired/deleted), early deletion (`DELETE /v1/journal-entries/{id}/media`), injected-clock `cleanupMediaBatch`, and live SigV4 PUT/GET/DELETE against native SeaweedFS (`127.0.0.1:28333`).
+- **Google identity & Resend transport (`016`)**: Verified RS256 Google JWT checks, single-use nonce (`POST /v1/auth/google/challenges`), signup without email OTP (`POST /v1/auth/google`), email collision (`409 ACCOUNT_LINK_REQUIRED`), authenticated linking (`POST /v1/auth/google/link`), and Resend HTTPS adapter (`Idempotency-Key`, redacted errors).
+- **Reviewed food catalog & meal scans (`017`)**: Verified published-only `GET /v1/catalog/foods`, meal candidate creation (`POST /v1/scans` with `kind: 'meal'`), deterministic confirmation and portion-only recalculation without re-calling vision, and unified label+meal projection in Journal and Home.
+- **Knowledge PDF RAG (`018`)**: Verified synthetic PDFs (including partial unreadable pages) and the staged 8-page local Peraturan BGN Nomor 5 Tahun 2026 (`SHA-256 2f16492a...`): excluded while `in_review`, page-cited retrieval on pages 3 & 5 once `published`, and immediate exclusion on `revoke` / `rollback`.
+- **Nutrition assistant (`019`)**: Verified `POST/GET /v1/conversations`, `GET /v1/conversations/{id}`, `POST /v1/conversations/{id}/messages`, and `POST /v1/conversations/{id}/preference-proposals/{proposalId}/resolve`, including Screen 11 Tempe Goreng vs Tempe Rebus per-100 g comparisons, soy allergen warnings, expired-photo journal follow-up, BGN RAG citations, cross-account `404` isolation, and confirmation-gated preference proposals.

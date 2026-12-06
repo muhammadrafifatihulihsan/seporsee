@@ -7,6 +7,12 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify';
 import type { ApiConfig } from './config/env.ts';
 import { installHttpErrors, sendApiError } from './http/errors.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
+import { registerAssistantRoutes } from './modules/assistant/assistant-routes.ts';
+import {
+  type AssistantProvider,
+  createDeepSeekAssistantProvider,
+  runGroundedLocalAssistant,
+} from './modules/assistant/provider.ts';
 import { createEmailReplacement } from './modules/auth/email-replacement.ts';
 import { createAuthEmailSender } from './modules/auth/email-transport.ts';
 import { createEmailVerification } from './modules/auth/email-verification.ts';
@@ -38,6 +44,7 @@ export interface ApiOverrides {
   readonly storage?: ObjectStorage;
   readonly googleVerifier?: GoogleTokenVerifier;
   readonly visionProvider?: VisionProvider;
+  readonly assistantProvider?: AssistantProvider;
 }
 
 const docsClientAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
@@ -121,6 +128,11 @@ export function createApiServer(
   const visionProvider =
     overrides?.visionProvider ??
     (config.deepSeek ? createDeepSeekVisionProvider(config.deepSeek) : proposeLocalMealCandidates);
+  const assistantProvider =
+    overrides?.assistantProvider ??
+    (config.deepSeek
+      ? createDeepSeekAssistantProvider(config.deepSeek)
+      : runGroundedLocalAssistant);
 
   server.register(async (routes) => {
     registerStatusRoutes(routes, config.timeZone, checkDatabase ?? (() => isDatabaseReady(pool)));
@@ -145,6 +157,7 @@ export function createApiServer(
     registerScanRoutes(routes, pool, visionProvider, storage);
     registerJournalRoutes(routes, pool, config.timeZone, storage);
     registerMediaRoutes(routes, pool, storage);
+    registerAssistantRoutes(routes, pool, assistantProvider);
   });
 
   return server;
