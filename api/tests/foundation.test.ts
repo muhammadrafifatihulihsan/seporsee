@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 
 import { createApiServer } from '../src/app.ts';
@@ -123,4 +124,32 @@ test('URL dengan encoding rusak mendapatkan kesalahan yang aman', async (t) => {
     message: 'Permintaan tidak valid.',
     requestId: response.headers['x-request-id'],
   });
+});
+
+test('log menyimpan ID permintaan dan status tanpa mencatat data sensitif', () => {
+  const appModule = new URL('../src/app.ts', import.meta.url);
+  const envModule = new URL('../src/config/env.ts', import.meta.url);
+  const output = execFileSync(process.execPath, ['--input-type=module', '-e', `
+    import { createApiServer } from ${JSON.stringify(appModule.href)};
+    import { loadApiConfig } from ${JSON.stringify(envModule.href)};
+    const server = createApiServer(loadApiConfig({ NODE_ENV: 'development' }));
+    try {
+      await server.inject({
+        url: '/ready?extra=sensitive-query-canary',
+        headers: {
+          authorization: 'Bearer sensitive-token-canary',
+          cookie: 'session=sensitive-cookie-canary',
+        },
+      });
+      await server.inject('/unknown/sensitive-path-canary');
+    } finally {
+      await server.close();
+    }
+  `], { encoding: 'utf8', timeout: 10_000 });
+
+  assert.doesNotMatch(output, /sensitive-(query|token|cookie|path)-canary/u);
+  const requests = output.trim().split('\n').map((line) => JSON.parse(line));
+  assert.deepEqual(requests.map((request) => request.statusCode), [400, 404]);
+  assert.equal(requests[0].route, '/ready');
+  assert.match(requests[0].reqId, /^[0-9a-f-]{36}$/u);
 });
