@@ -29,6 +29,7 @@ flutter:
 
   assets:
     - assets/illustrations/profil-kucing-pp.png
+    - assets/images/riwayat/
 
   fonts:
     - family: Plus Jakarta Sans

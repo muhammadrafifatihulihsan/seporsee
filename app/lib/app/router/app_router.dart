@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 
@@ -9,6 +10,9 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 abstract final class AppRoutes {
   /// Jalur beranda awal aplikasi.
   static const String home = '/';
+
+  /// Jalur layar Riwayat Jurnal (Desain 16).
+  static const String history = '/history';
 
   /// Jalur layar Profil Saya (Desain 17).
   static const String profile = '/profile';
@@ -23,6 +27,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.home,
         name: 'home',
         builder: (context, state) => const HomePlaceholderScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.history,
+        name: 'history',
+        builder: (context, state) => const HistoryScreen(),
       ),
       GoRoute(
         path: AppRoutes.profile,
