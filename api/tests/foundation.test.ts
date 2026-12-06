@@ -81,6 +81,8 @@ test('Swagger lokal memuat operasi layanan dan dokumen legal publik', async (t) 
     '/v1/auth/register',
     '/v1/legal/current',
     '/v1/me',
+    '/v1/me/preferences',
+    '/v1/me/profile',
   ]);
   assert.equal(paths['/'].get.operationId, 'getRoot');
   assert.equal(paths['/health'].get.operationId, 'getHealth');

@@ -51,3 +51,11 @@ The API uses per-device sessions with a 15-minute access token and a fixed 30-da
 Migration 007 requires SELECT and INSERT on `seporsee.consumed_refresh_tokens` and UPDATE on `auth_sessions.access_digest`, `refresh_digest`, `access_expires_at`, and `revoked_at`. Expired rows are rejected by the HTTP services. Schedule session and consumed-digest pruning before hosted rollout.
 
 Protect Android credentials with platform-backed private storage. Logout isolates the account's private local data. Account deletion shows impact, requires final confirmation or re-verification, revokes sessions and clears included data and media with safe retries. If the client polls after revocation, authorize only status with a short-lived deletion receipt. Store the receipt digest and expose only job state until expiry.
+
+## Profile and preferences
+
+`GET /v1/me` returns identity, email verification time and current preferences to the active session. `PATCH /v1/me/profile` edits `nickname`. `PATCH /v1/me/preferences` accepts partial updates for `focuses`, `allergies`, `explanationStyle`, `showHomeSummary`, and `onboardingStep`. The access digest identifies the owner in each database operation. The patch does not accept a separate owner or email.
+
+Allergies use `unanswered`, `none`, or `reported`. A reported state has at least one known identifier or custom item. The server trims custom values and rejects duplicates after normalization and case folding. Omitted fields preserve prior values. Onboarding steps 1, 2 and 3 correspond to focus, allergies and explanation preferences. Step 4 means complete. Progress can advance through skipped steps and never regresses when later profile edits carry an earlier step. The home summary defaults to hidden until the account enables it.
+
+Migration 009 adds the account preference fields with defaults for existing accounts. Grant UPDATE only on nickname and the five preference columns for profile writes. [Acceptance evidence](api-testing.md#profile-and-onboarding-verification)

@@ -164,6 +164,16 @@ On 2026-12-07, migration 007 applied to the native development and isolated test
 
 On 2026-12-07, migration 008 applied to both native databases. `pnpm api:test:postgres` verified `POST /v1/auth/login` with a mixed-case email and an exact synthetic Unicode passphrase, then used the returned access token on `GET /v1/me`. Responses for an unknown email and a wrong password shared the same 401 code and message. Address case variants shared the same budget and the seventh attempt returned 429. Rotating through distinct addresses hit the origin limit of thirty. A local cleanup fixture verified that expired login budget rows are eligible for pruning.
 
+## Profile and onboarding verification
+
+On 2026-12-07, migration 009 applied to both native local databases. `pnpm api:test:postgres` exercised the profile operations with two synthetic accounts and preserved the existing login and session tests.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `getCurrentAccount` | Read the profile before and after edits and from a second account. | The response showed saved choices only for the authenticated account. A fresh account showed unanswered allergies and a hidden home summary. |
+| `updateProfile` | Update a nickname with whitespace, then submit an owner ID or email in the patch. | The nickname was trimmed. The extra fields returned 400 and the other account was unchanged. |
+| `updatePreferences` | Race unrelated patches, save standard and custom allergies, submit duplicates and switch to explicit none. Complete onboarding, send an older step and repeat a patch after logout. | Both unrelated patches persisted. Mixed allergy states and duplicates returned 400. Explicit none was distinct from unanswered. The earlier step did not regress completion and the revoked session returned 401. |
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

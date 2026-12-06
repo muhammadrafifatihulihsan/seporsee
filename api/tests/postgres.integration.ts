@@ -100,9 +100,14 @@ test('HTTP membaca akun sendiri, merotasi token dan mencabut hanya sesi terkait'
   assert.equal(profile.headers.get('cache-control'), 'no-store');
   assert.deepEqual(Object.keys(await profile.clone().json()).sort(), [
     'accountId',
+    'allergies',
     'email',
     'emailVerifiedAt',
+    'explanationStyle',
+    'focuses',
     'nickname',
+    'onboardingStep',
+    'showHomeSummary',
   ]);
   assert.equal((await profile.json()).accountId, accountId);
   assert.equal((await current(first.refreshToken)).status, 401);
@@ -175,6 +180,94 @@ test('dua rotasi paralel mencabut sesi terkait dan token kedaluwarsa ditolak', a
     ],
   );
   assert.equal((await rotate(expiredRefresh)).statusCode, 401);
+});
+
+test('pemilik menyimpan pilihan onboarding dan preferensi tanpa menimpa akun lain', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const account = await issueSession(pool, await accountFixture(pool, 'Akun Profil'));
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain'));
+  const headers = { authorization: `Bearer ${account.accessToken}` };
+  const read = () => app.inject({ url: '/v1/me', headers });
+  const patch = (path: 'preferences' | 'profile', payload: object) =>
+    app.inject({ method: 'PATCH', url: `/v1/me/${path}`, headers, payload });
+
+  const initial = (await read()).json();
+  assert.deepEqual(initial.allergies, { status: 'unanswered' });
+  assert.equal(initial.showHomeSummary, false);
+  assert.equal(initial.onboardingStep, 1);
+  const updated = await patch('profile', { nickname: '  Nama Baru  ' });
+  assert.equal(updated.statusCode, 200);
+  assert.equal(updated.json().nickname, 'Nama Baru');
+  assert.equal(
+    (await patch('profile', { nickname: 'Nama lain', accountId: other.accountId })).statusCode,
+    400,
+  );
+  assert.equal(
+    (await patch('profile', { nickname: 'Nama lain', email: 'other@example.invalid' })).statusCode,
+    400,
+  );
+
+  const parallel = await Promise.all([
+    patch('preferences', { focuses: ['daily-nutrition', 'local-foods'], onboardingStep: 2 }),
+    patch('preferences', { showHomeSummary: true, explanationStyle: 'detailed' }),
+  ]);
+  assert.deepEqual(
+    parallel.map((response) => response.statusCode),
+    [200, 200],
+  );
+  assert.equal(
+    (await patch('preferences', { allergies: { status: 'none', custom: ['Wijen'] } })).statusCode,
+    400,
+  );
+  assert.equal(
+    (
+      await patch('preferences', {
+        allergies: { status: 'reported', known: [], custom: ['Wijen', ' wijen '] },
+      })
+    ).statusCode,
+    400,
+  );
+  const allergies = await patch('preferences', {
+    allergies: { status: 'reported', known: ['soy'], custom: [' Wijen '] },
+  });
+  assert.equal(allergies.statusCode, 200);
+  assert.deepEqual(allergies.json().allergies, {
+    status: 'reported',
+    known: ['soy'],
+    custom: ['Wijen'],
+  });
+
+  assert.equal(
+    (await patch('preferences', { allergies: { status: 'none' }, onboardingStep: 4 })).statusCode,
+    200,
+  );
+  assert.equal(
+    (await patch('preferences', { showHomeSummary: false, onboardingStep: 1 })).statusCode,
+    200,
+  );
+  const persisted = (await read()).json();
+  assert.deepEqual(persisted.allergies, { status: 'none' });
+  assert.deepEqual(persisted.focuses, ['daily-nutrition', 'local-foods']);
+  assert.equal(persisted.explanationStyle, 'detailed');
+  assert.equal(persisted.showHomeSummary, false);
+  assert.equal(persisted.onboardingStep, 4);
+  const othersProfile = await app.inject({
+    url: '/v1/me',
+    headers: { authorization: `Bearer ${other.accessToken}` },
+  });
+  assert.equal(othersProfile.json().nickname, 'Akun Lain');
+  assert.deepEqual(othersProfile.json().allergies, { status: 'unanswered' });
+
+  assert.equal(
+    (await app.inject({ method: 'POST', url: '/v1/auth/logout', headers })).statusCode,
+    204,
+  );
+  assert.equal((await patch('preferences', { showHomeSummary: true })).statusCode, 401);
 });
 
 test('runtime mengakses skema aplikasi yang telah dimigrasi dengan hak minimum', async (t) => {

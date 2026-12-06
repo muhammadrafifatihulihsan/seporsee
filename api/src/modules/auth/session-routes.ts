@@ -5,7 +5,6 @@ import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
 import {
   bearerSecurity,
   readBearerToken,
-  readSessionAccount,
   refreshSession,
   revokeSession,
   sessionResponseSchema,
@@ -69,49 +68,6 @@ export function registerSessionRoutes(server: FastifyInstance, pool: Pool | unde
         return reply.code(204).header('cache-control', 'no-store').send();
       } catch {
         request.log.warn('Session revocation failed');
-        return sendApiError(reply, 503);
-      }
-    },
-  );
-
-  server.get(
-    '/v1/me',
-    {
-      schema: {
-        operationId: 'getCurrentAccount',
-        summary: 'Lihat akun berdasarkan sesi aktif',
-        security: bearerSecurity,
-        querystring: { type: 'object', properties: {}, additionalProperties: false },
-        response: {
-          200: {
-            type: 'object',
-            additionalProperties: false,
-            required: ['accountId', 'email', 'nickname', 'emailVerifiedAt'],
-            properties: {
-              accountId: { type: 'string', format: 'uuid' },
-              email: { type: 'string', format: 'email' },
-              nickname: { type: 'string' },
-              emailVerifiedAt: { type: 'string', format: 'date-time' },
-            },
-          },
-          400: errorResponseSchema,
-          401: errorResponseSchema,
-          503: errorResponseSchema,
-        },
-      },
-    },
-    async (request, reply) => {
-      const token = readBearerToken(request.headers.authorization);
-      if (!token) return sendApiError(reply, 401);
-      if (!pool) return sendApiError(reply, 503);
-      try {
-        const account = await readSessionAccount(pool, token);
-        if (!account) return sendApiError(reply, 401);
-        return reply
-          .header('cache-control', 'no-store')
-          .send({ ...account, emailVerifiedAt: account.emailVerifiedAt.toISOString() });
-      } catch {
-        request.log.warn('Session account lookup failed');
         return sendApiError(reply, 503);
       }
     },

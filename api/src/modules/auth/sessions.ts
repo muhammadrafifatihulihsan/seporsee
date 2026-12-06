@@ -25,7 +25,9 @@ export const sessionResponseSchema = {
   },
 };
 
-const digest = (token: string) => createHash('sha256').update(token).digest();
+export function hashSessionToken(token: string) {
+  return createHash('sha256').update(token).digest();
+}
 
 export function readBearerToken(header: string | undefined) {
   return header?.match(/^Bearer ([A-Za-z0-9_-]{43})$/iu)?.[1];
@@ -50,7 +52,7 @@ export async function issueSession(db: Pick<Pool, 'query'>, accountId: string) {
      VALUES ($1, $2, $3, $4, statement_timestamp() + INTERVAL '15 minutes',
        statement_timestamp() + INTERVAL '30 days')
      RETURNING account_id, access_expires_at, refresh_expires_at`,
-    [randomUUID(), accountId, digest(accessToken), digest(refreshToken)],
+    [randomUUID(), accountId, hashSessionToken(accessToken), hashSessionToken(refreshToken)],
   );
   const row = rows[0];
   if (!row) throw new Error('Session insert returned no row');
@@ -58,7 +60,7 @@ export async function issueSession(db: Pick<Pool, 'query'>, accountId: string) {
 }
 
 export async function refreshSession(pool: Pool, predecessor: string) {
-  const previousDigest = digest(predecessor);
+  const previousDigest = hashSessionToken(predecessor);
   return inTransaction(pool, async (client) => {
     const accessToken = randomBytes(32).toString('base64url');
     const refreshToken = randomBytes(32).toString('base64url');
@@ -69,7 +71,7 @@ export async function refreshSession(pool: Pool, predecessor: string) {
        WHERE refresh_digest = $1 AND revoked_at IS NULL
          AND refresh_expires_at > clock_timestamp() + INTERVAL '1 second'
        RETURNING id, account_id, access_expires_at, refresh_expires_at`,
-      [previousDigest, digest(accessToken), digest(refreshToken)],
+      [previousDigest, hashSessionToken(accessToken), hashSessionToken(refreshToken)],
     );
     const row = rows[0];
     if (row) {
@@ -92,29 +94,11 @@ export async function refreshSession(pool: Pool, predecessor: string) {
   });
 }
 
-export async function readSessionAccount(pool: Pool, accessToken: string) {
-  const { rows } = await pool.query<{
-    accountId: string;
-    email: string;
-    nickname: string;
-    emailVerifiedAt: Date;
-  }>(
-    `SELECT account.id AS "accountId", account.email, account.nickname,
-         account.email_verified_at AS "emailVerifiedAt"
-     FROM seporsee.auth_sessions AS session
-     JOIN seporsee.accounts AS account ON account.id = session.account_id
-     WHERE session.access_digest = $1 AND session.revoked_at IS NULL
-       AND session.access_expires_at > clock_timestamp()`,
-    [digest(accessToken)],
-  );
-  return rows[0];
-}
-
 export async function revokeSession(pool: Pool, accessToken: string) {
   const result = await pool.query(
     `UPDATE seporsee.auth_sessions SET revoked_at = clock_timestamp()
      WHERE access_digest = $1 AND revoked_at IS NULL AND access_expires_at > clock_timestamp()`,
-    [digest(accessToken)],
+    [hashSessionToken(accessToken)],
   );
   return result.rowCount === 1;
 }
