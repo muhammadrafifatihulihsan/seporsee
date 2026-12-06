@@ -90,7 +90,7 @@ Model visi AI hanya mengusulkan kandidat nama makanan dan komponen yang terlihat
 
 ### Satu Ruang Asisten Gizi AI Terpadu
 
-Seluruh interaksi edukasi dipusatkan dalam satu ruang chat **Asisten** dengan dua mode input: **Konsultasi tanya biasa** dan **Bandingkan makanan**. Pengguna dapat mengirim teks, memotret makanan atau label, melanjutkan diskusi langsung dari hasil scan melalui tombol **Tanya AI tentang makanan ini**, membandingkan dua makanan dalam porsi setara (misalnya tempe goreng vs tempe rebus per 100 g), dan meninjau sumber pedoman yang dipakai pada setiap jawaban.
+Seluruh interaksi edukasi dipusatkan dalam satu ruang chat **Asisten** dengan dua mode input: **Konsultasi tanya biasa** dan **Bandingkan makanan**. Pengguna dapat mengirim teks, memotret makanan atau label, melanjutkan diskusi langsung dari hasil scan melalui tombol **Tanya AI tentang makanan ini**, membandingkan dua makanan dalam porsi setara (misalnya tempe goreng vs tempe rebus per 100 g), dan meninjau sumber pedoman yang dipakai pada setiap jawaban yang ada.
 
 ### Riwayat Jurnal Sukarela dan Retensi Foto 10 Hari
 
