@@ -85,7 +85,7 @@ Run `pnpm api:test:s3` with both services running. The check uses curl's S3 sign
 
 ## Registration cleanup
 
-After migration 006, run `node api/dist/jobs/cleanup-registration.js` from the built artifact with `DATABASE_URL` set to the intended database. For a local source checkout, use `pnpm api:cleanup:registration`. The login needs schema USAGE and SELECT and DELETE on `seporsee.pending_email_registrations`, `seporsee.email_registration_replacements`, and `seporsee.registration_rate_limits`. It does not need migration or account-table access.
+After migrations 006 and 008, run `node api/dist/jobs/cleanup-registration.js` from the built artifact with `DATABASE_URL` set to the intended database. For a local source checkout, use `pnpm api:cleanup:registration`. The role needs schema USAGE and SELECT and DELETE on `seporsee.pending_email_registrations`, `seporsee.email_registration_replacements`, `seporsee.registration_rate_limits`, and `seporsee.password_login_limits`. It does not need migration or account-table access.
 
 Schedule the job every five minutes during deployment, independently of the API. Each invocation runs one atomic batch of up to 200 rows per table and logs counts only. Active OTPs, renewable challenges, current hourly limits, and locked rows survive a batch. A later batch handles skipped locks or excess rows. If the command exits nonzero, inspect connectivity, migration 006 and privileges before retrying. During deployment verification, run the command against synthetic expired and active fixtures and confirm the expected counts.
 

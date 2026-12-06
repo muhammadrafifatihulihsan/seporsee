@@ -59,6 +59,7 @@ The [OpenSpec task list](../../../openspec/changes/plan-android-backend-prototyp
 - [x] **Android registration design (part of 1.3).** Align the password hint in the screen 03 master and preview with the API limits. [Screen 03](../../../assets/ui-design/svg/03-daftar-akun.svg)
 - [ ] **Android email registration (remaining 1.3).** Connect forms for registration and OTP to the API and present the server-aligned password hint and error.
 - [x] **Session lifecycle (part of 1.5–1.6).** Read the authenticated account, rotate tokens and revoke the affected device session after logout or refresh-token reuse. [Acceptance evidence](api-testing.md#session-lifecycle-verification)
+- [x] **Password sign-in (part of 1.5).** Verify password login and persistent throttling with synthetic PostgreSQL accounts. [Acceptance evidence](api-testing.md#password-login-verification)
 - [ ] **Google, session lifecycle, and onboarding (1.4–1.6).** Verify native Google sign-in, password login and recovery, refresh and revocation, onboarding, and profile. [Auth contract](auth.md)
 - [x] **Local SeaweedFS (completes 1.7).** Verify separate development and test volumes and credentials, private buckets, and PUT, HEAD, GET, and DELETE. [Verification and startup](deployment.md#native-seaweedfs-on-windows)
 - [x] **Backend CI definition (1.8).** Check OpenAPI coverage, native PostgreSQL migrations, and registration recovery against a pinned Mailpit service on pull requests. Record the first hosted run separately. [CI evidence](quality.md#pull-request-quality-gate)

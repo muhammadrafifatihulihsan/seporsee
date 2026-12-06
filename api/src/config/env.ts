@@ -11,6 +11,7 @@ export interface ApiConfig {
   readonly docsEnabled: boolean;
   readonly database: DatabaseConnection | undefined;
   readonly registrationOtpKey: Buffer | undefined;
+  readonly authRateLimitKey: Buffer | undefined;
 }
 
 const DEFAULT_PORT = 3000;
@@ -38,11 +39,16 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   if (registrationKey && !/^[a-f0-9]{64}$/iu.test(registrationKey)) {
     throw new Error('REGISTRATION_OTP_KEY must be a 32-byte hex key');
   }
+  const authRateLimitKey = env.AUTH_RATE_LIMIT_KEY?.trim();
+  if (authRateLimitKey && !/^[a-f0-9]{64}$/iu.test(authRateLimitKey)) {
+    throw new Error('AUTH_RATE_LIMIT_KEY must be a 32-byte hex key');
+  }
   return {
     port,
     logEnabled: mode !== 'test',
     docsEnabled: mode !== 'production' && loopback,
     database: loadDatabaseConnection('DATABASE_URL', env),
+    authRateLimitKey: authRateLimitKey ? Buffer.from(authRateLimitKey, 'hex') : undefined,
     host,
     timeZone,
     registrationOtpKey:

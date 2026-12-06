@@ -6,18 +6,68 @@ import pg from 'pg';
 
 import { createApiServer } from '../src/app.ts';
 import { loadApiConfig } from '../src/config/env.ts';
+import { hashPassword } from '../src/modules/auth/password-policy.ts';
 import { cleanupRegistrationBatch } from '../src/modules/auth/registration-cleanup.ts';
 import { issueSession } from '../src/modules/auth/sessions.ts';
 
-async function accountFixture(pool: pg.Pool, nickname: string) {
+async function accountFixture(pool: pg.Pool, nickname: string, passwordHash = '$argon2id$fixture') {
   const accountId = randomUUID();
   await pool.query(
     `INSERT INTO seporsee.accounts (id, email, nickname, password_hash, email_verified_at)
-     VALUES ($1, $2, $3, '$argon2id$fixture', CURRENT_TIMESTAMP)`,
-    [accountId, `${accountId}@example.invalid`, nickname],
+     VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)`,
+    [accountId, `${accountId}@example.invalid`, nickname, passwordHash],
   );
   return accountId;
 }
+
+test('login sandi menerbitkan sesi dan membatasi alamat dengan respons kredensial netral', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({
+    NODE_ENV: 'test',
+    DATABASE_URL: process.env.TEST_DATABASE_URL,
+    AUTH_RATE_LIMIT_KEY: randomBytes(32).toString('hex'),
+  });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const app = createApiServer(config);
+  t.after(() => app.close());
+  const password = ' Frasa sandi sintetis café 🦋 ';
+  const accountId = await accountFixture(pool, 'Pengguna Login', await hashPassword(password));
+  const email = `${accountId}@example.invalid`;
+  const login = (address: string, candidate: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/auth/login',
+      payload: { email: address, password: candidate },
+    });
+  const successful = await login(email.toUpperCase(), password);
+  assert.equal(successful.statusCode, 200);
+  assert.equal(successful.headers['cache-control'], 'no-store');
+  const session = successful.json();
+  const profile = await app.inject({
+    url: '/v1/me',
+    headers: { authorization: `Bearer ${session.accessToken}` },
+  });
+  assert.equal(profile.statusCode, 200);
+  assert.equal(profile.json().accountId, accountId);
+
+  const missing = await login(`${randomUUID()}@example.invalid`, password);
+  const incorrect = await login(email, password.trim());
+  assert.equal(missing.statusCode, 401);
+  assert.equal(incorrect.statusCode, 401);
+  assert.equal(missing.json().error, 'INVALID_CREDENTIALS');
+  assert.equal(incorrect.json().error, missing.json().error);
+  assert.equal(incorrect.json().message, missing.json().message);
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    assert.equal((await login(email.toUpperCase(), password.trim())).statusCode, 401);
+  }
+  assert.equal((await login(email, password)).statusCode, 429);
+  for (let attempt = 8; attempt < 30; attempt++) {
+    assert.equal((await login(`${randomUUID()}@example.invalid`, password)).statusCode, 401);
+  }
+  assert.equal((await login(`${randomUUID()}@example.invalid`, password)).statusCode, 429);
+});
 
 test('HTTP membaca akun sendiri, merotasi token dan mencabut hanya sesi terkait', async (t) => {
   assert.ok(process.env.TEST_DATABASE_URL);
@@ -239,6 +289,12 @@ test('pembersihan melewati baris terkunci dan menjaga kode serta jendela yang ma
   );
   const oldOrigin = randomBytes(32);
   const currentOrigin = randomBytes(32);
+  const expiredLogin = randomBytes(32);
+  await pool.query(
+    `INSERT INTO seporsee.password_login_limits (attempt_digest, window_started_at, attempts)
+     VALUES ($1, CURRENT_TIMESTAMP - INTERVAL '16 minutes', 6)`,
+    [expiredLogin],
+  );
   await pool.query(
     `INSERT INTO seporsee.registration_rate_limits (origin_digest, window_started_at, attempts)
      VALUES ($1, date_trunc('hour', CURRENT_TIMESTAMP) - INTERVAL '1 hour', 6),
@@ -254,7 +310,13 @@ test('pembersihan melewati baris terkunci dan menjaga kode serta jendela yang ma
       [locked],
     );
     const counts = await cleanupRegistrationBatch(pool);
-    assert.ok(counts && counts.pending >= 1 && counts.replacements >= 1 && counts.rateLimits >= 1);
+    assert.ok(
+      counts &&
+        counts.pending >= 1 &&
+        counts.replacements >= 1 &&
+        counts.rateLimits >= 1 &&
+        counts.loginLimits >= 1,
+    );
     const pending = await pool.query(
       'SELECT id FROM seporsee.pending_email_registrations WHERE id = ANY($1)',
       [pendingIds],

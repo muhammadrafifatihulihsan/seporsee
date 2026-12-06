@@ -1,11 +1,10 @@
 import { createHmac, randomInt, randomUUID } from 'node:crypto';
-import { hash } from '@node-rs/argon2';
 import type { Pool } from 'pg';
 
 import { inTransaction } from '../../postgres/transaction.ts';
 import { findCurrentLegalDocuments } from '../legal/repository.ts';
 import { createLocalOtpMailer } from './local-otp-mail.ts';
-import { isCompromisedPassword } from './password-policy.ts';
+import { hashPassword, isCompromisedPassword } from './password-policy.ts';
 
 export interface EmailRegistration {
   readonly nickname: string;
@@ -52,12 +51,7 @@ export function createEmailRegistration(
     const challengeId = randomUUID();
     const code = String(randomInt(1_000_000)).padStart(6, '0');
     const otpDigest = registrationOtpDigest(key, challengeId, input.email, code);
-    // Versi pustaka yang dipatok memakai Argon2id dan database memeriksa format hash.
-    const passwordHash = await hash(input.password, {
-      memoryCost: 19_456,
-      timeCost: 2,
-      parallelism: 1,
-    });
+    const passwordHash = await hashPassword(input.password);
 
     const { rows } = await inTransaction(pool, async (client) => {
       await lockRegistrationAddress(client, input.email);

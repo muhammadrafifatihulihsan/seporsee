@@ -160,6 +160,10 @@ On 2026-12-07, migration 007 applied to the native development and isolated test
 | `refreshSession` · `POST /v1/auth/refresh` | Exchange an active refresh token, replay the predecessor, race two requests, and try an expired refresh token. | Rotation returned 200 with new tokens and the same deadline. Reuse returned 401 and revoked the rotated session. Concurrent calls returned 200 and 401 and the resulting session was revoked. An expired refresh token returned 401. |
 | `logout` · `POST /v1/auth/logout` | Use the access token on a loopback listener and retry reads and refresh after logout. Check an independent session. | Logout returned 204. The revoked session's access and refresh tokens returned 401. An independent session still read its account. |
 
+## Password login verification
+
+On 2026-12-07, migration 008 applied to both native databases. `pnpm api:test:postgres` verified `POST /v1/auth/login` with a mixed-case email and an exact synthetic Unicode passphrase, then used the returned access token on `GET /v1/me`. Responses for an unknown email and a wrong password shared the same 401 code and message. Address case variants shared the same budget and the seventh attempt returned 429. Rotating through distinct addresses hit the origin limit of thirty. A local cleanup fixture verified that expired login budget rows are eligible for pruning.
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

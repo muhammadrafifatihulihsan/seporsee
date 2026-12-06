@@ -75,6 +75,7 @@ test('Swagger lokal memuat operasi layanan dan dokumen legal publik', async (t) 
     '/v1/auth/email/address',
     '/v1/auth/email/resend',
     '/v1/auth/email/verify',
+    '/v1/auth/login',
     '/v1/auth/logout',
     '/v1/auth/refresh',
     '/v1/auth/register',

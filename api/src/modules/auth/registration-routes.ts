@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
 import type { createEmailReplacement, EmailReplacement } from './email-replacement.ts';
 import type { createEmailVerification, EmailVerification } from './email-verification.ts';
-import { passwordMaxLength, passwordMinLength } from './password-policy.ts';
+import { passwordMaxLength, passwordMinLength, passwordUnicodePattern } from './password-policy.ts';
 import type { createEmailRegistration, EmailRegistration } from './registration.ts';
 import { sessionResponseSchema } from './sessions.ts';
 
@@ -34,7 +34,7 @@ export function registerEmailRoutes(
               type: 'string',
               minLength: passwordMinLength,
               maxLength: passwordMaxLength,
-              pattern: '^[^\\uD800-\\uDFFF]*$',
+              pattern: passwordUnicodePattern,
               writeOnly: true,
             },
             termsVersion: legalVersionSchema,
