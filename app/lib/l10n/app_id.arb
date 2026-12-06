@@ -207,5 +207,108 @@
   "legalPrivacySummaryBody": "Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.",
   "@legalPrivacySummaryBody": {
     "description": "Isi ringkas Kebijakan Privasi pada dialog pratinjau."
+  },
+  "otpTitle": "Verifikasi email",
+  "@otpTitle": {
+    "description": "Judul utama pada layar verifikasi OTP email 04-verifikasi-otp-email."
+  },
+  "otpSubtitle": "Masukkan kode 6 digit untuk mengaktifkan akunmu.",
+  "@otpSubtitle": {
+    "description": "Subjudul pengantar pada layar verifikasi OTP email."
+  },
+  "otpChangeEmailAction": "Ubah",
+  "@otpChangeEmailAction": {
+    "description": "Label tombol untuk mengubah alamat email tujuan OTP."
+  },
+  "otpCodeLabel": "Kode verifikasi (6 digit)",
+  "@otpCodeLabel": {
+    "description": "Label di atas enam kotak masukan kode OTP."
+  },
+  "otpCodeSemanticLabel": "Masukkan 6 digit kode verifikasi email",
+  "@otpCodeSemanticLabel": {
+    "description": "Label aksesibilitas untuk kolom masukan OTP 6 digit."
+  },
+  "otpResendPrompt": "Belum menerima kode? ",
+  "@otpResendPrompt": {
+    "description": "Teks pengantar sebelum tombol atau hitung mundur kirim ulang OTP."
+  },
+  "otpResendCountdown": "Kirim ulang ({timer})",
+  "@otpResendCountdown": {
+    "description": "Teks hitung mundur sebelum kirim ulang OTP dapat ditekan.",
+    "placeholders": {
+      "timer": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResendAction": "Kirim ulang",
+  "@otpResendAction": {
+    "description": "Label tombol untuk mengirim ulang kode OTP email."
+  },
+  "otpResentFeedback": "Kode verifikasi baru telah dikirim ke {email}.",
+  "@otpResentFeedback": {
+    "description": "Pesan konfirmasi setelah kode OTP baru dikirim ulang.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "otpNoteTitle": "Cek kotak masuk atau folder spam",
+  "@otpNoteTitle": {
+    "description": "Judul banner catatan petunjuk pada layar verifikasi OTP email."
+  },
+  "otpNoteBody": "Daftar atau masuk lewat Google otomatis terverifikasi tanpa perlu kode OTP.",
+  "@otpNoteBody": {
+    "description": "Isi banner catatan perbedaan verifikasi email OTP dan Google."
+  },
+  "otpPrimaryCta": "Verifikasi & Lanjut",
+  "@otpPrimaryCta": {
+    "description": "Label tombol aksi utama untuk memverifikasi kode OTP email."
+  },
+  "otpGoogleAlternativeCta": "Gunakan akun Google saja",
+  "@otpGoogleAlternativeCta": {
+    "description": "Label tombol alternatif untuk melanjutkan pendaftaran lewat Google."
+  },
+  "otpCodeIncompleteError": "Masukkan lengkap 6 digit kode verifikasi.",
+  "@otpCodeIncompleteError": {
+    "description": "Pesan validasi saat kode OTP kosong atau kurang dari 6 digit."
+  },
+  "otpCodeInvalidError": "Kode verifikasi harus terdiri dari 6 angka.",
+  "@otpCodeInvalidError": {
+    "description": "Pesan validasi saat masukan OTP mengandung karakter selain angka."
+  },
+  "otpVerifyingStatus": "Memverifikasi kode email...",
+  "@otpVerifyingStatus": {
+    "description": "Label status aksesibilitas saat verifikasi kode OTP sedang berlangsung."
+  },
+  "otpResendingStatus": "Mengirim ulang kode verifikasi...",
+  "@otpResendingStatus": {
+    "description": "Label status saat pengiriman ulang kode OTP sedang berlangsung."
+  },
+  "otpChangeEmailDialogTitle": "Ubah alamat email",
+  "@otpChangeEmailDialogTitle": {
+    "description": "Judul dialog untuk mengubah alamat email tujuan OTP."
+  },
+  "otpChangeEmailDialogBody": "Masukkan alamat email baru. Kode verifikasi sebelumnya akan dibatalkan dan kode baru dikirim.",
+  "@otpChangeEmailDialogBody": {
+    "description": "Penjelasan pada dialog ubah alamat email tujuan OTP."
+  },
+  "otpChangeEmailCancel": "Batal",
+  "@otpChangeEmailCancel": {
+    "description": "Label tombol batal pada dialog ubah alamat email."
+  },
+  "otpChangeEmailSave": "Simpan & Kirim Kode",
+  "@otpChangeEmailSave": {
+    "description": "Label tombol simpan dan kirim kode baru pada dialog ubah alamat email."
+  },
+  "otpEmailChangedFeedback": "Alamat email diperbarui ke {email}. Kode verifikasi baru telah dikirim.",
+  "@otpEmailChangedFeedback": {
+    "description": "Pesan konfirmasi setelah alamat email tujuan OTP diubah.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }

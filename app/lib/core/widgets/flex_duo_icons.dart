@@ -21,6 +21,9 @@ enum FlexDuoIconKind {
 
   /// Ikon panah kiri minimalis untuk tombol kembali.
   chevronLeft,
+
+  /// Ikon informasi melingkar untuk banner petunjuk verifikasi OTP.
+  info,
 }
 
 /// Menampilkan ikon vektor Flex Duo dengan isian duotone mint dan garis presisi.
@@ -139,6 +142,20 @@ final class _FlexDuoPainter extends CustomPainter {
           ..lineTo(8, 12)
           ..lineTo(15, 19);
         canvas.drawPath(chevron, stroke);
+
+      case FlexDuoIconKind.info:
+        final circleFill = Paint()
+          ..color = AppColors.surface
+          ..style = PaintingStyle.fill;
+        const circleCenter = Offset(12, 12);
+        canvas.drawCircle(circleCenter, 9, circleFill);
+        canvas.drawCircle(circleCenter, 9, stroke);
+
+        final dotFill = Paint()
+          ..color = strokeColor
+          ..style = PaintingStyle.fill;
+        canvas.drawCircle(const Offset(12, 8.2), 1.15, dotFill);
+        canvas.drawLine(const Offset(12, 11.2), const Offset(12, 16), stroke);
     }
 
     canvas.restore();

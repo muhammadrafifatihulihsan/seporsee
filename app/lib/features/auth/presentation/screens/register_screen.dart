@@ -175,9 +175,15 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
 
     switch (result) {
-      case Success<AuthRegistrationResult>():
+      case Success<AuthRegistrationResult>(:final value):
         setState(() => _isSubmitting = false);
-        // TODO(auth): arahkan ke layar verifikasi OTP 04-verifikasi-otp-email saat tersedia.
+        if (value.requiresEmailOtp) {
+          unawaited(
+            context.push(AppRoutes.verifyEmailOtpLocation(value.email)),
+          );
+          return;
+        }
+        // TODO(auth): arahkan ke layar onboarding 07-onboarding-1-fokus saat tersedia.
         context.go(AppRoutes.home);
       case Failure<AuthRegistrationResult>(:final exception):
         setState(() {

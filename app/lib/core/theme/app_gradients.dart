@@ -71,4 +71,14 @@ abstract final class AppGradients {
       AppColors.primaryDark,
     ],
   );
+
+  /// Gradien kartu catatan informasi lime-mint lembut pada verifikasi OTP (`#F6F9E5 -> #E4F3EA`).
+  static const LinearGradient softLimeMintCard = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[
+      AppColors.softLimeCardStart,
+      AppColors.softLimeCardEnd,
+    ],
+  );
 }

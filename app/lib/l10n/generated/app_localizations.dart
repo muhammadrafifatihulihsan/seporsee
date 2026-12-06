@@ -403,6 +403,138 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.'**
   String get legalPrivacySummaryBody;
+
+  /// Judul utama pada layar verifikasi OTP email 04-verifikasi-otp-email.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi email'**
+  String get otpTitle;
+
+  /// Subjudul pengantar pada layar verifikasi OTP email.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan kode 6 digit untuk mengaktifkan akunmu.'**
+  String get otpSubtitle;
+
+  /// Label tombol untuk mengubah alamat email tujuan OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah'**
+  String get otpChangeEmailAction;
+
+  /// Label di atas enam kotak masukan kode OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi (6 digit)'**
+  String get otpCodeLabel;
+
+  /// Label aksesibilitas untuk kolom masukan OTP 6 digit.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan 6 digit kode verifikasi email'**
+  String get otpCodeSemanticLabel;
+
+  /// Teks pengantar sebelum tombol atau hitung mundur kirim ulang OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum menerima kode? '**
+  String get otpResendPrompt;
+
+  /// Teks hitung mundur sebelum kirim ulang OTP dapat ditekan.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang ({timer})'**
+  String otpResendCountdown(String timer);
+
+  /// Label tombol untuk mengirim ulang kode OTP email.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang'**
+  String get otpResendAction;
+
+  /// Pesan konfirmasi setelah kode OTP baru dikirim ulang.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi baru telah dikirim ke {email}.'**
+  String otpResentFeedback(String email);
+
+  /// Judul banner catatan petunjuk pada layar verifikasi OTP email.
+  ///
+  /// In id, this message translates to:
+  /// **'Cek kotak masuk atau folder spam'**
+  String get otpNoteTitle;
+
+  /// Isi banner catatan perbedaan verifikasi email OTP dan Google.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar atau masuk lewat Google otomatis terverifikasi tanpa perlu kode OTP.'**
+  String get otpNoteBody;
+
+  /// Label tombol aksi utama untuk memverifikasi kode OTP email.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi & Lanjut'**
+  String get otpPrimaryCta;
+
+  /// Label tombol alternatif untuk melanjutkan pendaftaran lewat Google.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan akun Google saja'**
+  String get otpGoogleAlternativeCta;
+
+  /// Pesan validasi saat kode OTP kosong atau kurang dari 6 digit.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan lengkap 6 digit kode verifikasi.'**
+  String get otpCodeIncompleteError;
+
+  /// Pesan validasi saat masukan OTP mengandung karakter selain angka.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi harus terdiri dari 6 angka.'**
+  String get otpCodeInvalidError;
+
+  /// Label status aksesibilitas saat verifikasi kode OTP sedang berlangsung.
+  ///
+  /// In id, this message translates to:
+  /// **'Memverifikasi kode email...'**
+  String get otpVerifyingStatus;
+
+  /// Label status saat pengiriman ulang kode OTP sedang berlangsung.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim ulang kode verifikasi...'**
+  String get otpResendingStatus;
+
+  /// Judul dialog untuk mengubah alamat email tujuan OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah alamat email'**
+  String get otpChangeEmailDialogTitle;
+
+  /// Penjelasan pada dialog ubah alamat email tujuan OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan alamat email baru. Kode verifikasi sebelumnya akan dibatalkan dan kode baru dikirim.'**
+  String get otpChangeEmailDialogBody;
+
+  /// Label tombol batal pada dialog ubah alamat email.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get otpChangeEmailCancel;
+
+  /// Label tombol simpan dan kirim kode baru pada dialog ubah alamat email.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan & Kirim Kode'**
+  String get otpChangeEmailSave;
+
+  /// Pesan konfirmasi setelah alamat email tujuan OTP diubah.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat email diperbarui ke {email}. Kode verifikasi baru telah dikirim.'**
+  String otpEmailChangedFeedback(String email);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

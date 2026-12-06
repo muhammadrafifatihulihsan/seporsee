@@ -98,6 +98,18 @@ abstract final class AppColors {
   /// Warna pengisi duotone lembut pada ikon Flex Duo (`#D8F0D2`).
   static const Color flexDuoFill = Color(0xFFD8F0D2);
 
+  /// Awal gradien kartu informasi lime-mint lembut pada layar OTP (`#F6F9E5`).
+  static const Color softLimeCardStart = Color(0xFFF6F9E5);
+
+  /// Akhir gradien kartu informasi lime-mint lembut pada layar OTP (`#E4F3EA`).
+  static const Color softLimeCardEnd = Color(0xFFE4F3EA);
+
+  /// Warna garis tepi kartu informasi OTP (`#DCE9D4`).
+  static const Color otpNoteBorder = Color(0xFFDCE9D4);
+
+  /// Warna titik penanda pada kotak OTP kosong yang tidak aktif (`#B8CDC1`).
+  static const Color otpDotMuted = Color(0xFFB8CDC1);
+
   /// Warna teks utama berintesitas kontras tinggi (`#0E2920`).
   static const Color textInk = Color(0xFF0E2920);
 

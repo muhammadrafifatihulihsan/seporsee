@@ -81,3 +81,56 @@ final class AuthRegistrationResult {
   /// Menandakan apakah alur harus melanjutkan ke layar verifikasi OTP email (`04`).
   final bool requiresEmailOtp;
 }
+
+/// Kebijakan tantangan OTP email yang diselaraskan dengan spesifikasi backend.
+abstract final class OtpChallengePolicy {
+  /// Jumlah digit pada kode OTP email.
+  static const int codeLength = 6;
+
+  /// Jeda tunggu minimum sebelum pengguna dapat meminta kirim ulang OTP (detik).
+  static const int resendCooldownSeconds = 60;
+
+  /// Batas maksimum percobaan salah per tantangan OTP.
+  static const int maxFailedAttempts = 5;
+
+  /// Masa berlaku setiap kode OTP email sebelum kedaluwarsa.
+  static const Duration validityDuration = Duration(minutes: 10);
+}
+
+/// Hasil verifikasi kode OTP email sebelum melanjutkan ke tahap onboarding.
+final class EmailOtpVerificationResult {
+  /// Membuat [EmailOtpVerificationResult] setelah kode OTP dinyatakan sah.
+  const EmailOtpVerificationResult({
+    required this.accountId,
+    required this.email,
+    required this.verifiedAt,
+  });
+
+  /// Pengenal akun unik yang telah terverifikasi.
+  final String accountId;
+
+  /// Alamat email yang telah terverifikasi.
+  final String email;
+
+  /// Waktu selesainya verifikasi email (UTC).
+  final DateTime verifiedAt;
+}
+
+/// Ringkasan pengiriman kode OTP baru saat kirim ulang atau ubah alamat email.
+final class EmailOtpDispatchResult {
+  /// Membuat [EmailOtpDispatchResult] dengan jadwal jeda dan masa berlaku baru.
+  const EmailOtpDispatchResult({
+    required this.email,
+    required this.resendCooldownSeconds,
+    required this.expiresAt,
+  });
+
+  /// Alamat email tujuan kode OTP terbaru.
+  final String email;
+
+  /// Durasi jeda tunggu sebelum pengiriman ulang berikutnya diperbolehkan (detik).
+  final int resendCooldownSeconds;
+
+  /// Batas waktu kedaluwarsa kode OTP terbaru (UTC).
+  final DateTime expiresAt;
+}

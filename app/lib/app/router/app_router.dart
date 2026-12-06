@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/domain/validators/auth_form_validator.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/verify_email_otp_screen.dart';
 import '../../features/getting_started/presentation/screens/getting_started_screen.dart';
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
@@ -18,8 +20,19 @@ abstract final class AppRoutes {
   /// Jalur pendaftaran akun baru (`03-daftar-akun`).
   static const String register = '/register';
 
+  /// Jalur verifikasi kode OTP email 6 digit (`04-verifikasi-otp-email`).
+  static const String verifyEmailOtp = '/verify-email';
+
   /// Jalur beranda awal aplikasi.
   static const String home = '/home';
+
+  /// Membangun lokasi rute `/verify-email` dengan parameter kueri `email`.
+  static String verifyEmailOtpLocation(String email) {
+    return Uri(
+      path: verifyEmailOtp,
+      queryParameters: <String, String>{'email': email.trim()},
+    ).toString();
+  }
 }
 
 /// Provider untuk instans [GoRouter] utama aplikasi.
@@ -41,6 +54,21 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.register,
         name: 'register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmailOtp,
+        name: 'verify-email',
+        redirect: (context, state) {
+          final email = state.uri.queryParameters['email']?.trim() ?? '';
+          if (AuthFormValidator.validateEmail(email) != null) {
+            return AppRoutes.register;
+          }
+          return null;
+        },
+        builder: (context, state) {
+          final email = state.uri.queryParameters['email']!.trim();
+          return VerifyEmailOtpScreen(email: email);
+        },
       ),
       GoRoute(
         path: AppRoutes.home,

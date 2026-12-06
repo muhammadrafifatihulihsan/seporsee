@@ -70,5 +70,30 @@ void main() {
         );
       },
     );
+
+    test(
+      'memvalidasi kode OTP 6 digit angka termasuk angka nol di awal',
+      () {
+        expect(AuthFormValidator.validateOtp(''), OtpValidationError.empty);
+        expect(
+          AuthFormValidator.validateOtp('12ab56'),
+          OtpValidationError.invalidFormat,
+        );
+        expect(
+          AuthFormValidator.validateOtp('123 45'),
+          OtpValidationError.invalidFormat,
+        );
+        expect(
+          AuthFormValidator.validateOtp('12345'),
+          OtpValidationError.incomplete,
+        );
+        expect(
+          AuthFormValidator.validateOtp('1234567'),
+          OtpValidationError.incomplete,
+        );
+        expect(AuthFormValidator.validateOtp('004821'), isNull);
+        expect(AuthFormValidator.validateOtp('000000'), isNull);
+      },
+    );
   });
 }

@@ -10,8 +10,10 @@ import 'package:seporsee/core/theme/app_theme.dart';
 import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
 import 'package:seporsee/features/auth/domain/entities/auth_registration.dart';
 import 'package:seporsee/features/auth/domain/repositories/auth_repository.dart';
+import 'package:seporsee/features/auth/domain/validators/auth_form_validator.dart';
 import 'package:seporsee/features/auth/presentation/providers/auth_providers.dart';
 import 'package:seporsee/features/auth/presentation/screens/register_screen.dart';
+import 'package:seporsee/features/auth/presentation/screens/verify_email_otp_screen.dart';
 import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
 import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
 import 'package:seporsee/l10n/generated/app_localizations.dart';
@@ -69,6 +71,47 @@ final class _RecordingAuthRepository implements AuthRepository {
       ),
     );
   }
+
+  @override
+  Future<Result<EmailOtpVerificationResult>> verifyEmailOtp({
+    required String email,
+    required String code,
+  }) async {
+    return Success<EmailOtpVerificationResult>(
+      EmailOtpVerificationResult(
+        accountId: 'test-email-id',
+        email: email,
+        verifiedAt: DateTime.utc(2026, 1, 1),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<EmailOtpDispatchResult>> resendEmailOtp({
+    required String email,
+  }) async {
+    return Success<EmailOtpDispatchResult>(
+      EmailOtpDispatchResult(
+        email: email,
+        resendCooldownSeconds: 0,
+        expiresAt: DateTime.utc(2026, 1, 1, 0, 10),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<EmailOtpDispatchResult>> changePendingEmail({
+    required String currentEmail,
+    required String newEmail,
+  }) async {
+    return Success<EmailOtpDispatchResult>(
+      EmailOtpDispatchResult(
+        email: newEmail,
+        resendCooldownSeconds: 0,
+        expiresAt: DateTime.utc(2026, 1, 1, 0, 10),
+      ),
+    );
+  }
 }
 
 Widget _buildRouterApp({
@@ -77,6 +120,7 @@ Widget _buildRouterApp({
 }) {
   return ProviderScope(
     overrides: [
+      otpResendCooldownSecondsProvider.overrideWithValue(0),
       if (authRepository != null) authRepositoryProvider.overrideWithValue(authRepository),
     ],
     child: MaterialApp.router(
@@ -100,6 +144,19 @@ GoRouter _createTestRouter() {
       GoRoute(
         path: AppRoutes.register,
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmailOtp,
+        redirect: (context, state) {
+          final email = state.uri.queryParameters['email']?.trim() ?? '';
+          if (AuthFormValidator.validateEmail(email) != null) {
+            return AppRoutes.register;
+          }
+          return null;
+        },
+        builder: (context, state) => VerifyEmailOtpScreen(
+          email: state.uri.queryParameters['email']!.trim(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.home,
@@ -389,7 +446,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(successRepo.emailCallCount, 1);
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(VerifyEmailOtpScreen), findsOneWidget);
+        expect(find.text('nadia@example.com'), findsOneWidget);
       },
     );
 

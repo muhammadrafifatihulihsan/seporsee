@@ -12,4 +12,21 @@ abstract interface class AuthRepository {
   Future<Result<AuthRegistrationResult>> registerWithGoogle({
     required AuthLegalConsent legalConsent,
   });
+
+  /// Memverifikasi kode OTP 6 digit yang dikirim ke alamat email pendaftar.
+  Future<Result<EmailOtpVerificationResult>> verifyEmailOtp({
+    required String email,
+    required String code,
+  });
+
+  /// Mengirim ulang kode OTP 6 digit ke alamat email tujuan yang masih aktif.
+  Future<Result<EmailOtpDispatchResult>> resendEmailOtp({
+    required String email,
+  });
+
+  /// Mengubah email tujuan pendaftaran tertunda dan menerbitkan kode OTP baru.
+  Future<Result<EmailOtpDispatchResult>> changePendingEmail({
+    required String currentEmail,
+    required String newEmail,
+  });
 }

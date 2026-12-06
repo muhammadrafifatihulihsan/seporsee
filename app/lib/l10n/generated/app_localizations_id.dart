@@ -170,4 +170,78 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get legalPrivacySummaryBody =>
       'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.';
+
+  @override
+  String get otpTitle => 'Verifikasi email';
+
+  @override
+  String get otpSubtitle => 'Masukkan kode 6 digit untuk mengaktifkan akunmu.';
+
+  @override
+  String get otpChangeEmailAction => 'Ubah';
+
+  @override
+  String get otpCodeLabel => 'Kode verifikasi (6 digit)';
+
+  @override
+  String get otpCodeSemanticLabel => 'Masukkan 6 digit kode verifikasi email';
+
+  @override
+  String get otpResendPrompt => 'Belum menerima kode? ';
+
+  @override
+  String otpResendCountdown(String timer) {
+    return 'Kirim ulang ($timer)';
+  }
+
+  @override
+  String get otpResendAction => 'Kirim ulang';
+
+  @override
+  String otpResentFeedback(String email) {
+    return 'Kode verifikasi baru telah dikirim ke $email.';
+  }
+
+  @override
+  String get otpNoteTitle => 'Cek kotak masuk atau folder spam';
+
+  @override
+  String get otpNoteBody =>
+      'Daftar atau masuk lewat Google otomatis terverifikasi tanpa perlu kode OTP.';
+
+  @override
+  String get otpPrimaryCta => 'Verifikasi & Lanjut';
+
+  @override
+  String get otpGoogleAlternativeCta => 'Gunakan akun Google saja';
+
+  @override
+  String get otpCodeIncompleteError => 'Masukkan lengkap 6 digit kode verifikasi.';
+
+  @override
+  String get otpCodeInvalidError => 'Kode verifikasi harus terdiri dari 6 angka.';
+
+  @override
+  String get otpVerifyingStatus => 'Memverifikasi kode email...';
+
+  @override
+  String get otpResendingStatus => 'Mengirim ulang kode verifikasi...';
+
+  @override
+  String get otpChangeEmailDialogTitle => 'Ubah alamat email';
+
+  @override
+  String get otpChangeEmailDialogBody =>
+      'Masukkan alamat email baru. Kode verifikasi sebelumnya akan dibatalkan dan kode baru dikirim.';
+
+  @override
+  String get otpChangeEmailCancel => 'Batal';
+
+  @override
+  String get otpChangeEmailSave => 'Simpan & Kirim Kode';
+
+  @override
+  String otpEmailChangedFeedback(String email) {
+    return 'Alamat email diperbarui ke $email. Kode verifikasi baru telah dikirim.';
+  }
 }

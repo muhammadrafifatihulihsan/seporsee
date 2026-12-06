@@ -31,6 +31,18 @@ enum PasswordValidationError {
   tooLong,
 }
 
+/// Jenis kegagalan validasi kode OTP email 6 digit.
+enum OtpValidationError {
+  /// Kode OTP belum diisi sama sekali.
+  empty,
+
+  /// Panjang kode OTP kurang atau lebih dari `6` digit.
+  incomplete,
+
+  /// Kode OTP mengandung karakter selain angka ASCII `0-9`.
+  invalidFormat,
+}
+
 /// Validator deterministik untuk masukan formulir pendaftaran akun seporsee.
 ///
 /// Kebijakan kata sandi diselaraskan dengan panduan autentikasi backend
@@ -51,9 +63,16 @@ abstract final class AuthFormValidator {
   /// Batas atas panjang kata sandi untuk mencegah penyalahgunaan hashing.
   static const int maxPasswordLength = 128;
 
+  /// Jumlah digit wajib pada kode OTP email seporsee.
+  static const int otpLength = 6;
+
   static final RegExp _emailPattern = RegExp(
     r'^[A-Za-z0-9.!#$%&*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$',
   );
+
+  static final RegExp _digitsOnlyPattern = RegExp(r'^[0-9]+$');
+
+  static final RegExp _otpPattern = RegExp(r'^[0-9]{6}$');
 
   /// Memvalidasi [value] untuk kolom nama panggilan.
   static NicknameValidationError? validateNickname(String value) {
@@ -94,6 +113,20 @@ abstract final class AuthFormValidator {
     }
     if (length > maxPasswordLength) {
       return PasswordValidationError.tooLong;
+    }
+    return null;
+  }
+
+  /// Memvalidasi [value] sebagai kode OTP string 6 digit (mempertahankan nol di awal).
+  static OtpValidationError? validateOtp(String value) {
+    if (value.isEmpty) {
+      return OtpValidationError.empty;
+    }
+    if (!_digitsOnlyPattern.hasMatch(value)) {
+      return OtpValidationError.invalidFormat;
+    }
+    if (value.length != otpLength || !_otpPattern.hasMatch(value)) {
+      return OtpValidationError.incomplete;
     }
     return null;
   }
