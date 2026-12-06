@@ -107,7 +107,9 @@ jobs:
           GRANT SELECT, INSERT ON TABLE seporsee.auth_provider_identities TO seporsee_ci_runtime;
           GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE seporsee.google_auth_challenges TO seporsee_ci_runtime;
           GRANT DELETE ON TABLE seporsee.accounts TO seporsee_ci_runtime;
+          GRANT SELECT ON TABLE seporsee.catalog_sources, seporsee.food_catalog_items TO seporsee_ci_runtime;
           \i api/tests/fixtures/legal-documents.sql
+          \i api/tests/fixtures/food-catalog.sql
           SQL
 
           pnpm api:test:postgres

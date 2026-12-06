@@ -36,8 +36,10 @@ const entryProperties = {
   restoreUntil: { ...instant, nullable: true },
   mediaId: { ...uuid, nullable: true },
   mediaState: { type: 'string', enum: ['none', 'active', 'expired', 'deleted'] },
+  scanKind: { type: 'string', enum: ['label', 'meal'] },
   productName: { type: 'string' },
   consumedServings: { type: 'string' },
+  sourceAttribution: { type: 'string' },
   consumed: {
     type: 'object',
     additionalProperties: false,

@@ -130,6 +130,12 @@ const cases = [
     operationId: 'linkGoogleAccount',
     statusCode: 400,
   },
+  {
+    method: 'GET',
+    url: '/v1/catalog/foods',
+    operationId: 'searchCatalogFoods',
+    statusCode: 401,
+  },
 ] as const;
 const operations = new Map<string, (typeof cases)[number]>(
   cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),

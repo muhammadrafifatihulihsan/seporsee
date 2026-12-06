@@ -1,4 +1,5 @@
 import type { EmailTransportConfig } from '../modules/auth/email-transport.ts';
+import type { DeepSeekConfig } from '../modules/scans/vision-provider.ts';
 import { type DatabaseConnection, loadDatabaseConnection } from './database.ts';
 import { loadRuntimeMode } from './runtime-mode.ts';
 import { loadS3Config, type S3Config } from './s3.ts';
@@ -17,6 +18,7 @@ export interface ApiConfig {
   readonly s3: S3Config | undefined;
   readonly email: EmailTransportConfig;
   readonly googleServerClientId: string | undefined;
+  readonly deepSeek: DeepSeekConfig | undefined;
 }
 
 const DEFAULT_PORT = 3000;
@@ -73,6 +75,15 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   const otpMailAllowed =
     email.transport === 'resend' || (loopback && (mode === 'development' || mode === 'test'));
   const googleServerClientId = env.GOOGLE_SERVER_CLIENT_ID?.trim() || undefined;
+  const deepSeekApiKey = env.DEEPSEEK_API_KEY?.trim() || undefined;
+  const deepSeek: DeepSeekConfig | undefined = deepSeekApiKey
+    ? {
+        apiKey: deepSeekApiKey,
+        baseUrl: env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com',
+        visionModel: env.DEEPSEEK_VISION_MODEL?.trim() || 'deepseek-chat',
+        chatModel: env.DEEPSEEK_CHAT_MODEL?.trim() || 'deepseek-chat',
+      }
+    : undefined;
 
   return {
     port,
@@ -82,6 +93,7 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     s3: loadS3Config(env),
     email,
     googleServerClientId,
+    deepSeek,
     authRateLimitKey: authRateLimitKey ? Buffer.from(authRateLimitKey, 'hex') : undefined,
     host,
     timeZone,

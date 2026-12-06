@@ -1235,3 +1235,140 @@ test('identitas Google memakai nonce sekali pakai, menolak tabrakan email otomat
   assert.equal(afterLink.statusCode, 200);
   assert.equal(afterLink.json().accountId, existingId);
 });
+
+test('katalog terkurasi menyaring sumber tidak terbit dan pemindaian hidangan menghitung ulang tanpa memanggil vision lagi', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+
+  let visionCalls = 0;
+  const app = createApiServer(config, undefined, {
+    visionProvider: async (db) => {
+      visionCalls += 1;
+      const items = await db.query<{ id: string; name: string; preparation: string }>(
+        `SELECT item.id, item.name, item.preparation
+         FROM seporsee.food_catalog_items AS item
+         JOIN seporsee.catalog_sources AS source ON source.id = item.source_id
+         WHERE source.status = 'published' AND item.food_code IN ('NASI-PUTIH', 'AYAM-GORENG', 'TUMIS-KANGKUNG')`,
+      );
+      return items.rows.map((row) => ({
+        catalogItemId: row.id,
+        name: row.name,
+        preparation: row.preparation as 'steamed' | 'fried' | 'sauteed',
+        estimatedGrams: row.name === 'Nasi Putih' ? 120 : row.name === 'Ayam Goreng' ? 90 : 60,
+        confidence: 'medium' as const,
+        origin: 'local-catalog-matcher' as const,
+      }));
+    },
+  });
+  t.after(() => app.close());
+
+  const owner = await issueSession(pool, await accountFixture(pool, 'Pemilik Hidangan'));
+  const headers = { authorization: `Bearer ${owner.accessToken}` };
+
+  // Katalog hanya menampilkan sumber published; draf & dicabut tidak boleh muncul.
+  const draftSearch = await app.inject({ url: '/v1/catalog/foods?q=draf', headers });
+  assert.equal(draftSearch.statusCode, 200);
+  assert.equal(draftSearch.json().items.length, 0);
+  const revokedSearch = await app.inject({ url: '/v1/catalog/foods?q=dicabut', headers });
+  assert.equal(revokedSearch.json().items.length, 0);
+  const tempeSearch = await app.inject({ url: '/v1/catalog/foods?q=tempe', headers });
+  assert.equal(tempeSearch.statusCode, 200);
+  assert.ok(tempeSearch.json().items.length >= 2);
+
+  // Buat pemindaian hidangan (Screen 13) -> memanggil vision sekali dan mengembalikan kandidat.
+  const created = await app.inject({
+    method: 'POST',
+    url: '/v1/scans',
+    headers,
+    payload: {
+      kind: 'meal',
+      meal: {
+        portionSize: 'medium',
+        cookingMethod: 'fried',
+        description: 'Nasi setengah porsi, ayam goreng, tumis kangkung',
+      },
+    },
+  });
+  assert.equal(created.statusCode, 201);
+  assert.equal(visionCalls, 1);
+  const draft = created.json();
+  assert.equal(draft.kind, 'meal');
+  assert.equal(draft.status, 'needs_confirmation');
+  assert.equal(draft.candidates.length, 3);
+
+  // Konfirmasi hidangan (Screen 14) -> kalkulasi deterministik tanpa memanggil vision lagi.
+  const confirmed = await app.inject({
+    method: 'POST',
+    url: `/v1/scans/${draft.scanId}/confirmations`,
+    headers,
+    payload: {
+      expectedRevision: 1,
+      kind: 'meal',
+      meal: {
+        title: 'Nasi Ayam Goreng & Tumis',
+        portionSize: 'medium',
+        cookingMethod: 'fried',
+        components: draft.meal.components,
+      },
+    },
+  });
+  assert.equal(confirmed.statusCode, 201);
+  assert.equal(visionCalls, 1, 'konfirmasi tidak boleh memanggil vision lagi');
+  const rev2 = confirmed.json();
+  assert.equal(rev2.status, 'confirmed');
+  assert.ok(Number(rev2.result.consumed.energyKcal) > 350);
+  assert.ok(rev2.result.energyRangeKcal);
+  assert.equal(rev2.result.sources[0].code, 'TKPI_2020_SAMPLE');
+
+  // Edit porsi saja -> revisi 3 dihitung ulang tanpa vision.
+  const resized = await app.inject({
+    method: 'POST',
+    url: `/v1/scans/${draft.scanId}/confirmations`,
+    headers,
+    payload: {
+      expectedRevision: 2,
+      kind: 'meal',
+      meal: {
+        title: 'Nasi Ayam Goreng & Tumis',
+        portionSize: 'large',
+        cookingMethod: 'fried',
+        components: draft.meal.components,
+      },
+    },
+  });
+  assert.equal(resized.statusCode, 201);
+  assert.equal(visionCalls, 1);
+  assert.ok(
+    Number(resized.json().result.consumed.energyKcal) > Number(rev2.result.consumed.energyKcal),
+  );
+
+  // Simpan hasil hidangan ke jurnal dan pastikan muncul di Beranda & Riwayat.
+  await app.inject({
+    method: 'PATCH',
+    url: '/v1/me/preferences',
+    headers,
+    payload: { showHomeSummary: true },
+  });
+  const now = new Date().toISOString();
+  const saved = await app.inject({
+    method: 'POST',
+    url: '/v1/journal-entries',
+    headers,
+    payload: {
+      saveId: randomUUID(),
+      scanId: draft.scanId,
+      scanRevision: 2,
+      mealType: 'lunch',
+      consumedAt: now,
+      savedAt: now,
+    },
+  });
+  assert.equal(saved.statusCode, 201);
+  assert.equal(saved.json().scanKind, 'meal');
+  assert.equal(saved.json().productName, 'Nasi Ayam Goreng & Tumis');
+  const home = (await app.inject({ url: '/v1/home', headers })).json();
+  assert.equal(home.summary.entryCount, 1);
+  assert.equal(home.summary.energyKcal, rev2.result.consumed.energyKcal);
+});

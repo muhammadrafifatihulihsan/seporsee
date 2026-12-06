@@ -38,8 +38,10 @@ interface EntryRow {
   readonly restoreUntil: Date | null;
   readonly mediaId: string | null;
   readonly mediaState: 'none' | 'active' | 'expired' | 'deleted';
+  readonly scanKind: 'label' | 'meal';
   readonly productName: string;
   readonly consumedServings: string;
+  readonly sourceAttribution: string;
   readonly consumed: Nutrients;
 }
 
@@ -54,7 +56,10 @@ const entryFields = `entry.id AS "entryId", entry.change_seq::text AS "changeSeq
     WHEN entry.media_id IS NULL THEN 'none'
     WHEN entry.photo_expires_at <= clock_timestamp() THEN 'expired'
     ELSE 'active' END AS "mediaState",
-  revision.label->>'productName' AS "productName", revision.label->>'consumedServings' AS "consumedServings",
+  CASE WHEN revision.label IS NOT NULL THEN 'label' ELSE 'meal' END AS "scanKind",
+  COALESCE(revision.label->>'productName', revision.meal->>'title', '') AS "productName",
+  COALESCE(revision.label->>'consumedServings', revision.meal->>'portionSummary', '') AS "consumedServings",
+  COALESCE(revision.result->>'source', '') AS "sourceAttribution",
   revision.result->'consumed' AS consumed`;
 
 function entryResponse(row: EntryRow) {

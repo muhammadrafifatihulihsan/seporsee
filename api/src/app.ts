@@ -20,17 +20,24 @@ import { registerPasswordRecoveryRoutes } from './modules/auth/password-recovery
 import { createEmailRegistration } from './modules/auth/registration.ts';
 import { registerEmailRoutes } from './modules/auth/registration-routes.ts';
 import { registerSessionRoutes } from './modules/auth/session-routes.ts';
+import { registerCatalogRoutes } from './modules/food-catalog/catalog-routes.ts';
 import { registerJournalRoutes } from './modules/journal/journal-routes.ts';
 import { registerLegalRoutes } from './modules/legal/routes.ts';
 import { registerMediaRoutes } from './modules/media/media-routes.ts';
 import { registerProfileRoutes } from './modules/profiles/profile-routes.ts';
 import { registerScanRoutes } from './modules/scans/scan-routes.ts';
+import {
+  createDeepSeekVisionProvider,
+  proposeLocalMealCandidates,
+  type VisionProvider,
+} from './modules/scans/vision-provider.ts';
 import { createS3Storage, type ObjectStorage } from './plugins/s3-storage.ts';
 import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
 
 export interface ApiOverrides {
   readonly storage?: ObjectStorage;
   readonly googleVerifier?: GoogleTokenVerifier;
+  readonly visionProvider?: VisionProvider;
 }
 
 const docsClientAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
@@ -111,6 +118,9 @@ export function createApiServer(
     (config.googleServerClientId
       ? createGoogleIdTokenVerifier(config.googleServerClientId)
       : undefined);
+  const visionProvider =
+    overrides?.visionProvider ??
+    (config.deepSeek ? createDeepSeekVisionProvider(config.deepSeek) : proposeLocalMealCandidates);
 
   server.register(async (routes) => {
     registerStatusRoutes(routes, config.timeZone, checkDatabase ?? (() => isDatabaseReady(pool)));
@@ -131,7 +141,8 @@ export function createApiServer(
     registerPasswordLoginRoute(routes, pool, config.authRateLimitKey);
     registerPasswordRecoveryRoutes(routes, pool, key);
     registerProfileRoutes(routes, pool);
-    registerScanRoutes(routes, pool);
+    registerCatalogRoutes(routes, pool);
+    registerScanRoutes(routes, pool, visionProvider, storage);
     registerJournalRoutes(routes, pool, config.timeZone, storage);
     registerMediaRoutes(routes, pool, storage);
   });
