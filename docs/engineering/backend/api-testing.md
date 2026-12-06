@@ -148,6 +148,8 @@ On 2026-12-07, `pnpm api:test` verified the 15–128 code-point boundaries, an i
 | `registerEmail` · `POST /v1/auth/register` | Submit a synthetic candidate known to match the bundled digest set. Inspect the response, pending registrations and Mailpit. | 400 with `WEAK_PASSWORD` and `Cache-Control: no-store`. The response omitted the input. No pending row or OTP email was created. |
 | `registerEmail` · Unicode passphrase | Submit a synthetic passphrase with spaces at both ends, an accented character and an emoji. Verify the resulting Argon2id hash with the exact input. | The registration returned 202 and dispatched an OTP. Verification against the stored hash accepted the unmodified passphrase. |
 
+The screen 03 [design preview](../../../assets/ui-design/preview/03-daftar-akun.png) was rendered from its SVG with Chromium at 2× scale. The comparison with a baseline render placed all changed pixels inside the password hint. Native form and TalkBack verification remain part of the Android implementation.
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.
