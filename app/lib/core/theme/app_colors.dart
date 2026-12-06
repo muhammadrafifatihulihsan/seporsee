@@ -56,6 +56,18 @@ abstract final class AppColors {
   /// Akhir gradien CTA mint terang dan pengisi bilah pemuatan (`#7AD8AA`).
   static const Color lightMintCtaEnd = Color(0xFF7AD8AA);
 
+  /// Awal gradien latar editorial pada layar pembuka Getting Started (`#EDF6D8`).
+  static const Color heroAirStart = Color(0xFFEDF6D8);
+
+  /// Titik tengah gradien latar editorial pada layar pembuka (`#E4F4EA`).
+  static const Color heroAirMid = Color(0xFFE4F4EA);
+
+  /// Warna garis tepi tombol mengambang pada layar Getting Started (`#DCEAE0`).
+  static const Color gettingStartedCtaBorder = Color(0xFFDCEAE0);
+
+  /// Warna kanvas lembut di balik ilustrasi editorial layar pembuka (`#EFF7EB`).
+  static const Color gettingStartedCanvas = Color(0xFFEFF7EB);
+
   /// Warna teks utama berintesitas kontras tinggi (`#0E2920`).
   static const Color textInk = Color(0xFF0E2920);
 

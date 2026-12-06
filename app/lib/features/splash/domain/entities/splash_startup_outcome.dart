@@ -1,5 +1,8 @@
 /// Tujuan navigasi yang dapat dituju setelah fase inisialisasi splash selesai.
 enum SplashDestination {
+  /// Mengarah ke layar pembuka Getting Started (`02-getting-started`).
+  gettingStarted,
+
   /// Mengarah ke halaman beranda awal aplikasi.
   home,
 }
@@ -45,4 +48,3 @@ final class SplashNetworkFailure extends SplashStartupOutcome {
   /// Pesan kesalahan ringkas yang ditampilkan kepada pengguna.
   final String message;
 }
-

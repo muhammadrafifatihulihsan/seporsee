@@ -59,3 +59,44 @@ final class SeporseeWordmark extends StatelessWidget {
     );
   }
 }
+
+/// Menampilkan lockup merek horizontal resmi (ikon dan wordmark) untuk tajuk layar.
+final class SeporseeHorizontalLockup extends StatelessWidget {
+  /// Membuat widget [SeporseeHorizontalLockup] dengan label semantik [semanticLabel].
+  const SeporseeHorizontalLockup({
+    super.key,
+    required this.semanticLabel,
+    this.iconSize = 28,
+    this.wordmarkWidth = 92,
+    this.spacing = 8,
+  });
+
+  /// Label aksesibilitas tunggal yang mewakili identitas merek seporsee.
+  final String semanticLabel;
+
+  /// Ukuran sisi persegi ikon aplikasi dalam logical pixels.
+  final double iconSize;
+
+  /// Lebar wordmark dalam logical pixels.
+  final double wordmarkWidth;
+
+  /// Jarak horizontal antara ikon dan wordmark dalam logical pixels.
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      label: semanticLabel,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          SeporseeAppIcon(size: iconSize),
+          SizedBox(width: spacing),
+          SeporseeWordmark(width: wordmarkWidth),
+        ],
+      ),
+    );
+  }
+}

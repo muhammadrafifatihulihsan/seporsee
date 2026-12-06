@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seporsee/app/app.dart';
 import 'package:seporsee/core/theme/app_gradients.dart';
 import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
+import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
 import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
 import 'package:seporsee/features/splash/domain/entities/splash_startup_outcome.dart';
 import 'package:seporsee/features/splash/domain/repositories/splash_startup_repository.dart';
@@ -126,6 +127,21 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(SplashScreen), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'bernavigasi otomatis ke layar Getting Started pada konfigurasi bawaan',
+      (tester) async {
+        await tester.pumpWidget(
+          const ProviderScope(
+            child: SeporseeApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(GettingStartedScreen), findsOneWidget);
         expect(find.byType(SplashScreen), findsNothing);
       },
     );

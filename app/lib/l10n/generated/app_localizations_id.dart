@@ -45,4 +45,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get splashSessionExpiredNotice => 'Sesi Anda telah berakhir. Silakan masuk kembali.';
+
+  @override
+  String get gettingStartedHeadline => 'Kenali Setiap\nSajian & Gizinya';
+
+  @override
+  String get gettingStartedSubtitle =>
+      'Pindai hidangan atau label kemasan, pahami kandungan gizinya lewat asisten AI.';
+
+  @override
+  String get gettingStartedCta => 'Mulai Sekarang';
 }

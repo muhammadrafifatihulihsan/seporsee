@@ -16,6 +16,18 @@ abstract final class AppGradients {
     ],
   );
 
+  /// Gradien latar editorial lime-ke-mint untuk layar `02-getting-started`.
+  static const LinearGradient heroAir = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    stops: <double>[0.0, 0.48, 1.0],
+    colors: <Color>[
+      AppColors.heroAirStart,
+      AppColors.heroAirMid,
+      AppColors.canvas,
+    ],
+  );
+
   /// Gradien identitas logo resmi dari lime hangat ke sage mint dan emerald.
   static const LinearGradient freshMint = LinearGradient(
     begin: Alignment.topLeft,
@@ -38,4 +50,3 @@ abstract final class AppGradients {
     ],
   );
 }
-

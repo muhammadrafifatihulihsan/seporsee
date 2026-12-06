@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/getting_started/presentation/screens/getting_started_screen.dart';
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
 
@@ -9,6 +10,9 @@ import '../../features/splash/presentation/screens/splash_screen.dart';
 abstract final class AppRoutes {
   /// Jalur layar pembuka (`01-splash-screen`).
   static const String splash = '/';
+
+  /// Jalur layar pembuka editorial (`02-getting-started`).
+  static const String gettingStarted = '/getting-started';
 
   /// Jalur beranda awal aplikasi.
   static const String home = '/home';
@@ -23,6 +27,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.splash,
         name: 'splash',
         builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.gettingStarted,
+        name: 'getting-started',
+        builder: (context, state) => const GettingStartedScreen(),
       ),
       GoRoute(
         path: AppRoutes.home,

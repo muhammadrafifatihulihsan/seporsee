@@ -10,10 +10,9 @@ final class LocalSplashStartupRepository implements SplashStartupRepository {
   @override
   Future<SplashStartupOutcome> resolveStartup() async {
     // TODO(splash): sambungkan ke pemeriksaan sesi backend & status onboarding
-    // saat kontrak /v1/me dan layar 02-getting-started diimplementasikan.
+    // saat kontrak /v1/me tersedia.
     return const SplashStartupReady(
-      destination: SplashDestination.home,
+      destination: SplashDestination.gettingStarted,
     );
   }
 }
-

@@ -15,7 +15,8 @@ Untuk integrasi prototipe Android, lihat [kontrak backend](../docs/engineering/b
 app/
 ├── assets/
 │   ├── brand/                 # Ikon aplikasi Fresh Mint dan wordmark Ink Green resmi
-│   └── fonts/                 # Fon Plus Jakarta Sans beserta lisensi OFL
+│   ├── fonts/                 # Fon Plus Jakarta Sans beserta lisensi OFL
+│   └── illustrations/         # Aset ilustrasi layar pembuka (getting-started-hero.png)
 ├── lib/
 │   ├── app/                   # Konfigurasi aplikasi akar, bootstrap, dan GoRouter
 │   ├── core/                  # Utilitas lintas fitur (konfigurasi, galat, tema, jaringan)
@@ -28,6 +29,7 @@ app/
 │   │   └── widgets/           # Komponen UI lintas fitur termasuk identitas merek seporsee
 │   ├── features/              # Modul fitur terisolasi per batas domain
 │   │   ├── splash/            # Layar pembuka resmi (01-splash-screen) dan alur inisialisasi
+│   │   ├── getting_started/   # Layar pembuka editorial (02-getting-started) dan CTA mulai
 │   │   ├── home/              # Irisan vertikal awal penampil status fondasi
 │   │   ├── auth/              # Struktur awal data/domain/presentation
 │   │   ├── onboarding/        # Struktur awal data/domain/presentation

@@ -139,9 +139,8 @@ final class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   String _routeFor(SplashDestination destination) {
-    // TODO(splash): arahkan ke /getting-started saat layar 02-getting-started
-    // tersedia.
     return switch (destination) {
+      SplashDestination.gettingStarted => AppRoutes.gettingStarted,
       SplashDestination.home => AppRoutes.home,
     };
   }

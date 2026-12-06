@@ -163,6 +163,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sesi Anda telah berakhir. Silakan masuk kembali.'**
   String get splashSessionExpiredNotice;
+
+  /// Judul utama dua baris pada layar pembuka 02-getting-started.
+  ///
+  /// In id, this message translates to:
+  /// **'Kenali Setiap\nSajian & Gizinya'**
+  String get gettingStartedHeadline;
+
+  /// Subjudul pengantar pada layar pembuka 02-getting-started.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai hidangan atau label kemasan, pahami kandungan gizinya lewat asisten AI.'**
+  String get gettingStartedSubtitle;
+
+  /// Label tombol aksi utama pada layar pembuka 02-getting-started.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Sekarang'**
+  String get gettingStartedCta;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

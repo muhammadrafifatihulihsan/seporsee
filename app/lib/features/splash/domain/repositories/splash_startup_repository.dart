@@ -5,4 +5,3 @@ abstract interface class SplashStartupRepository {
   /// Memeriksa kesiapan konfigurasi dan status sesi awal aplikasi.
   Future<SplashStartupOutcome> resolveStartup();
 }
-

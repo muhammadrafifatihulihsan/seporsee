@@ -78,6 +78,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Mulai Sekarang'));
+      await tester.pumpAndSettle();
+
       expect(find.text('seporsee'), findsOneWidget);
       expect(find.text('Pondasi Aplikasi Siap'), findsOneWidget);
       expect(find.text('Informasi gizi bersifat edukatif, bukan diagnosis medis.'), findsOneWidget);
@@ -111,6 +114,9 @@ void main() {
           child: const SeporseeApp(),
         ),
       );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Mulai Sekarang'));
       await tester.pumpAndSettle();
 
       expect(find.text('Layanan uji belum tersedia.'), findsOneWidget);

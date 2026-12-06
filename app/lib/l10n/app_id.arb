@@ -47,5 +47,17 @@
   "splashSessionExpiredNotice": "Sesi Anda telah berakhir. Silakan masuk kembali.",
   "@splashSessionExpiredNotice": {
     "description": "Pesan informasi saat kredensial sesi yang tersimpan sudah kedaluwarsa."
+  },
+  "gettingStartedHeadline": "Kenali Setiap\nSajian & Gizinya",
+  "@gettingStartedHeadline": {
+    "description": "Judul utama dua baris pada layar pembuka 02-getting-started."
+  },
+  "gettingStartedSubtitle": "Pindai hidangan atau label kemasan, pahami kandungan gizinya lewat asisten AI.",
+  "@gettingStartedSubtitle": {
+    "description": "Subjudul pengantar pada layar pembuka 02-getting-started."
+  },
+  "gettingStartedCta": "Mulai Sekarang",
+  "@gettingStartedCta": {
+    "description": "Label tombol aksi utama pada layar pembuka 02-getting-started."
   }
 }
