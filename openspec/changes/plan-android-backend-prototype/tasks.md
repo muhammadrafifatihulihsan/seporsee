@@ -4,7 +4,7 @@ Read the [proposal](proposal.md), [design and screen map](design.md), applicable
 
 ## 1. Foundation and accounts
 
-- [ ] 1.1 Set up the Fastify factory, PostgreSQL driver, initial migration, error contract, and Swagger/OpenAPI. Preserve `GET /` and `GET /health`. Test `GET /ready`, `/docs`, `/docs/json`, production documentation access, request/response validation, and the error contract.
+- [x] 1.1 Set up the Fastify factory, PostgreSQL driver, initial migration, error contract, and Swagger/OpenAPI. Preserve `GET /` and `GET /health`. Test `GET /ready`, `/docs`, `/docs/json`, production documentation access, request/response validation, and the error contract.
 - [ ] 1.2 Provide versioned legal documents and consent records. Verify public access to the displayed versions and save accepted versions when creating an account.
 - [ ] 1.3 Implement email registration, password and OTP delivery to the registration address. Match the Indonesian password hint to the [password policy](../../../docs/engineering/backend/auth.md#email-registration-password-and-recovery). Test password boundaries, single use, changed address, resend, throttling, provider failure and Mailpit delivery.
 - [ ] 1.4 Add the native Android Google account picker and account linking. Test wrong audience, expiry, replay, cancellation, address collision and Google signup without seporsee email OTP.

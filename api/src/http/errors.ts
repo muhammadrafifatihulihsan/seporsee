@@ -1,0 +1,47 @@
+import type { FastifyInstance, FastifyReply } from 'fastify';
+
+const publicErrors = {
+  400: { error: 'INVALID_REQUEST', message: 'Permintaan tidak valid.' },
+  404: { error: 'NOT_FOUND', message: 'Rute tidak ditemukan.' },
+  413: { error: 'PAYLOAD_TOO_LARGE', message: 'Ukuran permintaan melebihi batas.' },
+  415: { error: 'UNSUPPORTED_MEDIA_TYPE', message: 'Format permintaan tidak didukung.' },
+  500: { error: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada layanan.' },
+  503: { error: 'SERVICE_UNAVAILABLE', message: 'Layanan belum siap. Coba lagi nanti.' },
+} as const;
+
+export const errorResponseSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['error', 'message', 'requestId'],
+  properties: {
+    error: { type: 'string' },
+    message: { type: 'string' },
+    requestId: { type: 'string', format: 'uuid' },
+  },
+};
+
+export function sendApiError(reply: FastifyReply, statusCode: keyof typeof publicErrors) {
+  return reply
+    .code(statusCode)
+    .header('x-request-id', reply.request.id)
+    .header('cache-control', 'no-store')
+    .send({ ...publicErrors[statusCode], requestId: reply.request.id });
+}
+
+export function installHttpErrors(server: FastifyInstance): void {
+  server.setNotFoundHandler((_request, reply) => sendApiError(reply, 404));
+  server.setErrorHandler((error, request, reply) => {
+    const statusCode =
+      error instanceof Error && 'statusCode' in error ? error.statusCode : undefined;
+    switch (statusCode) {
+      case 400:
+      case 404:
+      case 413:
+      case 415:
+        return sendApiError(reply, statusCode);
+      default:
+        request.log.error('Request failed');
+        return sendApiError(reply, 500);
+    }
+  });
+}

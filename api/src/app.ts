@@ -1,55 +1,70 @@
-import http, { type IncomingMessage, type ServerResponse } from 'node:http';
+import { randomUUID } from 'node:crypto';
+
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import Fastify, { LogController, type FastifyInstance } from 'fastify';
 
 import type { ApiConfig } from './config/env.ts';
+import { installHttpErrors, sendApiError } from './http/errors.ts';
+import { registerStatusRoutes } from './http/status-routes.ts';
+import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
 
-/**
- * Standard JSON payload returned by the backend service health endpoint.
- */
-export interface HealthPayload {
-  /** Readiness status indicator. */
-  readonly status: 'ok';
-  /** Canonical service identifier. */
-  readonly service: 'seporsee-api';
-  /** Active business time zone for date formatting. */
-  readonly timeZone: string;
-  /** Human-readable Indonesian status message. */
-  readonly message: string;
-}
-
-function sendJson(res: ServerResponse, statusCode: number, body: unknown): void {
-  const payload = JSON.stringify(body);
-  res.writeHead(statusCode, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store',
+/** Builds the HTTP service without opening a listener. */
+export function createApiServer(
+  config: ApiConfig,
+  checkDatabase?: () => Promise<boolean>,
+): FastifyInstance {
+  const server = Fastify({
+    logger: config.logEnabled,
+    logController: new LogController({ disableRequestLogging: true }),
+    requestIdHeader: false,
+    genReqId: () => randomUUID(),
+    requestTimeout: 10_000,
+    exposeHeadRoutes: false,
+    ajv: { customOptions: { removeAdditional: false } },
+    frameworkErrors: (error, _request, reply) => {
+      sendApiError(reply, error.statusCode === 400 ? 400 : 500);
+    },
   });
-  res.end(payload);
-}
 
-/**
- * Creates the minimal HTTP request handler for the backend marker service.
- *
- * Exposes `GET /` and `GET /health` for workspace connectivity checks and
- * returns a structured 404 JSON response for unimplemented routes.
- */
-export function createApiServer(config: ApiConfig): http.Server {
-  return http.createServer((req: IncomingMessage, res: ServerResponse) => {
-    const method = req.method ?? 'GET';
-    const requestUrl = new URL(req.url ?? '/', 'http://localhost');
+  server.addHook('onRequest', async (request, reply) => {
+    reply.header('x-request-id', request.id);
+  });
+  server.addHook('onResponse', async (request, reply) => {
+    request.log.info(
+      {
+        method: request.method,
+        route: request.routeOptions.url,
+        statusCode: reply.statusCode,
+        durationMs: reply.elapsedTime,
+      },
+      'Request completed',
+    );
+  });
+  installHttpErrors(server);
 
-    if (method === 'GET' && (requestUrl.pathname === '/' || requestUrl.pathname === '/health')) {
-      const health: HealthPayload = {
-        status: 'ok',
-        service: 'seporsee-api',
-        timeZone: config.timeZone,
-        message: 'Layanan dasar backend seporsee siap dikembangkan.',
-      };
-      sendJson(res, 200, health);
-      return;
-    }
-
-    sendJson(res, 404, {
-      error: 'NOT_FOUND',
-      message: `Rute ${method} ${requestUrl.pathname} belum tersedia pada fase setup awal.`,
+  server.register(swagger, {
+    openapi: {
+      info: { title: 'seporsee API', version: '0.1.0' },
+    },
+  });
+  if (config.docsEnabled) {
+    server.register(swaggerUi, {
+      routePrefix: '/docs',
+      staticCSP: true,
+      uiConfig: { persistAuthorization: false },
     });
+  }
+
+  const pool = !checkDatabase && config.database ? createDatabasePool(config.database) : undefined;
+  if (pool) {
+    pool.on('error', () => server.log.warn('Idle PostgreSQL connection failed'));
+    server.addHook('onClose', () => pool.end());
+  }
+
+  server.register(async (routes) => {
+    registerStatusRoutes(routes, config.timeZone, checkDatabase ?? (() => isDatabaseReady(pool)));
   });
+
+  return server;
 }

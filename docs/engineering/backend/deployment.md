@@ -30,7 +30,7 @@ At 100 saved entries/day, 10 active days and 300 KB for the photo plus thumbnail
 
 ## Local to staging
 
-1. Start local PostgreSQL, SeaweedFS S3 and Mailpit. Pin images. Mount `api/.local/uploads/` for development and isolate CI database, buckets and volumes. Mailpit commonly receives SMTP on 1025 and serves the UI on 8025. Verify local S3 put/get/head/delete. [SeaweedFS](https://github.com/seaweedfs/seaweedfs) · [Mailpit installation](https://mailpit.axllent.org/docs/install/)
+1. Connect to a [native PostgreSQL service](../../../api/README.md#connect-local-postgresql) or isolate PostgreSQL in the integration environment. Start SeaweedFS S3 and Mailpit when testing uploads and email. Pin any images used and mount SeaweedFS data at `api/.local/uploads/`. Mailpit commonly receives SMTP on 1025 and serves the UI on 8025. Verify local S3 put/get/head/delete. [SeaweedFS](https://github.com/seaweedfs/seaweedfs) · [Mailpit installation](https://mailpit.axllent.org/docs/install/)
 2. Run migrations at the workspace root against the local DB. Use synthetic fixtures and provider fakes for fast tests, plus real PostgreSQL, local S3 and Mailpit integration tests. Run the same S3 contract against R2 staging, then real Resend and Android Google smoke tests.
 3. On Supabase, use direct PostgreSQL where supported and the session pooler when required for IPv4. Use tested direct or session connectivity for migrations with TLS and server identity verification. Separate runtime, migration and backup roles. [Supabase pooling](https://supabase.com/docs/guides/database/connecting-to-postgres/pooling-and-limits) · [SSL](https://supabase.com/docs/guides/platform/ssl-enforcement)
 4. Use separate private R2 buckets and credentials for staging and production. Keep the S3 endpoint distinct from the public API hostname. Verify cleanup and access expiry. [R2 presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
@@ -40,7 +40,7 @@ At 100 saved entries/day, 10 active days and 300 KB for the photo plus thumbnail
 | Boundary | Server settings |
 | --- | --- |
 | HTTP | `HOST`, `PORT`, `APP_TIMEZONE`, public URL, trusted proxies, timeouts, body/stream limits, Swagger access |
-| PostgreSQL | `DATABASE_URL`, separate migration connection, TLS verification/CA, `DB_POOL_MAX`, timeouts |
+| PostgreSQL | `DATABASE_URL` and `MIGRATION_DATABASE_URL`, verified TLS in hosted environments, `NODE_EXTRA_CA_CERTS` for a private CA. |
 | S3 | Endpoint, region, path-style mode if required, scoped credentials, media and knowledge buckets |
 | Email | `EMAIL_TRANSPORT=smtp` or `EMAIL_TRANSPORT=resend`, `EMAIL_FROM`, local `SMTP_HOST`/`SMTP_PORT` or server `RESEND_API_KEY` |
 | Google and sessions | `GOOGLE_SERVER_CLIENT_ID`, independent session and OTP digest secrets, token validity, attempt limits. The Android app only needs the public OAuth client configuration. |

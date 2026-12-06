@@ -1,8 +1,21 @@
 # seporsee backend API
 
-`api/` contains the TypeScript HTTP bootstrap in the [pnpm monorepo](../docs/engineering/monorepo-dependency-policy.md). Start implementation with the [backend handoff](../docs/engineering/backend/handoff.md), [OpenSpec design and screen map](../openspec/changes/plan-android-backend-prototype/design.md), and [task checklist](../openspec/changes/plan-android-backend-prototype/tasks.md).
+`api/` contains the Fastify service in the [pnpm monorepo](../docs/engineering/monorepo-dependency-policy.md). See the [backend handoff](../docs/engineering/backend/handoff.md) and [OpenSpec checklist](../openspec/changes/plan-android-backend-prototype/tasks.md) for the Android implementation sequence.
 
-The [backend guide](../docs/engineering/backend/README.md) covers Fastify, PostgreSQL, Google authentication, email OTP, object storage and release gates. Swagger `/docs` and `/docs/json` enter the first Fastify slice with [automatic and manual coverage](../docs/engineering/backend/api-testing.md).
+## Connect local PostgreSQL
+
+1. Connect to the PostgreSQL service from pgAdmin or `psql`. Create a dedicated database named `seporsee_dev` and two login roles with local passwords. Give `seporsee_migrator` ownership of that database and give `seporsee_runtime` permission to connect. Both login roles can be ordinary users.
+2. Copy [`.env.example`](../.env.example) to `.env` at the workspace root. Set the two URLs below using your local passwords and port. Percent-encode reserved characters in either credential. The runtime and migration commands load the ignored root `.env` automatically. A variable supplied by the shell takes precedence.
+
+   ```dotenv
+   DATABASE_URL=postgresql://seporsee_runtime:LOCAL_RUNTIME_PASSWORD@127.0.0.1:5432/seporsee_dev
+   MIGRATION_DATABASE_URL=postgresql://seporsee_migrator:LOCAL_MIGRATION_PASSWORD@127.0.0.1:5432/seporsee_dev
+   ```
+
+3. Run `pnpm api:migrate` from the root. Then connect to `seporsee_dev` as the migration role and run `GRANT USAGE ON SCHEMA seporsee TO seporsee_runtime;`. Migration history lives in a separate schema owned by the migrator. Re-running the command applies only pending files.
+4. Run `pnpm api:dev`. Open Swagger at `http://127.0.0.1:3000/docs`. `GET /health` checks the API process. `GET /ready` returns 200 when PostgreSQL is reachable and the runtime role can use the migrated schema, or 503 while configuration, connectivity, or schema access is unavailable.
+
+Swagger UI, its assets, and the OpenAPI exports are served only with a loopback bind outside production. For staging or production, set `NODE_ENV` to that environment, use `?sslmode=verify-full` in the database URL, and supply `MIGRATION_DATABASE_URL` only to the migration job. If the CA is private, supply it via `NODE_EXTRA_CA_CERTS` when launching Node.
 
 ## Commands from the monorepo root
 
@@ -11,13 +24,19 @@ The [backend guide](../docs/engineering/backend/README.md) covers Fastify, Postg
 | Install the locked dependencies | `pnpm install --frozen-lockfile` |
 | Check TypeScript | `pnpm api:typecheck` |
 | Build JavaScript into `api/dist` | `pnpm api:build` |
-| Run baseline tests | `pnpm api:test` |
+| Run HTTP and configuration tests | `pnpm api:test` |
+| Check an isolated migrated database with a runtime role | Set `TEST_DATABASE_URL`, then run `pnpm api:test:postgres` |
+| Apply pending PostgreSQL migrations | `pnpm api:migrate` |
 | Run local development | `pnpm api:dev` |
-| Run compiled bootstrap server | `pnpm api:start` |
+| Run compiled server | `pnpm api:start` |
+
+In Windows PowerShell, use `pnpm.cmd` if script execution policy blocks `pnpm.ps1`. Include `api/migrations/` alongside `api/dist/` when shipping the compiled migration entry point.
 
 ## Current entry points
 
 - [Server startup](src/index.ts)
-- [HTTP handler](src/app.ts) for `GET /` and `GET /health`
+- [Fastify factory](src/app.ts) and [status routes](src/http/status-routes.ts)
 - [Runtime configuration](src/config/env.ts) with `Asia/Jakarta` by default
+- [PostgreSQL migration runner](src/postgres/migrate.ts) and [SQL migrations](migrations/)
+- [Verification evidence](../docs/engineering/backend/api-testing.md#foundation-verification)
 - [Module boundaries](src/modules/README.md)

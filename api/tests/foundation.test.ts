@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { createApiServer } from '../src/app.ts';
+import { loadApiConfig } from '../src/config/env.ts';
+
+test('readiness memeriksa PostgreSQL dan liveness tetap tersedia saat database gagal', async (t) => {
+  let available = true;
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }), async () => {
+    if (!available) throw new Error('host=private-db password=fixture-secret');
+    return true;
+  });
+  t.after(() => server.close());
+
+  const ready = await server.inject('/ready');
+  assert.equal(ready.statusCode, 200);
+  assert.deepEqual(ready.json(), { status: 'ok', service: 'seporsee-api' });
+
+  available = false;
+  const unavailable = await server.inject('/ready');
+  assert.equal(unavailable.statusCode, 503);
+  assert.deepEqual(unavailable.json(), {
+    error: 'SERVICE_UNAVAILABLE',
+    message: 'Layanan belum siap. Coba lagi nanti.',
+    requestId: unavailable.headers['x-request-id'],
+  });
+  assert.equal((await server.inject('/health')).statusCode, 200);
+});
+
+test('readiness menolak parameter query sebelum memeriksa database', async (t) => {
+  let databaseChecked = false;
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }), async () => {
+    databaseChecked = true;
+    return true;
+  });
+  t.after(() => server.close());
+
+  const invalid = await server.inject('/ready?unexpected=fixture-secret');
+  assert.equal(invalid.statusCode, 400);
+  assert.deepEqual(invalid.json(), {
+    error: 'INVALID_REQUEST',
+    message: 'Permintaan tidak valid.',
+    requestId: invalid.headers['x-request-id'],
+  });
+  assert.equal(databaseChecked, false);
+});
+
+test('Swagger lokal memuat tiga operasi layanan dan responsnya', async (t) => {
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
+  t.after(() => server.close());
+
+  const docs = await server.inject('/docs');
+  assert.equal(docs.statusCode, 200);
+  assert.match(docs.body, /Swagger UI/u);
+  assert.equal((await server.inject('/docs/static/swagger-ui.css')).statusCode, 200);
+
+  const document = await server.inject('/docs/json');
+  assert.equal(document.statusCode, 200);
+  const paths = document.json().paths;
+  assert.deepEqual(Object.keys(paths).sort(), ['/', '/health', '/ready']);
+  assert.equal(paths['/'].get.operationId, 'getRoot');
+  assert.equal(paths['/health'].get.operationId, 'getHealth');
+  assert.equal(paths['/ready'].get.operationId, 'getReadiness');
+  assert.ok(paths['/ready'].get.responses['503'].content['application/json'].schema);
+});
+
+test('produksi dan bind publik menutup UI, ekspor, dan aset Swagger', async (t) => {
+  for (const config of [{ NODE_ENV: 'production' }, { NODE_ENV: 'test', HOST: '0.0.0.0' }]) {
+    const server = createApiServer(loadApiConfig(config));
+    t.after(() => server.close());
+
+    for (const path of ['/docs', '/docs/', '/docs/json', '/docs/yaml', '/docs/static/swagger-ui.css']) {
+      assert.equal((await server.inject(path)).statusCode, 404);
+    }
+  }
+});
+
+test('URL dengan encoding rusak mendapatkan kesalahan yang aman', async (t) => {
+  const server = createApiServer(loadApiConfig({ NODE_ENV: 'test' }));
+  t.after(() => server.close());
+
+  const response = await server.inject('/%ZZfixture-secret');
+  assert.equal(response.statusCode, 400);
+  assert.deepEqual(response.json(), {
+    error: 'INVALID_REQUEST',
+    message: 'Permintaan tidak valid.',
+    requestId: response.headers['x-request-id'],
+  });
+});

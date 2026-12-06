@@ -13,7 +13,7 @@ Use the [project quality gates](../quality-gates.md), [implementation standards]
 | Manual and UAT | Record each method/path and internal operation with fixtures, expected effects, actual status, build and evidence. Follow the Android view for user-facing behavior. [API testing contract](api-testing.md) |
 | Real provider smoke | Use a separate staging environment. Verify inbox delivery, the release-signed Google path, R2 put/get/head/delete, and DeepSeek capabilities. Record success, retries, p50/p95 latency, tokens, cache behavior and cost per successful outcome. |
 
-From the root, run `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm api:build`, and `pnpm api:test`. At the bootstrap baseline, `api:test` runs the health test file. Expand test discovery with the first new suite and verify new cases actually run. Add lint, migration, integration and job commands with the code that needs them. For Flutter, run `flutter analyze --fatal-infos`, `flutter test`, and the applicable real Android tests. [Fastify testing](https://fastify.dev/docs/latest/Guides/Testing/)
+From the root, run `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm api:build`, and `pnpm api:test`. For live PostgreSQL coverage, apply `pnpm api:migrate` to an isolated database, grant the runtime role access, and run `pnpm api:test:postgres` with `TEST_DATABASE_URL`. For Flutter, run `flutter analyze --fatal-infos`, `flutter test`, and the applicable real Android tests. [Local setup](../../../api/README.md#connect-local-postgresql) · [Fastify testing](https://fastify.dev/docs/latest/Guides/Testing/)
 
 ## Security and code review
 

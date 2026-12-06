@@ -1,5 +1,7 @@
+import { loadDatabaseConnection, type DatabaseConnection } from './database.ts';
+
 /**
- * Runtime configuration for the seporsee backend service marker.
+ * Runtime configuration for the seporsee backend.
  */
 export interface ApiConfig {
   /** TCP port where the HTTP server listens. */
@@ -8,6 +10,9 @@ export interface ApiConfig {
   readonly host: string;
   /** Default business time zone mandated by project rules. */
   readonly timeZone: string;
+  readonly logEnabled: boolean;
+  readonly docsEnabled: boolean;
+  readonly database: DatabaseConnection | undefined;
 }
 
 const DEFAULT_PORT = 3000;
@@ -28,9 +33,13 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     throw new RangeError(`Invalid PORT value: "${rawPort ?? ''}". Expected an integer 0..65535.`);
   }
 
+  const host = env.HOST?.trim() || DEFAULT_HOST;
   return {
     port: parsedPort,
-    host: env.HOST && env.HOST.trim().length > 0 ? env.HOST.trim() : DEFAULT_HOST,
+    logEnabled: env.NODE_ENV !== 'test',
+    docsEnabled: env.NODE_ENV !== 'production' && (host === '127.0.0.1' || host === '::1'),
+    database: loadDatabaseConnection('DATABASE_URL', env),
+    host,
     timeZone:
       env.APP_TIMEZONE && env.APP_TIMEZONE.trim().length > 0
         ? env.APP_TIMEZONE.trim()

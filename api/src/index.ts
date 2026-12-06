@@ -4,9 +4,20 @@ import { loadApiConfig } from './config/env.ts';
 const config = loadApiConfig();
 const server = createApiServer(config);
 
-server.listen(config.port, config.host, () => {
-  // Structured startup log to help local developers verify port & timezone binding.
-  console.info(
-    `[seporsee-api] Mendengarkan di http://${config.host}:${config.port} (${config.timeZone})`,
-  );
-});
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    const deadline = setTimeout(() => process.exit(1), 10_000);
+    void server.close().catch(() => {
+      server.log.error('Shutdown failed');
+      process.exitCode = 1;
+    }).finally(() => clearTimeout(deadline));
+  });
+}
+
+try {
+  await server.listen({ port: config.port, host: config.host });
+} catch {
+  server.log.error('API startup failed');
+  await server.close();
+  process.exitCode = 1;
+}

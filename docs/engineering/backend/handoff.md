@@ -1,6 +1,6 @@
 # Android backend implementation handoff
 
-Begin with [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts). The conversation and the setup review settled implementation direction. Product routes, provider integrations, migrations, scheduled jobs, and Android flows are still open implementation tasks.
+The Fastify and PostgreSQL foundation is implemented in [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts). See the [foundation verification](api-testing.md#foundation-verification) and [local setup](../../../api/README.md). The next product checkpoint is versioned legal documents and consent. Account routes, provider integrations, scheduled jobs, and Android flows are open.
 
 ## Decisions from the conversation
 

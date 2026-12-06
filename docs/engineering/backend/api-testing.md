@@ -1,6 +1,6 @@
 # Swagger and verification for every API operation
 
-This contract applies from the first Fastify slice. The initial HTTP server provides `GET /` and `GET /health`. App routes, OpenAPI, suites and UAT records are tracked in the [OpenSpec tasks](../../../openspec/changes/plan-android-backend-prototype/tasks.md).
+This contract applies from the first Fastify slice. The service foundation provides `GET /`, `GET /health`, `GET /ready`, and loopback Swagger. Product operations and UAT are tracked in the [OpenSpec tasks](../../../openspec/changes/plan-android-backend-prototype/tasks.md).
 
 ## Required API documentation
 
@@ -34,6 +34,25 @@ Expected status, response and persisted/user-visible effect:
 Actual result, timestamp and evidence:
 Fixture cleanup and reviewer:
 ```
+
+## Foundation verification
+
+On 2026-12-06, the task 1.1 build was verified on Windows with Node.js 26.13.0, pnpm 12.16.1, and a temporary native PostgreSQL 18.1 cluster on loopback. The fixture used a new empty database, temporary credentials, and separate migration and runtime roles. The regular PostgreSQL service on port 5432 was outside the fixture.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `getRoot` · `GET /` | Anonymous request against the compiled listener. Compare the JSON and cache header with the original API. | 200, original payload with `Asia/Jakarta`, and `Cache-Control: no-store`. |
+| `getHealth` · `GET /health` | Anonymous request before and during a database outage. | 200 in both states. The original payload was also asserted with `fastify.inject()`. |
+| `getReadiness` · `GET /ready` | Anonymous request before migration, after runtime access, and during a controlled native PostgreSQL stop and restart. Send an unsupported query field to test the boundary. | 503 before migration, then 200 → 503 → 200 through stop and restart. Unsupported query returned 400 with an Indonesian error and request ID. The 503 response contained no database details. |
+| `showSwagger` · `GET /docs` | Loopback operator loads the UI and its assets. Inject requests for UI and assets under production and a non-loopback bind. | 200 UI and JavaScript on live HTTP, with a content security policy. Both protected configurations returned 404. |
+| `getOpenApi` · `GET /docs/json` | Loopback operator reads the contract and checks the readiness operation. Inject access to JSON and YAML under production and a non-loopback bind. | 200 with the three expected operation IDs and readiness response schemas. Both protected configurations returned 404 for JSON and YAML. |
+| `applyPostgresMigrations` · `pnpm api:migrate` | Dedicated migration role applies SQL to the empty database. Repeat with the compiled migration entry point. Check runtime privileges independently. | One migration applied, then zero on retry. The runtime role reached readiness with schema usage, without schema creation or access to migration history. |
+
+The compiled Fastify listener closed cleanly after the live checks. The compiled startup entry point also returned readiness 200 and closed its listener after a SIGINT event. The temporary PostgreSQL fixture was stopped after verification. Its data directory remains outside the workspace. Hosted ingress and live PostgreSQL TLS are release-environment checks.
+
+The bootstrap command verified 1,111 tracked skill and plugin files and 81 pinned bundles. Consulted the documentation index, skill inventory, backend handoff, stack ADR, architecture, deployment, security and verification guides, and the prototype OpenSpec artifacts. Applied the backend, OpenSpec apply, Fastify/API design, PostgreSQL best-practices and TDD guidance.
+
+The frozen install, typecheck, build, nine HTTP/configuration tests, and one live PostgreSQL integration test passed. `pnpm audit --prod` reported no known vulnerabilities. The [local setup guide](../../../api/README.md) lists the reproducible commands and fixture prerequisites.
 
 ## Prototype manual coverage
 

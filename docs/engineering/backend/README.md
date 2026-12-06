@@ -1,6 +1,6 @@
 # seporsee backend
 
-The Android backend is planned around strict TypeScript, Fastify, and PostgreSQL. The current `api/` implements a bootstrap HTTP server with `GET /` and `GET /health`. The OpenSpec checklist tracks product routes, integration tests, and release.
+The Android backend uses strict TypeScript, Fastify, and PostgreSQL. The service foundation provides `GET /`, `GET /health`, PostgreSQL readiness at `GET /ready`, and local Swagger. [Local setup](../../../api/README.md) covers native PostgreSQL and the migration role. The OpenSpec checklist tracks product routes, integration tests, and release.
 
 | Need | Reference |
 | --- | --- |
