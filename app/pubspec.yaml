@@ -27,6 +27,9 @@ flutter:
   generate: true
   uses-material-design: true
 
+  assets:
+    - assets/illustrations/profil-kucing-pp.png
+
   fonts:
     - family: Plus Jakarta Sans
       fonts:

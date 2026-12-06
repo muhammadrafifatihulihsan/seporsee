@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
 
 /// Menyimpan konstanta jalur rute deklaratif aplikasi seporsee.
 abstract final class AppRoutes {
   /// Jalur beranda awal aplikasi.
   static const String home = '/';
+
+  /// Jalur layar Profil Saya (Desain 17).
+  static const String profile = '/profile';
 }
 
 /// Provider untuk instans [GoRouter] utama aplikasi.
@@ -19,6 +23,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.home,
         name: 'home',
         builder: (context, state) => const HomePlaceholderScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
