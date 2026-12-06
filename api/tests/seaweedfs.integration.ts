@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { createS3Storage } from '../src/plugins/s3-storage.ts';
+
 const instances = [
   { name: 'dev', endpoint: 'http://127.0.0.1:8333', bucket: 'seporsee-media-dev' },
   { name: 'test', endpoint: 'http://127.0.0.1:28333', bucket: 'seporsee-media-test' },
@@ -81,4 +83,33 @@ test('bucket lokal privat serta volume dev dan test memakai identitas terpisah',
     }
     assert.equal(request('HEAD', object, login).status, 404, `${instance.name} deleted HEAD`);
   }
+});
+
+test('klien S3 SigV4 aplikasi dapat PUT, GET, dan DELETE objek privat pada SeaweedFS uji', async () => {
+  const file = new URL('../.local/seaweedfs/s3-test.json', import.meta.url);
+  const settings = JSON.parse(readFileSync(file, 'utf8'));
+  const login = settings.identities?.[0]?.credentials?.[0];
+  const storage = createS3Storage(
+    {
+      endpoint: new URL('http://127.0.0.1:28333'),
+      region: 'us-east-1',
+      mediaBucket: 'seporsee-media-test',
+      knowledgeBucket: undefined,
+      accessKeyId: login.accessKey,
+      secretAccessKey: login.secretKey,
+    },
+    'seporsee-media-test',
+  );
+  const key = `journal/smoke/${randomUUID()}/image.jpg`;
+  const payload = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  await storage.put(key, payload, 'image/jpeg');
+  try {
+    const read = await storage.get(key);
+    assert.ok(read);
+    assert.deepEqual(read.body, payload);
+  } finally {
+    await storage.delete(key);
+  }
+  assert.equal(await storage.get(key), undefined);
+  await storage.delete(key);
 });

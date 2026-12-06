@@ -100,6 +100,10 @@ jobs:
           GRANT UPDATE (change_seq, updated_at) ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
           GRANT SELECT, INSERT, DELETE ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
           GRANT UPDATE (status, pending_media_keys, completed_at) ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
+          GRANT SELECT, INSERT ON TABLE seporsee.media_objects TO seporsee_ci_runtime;
+          GRANT UPDATE (state, deleted_at, cleanup_claimed_until) ON TABLE seporsee.media_objects TO seporsee_ci_runtime;
+          GRANT UPDATE (media_id, media_deleted_at) ON TABLE seporsee.journal_entries TO seporsee_ci_runtime;
+          GRANT UPDATE (cleanup_claimed_until) ON TABLE seporsee.account_deletions TO seporsee_ci_runtime;
           GRANT DELETE ON TABLE seporsee.accounts TO seporsee_ci_runtime;
           \i api/tests/fixtures/legal-documents.sql
           SQL

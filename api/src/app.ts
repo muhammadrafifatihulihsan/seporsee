@@ -16,9 +16,15 @@ import { registerEmailRoutes } from './modules/auth/registration-routes.ts';
 import { registerSessionRoutes } from './modules/auth/session-routes.ts';
 import { registerJournalRoutes } from './modules/journal/journal-routes.ts';
 import { registerLegalRoutes } from './modules/legal/routes.ts';
+import { registerMediaRoutes } from './modules/media/media-routes.ts';
 import { registerProfileRoutes } from './modules/profiles/profile-routes.ts';
 import { registerScanRoutes } from './modules/scans/scan-routes.ts';
+import { createS3Storage, type ObjectStorage } from './plugins/s3-storage.ts';
 import { createDatabasePool, isDatabaseReady } from './postgres/pool.ts';
+
+export interface ApiOverrides {
+  readonly storage?: ObjectStorage;
+}
 
 const docsClientAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const docsHostnames = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -27,6 +33,7 @@ const docsHostnames = new Set(['localhost', '127.0.0.1', '[::1]']);
 export function createApiServer(
   config: ApiConfig,
   checkDatabase?: () => Promise<boolean>,
+  overrides?: ApiOverrides,
 ): FastifyInstance {
   const server = Fastify({
     logger: config.logEnabled,
@@ -89,6 +96,10 @@ export function createApiServer(
     server.addHook('onClose', () => pool.end());
   }
 
+  const storage =
+    overrides?.storage ??
+    (config.s3 ? createS3Storage(config.s3, config.s3.mediaBucket) : undefined);
+
   server.register(async (routes) => {
     registerStatusRoutes(routes, config.timeZone, checkDatabase ?? (() => isDatabaseReady(pool)));
     registerLegalRoutes(routes, pool, config.timeZone);
@@ -107,7 +118,8 @@ export function createApiServer(
     registerPasswordRecoveryRoutes(routes, pool, key);
     registerProfileRoutes(routes, pool);
     registerScanRoutes(routes, pool);
-    registerJournalRoutes(routes, pool, config.timeZone);
+    registerJournalRoutes(routes, pool, config.timeZone, storage);
+    registerMediaRoutes(routes, pool, storage);
   });
 
   return server;

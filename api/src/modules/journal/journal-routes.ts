@@ -2,7 +2,9 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
 import { bearerSecurity, withAuthenticatedAccount } from '../../http/auth-guard.ts';
 import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
+import type { ObjectStorage } from '../../plugins/s3-storage.ts';
 import { readHome } from '../home/home-summary.ts';
+import { purgeMediaObjects } from '../media/media.ts';
 import { nutrientFields } from '../scans/label-nutrition.ts';
 import {
   changeJournalRemoval,
@@ -32,6 +34,8 @@ const entryProperties = {
   photoExpiresAt: instant,
   removedAt: { ...instant, nullable: true },
   restoreUntil: { ...instant, nullable: true },
+  mediaId: { ...uuid, nullable: true },
+  mediaState: { type: 'string', enum: ['none', 'active', 'expired', 'deleted'] },
   productName: { type: 'string' },
   consumedServings: { type: 'string' },
   consumed: {
@@ -40,7 +44,7 @@ const entryProperties = {
     properties: Object.fromEntries(nutrientFields.map((key) => [key, { type: 'string' }])),
   },
 };
-const entrySchema = {
+export const entrySchema = {
   type: 'object',
   additionalProperties: false,
   required: Object.keys(entryProperties),
@@ -83,6 +87,7 @@ export function registerJournalRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,
   timeZone: string,
+  storage?: ObjectStorage,
 ): void {
   async function handle(
     request: FastifyRequest,
@@ -190,7 +195,7 @@ export function registerJournalRoutes(
           200: {
             type: 'object',
             additionalProperties: false,
-            required: ['cursor', 'hasMore', 'entries', 'deletedEntries'],
+            required: ['cursor', 'hasMore', 'entries', 'deletedEntries', 'deletedMediaEntryIds'],
             properties: {
               cursor: { type: 'string' },
               hasMore: { type: 'boolean' },
@@ -204,6 +209,7 @@ export function registerJournalRoutes(
                   properties: { entryId: uuid, saveId: uuid, deletedAt: instant },
                 },
               },
+              deletedMediaEntryIds: { type: 'array', items: uuid },
             },
           },
         },
@@ -263,9 +269,12 @@ export function registerJournalRoutes(
           request.params.id,
           expectedVersion,
         );
-        return 'deleted' in result
-          ? reply.send(result.deleted)
-          : sendApiError(reply, result.status);
+        if (!('deleted' in result)) return sendApiError(reply, result.status);
+        const mediaIds = result.mediaIds;
+        if (storage && mediaIds && mediaIds.length > 0) {
+          await purgeMediaObjects(db, storage, mediaIds);
+        }
+        return reply.send(result.deleted);
       }),
   );
 

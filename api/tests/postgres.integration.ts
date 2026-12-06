@@ -9,6 +9,8 @@ import { loadApiConfig } from '../src/config/env.ts';
 import { hashPassword } from '../src/modules/auth/password-policy.ts';
 import { cleanupRegistrationBatch } from '../src/modules/auth/registration-cleanup.ts';
 import { issueSession } from '../src/modules/auth/sessions.ts';
+import { cleanupMediaBatch } from '../src/modules/media/media.ts';
+import type { ObjectStorage } from '../src/plugins/s3-storage.ts';
 
 async function accountFixture(pool: pg.Pool, nickname: string, passwordHash = '$argon2id$fixture') {
   const accountId = randomUUID();
@@ -838,4 +840,217 @@ test('hapus permanen memakai tombstone, sinkronisasi kursor, dan penghapusan aku
     400,
   );
   assert.equal((await app.inject({ url: '/v1/me', headers: otherHeaders })).statusCode, 200);
+});
+
+function sampleJpeg(tag: string) {
+  const exifPayload = Buffer.from(`Exif\0\0GPS_${tag}`);
+  const app1Head = Buffer.alloc(4);
+  app1Head[0] = 0xff;
+  app1Head[1] = 0xe1;
+  app1Head.writeUInt16BE(exifPayload.length + 2, 2);
+  return Buffer.concat([
+    Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00]),
+    app1Head,
+    exifPayload,
+    Buffer.from([
+      0xff,
+      0xc0,
+      0x00,
+      0x0b,
+      0x08,
+      0x00,
+      0x20,
+      0x00,
+      0x20,
+      0x01,
+      0x01,
+      0x11,
+      0x00,
+      0xff,
+      0xda,
+      0x00,
+      0x08,
+      0x01,
+      0x01,
+      0x00,
+      0x00,
+      0x3f,
+      0x00,
+      tag.charCodeAt(0) & 0xff,
+      0xff,
+      0xd9,
+    ]),
+  ]);
+}
+
+function createMemoryStorage() {
+  const objects = new Map<string, { body: Buffer; contentType: string }>();
+  const storage: ObjectStorage = {
+    async put(key, body, contentType) {
+      objects.set(key, { body: Buffer.from(body), contentType });
+    },
+    async get(key) {
+      return objects.get(key);
+    },
+    async delete(key) {
+      objects.delete(key);
+    },
+  };
+  return { objects, storage };
+}
+
+test('foto jurnal privat dibersihkan dari EXIF, dibatasi 10 hari, dan dibersihkan saat kedaluwarsa atau akun dihapus', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const { objects, storage } = createMemoryStorage();
+  const app = createApiServer(config, undefined, { storage });
+  t.after(() => app.close());
+
+  const password = 'Frasa uji media privat sintetis 2026';
+  const ownerId = await accountFixture(pool, 'Pemilik Media', await hashPassword(password));
+  const owner = await issueSession(pool, ownerId);
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain Media'));
+  const ownerHeaders = { authorization: `Bearer ${owner.accessToken}` };
+  const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
+
+  const label = {
+    productName: 'Biskuit Media',
+    basis: 'serving',
+    servingSize: { amount: '30', unit: 'g' },
+    consumedServings: '1',
+    nutrients: { energyKcal: '140' },
+  };
+  const draft = await app.inject({
+    method: 'POST',
+    url: '/v1/scans',
+    headers: ownerHeaders,
+    payload: { kind: 'label', label },
+  });
+  const scanId = draft.json().scanId;
+  await app.inject({
+    method: 'POST',
+    url: `/v1/scans/${scanId}/confirmations`,
+    headers: ownerHeaders,
+    payload: { expectedRevision: 1, label },
+  });
+
+  const now = new Date();
+  const saveEntry = (savedAt: Date) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/journal-entries',
+      headers: ownerHeaders,
+      payload: {
+        scanId,
+        scanRevision: 2,
+        saveId: randomUUID(),
+        mealType: 'lunch',
+        consumedAt: savedAt.toISOString(),
+        savedAt: savedAt.toISOString(),
+      },
+    });
+  const fresh = (await saveEntry(now)).json();
+  const stale = (await saveEntry(new Date(now.getTime() - 11 * 24 * 60 * 60_000))).json();
+  assert.equal(fresh.mediaState, 'none');
+
+  const photoA = sampleJpeg('ALPHA');
+  const photoB = sampleJpeg('BETA');
+  const upload = (entryId: string, body: Buffer, headers = ownerHeaders) =>
+    app.inject({
+      method: 'POST',
+      url: `/v1/media/uploads?purpose=journal_photo&entryId=${entryId}`,
+      headers: { ...headers, 'content-type': 'image/jpeg' },
+      payload: body,
+    });
+
+  // Sinkronisasi offline melewati tenggat 10 hari tidak boleh mengunggah foto ke server.
+  assert.equal((await upload(stale.entryId, photoA)).statusCode, 410);
+  assert.equal(objects.size, 0);
+
+  const first = await upload(fresh.entryId, photoA);
+  assert.equal(first.statusCode, 201);
+  const mediaId = first.json().mediaId;
+  assert.equal(first.json().expiresAt, fresh.photoExpiresAt);
+  assert.equal(objects.size, 1);
+  assert.equal((await upload(fresh.entryId, photoA)).statusCode, 200);
+  assert.equal((await upload(fresh.entryId, photoB)).statusCode, 409);
+
+  const fetched = await app.inject({ url: `/v1/media/${mediaId}/content`, headers: ownerHeaders });
+  assert.equal(fetched.statusCode, 200);
+  assert.equal(fetched.headers['cache-control'], 'private, no-store');
+  assert.equal(fetched.rawPayload.includes(Buffer.from('GPS_ALPHA')), false);
+  assert.equal(
+    (await app.inject({ url: `/v1/media/${mediaId}/content`, headers: otherHeaders })).statusCode,
+    404,
+  );
+
+  const dataSummary = (
+    await app.inject({ url: '/v1/me/data-summary', headers: ownerHeaders })
+  ).json();
+  assert.equal(dataSummary.activeMediaCount, 1);
+  assert.equal(dataSummary.earliestMediaExpiresAt, fresh.photoExpiresAt);
+
+  // Hapus foto lebih awal mempertahankan data gizi dan menandai sinkronisasi perangkat lain.
+  const delMedia = await app.inject({
+    method: 'DELETE',
+    url: `/v1/journal-entries/${fresh.entryId}/media`,
+    headers: ownerHeaders,
+  });
+  assert.equal(delMedia.statusCode, 200);
+  assert.equal(delMedia.json().mediaState, 'deleted');
+  assert.equal(delMedia.json().consumed.energyKcal, '140');
+  assert.equal(objects.size, 0);
+  assert.equal(
+    (await app.inject({ url: `/v1/media/${mediaId}/content`, headers: ownerHeaders })).statusCode,
+    410,
+  );
+  assert.equal((await upload(fresh.entryId, photoA)).statusCode, 410);
+  const synced = (
+    await app.inject({ url: '/v1/journal-entries/sync?after=0', headers: ownerHeaders })
+  ).json();
+  assert.ok(synced.deletedMediaEntryIds.includes(fresh.entryId));
+
+  // Uji batas 10 hari dengan jam tersuntik pada pembersihan batch dan penghapusan akun tertunda.
+  const second = (await saveEntry(now)).json();
+  const uploadedSecond = await upload(second.entryId, photoB);
+  assert.equal(uploadedSecond.statusCode, 201);
+  const third = (await saveEntry(now)).json();
+  const uploadedThird = await upload(third.entryId, photoA);
+  assert.equal(uploadedThird.statusCode, 201);
+  assert.equal(objects.size, 2);
+
+  // Sebelum tenggat 10 hari, foto kedua belum dibersihkan.
+  const beforeExpiry = await cleanupMediaBatch(
+    pool,
+    storage,
+    new Date(Date.parse(second.photoExpiresAt) - 60_000),
+  );
+  assert.equal(beforeExpiry.mediaDeleted, 0);
+  assert.equal(objects.size, 2);
+
+  // Hapus akun saat foto aktif masih tersimpan -> status pending lalu diselesaikan oleh pembersihan.
+  const deletion = await app.inject({
+    method: 'POST',
+    url: '/v1/me/deletions',
+    headers: ownerHeaders,
+    payload: { confirmation: 'HAPUS AKUN', password },
+  });
+  assert.equal(deletion.statusCode, 202);
+  assert.equal(deletion.json().status, 'pending');
+  const receipt = deletion.json().receiptToken;
+  const cleaned = await cleanupMediaBatch(
+    pool,
+    storage,
+    new Date(Date.parse(second.photoExpiresAt) + 60_000),
+  );
+  assert.ok(cleaned.deletionsCompleted >= 1);
+  assert.equal(objects.size, 0);
+  const finalStatus = await app.inject({
+    url: '/v1/me/deletions/status',
+    headers: { 'x-deletion-receipt': receipt },
+  });
+  assert.equal(finalStatus.statusCode, 200);
+  assert.equal(finalStatus.json().status, 'completed');
 });

@@ -1,5 +1,6 @@
 import { type DatabaseConnection, loadDatabaseConnection } from './database.ts';
 import { loadRuntimeMode } from './runtime-mode.ts';
+import { loadS3Config, type S3Config } from './s3.ts';
 
 export interface ApiConfig {
   /** Port 0 meminta sistem operasi memilih port bebas. */
@@ -12,6 +13,7 @@ export interface ApiConfig {
   readonly database: DatabaseConnection | undefined;
   readonly registrationOtpKey: Buffer | undefined;
   readonly authRateLimitKey: Buffer | undefined;
+  readonly s3: S3Config | undefined;
 }
 
 const DEFAULT_PORT = 3000;
@@ -48,6 +50,7 @@ export function loadApiConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     logEnabled: mode !== 'test',
     docsEnabled: mode !== 'production' && loopback,
     database: loadDatabaseConnection('DATABASE_URL', env),
+    s3: loadS3Config(env),
     authRateLimitKey: authRateLimitKey ? Buffer.from(authRateLimitKey, 'hex') : undefined,
     host,
     timeZone,

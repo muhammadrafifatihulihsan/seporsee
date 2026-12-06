@@ -5,6 +5,7 @@ const publicErrors = {
   401: { error: 'UNAUTHORIZED', message: 'Sesi tidak valid. Masuk kembali untuk melanjutkan.' },
   404: { error: 'NOT_FOUND', message: 'Rute tidak ditemukan.' },
   409: { error: 'CONFLICT', message: 'Informasi telah berubah. Muat ulang lalu coba lagi.' },
+  410: { error: 'MEDIA_EXPIRED', message: 'Foto di server sudah kedaluwarsa atau dihapus.' },
   413: { error: 'PAYLOAD_TOO_LARGE', message: 'Ukuran permintaan melebihi batas.' },
   415: { error: 'UNSUPPORTED_MEDIA_TYPE', message: 'Format permintaan tidak didukung.' },
   429: { error: 'RATE_LIMITED', message: 'Terlalu banyak percobaan. Coba lagi nanti.' },

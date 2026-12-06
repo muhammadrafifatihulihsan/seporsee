@@ -104,6 +104,19 @@ const cases = [
     operationId: 'getAccountDeletionStatus',
     statusCode: 400,
   },
+  { method: 'POST', url: '/v1/media/uploads', operationId: 'uploadMedia', statusCode: 400 },
+  {
+    method: 'GET',
+    url: '/v1/media/{id}/content',
+    operationId: 'getMediaContent',
+    statusCode: 401,
+  },
+  {
+    method: 'DELETE',
+    url: '/v1/journal-entries/{id}/media',
+    operationId: 'deleteJournalMedia',
+    statusCode: 401,
+  },
 ] as const;
 const operations = new Map<string, (typeof cases)[number]>(
   cases.map((entry) => [`${entry.method} ${entry.url}`, entry]),

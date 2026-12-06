@@ -36,6 +36,8 @@ interface EntryRow {
   readonly photoExpiresAt: Date;
   readonly removedAt: Date | null;
   readonly restoreUntil: Date | null;
+  readonly mediaId: string | null;
+  readonly mediaState: 'none' | 'active' | 'expired' | 'deleted';
   readonly productName: string;
   readonly consumedServings: string;
   readonly consumed: Nutrients;
@@ -47,6 +49,11 @@ const entryFields = `entry.id AS "entryId", entry.change_seq::text AS "changeSeq
   entry.saved_at AS "savedAt", entry.photo_expires_at AS "photoExpiresAt",
   entry.entry_version AS "entryVersion", entry.removed_at AS "removedAt",
   entry.removed_at + INTERVAL '5 minutes' AS "restoreUntil",
+  entry.media_id AS "mediaId",
+  CASE WHEN entry.media_deleted_at IS NOT NULL THEN 'deleted'
+    WHEN entry.media_id IS NULL THEN 'none'
+    WHEN entry.photo_expires_at <= clock_timestamp() THEN 'expired'
+    ELSE 'active' END AS "mediaState",
   revision.label->>'productName' AS "productName", revision.label->>'consumedServings' AS "consumedServings",
   revision.result->'consumed' AS consumed`;
 
@@ -240,6 +247,14 @@ export async function deleteJournalEntryPermanently(
   expectedVersion: number,
 ) {
   return inTransaction(pool, async (client) => {
+    // Foto server ikut ditandai terhapus sebelum entri hilang, agar penghapusan fisiknya tidak yatim.
+    const media = await client.query<{ id: string }>(
+      `UPDATE seporsee.media_objects AS media SET state = 'deleted'
+       FROM seporsee.journal_entries AS entry
+       WHERE media.journal_entry_id = entry.id AND entry.account_id = $1 AND entry.id = $2
+         AND entry.entry_version = $3 AND media.deleted_at IS NULL RETURNING media.id`,
+      [accountId, entryId, expectedVersion],
+    );
     const removed = await client.query<{ save_id: string }>(
       `DELETE FROM seporsee.journal_entries
        WHERE account_id = $1 AND id = $2 AND entry_version = $3 RETURNING save_id`,
@@ -262,6 +277,7 @@ export async function deleteJournalEntryPermanently(
     if (!row) throw new Error('Tombstone insert returned no row');
     return {
       status: 200,
+      mediaIds: media.rows.map(({ id }) => id),
       deleted: {
         entryId,
         saveId,
@@ -303,10 +319,11 @@ export async function syncJournalChanges(
     ...tombstones.rows.map((row) => ({ seq: BigInt(row.changeSeq), tombstone: row })),
   ].sort((left, right) => (left.seq < right.seq ? -1 : left.seq > right.seq ? 1 : 0));
   const page = merged.slice(0, limit);
+  const pageEntries = page.flatMap((item) => ('entry' in item ? [entryResponse(item.entry)] : []));
   return {
     cursor: page.at(-1)?.seq.toString() ?? after,
     hasMore: merged.length > limit,
-    entries: page.flatMap((item) => ('entry' in item ? [entryResponse(item.entry)] : [])),
+    entries: pageEntries,
     deletedEntries: page.flatMap((item) =>
       'tombstone' in item
         ? [
@@ -318,5 +335,8 @@ export async function syncJournalChanges(
           ]
         : [],
     ),
+    deletedMediaEntryIds: pageEntries
+      .filter((item) => item.mediaState === 'deleted')
+      .map((item) => item.entryId),
   };
 }
