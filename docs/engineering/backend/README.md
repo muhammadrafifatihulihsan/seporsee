@@ -9,7 +9,7 @@ The Android backend uses strict TypeScript, Fastify, and PostgreSQL. The service
 | Modules, request contracts, persistence, and AI boundaries | [Backend architecture](architecture.md) |
 | Native Android Google sign-in, credentials, OTP, and sessions | [Authentication](auth.md) |
 | Scan photos, private uploads, 10-day retention, and PDF intake | [Media and documents](storage.md) |
-| Local services, providers, credentials, migration, and rollback | [Deployment](deployment.md) |
+| Local services, providers, credentials, maintenance jobs, migration, and rollback | [Deployment](deployment.md) · [Registration cleanup](deployment.md#registration-cleanup) |
 | CI, security, verification, and release evidence | [Quality gates](quality.md) |
 | Swagger, automated coverage, and manual acceptance per operation | [API testing](api-testing.md) |
 | Organization, code quality, skill selection, and definition of done | [Implementation standards](../implementation-standards.md) · [Skill inventory](../skill-inventory.md) · [Backend skill](../../../.agents/skills/seporsee-backend/SKILL.md) |

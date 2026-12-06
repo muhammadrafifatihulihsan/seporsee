@@ -129,6 +129,16 @@ On 2026-12-07, the local HTTP listener used native PostgreSQL and Mailpit with i
 
 OpenAPI and injected HTTP checks cover both operations and reject invalid replacement requests. Lint, typecheck, build, 26 HTTP and configuration cases, six Mailpit and authentication cases, two PostgreSQL cases, one S3 case, the dependency audit, Actionlint, and strict OpenSpec validation passed locally. Staging provider evidence is pending.
 
+## Registration cleanup verification
+
+On 2026-12-07, migration 006 applied to the native development and isolated test databases. Agent bootstrap verified 1,111 tracked files and 81 bundles. This slice consulted the backend, PostgreSQL locking and indexing, security hardening, and OpenSpec guidance.
+
+| Entry point | Actor and check | Observed result |
+| --- | --- | --- |
+| `cleanupRegistrationBatch` | Run `pnpm api:test:postgres` against synthetic PostgreSQL fixtures. Seed expired and active state and hold a row lock from a separate connection. | The job removed expired receipts and old hourly budgets, preserved active and renewable OTPs and current hourly budgets, and skipped the locked row. After the lock was released, overlapping invocations removed the remaining expired row. |
+
+Both `pnpm api:cleanup:registration` and the built job exited successfully against the isolated database after the test. They reported zero remaining expired rows. Typecheck, build, lint, strict OpenSpec validation, and Actionlint passed locally. Hosted scheduling is a deployment checkpoint.
+
 ## Prototype manual coverage
 
 The implementation slice expands each group into its actual operations and fills status codes and results after execution.

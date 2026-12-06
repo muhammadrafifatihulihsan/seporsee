@@ -83,6 +83,12 @@ $local = @('mini', '-ip=127.0.0.1', '-ip.bind=127.0.0.1', '-master.telemetry=fal
 
 Run `pnpm api:test:s3` with both services running. The check uses curl's S3 signing and reads the generated credentials locally. It verifies authenticated PUT, HEAD, GET, and DELETE, followed by a 404 for the removed fixture. Anonymous requests and credentials from the other environment returned 403. All sockets owned by both SeaweedFS processes were bound to loopback. [SeaweedFS S3 setup](https://github.com/seaweedfs/seaweedfs#quick-start)
 
+## Registration cleanup
+
+After migration 006, run `node api/dist/jobs/cleanup-registration.js` from the built artifact with `DATABASE_URL` set to the intended database. For a local source checkout, use `pnpm api:cleanup:registration`. The login needs schema USAGE and SELECT and DELETE on `seporsee.pending_email_registrations`, `seporsee.email_registration_replacements`, and `seporsee.registration_rate_limits`. It does not need migration or account-table access.
+
+Schedule the job every five minutes during deployment, independently of the API. Each invocation runs one atomic batch of up to 200 rows per table and logs counts only. Active OTPs, renewable challenges, current hourly limits, and locked rows survive a batch. A later batch handles skipped locks or excess rows. If the command exits nonzero, inspect connectivity, migration 006 and privileges before retrying. During deployment verification, run the command against synthetic expired and active fixtures and confirm the expected counts.
+
 ## Deploy, migrate, and roll back
 
 1. Build a traceable Node/container artifact from the commit and lockfile. Run as a non-root process. Bind to the platform's host/port convention, typically `0.0.0.0` and `PORT` in a container. Keep server, migration and single cleanup-batch commands available from the same artifact.
