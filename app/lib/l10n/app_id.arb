@@ -59,5 +59,153 @@
   "gettingStartedCta": "Mulai Sekarang",
   "@gettingStartedCta": {
     "description": "Label tombol aksi utama pada layar pembuka 02-getting-started."
+  },
+  "backButtonTooltip": "Kembali",
+  "@backButtonTooltip": {
+    "description": "Tooltip dan nama aksesibel untuk tombol kembali di bagian atas layar."
+  },
+  "authTabRegister": "Buat Akun",
+  "@authTabRegister": {
+    "description": "Label tab pendaftaran akun pada pengalih mode autentikasi."
+  },
+  "authTabLogin": "Masuk",
+  "@authTabLogin": {
+    "description": "Label tab masuk akun pada pengalih mode autentikasi."
+  },
+  "authLoginComingSoon": "Halaman Masuk sedang disiapkan pada tahap berikutnya.",
+  "@authLoginComingSoon": {
+    "description": "Pesan informasi saat tab Masuk ditekan sebelum layar 05-login-masuk tersedia."
+  },
+  "registerTitle": "Buat akun",
+  "@registerTitle": {
+    "description": "Judul utama pada layar daftar akun 03-daftar-akun."
+  },
+  "registerSubtitle": "Simpan hasil pindai & atur preferensi gizimu.",
+  "@registerSubtitle": {
+    "description": "Subjudul pengantar di bawah judul Buat akun."
+  },
+  "registerNicknameLabel": "Nama panggilan",
+  "@registerNicknameLabel": {
+    "description": "Label kolom input nama panggilan."
+  },
+  "registerNicknameHint": "Masukkan nama panggilan",
+  "@registerNicknameHint": {
+    "description": "Placeholder jujur untuk kolom nama panggilan."
+  },
+  "registerEmailLabel": "Email",
+  "@registerEmailLabel": {
+    "description": "Label kolom input alamat email."
+  },
+  "registerEmailHint": "nama@email.com",
+  "@registerEmailHint": {
+    "description": "Placeholder jujur untuk kolom alamat email."
+  },
+  "registerPasswordLabel": "Kata sandi",
+  "@registerPasswordLabel": {
+    "description": "Label kolom input kata sandi."
+  },
+  "registerPasswordHint": "Masukkan minimal 15 karakter",
+  "@registerPasswordHint": {
+    "description": "Placeholder jujur untuk kolom kata sandi."
+  },
+  "registerPasswordHelper": "Minimal 15 karakter. Frasa sandi dengan spasi diperbolehkan.",
+  "@registerPasswordHelper": {
+    "description": "Petunjuk kebijakan kata sandi minimal 15 karakter selaras backend."
+  },
+  "registerShowPassword": "Tampilkan kata sandi",
+  "@registerShowPassword": {
+    "description": "Label aksesibel tombol untuk memperlihatkan isi kata sandi."
+  },
+  "registerHidePassword": "Sembunyikan kata sandi",
+  "@registerHidePassword": {
+    "description": "Label aksesibel tombol untuk menyembunyikan isi kata sandi."
+  },
+  "registerConsentPrefix": "Saya telah membaca dan menyetujui ",
+  "@registerConsentPrefix": {
+    "description": "Awal kalimat kotak centang persetujuan dokumen hukum."
+  },
+  "registerTermsLink": "Syarat & Ketentuan",
+  "@registerTermsLink": {
+    "description": "Teks tautan untuk membuka Syarat & Ketentuan."
+  },
+  "registerConsentMiddle": " serta ",
+  "@registerConsentMiddle": {
+    "description": "Kata penghubung di antara tautan Syarat & Ketentuan dan Kebijakan Privasi."
+  },
+  "registerPrivacyLink": "Kebijakan Privasi",
+  "@registerPrivacyLink": {
+    "description": "Teks tautan untuk membuka Kebijakan Privasi."
+  },
+  "registerPrimaryCta": "Buat Akun & Lanjut",
+  "@registerPrimaryCta": {
+    "description": "Label tombol aksi utama untuk mendaftar dengan email."
+  },
+  "registerDividerOr": "atau",
+  "@registerDividerOr": {
+    "description": "Pemisah teks antara pendaftaran email dan tombol Google."
+  },
+  "registerGoogleCta": "Daftar dengan Google",
+  "@registerGoogleCta": {
+    "description": "Label tombol pendaftaran menggunakan akun Google."
+  },
+  "registerNicknameRequired": "Nama panggilan wajib diisi.",
+  "@registerNicknameRequired": {
+    "description": "Pesan validasi saat nama panggilan kosong."
+  },
+  "registerNicknameTooShort": "Nama panggilan minimal 2 karakter.",
+  "@registerNicknameTooShort": {
+    "description": "Pesan validasi saat nama panggilan kurang dari 2 karakter."
+  },
+  "registerNicknameTooLong": "Nama panggilan maksimal 60 karakter.",
+  "@registerNicknameTooLong": {
+    "description": "Pesan validasi saat nama panggilan melebihi 60 karakter."
+  },
+  "registerEmailRequired": "Email wajib diisi.",
+  "@registerEmailRequired": {
+    "description": "Pesan validasi saat email kosong."
+  },
+  "registerEmailInvalid": "Format alamat email belum valid.",
+  "@registerEmailInvalid": {
+    "description": "Pesan validasi saat format email tidak sesuai."
+  },
+  "registerPasswordRequired": "Kata sandi wajib diisi.",
+  "@registerPasswordRequired": {
+    "description": "Pesan validasi saat kata sandi kosong."
+  },
+  "registerPasswordTooShort": "Kata sandi minimal 15 karakter.",
+  "@registerPasswordTooShort": {
+    "description": "Pesan validasi saat kata sandi kurang dari 15 karakter."
+  },
+  "registerPasswordTooLong": "Kata sandi maksimal 128 karakter.",
+  "@registerPasswordTooLong": {
+    "description": "Pesan validasi saat kata sandi melebihi 128 karakter."
+  },
+  "registerConsentRequired": "Setujui Syarat & Ketentuan serta Kebijakan Privasi terlebih dahulu.",
+  "@registerConsentRequired": {
+    "description": "Pesan validasi saat pengguna belum mencentang persetujuan hukum."
+  },
+  "registerSubmittingStatus": "Memproses pendaftaran akun...",
+  "@registerSubmittingStatus": {
+    "description": "Label status pemrosesan saat pendaftaran sedang dikirim."
+  },
+  "legalPreviewClose": "Tutup",
+  "@legalPreviewClose": {
+    "description": "Label tombol tutup pada dialog ringkasan dokumen hukum."
+  },
+  "legalTermsSummaryTitle": "Ringkasan Syarat & Ketentuan",
+  "@legalTermsSummaryTitle": {
+    "description": "Judul dialog ringkasan Syarat & Ketentuan sementara sebelum layar 06 tersedia."
+  },
+  "legalTermsSummaryBody": "seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.",
+  "@legalTermsSummaryBody": {
+    "description": "Isi ringkas Syarat & Ketentuan pada dialog pratinjau."
+  },
+  "legalPrivacySummaryTitle": "Ringkasan Kebijakan Privasi",
+  "@legalPrivacySummaryTitle": {
+    "description": "Judul dialog ringkasan Kebijakan Privasi sementara sebelum layar 06 tersedia."
+  },
+  "legalPrivacySummaryBody": "Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.",
+  "@legalPrivacySummaryBody": {
+    "description": "Isi ringkas Kebijakan Privasi pada dialog pratinjau."
   }
 }

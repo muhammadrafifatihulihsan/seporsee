@@ -1,0 +1,15 @@
+import '../../../../core/error/result.dart';
+import '../entities/auth_registration.dart';
+
+/// Kontrak repositori autentikasi untuk pendaftaran akun seporsee.
+abstract interface class AuthRepository {
+  /// Mendaftarkan akun baru menggunakan email dan kata sandi, lalu memicu OTP.
+  Future<Result<AuthRegistrationResult>> registerWithEmail(
+    EmailRegistrationRequest request,
+  );
+
+  /// Mendaftarkan atau menautkan akun melalui identitas Google bawaan perangkat.
+  Future<Result<AuthRegistrationResult>> registerWithGoogle({
+    required AuthLegalConsent legalConsent,
+  });
+}

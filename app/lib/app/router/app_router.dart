@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/getting_started/presentation/screens/getting_started_screen.dart';
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
@@ -13,6 +14,9 @@ abstract final class AppRoutes {
 
   /// Jalur layar pembuka editorial (`02-getting-started`).
   static const String gettingStarted = '/getting-started';
+
+  /// Jalur pendaftaran akun baru (`03-daftar-akun`).
+  static const String register = '/register';
 
   /// Jalur beranda awal aplikasi.
   static const String home = '/home';
@@ -32,6 +36,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.gettingStarted,
         name: 'getting-started',
         builder: (context, state) => const GettingStartedScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        name: 'register',
+        builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
         path: AppRoutes.home,

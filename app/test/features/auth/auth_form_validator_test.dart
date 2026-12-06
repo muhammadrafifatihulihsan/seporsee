@@ -1,0 +1,74 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:seporsee/features/auth/domain/validators/auth_form_validator.dart';
+
+void main() {
+  group('AuthFormValidator', () {
+    test('memvalidasi nama panggilan untuk kosong, terlalu pendek, terlalu panjang, dan valid', () {
+      expect(AuthFormValidator.validateNickname(''), NicknameValidationError.empty);
+      expect(AuthFormValidator.validateNickname('   '), NicknameValidationError.empty);
+      expect(AuthFormValidator.validateNickname('A'), NicknameValidationError.tooShort);
+      expect(AuthFormValidator.validateNickname(' R '), NicknameValidationError.tooShort);
+      expect(AuthFormValidator.validateNickname('An'), isNull);
+      expect(AuthFormValidator.validateNickname('  Nadia Putri  '), isNull);
+      expect(
+        AuthFormValidator.validateNickname('a' * 61),
+        NicknameValidationError.tooLong,
+      );
+      expect(AuthFormValidator.validateNickname('a' * 60), isNull);
+    });
+
+    test(
+      'memvalidasi alamat email untuk kosong, format tidak valid, terlalu panjang, dan valid',
+      () {
+        expect(AuthFormValidator.validateEmail(''), EmailValidationError.empty);
+        expect(AuthFormValidator.validateEmail('   '), EmailValidationError.empty);
+        expect(
+          AuthFormValidator.validateEmail('tanpa-at.com'),
+          EmailValidationError.invalidFormat,
+        );
+        expect(
+          AuthFormValidator.validateEmail('user@domain'),
+          EmailValidationError.invalidFormat,
+        );
+        expect(
+          AuthFormValidator.validateEmail('${'a' * 250}@b.com'),
+          EmailValidationError.invalidFormat,
+        );
+        expect(AuthFormValidator.validateEmail('  nadia@example.com  '), isNull);
+      },
+    );
+
+    test(
+      'memvalidasi kata sandi minimal 15 karakter dan mendukung frasa sandi spasi serta Unicode',
+      () {
+        expect(AuthFormValidator.validatePassword(''), PasswordValidationError.empty);
+        expect(
+          AuthFormValidator.validatePassword('               '),
+          isNull,
+        );
+        expect(
+          AuthFormValidator.validatePassword('12345678901234'),
+          PasswordValidationError.tooShort,
+        );
+        expect(
+          AuthFormValidator.validatePassword('123456789012345'),
+          isNull,
+        );
+        expect(
+          AuthFormValidator.validatePassword(
+            'sayur bayam tempe kukus setiap pagi bersama keluarga tercinta 2026',
+          ),
+          isNull,
+        );
+        expect(
+          AuthFormValidator.validatePassword('kata sandi aman dengan émoji 🥗'),
+          isNull,
+        );
+        expect(
+          AuthFormValidator.validatePassword('a' * 129),
+          PasswordValidationError.tooLong,
+        );
+      },
+    );
+  });
+}

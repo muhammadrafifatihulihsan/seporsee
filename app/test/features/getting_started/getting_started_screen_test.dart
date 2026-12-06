@@ -9,8 +9,8 @@ import 'package:seporsee/core/theme/app_colors.dart';
 import 'package:seporsee/core/theme/app_gradients.dart';
 import 'package:seporsee/core/theme/app_theme.dart';
 import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
+import 'package:seporsee/features/auth/presentation/screens/register_screen.dart';
 import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
-import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
 import 'package:seporsee/l10n/generated/app_localizations.dart';
 
 Widget _buildLocalizedGettingStarted({VoidCallback? onStartPressed}) {
@@ -84,7 +84,7 @@ void main() {
     );
 
     testWidgets(
-      'menavigasi ke beranda awal saat tombol Mulai Sekarang ditekan dan mendukung callback kustom',
+      'menavigasi ke layar daftar akun (03-daftar-akun) saat tombol Mulai Sekarang ditekan dan mendukung callback kustom',
       (tester) async {
         var callbackCount = 0;
 
@@ -105,8 +105,8 @@ void main() {
               builder: (context, state) => const GettingStartedScreen(),
             ),
             GoRoute(
-              path: AppRoutes.home,
-              builder: (context, state) => const HomePlaceholderScreen(),
+              path: AppRoutes.register,
+              builder: (context, state) => const RegisterScreen(),
             ),
           ],
         );
@@ -129,7 +129,7 @@ void main() {
         await tester.tap(find.widgetWithText(OutlinedButton, 'Mulai Sekarang'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(RegisterScreen), findsOneWidget);
       },
     );
 

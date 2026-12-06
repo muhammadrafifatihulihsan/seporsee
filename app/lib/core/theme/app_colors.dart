@@ -68,6 +68,36 @@ abstract final class AppColors {
   /// Warna kanvas lembut di balik ilustrasi editorial layar pembuka (`#EFF7EB`).
   static const Color gettingStartedCanvas = Color(0xFFEFF7EB);
 
+  /// Awal gradien header berpola layar autentikasi (`#ECF6D7`).
+  static const Color authHeaderStart = Color(0xFFECF6D7);
+
+  /// Titik tengah gradien header layar autentikasi (`#E3F4EA`).
+  static const Color authHeaderMid = Color(0xFFE3F4EA);
+
+  /// Akhir gradien header layar autentikasi (`#F6FAF5`).
+  static const Color authHeaderEnd = Color(0xFFF6FAF5);
+
+  /// Warna lintasan pengalih mode Buat Akun dan Masuk (`#EFF5EE`).
+  static const Color authSegmentTrack = Color(0xFFEFF5EE);
+
+  /// Warna garis tepi tab aktif pada pengalih mode autentikasi (`#D5E6DB`).
+  static const Color authSegmentActiveBorder = Color(0xFFD5E6DB);
+
+  /// Warna isi kotak centang persetujuan aktif (`#144D3D`).
+  static const Color deepForest = Color(0xFF144D3D);
+
+  /// Warna teks tautan hukum bergaris bawah (`#156348`).
+  static const Color legalLinkGreen = Color(0xFF156348);
+
+  /// Warna garis tepi tombol CTA primer bernuansa hutan botanis (`#1D5E49`).
+  static const Color forestCtaBorder = Color(0xFF1D5E49);
+
+  /// Warna garis pemisah halus untuk pemisah `atau` (`#DCE9E0`).
+  static const Color dividerSoft = Color(0xFFDCE9E0);
+
+  /// Warna pengisi duotone lembut pada ikon Flex Duo (`#D8F0D2`).
+  static const Color flexDuoFill = Color(0xFFD8F0D2);
+
   /// Warna teks utama berintesitas kontras tinggi (`#0E2920`).
   static const Color textInk = Color(0xFF0E2920);
 

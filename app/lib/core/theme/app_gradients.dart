@@ -49,4 +49,26 @@ abstract final class AppGradients {
       AppColors.lightMintCtaEnd,
     ],
   );
+
+  /// Gradien latar atas lembut untuk layar autentikasi (`03-daftar-akun`).
+  static const LinearGradient authHeaderAir = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    stops: <double>[0.0, 0.52, 1.0],
+    colors: <Color>[
+      AppColors.authHeaderStart,
+      AppColors.authHeaderMid,
+      AppColors.authHeaderEnd,
+    ],
+  );
+
+  /// Gradien tombol aksi utama hutan botanis (`#1E624B -> #124333`).
+  static const LinearGradient forestCta = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[
+      AppColors.primaryGreen,
+      AppColors.primaryDark,
+    ],
+  );
 }

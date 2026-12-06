@@ -37,9 +37,7 @@ final class GettingStartedScreen extends StatelessWidget {
       return;
     }
 
-    // TODO(getting-started): arahkan ke layar daftar/masuk (03-05) saat alur
-    // autentikasi tersedia.
-    context.go(AppRoutes.home);
+    context.go(AppRoutes.register);
   }
 
   @override

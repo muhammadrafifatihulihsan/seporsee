@@ -26,12 +26,12 @@ app/
 │   │   ├── network/           # Konstanta jalur endpoint selaras backend api/
 │   │   ├── theme/             # Palet Warm Lime–Mint, gradien, tipografi, dan ThemeData Material 3
 │   │   ├── utils/             # Deskriptor modul fitur terdaftar
-│   │   └── widgets/           # Komponen UI lintas fitur termasuk identitas merek seporsee
+│   │   └── widgets/           # Komponen UI lintas fitur (identitas merek dan ikon Flex Duo)
 │   ├── features/              # Modul fitur terisolasi per batas domain
 │   │   ├── splash/            # Layar pembuka resmi (01-splash-screen) dan alur inisialisasi
 │   │   ├── getting_started/   # Layar pembuka editorial (02-getting-started) dan CTA mulai
 │   │   ├── home/              # Irisan vertikal awal penampil status fondasi
-│   │   ├── auth/              # Struktur awal data/domain/presentation
+│   │   ├── auth/              # Pendaftaran akun (03-daftar-akun), validasi, dan repositori auth
 │   │   ├── onboarding/        # Struktur awal data/domain/presentation
 │   │   ├── scan/              # Struktur awal data/domain/presentation
 │   │   ├── assistant/         # Struktur awal data/domain/presentation

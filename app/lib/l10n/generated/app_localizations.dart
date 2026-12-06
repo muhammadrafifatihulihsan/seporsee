@@ -181,6 +181,228 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mulai Sekarang'**
   String get gettingStartedCta;
+
+  /// Tooltip dan nama aksesibel untuk tombol kembali di bagian atas layar.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali'**
+  String get backButtonTooltip;
+
+  /// Label tab pendaftaran akun pada pengalih mode autentikasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Akun'**
+  String get authTabRegister;
+
+  /// Label tab masuk akun pada pengalih mode autentikasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get authTabLogin;
+
+  /// Pesan informasi saat tab Masuk ditekan sebelum layar 05-login-masuk tersedia.
+  ///
+  /// In id, this message translates to:
+  /// **'Halaman Masuk sedang disiapkan pada tahap berikutnya.'**
+  String get authLoginComingSoon;
+
+  /// Judul utama pada layar daftar akun 03-daftar-akun.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun'**
+  String get registerTitle;
+
+  /// Subjudul pengantar di bawah judul Buat akun.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan hasil pindai & atur preferensi gizimu.'**
+  String get registerSubtitle;
+
+  /// Label kolom input nama panggilan.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan'**
+  String get registerNicknameLabel;
+
+  /// Placeholder jujur untuk kolom nama panggilan.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama panggilan'**
+  String get registerNicknameHint;
+
+  /// Label kolom input alamat email.
+  ///
+  /// In id, this message translates to:
+  /// **'Email'**
+  String get registerEmailLabel;
+
+  /// Placeholder jujur untuk kolom alamat email.
+  ///
+  /// In id, this message translates to:
+  /// **'nama@email.com'**
+  String get registerEmailHint;
+
+  /// Label kolom input kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi'**
+  String get registerPasswordLabel;
+
+  /// Placeholder jujur untuk kolom kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan minimal 15 karakter'**
+  String get registerPasswordHint;
+
+  /// Petunjuk kebijakan kata sandi minimal 15 karakter selaras backend.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 15 karakter. Frasa sandi dengan spasi diperbolehkan.'**
+  String get registerPasswordHelper;
+
+  /// Label aksesibel tombol untuk memperlihatkan isi kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan kata sandi'**
+  String get registerShowPassword;
+
+  /// Label aksesibel tombol untuk menyembunyikan isi kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan kata sandi'**
+  String get registerHidePassword;
+
+  /// Awal kalimat kotak centang persetujuan dokumen hukum.
+  ///
+  /// In id, this message translates to:
+  /// **'Saya telah membaca dan menyetujui '**
+  String get registerConsentPrefix;
+
+  /// Teks tautan untuk membuka Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat & Ketentuan'**
+  String get registerTermsLink;
+
+  /// Kata penghubung di antara tautan Syarat & Ketentuan dan Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **' serta '**
+  String get registerConsentMiddle;
+
+  /// Teks tautan untuk membuka Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Privasi'**
+  String get registerPrivacyLink;
+
+  /// Label tombol aksi utama untuk mendaftar dengan email.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Akun & Lanjut'**
+  String get registerPrimaryCta;
+
+  /// Pemisah teks antara pendaftaran email dan tombol Google.
+  ///
+  /// In id, this message translates to:
+  /// **'atau'**
+  String get registerDividerOr;
+
+  /// Label tombol pendaftaran menggunakan akun Google.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar dengan Google'**
+  String get registerGoogleCta;
+
+  /// Pesan validasi saat nama panggilan kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan wajib diisi.'**
+  String get registerNicknameRequired;
+
+  /// Pesan validasi saat nama panggilan kurang dari 2 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan minimal 2 karakter.'**
+  String get registerNicknameTooShort;
+
+  /// Pesan validasi saat nama panggilan melebihi 60 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan maksimal 60 karakter.'**
+  String get registerNicknameTooLong;
+
+  /// Pesan validasi saat email kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Email wajib diisi.'**
+  String get registerEmailRequired;
+
+  /// Pesan validasi saat format email tidak sesuai.
+  ///
+  /// In id, this message translates to:
+  /// **'Format alamat email belum valid.'**
+  String get registerEmailInvalid;
+
+  /// Pesan validasi saat kata sandi kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi wajib diisi.'**
+  String get registerPasswordRequired;
+
+  /// Pesan validasi saat kata sandi kurang dari 15 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi minimal 15 karakter.'**
+  String get registerPasswordTooShort;
+
+  /// Pesan validasi saat kata sandi melebihi 128 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi maksimal 128 karakter.'**
+  String get registerPasswordTooLong;
+
+  /// Pesan validasi saat pengguna belum mencentang persetujuan hukum.
+  ///
+  /// In id, this message translates to:
+  /// **'Setujui Syarat & Ketentuan serta Kebijakan Privasi terlebih dahulu.'**
+  String get registerConsentRequired;
+
+  /// Label status pemrosesan saat pendaftaran sedang dikirim.
+  ///
+  /// In id, this message translates to:
+  /// **'Memproses pendaftaran akun...'**
+  String get registerSubmittingStatus;
+
+  /// Label tombol tutup pada dialog ringkasan dokumen hukum.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get legalPreviewClose;
+
+  /// Judul dialog ringkasan Syarat & Ketentuan sementara sebelum layar 06 tersedia.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan Syarat & Ketentuan'**
+  String get legalTermsSummaryTitle;
+
+  /// Isi ringkas Syarat & Ketentuan pada dialog pratinjau.
+  ///
+  /// In id, this message translates to:
+  /// **'seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.'**
+  String get legalTermsSummaryBody;
+
+  /// Judul dialog ringkasan Kebijakan Privasi sementara sebelum layar 06 tersedia.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan Kebijakan Privasi'**
+  String get legalPrivacySummaryTitle;
+
+  /// Isi ringkas Kebijakan Privasi pada dialog pratinjau.
+  ///
+  /// In id, this message translates to:
+  /// **'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.'**
+  String get legalPrivacySummaryBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
