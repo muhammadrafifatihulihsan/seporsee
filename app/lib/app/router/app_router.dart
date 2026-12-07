@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_style_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/scan/presentation/screens/scan_camera_screen.dart';
 import '../../features/scan/presentation/screens/scan_estimation_result_screen.dart';
@@ -13,7 +14,10 @@ import '../../features/scan/presentation/screens/scan_portion_confirm_screen.dar
 
 /// Menyimpan konstanta jalur rute deklaratif aplikasi seporsee.
 abstract final class AppRoutes {
-  /// Jalur beranda awal aplikasi.
+  /// Jalur layar Onboarding Gaya Belajar (Desain 09).
+  static const String onboardingStyle = '/onboarding/style';
+
+  /// Jalur layar Beranda (Desain 10).
   static const String home = '/';
 
   /// Jalur layar Asisten Gizi AI (Desain 11).
@@ -43,6 +47,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
   (ref) => GoRouter(
     initialLocation: AppRoutes.home,
     routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.onboardingStyle,
+        name: 'onboarding-style',
+        builder: (context, state) => const OnboardingStyleScreen(),
+      ),
       GoRoute(
         path: AppRoutes.home,
         name: 'home',
