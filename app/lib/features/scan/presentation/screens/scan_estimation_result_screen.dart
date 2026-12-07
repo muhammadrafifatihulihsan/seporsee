@@ -1,0 +1,734 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/app_router.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+
+/// Layar hasil estimasi gizi makanan (Desain 14: `14-scan-hasil-estimasi`).
+///
+/// Menampilkan nama makanan, porsi yang dapat diubah lewat tombol `Edit porsi`,
+/// ringkasan energi & makro dengan grafik radial dan matriks titik, kartu
+/// serat pangan & natrium, catatan perhitungan TKPI, serta tombol aksi.
+class ScanEstimationResultScreen extends StatefulWidget {
+  /// Membuat [ScanEstimationResultScreen].
+  const ScanEstimationResultScreen({super.key});
+
+  @override
+  State<ScanEstimationResultScreen> createState() =>
+      _ScanEstimationResultScreenState();
+}
+
+enum _PortionSize {
+  small('Porsi kecil (~180 g)', 0.72),
+  medium('Porsi sedang (~260 g)', 1.0),
+  large('Porsi besar (~360 g)', 1.35);
+
+  const _PortionSize(this.label, this.multiplier);
+  final String label;
+  final double multiplier;
+}
+
+class _ScanEstimationResultScreenState
+    extends State<ScanEstimationResultScreen> {
+  _PortionSize _portion = _PortionSize.medium;
+  String _cookingMethod = 'Digoreng';
+
+  int get _calories => (540 * _portion.multiplier).round();
+  int get _minCalories => (490 * _portion.multiplier).round();
+  int get _maxCalories => (595 * _portion.multiplier).round();
+  int get _carbs => (52 * _portion.multiplier).round();
+  int get _fat => (22 * _portion.multiplier).round();
+  int get _protein => (28 * _portion.multiplier).round();
+  double get _fiber => 4.2 * _portion.multiplier;
+  int get _sodium => (410 * _portion.multiplier).round();
+
+  String _formatDecimal(double value) {
+    return value.toStringAsFixed(1).replaceAll('.', ',');
+  }
+
+  void _showFeedback(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.primaryDark,
+        ),
+      );
+  }
+
+  Future<void> _openEditPortionSheet() async {
+    var tempPortion = _portion;
+    var tempMethod = _cookingMethod;
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                'Edit porsi & cara olah',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              ..._PortionSize.values.map(
+                (size) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(size.label),
+                  trailing: Icon(
+                    tempPortion == size
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_off,
+                    color: tempPortion == size
+                        ? AppColors.primaryGreen
+                        : AppColors.textMuted,
+                  ),
+                  onTap: () => setSheetState(() => tempPortion = size),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: <String>['Digoreng', 'Dipanggang', 'Direbus']
+                    .map(
+                      (method) => ChoiceChip(
+                        label: Text(method),
+                        selected: tempMethod == method,
+                        selectedColor: AppColors.softMint,
+                        onSelected: (_) =>
+                            setSheetState(() => tempMethod = method),
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.of(sheetContext).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primaryGreen,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: const Text('Terapkan porsi'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (saved == true) {
+      setState(() {
+        _portion = tempPortion;
+        _cookingMethod = tempMethod;
+      });
+      _showFeedback('Porsi diperbarui ke ${tempPortion.label}');
+    }
+  }
+
+  void _handleNavTab(SeporseeNavTab tab) {
+    switch (tab) {
+      case SeporseeNavTab.home:
+        context.go(AppRoutes.home);
+      case SeporseeNavTab.assistant:
+        _showFeedback('Membuka Asisten Gizi AI');
+      case SeporseeNavTab.scan:
+        _showFeedback('Siap memindai makanan baru');
+      case SeporseeNavTab.history:
+        context.go(AppRoutes.history);
+      case SeporseeNavTab.profile:
+        context.go(AppRoutes.profile);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      appBar: AppBar(
+        backgroundColor: AppColors.canvas,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.chevron_left, size: 28),
+          color: AppColors.textInk,
+          tooltip: 'Kembali',
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.home);
+            }
+          },
+        ),
+        titleSpacing: 0,
+        title: Text(
+          'Hasil estimasi',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: AppColors.textInk,
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+        actions: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: OutlinedButton(
+              onPressed: _openEditPortionSheet,
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.mintControlFill,
+                foregroundColor: AppColors.textInk,
+                side: const BorderSide(color: AppColors.borderStrong),
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                minimumSize: const Size(0, 38),
+              ),
+              child: const Text(
+                'Edit porsi',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    'Nasi Ayam Goreng & Tumis',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontSize: 22,
+                          color: AppColors.textInk,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${_portion.label} · $_cookingMethod',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                  ),
+                  const SizedBox(height: 14),
+                  _EnergyMacroCard(
+                    calories: _calories,
+                    minCalories: _minCalories,
+                    maxCalories: _maxCalories,
+                    carbs: _carbs,
+                    fat: _fat,
+                    protein: _protein,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _MicroMetricCard(
+                          label: 'Serat pangan',
+                          value: '~${_formatDecimal(_fiber)}',
+                          unit: 'g',
+                          statusText: 'Cukup',
+                          accentColor: AppColors.freshMint,
+                          fillRatio: 0.62,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _MicroMetricCard(
+                          label: 'Natrium',
+                          value: '~$_sodium',
+                          unit: 'mg',
+                          statusText: 'Moderat',
+                          accentColor: const Color(0xFF2874A6),
+                          fillRatio: 0.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const _CalculationNoteCard(),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => _showFeedback(
+                      'Membuka Asisten AI untuk Nasi Ayam Goreng & Tumis...',
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primaryGreen,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(52),
+                      shape: const StadiumBorder(),
+                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    child: const Text('Tanya AI tentang makanan ini'),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () => _showFeedback(
+                      'Nasi Ayam Goreng & Tumis ditambahkan ke Jurnal',
+                    ),
+                    icon: const Icon(Icons.add, size: 20),
+                    label: const Text('Tambahkan ke Jurnal'),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.mintControlFill,
+                      foregroundColor: AppColors.primaryGreen,
+                      side: const BorderSide(color: AppColors.primaryGreen),
+                      minimumSize: const Size.fromHeight(52),
+                      shape: const StadiumBorder(),
+                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: SeporseeBottomNavBar(
+        activeTab: SeporseeNavTab.scan,
+        onTabSelected: _handleNavTab,
+      ),
+    );
+  }
+}
+
+class _EnergyMacroCard extends StatelessWidget {
+  const _EnergyMacroCard({
+    required this.calories,
+    required this.minCalories,
+    required this.maxCalories,
+    required this.carbs,
+    required this.fat,
+    required this.protein,
+  });
+
+  final int calories;
+  final int minCalories;
+  final int maxCalories;
+  final int carbs;
+  final int fat;
+  final int protein;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Energi & makro',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppColors.textInk,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ),
+              Text(
+                '$minCalories–$maxCalories kkal',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: AppColors.actionGreen,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SizedBox(
+                width: 112,
+                child: Column(
+                  children: <Widget>[
+                    SizedBox(
+                      width: 104,
+                      height: 104,
+                      child: CustomPaint(
+                        painter: _RadialTickGaugePainter(progress: 0.78),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                '~$calories',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textInk,
+                                    ),
+                              ),
+                              Text(
+                                'kkal',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(color: AppColors.textMuted),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Perkiraan rentang\nVariasi olah sedang',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.textMuted,
+                            fontSize: 11,
+                            height: 1.35,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    _MacroDotColumn(
+                      label: 'Karbo',
+                      valueText: '~$carbs g',
+                      color: const Color(0xFFD97706),
+                      filledDots: 15,
+                    ),
+                    _MacroDotColumn(
+                      label: 'Lemak',
+                      valueText: '~$fat g',
+                      color: const Color(0xFFDB2777),
+                      filledDots: 10,
+                    ),
+                    _MacroDotColumn(
+                      label: 'Protein',
+                      valueText: '~$protein g',
+                      color: AppColors.freshMint,
+                      filledDots: 17,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MacroDotColumn extends StatelessWidget {
+  const _MacroDotColumn({
+    required this.label,
+    required this.valueText,
+    required this.color,
+    required this.filledDots,
+  });
+
+  final String label;
+  final String valueText;
+  final Color color;
+  final int filledDots;
+
+  @override
+  Widget build(BuildContext context) {
+    const totalDots = 25;
+    final emptyThreshold = totalDots - filledDots;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              valueText,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: 58,
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: totalDots,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 5,
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 4,
+            ),
+            itemBuilder: (_, index) {
+              final isFilled = index >= emptyThreshold;
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  color: isFilled ? color : color.withValues(alpha: 0.18),
+                  shape: BoxShape.circle,
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textMuted,
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RadialTickGaugePainter extends CustomPainter {
+  _RadialTickGaugePainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final outerRadius = size.width / 2 - 2;
+    final innerRadius = outerRadius - 9;
+    const tickCount = 28;
+    const startAngle = math.pi * 0.75;
+    const sweepAngle = math.pi * 1.5;
+
+    final activeTicks = (tickCount * progress).round();
+
+    for (var i = 0; i < tickCount; i++) {
+      final angle = startAngle + (sweepAngle / (tickCount - 1)) * i;
+      final p1 = Offset(
+        center.dx + math.cos(angle) * innerRadius,
+        center.dy + math.sin(angle) * innerRadius,
+      );
+      final p2 = Offset(
+        center.dx + math.cos(angle) * outerRadius,
+        center.dy + math.sin(angle) * outerRadius,
+      );
+
+      final paint = Paint()
+        ..color = i < activeTicks
+            ? AppColors.freshMint
+            : AppColors.borderSubtle
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawLine(p1, p2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RadialTickGaugePainter oldDelegate) {
+    return oldDelegate.progress != progress;
+  }
+}
+
+class _MicroMetricCard extends StatelessWidget {
+  const _MicroMetricCard({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.statusText,
+    required this.accentColor,
+    required this.fillRatio,
+  });
+
+  final String label;
+  final String value;
+  final String unit;
+  final String statusText;
+  final Color accentColor;
+  final double fillRatio;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textMuted,
+                        fontSize: 13,
+                      ),
+                ),
+                const SizedBox(height: 6),
+                RichText(
+                  text: TextSpan(
+                    text: value,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textInk,
+                        ),
+                    children: <TextSpan>[
+                      TextSpan(
+                        text: ' $unit',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: accentColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      statusText,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: accentColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 16,
+            height: 76,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: AppColors.borderSubtle.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: FractionallySizedBox(
+                heightFactor: fillRatio,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: accentColor,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CalculationNoteCard extends StatelessWidget {
+  const _CalculationNoteCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.limeMist,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Catatan perhitungan',
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: AppColors.textInk,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Minyak goreng & bumbu memengaruhi estimasi lemak.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.textMuted,
+                  fontSize: 13,
+                ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Sumber: TKPI Kemenkes RI · Bukan uji lab',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.actionGreen,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
