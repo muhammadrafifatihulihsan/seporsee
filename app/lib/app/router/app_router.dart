@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/scan/presentation/screens/scan_nutrition_label_screen.dart';
 
 /// Menyimpan konstanta jalur rute deklaratif aplikasi seporsee.
 abstract final class AppRoutes {
@@ -16,6 +17,9 @@ abstract final class AppRoutes {
 
   /// Jalur layar Profil Saya (Desain 17).
   static const String profile = '/profile';
+
+  /// Jalur layar Label Gizi Kemasan (Desain 15).
+  static const String scanLabel = '/scan/label';
 }
 
 /// Provider untuk instans [GoRouter] utama aplikasi.
@@ -37,6 +41,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.profile,
         name: 'profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.scanLabel,
+        name: 'scan-label',
+        builder: (context, state) => const ScanNutritionLabelScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
