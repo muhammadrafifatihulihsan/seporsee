@@ -84,6 +84,26 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         name: 'home',
         builder: (context, state) => const HomePlaceholderScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.history,
+        name: 'history',
+        builder: (context, state) => const HistoryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.scanResult,
+        name: 'scan-result',
+        builder: (context, state) => const ScanEstimationResultScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.scanLabel,
+        name: 'scan-label',
+        builder: (context, state) => const ScanNutritionLabelScreen(),
+      ),
     ],
     errorBuilder: (context, state) => Scaffold(
       body: Center(

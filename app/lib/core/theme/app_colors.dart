@@ -127,4 +127,37 @@ abstract final class AppColors {
 
   /// Warna penanda galat untuk kondisi kegagalan (`#B91C1C`).
   static const Color danger = Color(0xFFB91C1C);
+
+  /// Warna aksen hijau untuk tautan tindakan dan stroke ikon sekunder (`#156348`).
+  static const Color actionGreen = Color(0xFF156348);
+
+  /// Warna pengisi duotone lembut pada ikon Flex Duo (`#D8F0D2`).
+  static const Color iconTintFill = Color(0xFFD8F0D2);
+
+  /// Warna latar tombol ikon sekunder seperti tombol edit profil (`#EFF5EE`).
+  static const Color mintControlFill = Color(0xFFEFF5EE);
+
+  /// Warna garis tepi dok navigasi bawah dan tombol kontrol lembut (`#DCE9E0`).
+  static const Color navBorder = Color(0xFFDCE9E0);
+
+  /// Warna cincin pembatas avatar pengguna (`#8CCBA7`).
+  static const Color avatarRing = Color(0xFF8CCBA7);
+
+  /// Warna awal gradien kartu dan pill navigasi aktif (`#F6F9E5`).
+  static const Color softCardStart = Color(0xFFF6F9E5);
+
+  /// Warna akhir gradien kartu dan pill navigasi aktif (`#E4F3EA`).
+  static const Color softCardEnd = Color(0xFFE4F3EA);
+
+  /// Warna garis tepi kartu preferensi bergradien lembut (`#DCE9D4`).
+  static const Color softCardBorder = Color(0xFFDCE9D4);
+
+  /// Warna garis pemisah dan tepi pill navigasi aktif (`#D5E6DB`).
+  static const Color softCardDivider = Color(0xFFD5E6DB);
+
+  /// Warna latar chip alergen dan tombol aksi destruktif (`#FEE2E2`).
+  static const Color dangerSoft = Color(0xFFFEE2E2);
+
+  /// Warna teks kontras tinggi di atas permukaan [dangerSoft] (`#991B1B`).
+  static const Color dangerInk = Color(0xFF991B1B);
 }
