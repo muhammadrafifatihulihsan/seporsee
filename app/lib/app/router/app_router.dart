@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
-import '../../features/home/presentation/screens/home_placeholder_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/scan/presentation/screens/scan_camera_screen.dart';
 import '../../features/scan/presentation/screens/scan_estimation_result_screen.dart';
@@ -46,7 +46,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: AppRoutes.home,
         name: 'home',
-        builder: (context, state) => const HomePlaceholderScreen(),
+        builder: (context, state) => const HomeScreen(),
       ),
       GoRoute(
         path: AppRoutes.assistant,
