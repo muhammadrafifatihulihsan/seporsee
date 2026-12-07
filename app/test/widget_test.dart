@@ -7,13 +7,17 @@ import 'package:seporsee/core/constants/app_constants.dart';
 import 'package:seporsee/core/error/app_exception.dart';
 import 'package:seporsee/core/error/result.dart';
 import 'package:seporsee/core/network/api_endpoints.dart';
+import 'package:seporsee/core/theme/app_theme.dart';
 import 'package:seporsee/features/home/data/health_repository_impl.dart';
 import 'package:seporsee/features/home/domain/entities/app_status.dart';
 import 'package:seporsee/features/home/domain/repositories/health_repository.dart';
 import 'package:seporsee/features/home/presentation/providers/home_providers.dart';
+import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
+import 'package:seporsee/features/home/presentation/screens/home_screen.dart';
 import 'package:seporsee/features/splash/domain/entities/splash_startup_outcome.dart';
 import 'package:seporsee/features/splash/domain/repositories/splash_startup_repository.dart';
 import 'package:seporsee/features/splash/presentation/providers/splash_providers.dart';
+import 'package:seporsee/l10n/generated/app_localizations.dart';
 
 final class _DirectHomeSplashRepository implements SplashStartupRepository {
   const _DirectHomeSplashRepository();
@@ -81,8 +85,8 @@ void main() {
     });
   });
 
-  group('SeporseeApp', () {
-    testWidgets('menampilkan ringkasan fondasi, penanda API, dan daftar fitur', (tester) async {
+  group('SeporseeApp & HomePlaceholderScreen', () {
+    testWidgets('mengarahkan sesi aktif dari SplashScreen ke HomeScreen', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -95,46 +99,78 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('seporsee'), findsOneWidget);
-      expect(find.text('Pondasi Aplikasi Siap'), findsOneWidget);
-      expect(find.text('Informasi gizi bersifat edukatif, bukan diagnosis medis.'), findsOneWidget);
-      expect(find.text('Penanda Backend API'), findsOneWidget);
-      expect(find.text('http://127.0.0.1:3000/health'), findsOneWidget);
-      expect(find.text('Autentikasi & Verifikasi'), findsOneWidget);
-
-      await tester.scrollUntilVisible(
-        find.text('Pindai Makanan & Label'),
-        200,
-        scrollable: find.byType(Scrollable),
-      );
-      expect(find.text('Pindai Makanan & Label'), findsOneWidget);
-
-      await tester.scrollUntilVisible(
-        find.text('Asisten AI Gizi'),
-        200,
-        scrollable: find.byType(Scrollable),
-      );
-      expect(find.text('Asisten AI Gizi'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('Ringkasan gizi hari ini'), findsOneWidget);
     });
 
-    testWidgets('menampilkan kondisi galat dan tombol muat ulang saat repositori gagal', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            splashStartupRepositoryProvider.overrideWithValue(
-              const _DirectHomeSplashRepository(),
+    testWidgets(
+      'HomePlaceholderScreen menampilkan ringkasan fondasi, penanda API, dan daftar fitur',
+      (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.light,
+              locale: const Locale('id'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const HomePlaceholderScreen(),
             ),
-            healthRepositoryProvider.overrideWithValue(_FakeFailingHealthRepository()),
-          ],
-          child: const SeporseeApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Layanan uji belum tersedia.'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Muat ulang'), findsOneWidget);
-    });
+        expect(find.text('seporsee'), findsOneWidget);
+        expect(find.text('Pondasi Aplikasi Siap'), findsOneWidget);
+        expect(
+          find.text('Informasi gizi bersifat edukatif, bukan diagnosis medis.'),
+          findsOneWidget,
+        );
+        expect(find.text('Penanda Backend API'), findsOneWidget);
+        expect(find.text('http://127.0.0.1:3000/health'), findsOneWidget);
+        expect(find.text('Autentikasi & Verifikasi'), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.text('Pindai Makanan & Label'),
+          200,
+          scrollable: find.byType(Scrollable),
+        );
+        expect(find.text('Pindai Makanan & Label'), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.text('Asisten AI Gizi'),
+          200,
+          scrollable: find.byType(Scrollable),
+        );
+        expect(find.text('Asisten AI Gizi'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'HomePlaceholderScreen menampilkan kondisi galat dan tombol muat ulang saat repositori gagal',
+      (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              healthRepositoryProvider.overrideWithValue(_FakeFailingHealthRepository()),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light,
+              locale: const Locale('id'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const HomePlaceholderScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Layanan uji belum tersedia.'), findsOneWidget);
+        expect(find.widgetWithText(OutlinedButton, 'Muat ulang'), findsOneWidget);
+      },
+    );
   });
 }

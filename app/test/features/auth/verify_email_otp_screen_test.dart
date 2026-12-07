@@ -14,7 +14,7 @@ import 'package:seporsee/features/auth/presentation/providers/auth_providers.dar
 import 'package:seporsee/features/auth/presentation/screens/register_screen.dart';
 import 'package:seporsee/features/auth/presentation/screens/verify_email_otp_screen.dart';
 import 'package:seporsee/features/auth/presentation/widgets/otp_code_input.dart';
-import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
+import 'package:seporsee/features/onboarding/presentation/screens/onboarding_focus_screen.dart';
 import 'package:seporsee/l10n/generated/app_localizations.dart';
 
 final class _FakeOtpAuthRepository implements AuthRepository {
@@ -219,8 +219,8 @@ GoRouter _createTestRouter({
         ),
       ),
       GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomePlaceholderScreen(),
+        path: AppRoutes.onboardingFocus,
+        builder: (context, state) => const OnboardingFocusScreen(),
       ),
     ],
   );
@@ -348,7 +348,7 @@ void main() {
 
         expect(successRepo.verifyCallCount, 1);
         expect(successRepo.lastVerifiedCode, '004821');
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(OnboardingFocusScreen), findsOneWidget);
       },
     );
 
@@ -534,7 +534,7 @@ void main() {
           successRepo.lastGoogleConsent?.termsVersion,
           AuthLegalConsent.currentTermsVersion,
         );
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(OnboardingFocusScreen), findsOneWidget);
       },
     );
 

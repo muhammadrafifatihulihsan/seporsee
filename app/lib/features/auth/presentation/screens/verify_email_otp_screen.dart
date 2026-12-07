@@ -135,8 +135,7 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
       case Success<EmailOtpVerificationResult>():
         _cooldownTimer?.cancel();
         setState(() => _isSubmitting = false);
-        // TODO(auth): arahkan ke layar onboarding 07-onboarding-1-fokus saat tersedia.
-        context.go(AppRoutes.home);
+        context.go(AppRoutes.onboardingFocus);
       case Failure<EmailOtpVerificationResult>(:final exception):
         setState(() {
           _isSubmitting = false;
@@ -219,8 +218,7 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
       case Success<AuthRegistrationResult>():
         _cooldownTimer?.cancel();
         setState(() => _isSubmitting = false);
-        // TODO(auth): arahkan ke layar onboarding 07-onboarding-1-fokus saat tersedia.
-        context.go(AppRoutes.home);
+        context.go(AppRoutes.onboardingFocus);
       case Failure<AuthRegistrationResult>(:final exception):
         setState(() {
           _isSubmitting = false;

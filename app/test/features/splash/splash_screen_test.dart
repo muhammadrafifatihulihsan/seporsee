@@ -8,7 +8,7 @@ import 'package:seporsee/core/theme/app_gradients.dart';
 import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
 import 'package:seporsee/features/auth/presentation/screens/login_screen.dart';
 import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
-import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
+import 'package:seporsee/features/home/presentation/screens/home_screen.dart';
 import 'package:seporsee/features/splash/domain/entities/splash_startup_outcome.dart';
 import 'package:seporsee/features/splash/domain/repositories/splash_startup_repository.dart';
 import 'package:seporsee/features/splash/presentation/providers/splash_providers.dart';
@@ -96,7 +96,7 @@ void main() {
         );
 
         completer.complete(
-          const SplashStartupReady(destination: SplashDestination.home),
+          const SplashStartupReady(destination: SplashDestination.gettingStarted),
         );
         await tester.pumpAndSettle();
       },
@@ -120,14 +120,14 @@ void main() {
         await tester.pump();
 
         expect(find.byType(SplashScreen), findsOneWidget);
-        expect(find.byType(HomePlaceholderScreen), findsNothing);
+        expect(find.byType(HomeScreen), findsNothing);
 
         completer.complete(
           const SplashStartupReady(destination: SplashDestination.home),
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
         expect(find.byType(SplashScreen), findsNothing);
       },
     );
@@ -164,7 +164,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
         expect(find.text('Gagal memuat data awal'), findsNothing);
       },
     );
@@ -226,7 +226,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(repository.callCount, 2);
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
       },
     );
 
@@ -262,7 +262,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsOneWidget);
       },
     );
 
@@ -288,6 +288,7 @@ void main() {
                 textScaler: const TextScaler.linear(2.0),
               ),
               child: ProviderScope(
+                key: ValueKey<Size>(size),
                 overrides: [
                   splashStartupRepositoryProvider.overrideWithValue(
                     _CompleterSplashRepository(completer),
@@ -303,7 +304,9 @@ void main() {
           expect(find.text('Kenali makananmu, pahami gizimu.'), findsOneWidget);
 
           completer.complete(
-            const SplashStartupReady(destination: SplashDestination.home),
+            const SplashStartupReady(
+              destination: SplashDestination.gettingStarted,
+            ),
           );
           await tester.pumpAndSettle();
         }

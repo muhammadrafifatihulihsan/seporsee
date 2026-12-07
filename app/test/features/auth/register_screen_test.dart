@@ -12,11 +12,12 @@ import 'package:seporsee/features/auth/domain/entities/auth_registration.dart';
 import 'package:seporsee/features/auth/domain/repositories/auth_repository.dart';
 import 'package:seporsee/features/auth/domain/validators/auth_form_validator.dart';
 import 'package:seporsee/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seporsee/features/auth/presentation/screens/legal_terms_privacy_screen.dart';
 import 'package:seporsee/features/auth/presentation/screens/login_screen.dart';
 import 'package:seporsee/features/auth/presentation/screens/register_screen.dart';
 import 'package:seporsee/features/auth/presentation/screens/verify_email_otp_screen.dart';
 import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
-import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
+import 'package:seporsee/features/onboarding/presentation/screens/onboarding_focus_screen.dart';
 import 'package:seporsee/l10n/generated/app_localizations.dart';
 
 final class _RecordingAuthRepository implements AuthRepository {
@@ -186,6 +187,16 @@ GoRouter _createTestRouter() {
         builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
+        path: AppRoutes.legal,
+        builder: (context, state) {
+          return LegalTermsPrivacyScreen(
+            initialSection: LegalDocumentSection.fromQuery(
+              state.uri.queryParameters['section'],
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.verifyEmailOtp,
         redirect: (context, state) {
           final email = state.uri.queryParameters['email']?.trim() ?? '';
@@ -199,8 +210,8 @@ GoRouter _createTestRouter() {
         ),
       ),
       GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomePlaceholderScreen(),
+        path: AppRoutes.onboardingFocus,
+        builder: (context, state) => const OnboardingFocusScreen(),
       ),
     ],
   );
@@ -345,7 +356,7 @@ void main() {
     });
 
     testWidgets(
-      'tautan Syarat & Ketentuan dan Kebijakan Privasi membuka ringkasan dan tab Masuk berpindah ke LoginScreen',
+      'tautan Syarat & Ketentuan dan Kebijakan Privasi membuka LegalTermsPrivacyScreen dan tab Masuk berpindah ke LoginScreen',
       (tester) async {
         final router = _createTestRouter();
         addTearDown(router.dispose);
@@ -361,6 +372,11 @@ void main() {
         await tester.tap(find.text('Buat Akun'));
         await tester.pumpAndSettle();
         expect(find.byType(RegisterScreen), findsOneWidget);
+
+        await tester.enterText(
+          find.byKey(const Key('register_nickname_field')),
+          'Nadia',
+        );
 
         final richTextFinder = find.byWidgetPredicate(
           (widget) =>
@@ -383,15 +399,42 @@ void main() {
 
         findRecognizerFor('Syarat & Ketentuan')!.onTap!();
         await tester.pumpAndSettle();
-        expect(find.text('Ringkasan Syarat & Ketentuan'), findsOneWidget);
-        await tester.tap(find.widgetWithText(TextButton, 'Tutup'));
+        expect(find.byType(LegalTermsPrivacyScreen), findsOneWidget);
+        expect(
+          tester
+              .widget<LegalTermsPrivacyScreen>(
+                find.byType(LegalTermsPrivacyScreen),
+              )
+              .initialSection,
+          LegalDocumentSection.terms,
+        );
+        await tester.tap(find.byKey(const Key('legal_back_button')));
         await tester.pumpAndSettle();
+        expect(find.byType(RegisterScreen), findsOneWidget);
+        expect(
+          tester
+              .widget<TextField>(
+                find.byKey(const Key('register_nickname_field')),
+              )
+              .controller
+              ?.text,
+          'Nadia',
+        );
 
         findRecognizerFor('Kebijakan Privasi')!.onTap!();
         await tester.pumpAndSettle();
-        expect(find.text('Ringkasan Kebijakan Privasi'), findsOneWidget);
-        await tester.tap(find.widgetWithText(TextButton, 'Tutup'));
+        expect(find.byType(LegalTermsPrivacyScreen), findsOneWidget);
+        expect(
+          tester
+              .widget<LegalTermsPrivacyScreen>(
+                find.byType(LegalTermsPrivacyScreen),
+              )
+              .initialSection,
+          LegalDocumentSection.privacy,
+        );
+        await tester.tap(find.byKey(const Key('legal_back_button')));
         await tester.pumpAndSettle();
+        expect(find.byType(RegisterScreen), findsOneWidget);
       },
     );
 
@@ -537,7 +580,7 @@ void main() {
           repository.lastGoogleConsent?.termsVersion,
           AuthLegalConsent.currentTermsVersion,
         );
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(OnboardingFocusScreen), findsOneWidget);
 
         final failingGoogleRepo = _RecordingAuthRepository(
           failGoogleWith: const UnexpectedException(
