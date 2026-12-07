@@ -75,8 +75,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -84,9 +83,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -133,6 +130,486 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Penanda Backend API'**
   String get apiMarkerLabel;
+
+  /// Label aksesibilitas untuk indikator pemuatan pada layar splash.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat aplikasi seporsee'**
+  String get splashLoadingStatus;
+
+  /// Judul galat saat pemeriksaan awal atau koneksi pada layar splash gagal.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat data awal'**
+  String get splashNetworkErrorTitle;
+
+  /// Pesan panduan pemulihan ketika pemuatan awal pada layar splash mengalami gangguan jaringan.
+  ///
+  /// In id, this message translates to:
+  /// **'Periksa koneksi internet Anda, lalu coba lagi.'**
+  String get splashNetworkErrorBody;
+
+  /// Label tombol untuk mengulang inisialisasi awal pada layar splash.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get splashRetryAction;
+
+  /// Pesan informasi saat kredensial sesi yang tersimpan sudah kedaluwarsa.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi Anda telah berakhir. Silakan masuk kembali.'**
+  String get splashSessionExpiredNotice;
+
+  /// Judul utama dua baris pada layar pembuka 02-getting-started.
+  ///
+  /// In id, this message translates to:
+  /// **'Kenali Setiap\nSajian & Gizinya'**
+  String get gettingStartedHeadline;
+
+  /// Subjudul pengantar pada layar pembuka 02-getting-started.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai hidangan atau label kemasan, pahami kandungan gizinya lewat asisten AI.'**
+  String get gettingStartedSubtitle;
+
+  /// Label tombol aksi utama pada layar pembuka 02-getting-started.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Sekarang'**
+  String get gettingStartedCta;
+
+  /// Tooltip dan nama aksesibel untuk tombol kembali di bagian atas layar.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali'**
+  String get backButtonTooltip;
+
+  /// Label tab pendaftaran akun pada pengalih mode autentikasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Akun'**
+  String get authTabRegister;
+
+  /// Label tab masuk akun pada pengalih mode autentikasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get authTabLogin;
+
+  /// Judul utama pada layar daftar akun 03-daftar-akun.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat akun'**
+  String get registerTitle;
+
+  /// Subjudul pengantar di bawah judul Buat akun.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan hasil pindai & atur preferensi gizimu.'**
+  String get registerSubtitle;
+
+  /// Label kolom input nama panggilan.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan'**
+  String get registerNicknameLabel;
+
+  /// Placeholder jujur untuk kolom nama panggilan.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama panggilan'**
+  String get registerNicknameHint;
+
+  /// Label kolom input alamat email.
+  ///
+  /// In id, this message translates to:
+  /// **'Email'**
+  String get registerEmailLabel;
+
+  /// Placeholder jujur untuk kolom alamat email.
+  ///
+  /// In id, this message translates to:
+  /// **'nama@email.com'**
+  String get registerEmailHint;
+
+  /// Label kolom input kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi'**
+  String get registerPasswordLabel;
+
+  /// Placeholder jujur untuk kolom kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan minimal 15 karakter'**
+  String get registerPasswordHint;
+
+  /// Petunjuk kebijakan kata sandi minimal 15 karakter selaras backend.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 15 karakter. Frasa sandi dengan spasi diperbolehkan.'**
+  String get registerPasswordHelper;
+
+  /// Label aksesibel tombol untuk memperlihatkan isi kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan kata sandi'**
+  String get registerShowPassword;
+
+  /// Label aksesibel tombol untuk menyembunyikan isi kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan kata sandi'**
+  String get registerHidePassword;
+
+  /// Awal kalimat kotak centang persetujuan dokumen hukum.
+  ///
+  /// In id, this message translates to:
+  /// **'Saya telah membaca dan menyetujui '**
+  String get registerConsentPrefix;
+
+  /// Teks tautan untuk membuka Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat & Ketentuan'**
+  String get registerTermsLink;
+
+  /// Kata penghubung di antara tautan Syarat & Ketentuan dan Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **' serta '**
+  String get registerConsentMiddle;
+
+  /// Teks tautan untuk membuka Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Privasi'**
+  String get registerPrivacyLink;
+
+  /// Label tombol aksi utama untuk mendaftar dengan email.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Akun & Lanjut'**
+  String get registerPrimaryCta;
+
+  /// Pemisah teks antara pendaftaran email dan tombol Google.
+  ///
+  /// In id, this message translates to:
+  /// **'atau'**
+  String get registerDividerOr;
+
+  /// Label tombol pendaftaran menggunakan akun Google.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar dengan Google'**
+  String get registerGoogleCta;
+
+  /// Pesan validasi saat nama panggilan kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan wajib diisi.'**
+  String get registerNicknameRequired;
+
+  /// Pesan validasi saat nama panggilan kurang dari 2 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan minimal 2 karakter.'**
+  String get registerNicknameTooShort;
+
+  /// Pesan validasi saat nama panggilan melebihi 60 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan maksimal 60 karakter.'**
+  String get registerNicknameTooLong;
+
+  /// Pesan validasi saat email kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Email wajib diisi.'**
+  String get registerEmailRequired;
+
+  /// Pesan validasi saat format email tidak sesuai.
+  ///
+  /// In id, this message translates to:
+  /// **'Format alamat email belum valid.'**
+  String get registerEmailInvalid;
+
+  /// Pesan validasi saat kata sandi kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi wajib diisi.'**
+  String get registerPasswordRequired;
+
+  /// Pesan validasi saat kata sandi kurang dari 15 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi minimal 15 karakter.'**
+  String get registerPasswordTooShort;
+
+  /// Pesan validasi saat kata sandi melebihi 128 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi maksimal 128 karakter.'**
+  String get registerPasswordTooLong;
+
+  /// Pesan validasi saat pengguna belum mencentang persetujuan hukum.
+  ///
+  /// In id, this message translates to:
+  /// **'Setujui Syarat & Ketentuan serta Kebijakan Privasi terlebih dahulu.'**
+  String get registerConsentRequired;
+
+  /// Label status pemrosesan saat pendaftaran sedang dikirim.
+  ///
+  /// In id, this message translates to:
+  /// **'Memproses pendaftaran akun...'**
+  String get registerSubmittingStatus;
+
+  /// Label tombol tutup pada dialog ringkasan dokumen hukum.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get legalPreviewClose;
+
+  /// Judul dialog ringkasan Syarat & Ketentuan sementara sebelum layar 06 tersedia.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan Syarat & Ketentuan'**
+  String get legalTermsSummaryTitle;
+
+  /// Isi ringkas Syarat & Ketentuan pada dialog pratinjau.
+  ///
+  /// In id, this message translates to:
+  /// **'seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.'**
+  String get legalTermsSummaryBody;
+
+  /// Judul dialog ringkasan Kebijakan Privasi sementara sebelum layar 06 tersedia.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan Kebijakan Privasi'**
+  String get legalPrivacySummaryTitle;
+
+  /// Isi ringkas Kebijakan Privasi pada dialog pratinjau.
+  ///
+  /// In id, this message translates to:
+  /// **'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.'**
+  String get legalPrivacySummaryBody;
+
+  /// Judul utama pada layar verifikasi OTP email 04-verifikasi-otp-email.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi email'**
+  String get otpTitle;
+
+  /// Subjudul pengantar pada layar verifikasi OTP email.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan kode 6 digit untuk mengaktifkan akunmu.'**
+  String get otpSubtitle;
+
+  /// Label tombol untuk mengubah alamat email tujuan OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah'**
+  String get otpChangeEmailAction;
+
+  /// Label di atas enam kotak masukan kode OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi (6 digit)'**
+  String get otpCodeLabel;
+
+  /// Label aksesibilitas untuk kolom masukan OTP 6 digit.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan 6 digit kode verifikasi email'**
+  String get otpCodeSemanticLabel;
+
+  /// Teks pengantar sebelum tombol atau hitung mundur kirim ulang OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum menerima kode? '**
+  String get otpResendPrompt;
+
+  /// Teks hitung mundur sebelum kirim ulang OTP dapat ditekan.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang ({timer})'**
+  String otpResendCountdown(String timer);
+
+  /// Label tombol untuk mengirim ulang kode OTP email.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim ulang'**
+  String get otpResendAction;
+
+  /// Pesan konfirmasi setelah kode OTP baru dikirim ulang.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi baru telah dikirim ke {email}.'**
+  String otpResentFeedback(String email);
+
+  /// Judul banner catatan petunjuk pada layar verifikasi OTP email.
+  ///
+  /// In id, this message translates to:
+  /// **'Cek kotak masuk atau folder spam'**
+  String get otpNoteTitle;
+
+  /// Isi banner catatan perbedaan verifikasi email OTP dan Google.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar atau masuk lewat Google otomatis terverifikasi tanpa perlu kode OTP.'**
+  String get otpNoteBody;
+
+  /// Label tombol aksi utama untuk memverifikasi kode OTP email.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi & Lanjut'**
+  String get otpPrimaryCta;
+
+  /// Label tombol alternatif untuk melanjutkan pendaftaran lewat Google.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan akun Google saja'**
+  String get otpGoogleAlternativeCta;
+
+  /// Pesan validasi saat kode OTP kosong atau kurang dari 6 digit.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan lengkap 6 digit kode verifikasi.'**
+  String get otpCodeIncompleteError;
+
+  /// Pesan validasi saat masukan OTP mengandung karakter selain angka.
+  ///
+  /// In id, this message translates to:
+  /// **'Kode verifikasi harus terdiri dari 6 angka.'**
+  String get otpCodeInvalidError;
+
+  /// Label status aksesibilitas saat verifikasi kode OTP sedang berlangsung.
+  ///
+  /// In id, this message translates to:
+  /// **'Memverifikasi kode email...'**
+  String get otpVerifyingStatus;
+
+  /// Label status saat pengiriman ulang kode OTP sedang berlangsung.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim ulang kode verifikasi...'**
+  String get otpResendingStatus;
+
+  /// Judul dialog untuk mengubah alamat email tujuan OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah alamat email'**
+  String get otpChangeEmailDialogTitle;
+
+  /// Penjelasan pada dialog ubah alamat email tujuan OTP.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan alamat email baru. Kode verifikasi sebelumnya akan dibatalkan dan kode baru dikirim.'**
+  String get otpChangeEmailDialogBody;
+
+  /// Label tombol batal pada dialog ubah alamat email.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get otpChangeEmailCancel;
+
+  /// Label tombol simpan dan kirim kode baru pada dialog ubah alamat email.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan & Kirim Kode'**
+  String get otpChangeEmailSave;
+
+  /// Pesan konfirmasi setelah alamat email tujuan OTP diubah.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat email diperbarui ke {email}. Kode verifikasi baru telah dikirim.'**
+  String otpEmailChangedFeedback(String email);
+
+  /// Judul utama pada layar masuk akun 05-login-masuk.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get loginTitle;
+
+  /// Subjudul pengantar pada layar masuk akun.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan catatan & preferensi gizimu.'**
+  String get loginSubtitle;
+
+  /// Placeholder jujur untuk kolom kata sandi pada layar masuk.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan kata sandi'**
+  String get loginPasswordHint;
+
+  /// Label tautan untuk memulihkan kata sandi yang terlupa.
+  ///
+  /// In id, this message translates to:
+  /// **'Lupa kata sandi?'**
+  String get loginForgotPasswordAction;
+
+  /// Label tombol aksi utama untuk masuk menggunakan email dan kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get loginPrimaryCta;
+
+  /// Label tombol untuk masuk menggunakan akun Google bawaan perangkat.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dengan Google'**
+  String get loginGoogleCta;
+
+  /// Baris pembuka catatan persetujuan hukum di bagian bawah layar masuk.
+  ///
+  /// In id, this message translates to:
+  /// **'Dengan masuk, kamu menyetujui'**
+  String get loginLegalNoticePrefix;
+
+  /// Penghubung antara tautan Syarat & Ketentuan dan Kebijakan Privasi pada layar masuk.
+  ///
+  /// In id, this message translates to:
+  /// **' & '**
+  String get loginLegalNoticeSeparator;
+
+  /// Label status aksesibilitas saat proses masuk akun sedang berjalan.
+  ///
+  /// In id, this message translates to:
+  /// **'Memproses masuk akun...'**
+  String get loginSubmittingStatus;
+
+  /// Judul dialog permintaan pengaturan ulang kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur ulang kata sandi'**
+  String get forgotPasswordDialogTitle;
+
+  /// Petunjuk singkat pada dialog permintaan pengaturan ulang kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan alamat email akunmu untuk menerima tautan atau kode pengaturan ulang kata sandi.'**
+  String get forgotPasswordDialogBody;
+
+  /// Label tombol batal pada dialog lupa kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get forgotPasswordCancel;
+
+  /// Label tombol kirim permintaan pengaturan ulang kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Instruksi'**
+  String get forgotPasswordSubmit;
+
+  /// Pesan netral setelah permintaan pengaturan ulang kata sandi tanpa membocorkan status kepemilikan email.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.'**
+  String get forgotPasswordNeutralFeedback;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

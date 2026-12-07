@@ -11,6 +11,18 @@ import 'package:seporsee/features/home/data/health_repository_impl.dart';
 import 'package:seporsee/features/home/domain/entities/app_status.dart';
 import 'package:seporsee/features/home/domain/repositories/health_repository.dart';
 import 'package:seporsee/features/home/presentation/providers/home_providers.dart';
+import 'package:seporsee/features/splash/domain/entities/splash_startup_outcome.dart';
+import 'package:seporsee/features/splash/domain/repositories/splash_startup_repository.dart';
+import 'package:seporsee/features/splash/presentation/providers/splash_providers.dart';
+
+final class _DirectHomeSplashRepository implements SplashStartupRepository {
+  const _DirectHomeSplashRepository();
+
+  @override
+  Future<SplashStartupOutcome> resolveStartup() async {
+    return const SplashStartupReady(destination: SplashDestination.home);
+  }
+}
 
 final class _FakeFailingHealthRepository implements HealthRepository {
   @override
@@ -72,8 +84,13 @@ void main() {
   group('SeporseeApp', () {
     testWidgets('menampilkan ringkasan fondasi, penanda API, dan daftar fitur', (tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: SeporseeApp(),
+        ProviderScope(
+          overrides: [
+            splashStartupRepositoryProvider.overrideWithValue(
+              const _DirectHomeSplashRepository(),
+            ),
+          ],
+          child: const SeporseeApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -106,6 +123,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            splashStartupRepositoryProvider.overrideWithValue(
+              const _DirectHomeSplashRepository(),
+            ),
             healthRepositoryProvider.overrideWithValue(_FakeFailingHealthRepository()),
           ],
           child: const SeporseeApp(),
