@@ -685,6 +685,186 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Penggunaan layanan tunduk pada hukum Indonesia.'**
   String get legalFooterNote;
+
+  /// Penanda langkah saat ini pada header onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Langkah {current} dari {total}'**
+  String onboardingStepCounter(int current, int total);
+
+  /// Tombol lewati pada header halaman onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati'**
+  String get onboardingSkipAction;
+
+  /// Tombol utama Lanjut pada onboarding fokus dan alergi.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get onboardingNextAction;
+
+  /// Label langkah 1 pada stepper onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Fokus'**
+  String get onboardingStepFocus;
+
+  /// Label langkah 2 pada stepper onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Alergi'**
+  String get onboardingStepAllergy;
+
+  /// Label langkah 3 pada stepper onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Gaya'**
+  String get onboardingStepStyle;
+
+  /// Judul pertanyaan utama pada halaman onboarding 07-onboarding-1-fokus.
+  ///
+  /// In id, this message translates to:
+  /// **'Apa fokus gizimu\nsaat ini?'**
+  String get onboardingFocusTitle;
+
+  /// Subjudul pengantar pada halaman onboarding fokus.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih satu atau lebih agar beranda & jawaban Asisten AI langsung relevan.'**
+  String get onboardingFocusSubtitle;
+
+  /// Judul pilihan fokus gizi harian.
+  ///
+  /// In id, this message translates to:
+  /// **'Kenali kandungan gizi harian'**
+  String get onboardingFocusDailyTitle;
+
+  /// Subjudul pilihan fokus gizi harian.
+  ///
+  /// In id, this message translates to:
+  /// **'Pahami energi, protein, karbo & serat harian.'**
+  String get onboardingFocusDailySubtitle;
+
+  /// Judul pilihan fokus label kemasan.
+  ///
+  /// In id, this message translates to:
+  /// **'Bandingkan olahan & label kemasan'**
+  String get onboardingFocusLabelTitle;
+
+  /// Subjudul pilihan fokus label kemasan.
+  ///
+  /// In id, this message translates to:
+  /// **'Cek gula, garam & lemak pada kemasan.'**
+  String get onboardingFocusLabelSubtitle;
+
+  /// Judul pilihan fokus makanan lokal Nusantara.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelajari makanan lokal Indonesia'**
+  String get onboardingFocusLocalTitle;
+
+  /// Subjudul pilihan fokus makanan lokal Nusantara.
+  ///
+  /// In id, this message translates to:
+  /// **'Kenali gizi aneka hidangan khas Nusantara.'**
+  String get onboardingFocusLocalSubtitle;
+
+  /// Judul pilihan fokus jurnal makan harian.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat kebiasaan makan harian'**
+  String get onboardingFocusJournalTitle;
+
+  /// Subjudul pilihan fokus jurnal makan harian.
+  ///
+  /// In id, this message translates to:
+  /// **'Jurnal ringan tanpa tekanan diet ketat.'**
+  String get onboardingFocusJournalSubtitle;
+
+  /// Judul pertanyaan utama pada halaman onboarding 08-onboarding-2-alergi.
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah kamu punya\nalergi makanan?'**
+  String get onboardingAllergyTitle;
+
+  /// Subjudul pengantar pada halaman onboarding alergi makanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Asisten AI akan memberi tanda jika ada bahan pemicu saat memberi saran makanan.'**
+  String get onboardingAllergySubtitle;
+
+  /// Label di atas kelompok chip pilihan alergi makanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih bahan yang perlu dihindari'**
+  String get onboardingAllergyChipsHeading;
+
+  /// Pilihan chip Tidak ada alergi makanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada'**
+  String get onboardingAllergyNone;
+
+  /// Pilihan chip untuk membuka masukan alergi tulis sendiri.
+  ///
+  /// In id, this message translates to:
+  /// **'+ Lainnya'**
+  String get onboardingAllergyOther;
+
+  /// Judul kolom input alergi kustom.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah alergi lainnya'**
+  String get onboardingAllergyCustomLabel;
+
+  /// Placeholder kolom input alergi kustom.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik bahan alergi...'**
+  String get onboardingAllergyCustomHint;
+
+  /// Label tombol untuk menambahkan alergi kustom ke daftar.
+  ///
+  /// In id, this message translates to:
+  /// **'+ Tambah'**
+  String get onboardingAllergyCustomAdd;
+
+  /// Pesan validasi saat masukan alergi kustom masih kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama bahan alergi terlebih dahulu.'**
+  String get onboardingAllergyCustomEmptyError;
+
+  /// Pesan validasi saat nama alergi kustom melebihi 40 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama bahan alergi maksimal 40 karakter.'**
+  String get onboardingAllergyCustomTooLongError;
+
+  /// Pesan validasi saat bahan alergi sudah pernah ditambahkan.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahan alergi tersebut sudah ada di daftar.'**
+  String get onboardingAllergyCustomDuplicateError;
+
+  /// Tooltip aksesibel tombol hapus pada badge alergi kustom.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus {allergen}'**
+  String onboardingAllergyRemoveTooltip(String allergen);
+
+  /// Judul banner catatan keamanan alergen pada onboarding alergi.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap cek bahan secara langsung'**
+  String get onboardingAllergySafetyTitle;
+
+  /// Isi banner catatan keamanan alergen pada onboarding alergi.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto tidak selalu mendeteksi bumbu atau bahan tersembunyi di dalam makanan.'**
+  String get onboardingAllergySafetyBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

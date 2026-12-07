@@ -325,4 +325,101 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get legalFooterNote => 'Penggunaan layanan tunduk pada hukum Indonesia.';
+
+  @override
+  String onboardingStepCounter(int current, int total) {
+    return 'Langkah $current dari $total';
+  }
+
+  @override
+  String get onboardingSkipAction => 'Lewati';
+
+  @override
+  String get onboardingNextAction => 'Lanjut';
+
+  @override
+  String get onboardingStepFocus => 'Fokus';
+
+  @override
+  String get onboardingStepAllergy => 'Alergi';
+
+  @override
+  String get onboardingStepStyle => 'Gaya';
+
+  @override
+  String get onboardingFocusTitle => 'Apa fokus gizimu\nsaat ini?';
+
+  @override
+  String get onboardingFocusSubtitle =>
+      'Pilih satu atau lebih agar beranda & jawaban Asisten AI langsung relevan.';
+
+  @override
+  String get onboardingFocusDailyTitle => 'Kenali kandungan gizi harian';
+
+  @override
+  String get onboardingFocusDailySubtitle => 'Pahami energi, protein, karbo & serat harian.';
+
+  @override
+  String get onboardingFocusLabelTitle => 'Bandingkan olahan & label kemasan';
+
+  @override
+  String get onboardingFocusLabelSubtitle => 'Cek gula, garam & lemak pada kemasan.';
+
+  @override
+  String get onboardingFocusLocalTitle => 'Pelajari makanan lokal Indonesia';
+
+  @override
+  String get onboardingFocusLocalSubtitle => 'Kenali gizi aneka hidangan khas Nusantara.';
+
+  @override
+  String get onboardingFocusJournalTitle => 'Catat kebiasaan makan harian';
+
+  @override
+  String get onboardingFocusJournalSubtitle => 'Jurnal ringan tanpa tekanan diet ketat.';
+
+  @override
+  String get onboardingAllergyTitle => 'Apakah kamu punya\nalergi makanan?';
+
+  @override
+  String get onboardingAllergySubtitle =>
+      'Asisten AI akan memberi tanda jika ada bahan pemicu saat memberi saran makanan.';
+
+  @override
+  String get onboardingAllergyChipsHeading => 'Pilih bahan yang perlu dihindari';
+
+  @override
+  String get onboardingAllergyNone => 'Tidak ada';
+
+  @override
+  String get onboardingAllergyOther => '+ Lainnya';
+
+  @override
+  String get onboardingAllergyCustomLabel => 'Tambah alergi lainnya';
+
+  @override
+  String get onboardingAllergyCustomHint => 'Ketik bahan alergi...';
+
+  @override
+  String get onboardingAllergyCustomAdd => '+ Tambah';
+
+  @override
+  String get onboardingAllergyCustomEmptyError => 'Masukkan nama bahan alergi terlebih dahulu.';
+
+  @override
+  String get onboardingAllergyCustomTooLongError => 'Nama bahan alergi maksimal 40 karakter.';
+
+  @override
+  String get onboardingAllergyCustomDuplicateError => 'Bahan alergi tersebut sudah ada di daftar.';
+
+  @override
+  String onboardingAllergyRemoveTooltip(String allergen) {
+    return 'Hapus $allergen';
+  }
+
+  @override
+  String get onboardingAllergySafetyTitle => 'Tetap cek bahan secara langsung';
+
+  @override
+  String get onboardingAllergySafetyBody =>
+      'Foto tidak selalu mendeteksi bumbu atau bahan tersembunyi di dalam makanan.';
 }

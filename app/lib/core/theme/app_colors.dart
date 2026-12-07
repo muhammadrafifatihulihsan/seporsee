@@ -158,6 +158,12 @@ abstract final class AppColors {
   /// Warna latar chip alergen dan tombol aksi destruktif (`#FEE2E2`).
   static const Color dangerSoft = Color(0xFFFEE2E2);
 
+  /// Warna garis tepi chip alergen yang dipilih (`#F87171`).
+  static const Color dangerBorder = Color(0xFFF87171);
+
   /// Warna teks kontras tinggi di atas permukaan [dangerSoft] (`#991B1B`).
   static const Color dangerInk = Color(0xFF991B1B);
+
+  /// Warna garis tepi indikator langkah belum aktif dan chip alergi (`#C3DACB`).
+  static const Color stepperInactiveBorder = Color(0xFFC3DACB);
 }

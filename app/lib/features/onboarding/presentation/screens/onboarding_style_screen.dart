@@ -54,7 +54,7 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                             if (context.canPop()) {
                               context.pop();
                             } else {
-                              context.go(AppRoutes.home);
+                              context.go(AppRoutes.onboardingAllergies);
                             }
                           },
                           icon: const Icon(
@@ -64,26 +64,20 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                           ),
                           label: Text(
                             'Kembali',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  color: AppColors.textInk,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.textInk,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         TextButton(
                           onPressed: () => context.go(AppRoutes.home),
                           child: Text(
                             'Lewati',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                  color: AppColors.actionGreen,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: AppColors.actionGreen,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -114,62 +108,47 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                               const SizedBox(height: 22),
                               Text(
                                 'Sesuaikan gaya asisten & jurnalmu',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium
-                                    ?.copyWith(
-                                      fontSize: 24,
-                                      color: AppColors.textInk,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                  fontSize: 24,
+                                  color: AppColors.textInk,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 'Pilih cara paling nyaman untuk membaca penjelasan gizi dan ringkasan harianmu.',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
+                                style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(color: AppColors.textMuted),
                               ),
                               const SizedBox(height: 22),
                               Text(
                                 'Gaya penjelasan Asisten AI',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      color: AppColors.textInk,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: AppColors.textInk,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               const SizedBox(height: 10),
                               _StyleOptionCard(
                                 title: 'Ringkas & mudah dipahami',
-                                subtitle:
-                                    'Poin praktis sehari-hari dalam bahasa santai.',
+                                subtitle: 'Poin praktis sehari-hari dalam bahasa santai.',
                                 isSelected: _isConciseStyle,
-                                onTap: () =>
-                                    setState(() => _isConciseStyle = true),
+                                onTap: () => setState(() => _isConciseStyle = true),
                               ),
                               const SizedBox(height: 10),
                               _StyleOptionCard(
                                 title: 'Detail & lengkap',
-                                subtitle:
-                                    'Rincian zat gizi dan penjelasan lebih lengkap.',
+                                subtitle: 'Rincian zat gizi dan penjelasan lebih lengkap.',
                                 isSelected: !_isConciseStyle,
-                                onTap: () =>
-                                    setState(() => _isConciseStyle = false),
+                                onTap: () => setState(() => _isConciseStyle = false),
                               ),
                               const SizedBox(height: 22),
                               Text(
                                 'Jurnal makan harian',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      color: AppColors.textInk,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: AppColors.textInk,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               const SizedBox(height: 10),
                               Container(
@@ -185,14 +164,11 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                                   children: <Widget>[
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: <Widget>[
                                           Text(
                                             'Aktifkan ringkasan di Beranda',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium
+                                            style: Theme.of(context).textTheme.titleMedium
                                                 ?.copyWith(
                                                   color: AppColors.textInk,
                                                   fontWeight: FontWeight.w700,
@@ -201,12 +177,9 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                                           const SizedBox(height: 4),
                                           Text(
                                             'Tampilkan perkiraan kalori harian tanpa target ketat. Bisa dimatikan kapan saja.',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall
-                                                ?.copyWith(
-                                                  color: AppColors.textMuted,
-                                                ),
+                                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                              color: AppColors.textMuted,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -231,13 +204,10 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                                   foregroundColor: Colors.white,
                                   minimumSize: const Size.fromHeight(52),
                                   shape: const StadiumBorder(),
-                                  textStyle: Theme.of(context)
-                                      .textTheme
-                                      .labelLarge
-                                      ?.copyWith(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                  textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 child: const Text('Mulai Gunakan seporsee'),
                               ),
@@ -300,9 +270,9 @@ class _OnboardingStepIndicator extends StatelessWidget {
           child: Text(
             '3',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textInk,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: AppColors.textInk,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -330,9 +300,7 @@ class _StepCircle extends StatelessWidget {
           width: 30,
           height: 30,
           decoration: BoxDecoration(
-            color: isActive
-                ? AppColors.lightMintCta.withValues(alpha: 0.65)
-                : AppColors.softMint,
+            color: isActive ? AppColors.lightMintCta.withValues(alpha: 0.65) : AppColors.softMint,
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.freshMint, width: 1.5),
           ),
@@ -342,9 +310,9 @@ class _StepCircle extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: isActive ? AppColors.textInk : AppColors.textMuted,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              ),
+            color: isActive ? AppColors.textInk : AppColors.textMuted,
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -388,16 +356,16 @@ class _StyleOptionCard extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.textInk,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: AppColors.textInk,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textMuted,
-                        ),
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -412,9 +380,7 @@ class _StyleOptionCard extends StatelessWidget {
                     : AppColors.canvas,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected
-                      ? AppColors.freshMint
-                      : AppColors.borderStrong,
+                  color: isSelected ? AppColors.freshMint : AppColors.borderStrong,
                 ),
               ),
               child: isSelected

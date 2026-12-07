@@ -17,7 +17,7 @@ import 'package:seporsee/features/auth/presentation/screens/login_screen.dart';
 import 'package:seporsee/features/auth/presentation/screens/register_screen.dart';
 import 'package:seporsee/features/auth/presentation/screens/verify_email_otp_screen.dart';
 import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
-import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
+import 'package:seporsee/features/onboarding/presentation/screens/onboarding_focus_screen.dart';
 import 'package:seporsee/l10n/generated/app_localizations.dart';
 
 final class _RecordingAuthRepository implements AuthRepository {
@@ -210,8 +210,8 @@ GoRouter _createTestRouter() {
         ),
       ),
       GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomePlaceholderScreen(),
+        path: AppRoutes.onboardingFocus,
+        builder: (context, state) => const OnboardingFocusScreen(),
       ),
     ],
   );
@@ -580,7 +580,7 @@ void main() {
           repository.lastGoogleConsent?.termsVersion,
           AuthLegalConsent.currentTermsVersion,
         );
-        expect(find.byType(HomePlaceholderScreen), findsOneWidget);
+        expect(find.byType(OnboardingFocusScreen), findsOneWidget);
 
         final failingGoogleRepo = _RecordingAuthRepository(
           failGoogleWith: const UnexpectedException(

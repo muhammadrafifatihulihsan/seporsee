@@ -11,6 +11,8 @@ import '../../features/auth/presentation/screens/verify_email_otp_screen.dart';
 import '../../features/getting_started/presentation/screens/getting_started_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_allergy_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_focus_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_style_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/scan/presentation/screens/scan_camera_screen.dart';
@@ -38,6 +40,12 @@ abstract final class AppRoutes {
 
   /// Jalur halaman lengkap Syarat & Ketentuan dan Kebijakan Privasi (`06-syarat-ketentuan-dan-privasi`).
   static const String legal = '/legal';
+
+  /// Jalur layar Onboarding Fokus Gizi (`07-onboarding-1-fokus`).
+  static const String onboardingFocus = '/onboarding/focus';
+
+  /// Jalur layar Onboarding Alergi Makanan (`08-onboarding-2-alergi`).
+  static const String onboardingAllergies = '/onboarding/allergies';
 
   /// Jalur layar Onboarding Gaya Belajar (Desain 09).
   static const String onboardingStyle = '/onboarding/style';
@@ -135,6 +143,16 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
             ),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingFocus,
+        name: 'onboarding-focus',
+        builder: (context, state) => const OnboardingFocusScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingAllergies,
+        name: 'onboarding-allergies',
+        builder: (context, state) => const OnboardingAllergyScreen(),
       ),
       GoRoute(
         path: AppRoutes.onboardingStyle,

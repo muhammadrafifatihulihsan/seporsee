@@ -410,5 +410,138 @@
   "legalFooterNote": "Penggunaan layanan tunduk pada hukum Indonesia.",
   "@legalFooterNote": {
     "description": "Catatan hukum penutup pada halaman Ketentuan & Privasi."
+  },
+  "onboardingStepCounter": "Langkah {current} dari {total}",
+  "@onboardingStepCounter": {
+    "description": "Penanda langkah saat ini pada header onboarding.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSkipAction": "Lewati",
+  "@onboardingSkipAction": {
+    "description": "Tombol lewati pada header halaman onboarding."
+  },
+  "onboardingNextAction": "Lanjut",
+  "@onboardingNextAction": {
+    "description": "Tombol utama Lanjut pada onboarding fokus dan alergi."
+  },
+  "onboardingStepFocus": "Fokus",
+  "@onboardingStepFocus": {
+    "description": "Label langkah 1 pada stepper onboarding."
+  },
+  "onboardingStepAllergy": "Alergi",
+  "@onboardingStepAllergy": {
+    "description": "Label langkah 2 pada stepper onboarding."
+  },
+  "onboardingStepStyle": "Gaya",
+  "@onboardingStepStyle": {
+    "description": "Label langkah 3 pada stepper onboarding."
+  },
+  "onboardingFocusTitle": "Apa fokus gizimu\nsaat ini?",
+  "@onboardingFocusTitle": {
+    "description": "Judul pertanyaan utama pada halaman onboarding 07-onboarding-1-fokus."
+  },
+  "onboardingFocusSubtitle": "Pilih satu atau lebih agar beranda & jawaban Asisten AI langsung relevan.",
+  "@onboardingFocusSubtitle": {
+    "description": "Subjudul pengantar pada halaman onboarding fokus."
+  },
+  "onboardingFocusDailyTitle": "Kenali kandungan gizi harian",
+  "@onboardingFocusDailyTitle": {
+    "description": "Judul pilihan fokus gizi harian."
+  },
+  "onboardingFocusDailySubtitle": "Pahami energi, protein, karbo & serat harian.",
+  "@onboardingFocusDailySubtitle": {
+    "description": "Subjudul pilihan fokus gizi harian."
+  },
+  "onboardingFocusLabelTitle": "Bandingkan olahan & label kemasan",
+  "@onboardingFocusLabelTitle": {
+    "description": "Judul pilihan fokus label kemasan."
+  },
+  "onboardingFocusLabelSubtitle": "Cek gula, garam & lemak pada kemasan.",
+  "@onboardingFocusLabelSubtitle": {
+    "description": "Subjudul pilihan fokus label kemasan."
+  },
+  "onboardingFocusLocalTitle": "Pelajari makanan lokal Indonesia",
+  "@onboardingFocusLocalTitle": {
+    "description": "Judul pilihan fokus makanan lokal Nusantara."
+  },
+  "onboardingFocusLocalSubtitle": "Kenali gizi aneka hidangan khas Nusantara.",
+  "@onboardingFocusLocalSubtitle": {
+    "description": "Subjudul pilihan fokus makanan lokal Nusantara."
+  },
+  "onboardingFocusJournalTitle": "Catat kebiasaan makan harian",
+  "@onboardingFocusJournalTitle": {
+    "description": "Judul pilihan fokus jurnal makan harian."
+  },
+  "onboardingFocusJournalSubtitle": "Jurnal ringan tanpa tekanan diet ketat.",
+  "@onboardingFocusJournalSubtitle": {
+    "description": "Subjudul pilihan fokus jurnal makan harian."
+  },
+  "onboardingAllergyTitle": "Apakah kamu punya\nalergi makanan?",
+  "@onboardingAllergyTitle": {
+    "description": "Judul pertanyaan utama pada halaman onboarding 08-onboarding-2-alergi."
+  },
+  "onboardingAllergySubtitle": "Asisten AI akan memberi tanda jika ada bahan pemicu saat memberi saran makanan.",
+  "@onboardingAllergySubtitle": {
+    "description": "Subjudul pengantar pada halaman onboarding alergi makanan."
+  },
+  "onboardingAllergyChipsHeading": "Pilih bahan yang perlu dihindari",
+  "@onboardingAllergyChipsHeading": {
+    "description": "Label di atas kelompok chip pilihan alergi makanan."
+  },
+  "onboardingAllergyNone": "Tidak ada",
+  "@onboardingAllergyNone": {
+    "description": "Pilihan chip Tidak ada alergi makanan."
+  },
+  "onboardingAllergyOther": "+ Lainnya",
+  "@onboardingAllergyOther": {
+    "description": "Pilihan chip untuk membuka masukan alergi tulis sendiri."
+  },
+  "onboardingAllergyCustomLabel": "Tambah alergi lainnya",
+  "@onboardingAllergyCustomLabel": {
+    "description": "Judul kolom input alergi kustom."
+  },
+  "onboardingAllergyCustomHint": "Ketik bahan alergi...",
+  "@onboardingAllergyCustomHint": {
+    "description": "Placeholder kolom input alergi kustom."
+  },
+  "onboardingAllergyCustomAdd": "+ Tambah",
+  "@onboardingAllergyCustomAdd": {
+    "description": "Label tombol untuk menambahkan alergi kustom ke daftar."
+  },
+  "onboardingAllergyCustomEmptyError": "Masukkan nama bahan alergi terlebih dahulu.",
+  "@onboardingAllergyCustomEmptyError": {
+    "description": "Pesan validasi saat masukan alergi kustom masih kosong."
+  },
+  "onboardingAllergyCustomTooLongError": "Nama bahan alergi maksimal 40 karakter.",
+  "@onboardingAllergyCustomTooLongError": {
+    "description": "Pesan validasi saat nama alergi kustom melebihi 40 karakter."
+  },
+  "onboardingAllergyCustomDuplicateError": "Bahan alergi tersebut sudah ada di daftar.",
+  "@onboardingAllergyCustomDuplicateError": {
+    "description": "Pesan validasi saat bahan alergi sudah pernah ditambahkan."
+  },
+  "onboardingAllergyRemoveTooltip": "Hapus {allergen}",
+  "@onboardingAllergyRemoveTooltip": {
+    "description": "Tooltip aksesibel tombol hapus pada badge alergi kustom.",
+    "placeholders": {
+      "allergen": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingAllergySafetyTitle": "Tetap cek bahan secara langsung",
+  "@onboardingAllergySafetyTitle": {
+    "description": "Judul banner catatan keamanan alergen pada onboarding alergi."
+  },
+  "onboardingAllergySafetyBody": "Foto tidak selalu mendeteksi bumbu atau bahan tersembunyi di dalam makanan.",
+  "@onboardingAllergySafetyBody": {
+    "description": "Isi banner catatan keamanan alergen pada onboarding alergi."
   }
 }

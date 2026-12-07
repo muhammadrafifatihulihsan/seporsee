@@ -32,7 +32,7 @@ app/
 │   │   ├── getting_started/   # Layar pembuka editorial (02-getting-started) dan CTA mulai
 │   │   ├── home/              # Irisan vertikal awal penampil status fondasi
 │   │   ├── auth/              # Daftar akun (03), OTP email (04), masuk (05), ketentuan & privasi (06), validasi, dan repositori auth
-│   │   ├── onboarding/        # Struktur awal data/domain/presentation
+│   │   ├── onboarding/        # Alur onboarding: fokus gizi (07), alergi makanan (08), dan gaya belajar (09)
 │   │   ├── scan/              # Struktur awal data/domain/presentation
 │   │   ├── assistant/         # Struktur awal data/domain/presentation
 │   │   ├── history/           # Struktur awal data/domain/presentation

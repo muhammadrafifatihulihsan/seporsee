@@ -160,8 +160,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           );
           return;
         }
-        // TODO(auth): arahkan ke layar onboarding 07-onboarding-1-fokus saat tersedia.
-        context.go(AppRoutes.home);
+        context.go(AppRoutes.onboardingFocus);
       case Failure<AuthRegistrationResult>(:final exception):
         setState(() {
           _isSubmitting = false;
@@ -202,8 +201,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     switch (result) {
       case Success<AuthRegistrationResult>():
         setState(() => _isSubmitting = false);
-        // TODO(auth): arahkan ke layar onboarding 07-onboarding-1-fokus saat tersedia.
-        context.go(AppRoutes.home);
+        context.go(AppRoutes.onboardingFocus);
       case Failure<AuthRegistrationResult>(:final exception):
         setState(() {
           _isSubmitting = false;
