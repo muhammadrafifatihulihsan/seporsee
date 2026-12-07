@@ -5,7 +5,8 @@ import '../domain/repositories/auth_repository.dart';
 import '../domain/validators/auth_form_validator.dart';
 
 /// Implementasi lokal awal [AuthRepository] sebelum endpoint backend
-/// autentikasi (`register`, `google`, `verify-email`, `resend-otp`) tersedia.
+/// autentikasi (`register`, `login`, `google`, `verify-email`, `resend-otp`,
+/// dan `password-reset`) tersedia.
 final class LocalAuthRepository implements AuthRepository {
   /// Membuat instans [LocalAuthRepository].
   const LocalAuthRepository();
@@ -102,6 +103,64 @@ final class LocalAuthRepository implements AuthRepository {
         resendCooldownSeconds: OtpChallengePolicy.resendCooldownSeconds,
         expiresAt: DateTime.now().toUtc().add(OtpChallengePolicy.validityDuration),
       ),
+    );
+  }
+
+  @override
+  Future<Result<AuthLoginResult>> signInWithEmail(
+    EmailLoginRequest request,
+  ) async {
+    // TODO(auth): hubungkan ke POST /v1/auth/login pada layanan Fastify.
+    final normalizedEmail = request.email.trim();
+    if (AuthFormValidator.validateEmail(normalizedEmail) != null ||
+        AuthFormValidator.validateLoginPassword(request.password) != null) {
+      return const Failure<AuthLoginResult>(
+        ValidationException(
+          message: 'Email atau kata sandi belum valid.',
+          code: 'invalid_login_credentials',
+        ),
+      );
+    }
+
+    return Success<AuthLoginResult>(
+      AuthLoginResult(
+        accountId: 'local-email-preview',
+        email: normalizedEmail,
+        provider: AuthProviderType.email,
+        requiresEmailOtp: false,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<AuthLoginResult>> signInWithGoogle() async {
+    // TODO(auth): hubungkan ke Android Credential Manager dan POST /v1/auth/google.
+    return const Success<AuthLoginResult>(
+      AuthLoginResult(
+        accountId: 'local-google-preview',
+        email: 'google-preview@seporsee.local',
+        provider: AuthProviderType.google,
+        requiresEmailOtp: false,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<PasswordResetRequestResult>> requestPasswordReset({
+    required String email,
+  }) async {
+    // TODO(auth): hubungkan ke POST /v1/auth/password-reset/request pada layanan Fastify.
+    if (AuthFormValidator.validateEmail(email) != null) {
+      return const Failure<PasswordResetRequestResult>(
+        ValidationException(
+          message: 'Format alamat email belum valid.',
+          code: 'invalid_email',
+        ),
+      );
+    }
+
+    return Success<PasswordResetRequestResult>(
+      PasswordResetRequestResult(requestedAt: DateTime.now().toUtc()),
     );
   }
 }

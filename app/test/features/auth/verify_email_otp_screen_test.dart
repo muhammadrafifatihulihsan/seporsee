@@ -138,6 +138,41 @@ final class _FakeOtpAuthRepository implements AuthRepository {
       ),
     );
   }
+
+  @override
+  Future<Result<AuthLoginResult>> signInWithEmail(
+    EmailLoginRequest request,
+  ) async {
+    return Success<AuthLoginResult>(
+      AuthLoginResult(
+        accountId: 'test-email-id',
+        email: request.email,
+        provider: AuthProviderType.email,
+        requiresEmailOtp: false,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<AuthLoginResult>> signInWithGoogle() async {
+    return const Success<AuthLoginResult>(
+      AuthLoginResult(
+        accountId: 'test-google-id',
+        email: 'uji@example.com',
+        provider: AuthProviderType.google,
+        requiresEmailOtp: false,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<PasswordResetRequestResult>> requestPasswordReset({
+    required String email,
+  }) async {
+    return Success<PasswordResetRequestResult>(
+      PasswordResetRequestResult(requestedAt: DateTime.utc(2026, 1, 1)),
+    );
+  }
 }
 
 Widget _buildRouterApp({

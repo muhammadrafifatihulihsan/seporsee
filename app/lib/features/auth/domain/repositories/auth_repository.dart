@@ -29,4 +29,17 @@ abstract interface class AuthRepository {
     required String currentEmail,
     required String newEmail,
   });
+
+  /// Masuk ke akun terdaftar menggunakan alamat email dan kata sandi.
+  Future<Result<AuthLoginResult>> signInWithEmail(
+    EmailLoginRequest request,
+  );
+
+  /// Masuk ke akun seporsee melalui pemilih akun Google bawaan perangkat.
+  Future<Result<AuthLoginResult>> signInWithGoogle();
+
+  /// Mengirim permintaan pengaturan ulang kata sandi secara netral ke alamat email.
+  Future<Result<PasswordResetRequestResult>> requestPasswordReset({
+    required String email,
+  });
 }

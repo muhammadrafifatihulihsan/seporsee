@@ -72,6 +72,25 @@ void main() {
     );
 
     test(
+      'memvalidasi kata sandi masuk tanpa menolak kata sandi lama di bawah 15 karakter',
+      () {
+        expect(
+          AuthFormValidator.validateLoginPassword(''),
+          PasswordValidationError.empty,
+        );
+        expect(AuthFormValidator.validateLoginPassword('rahasia1'), isNull);
+        expect(
+          AuthFormValidator.validateLoginPassword('sayur bayam tempe émoji 🥗'),
+          isNull,
+        );
+        expect(
+          AuthFormValidator.validateLoginPassword('a' * 129),
+          PasswordValidationError.tooLong,
+        );
+      },
+    );
+
+    test(
       'memvalidasi kode OTP 6 digit angka termasuk angka nol di awal',
       () {
         expect(AuthFormValidator.validateOtp(''), OtpValidationError.empty);

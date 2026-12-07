@@ -3,6 +3,9 @@ enum SplashDestination {
   /// Mengarah ke layar pembuka Getting Started (`02-getting-started`).
   gettingStarted,
 
+  /// Mengarah ke layar masuk akun (`05-login-masuk`) saat sesi kedaluwarsa.
+  login,
+
   /// Mengarah ke halaman beranda awal aplikasi.
   home,
 }

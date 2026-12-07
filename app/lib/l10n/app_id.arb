@@ -72,10 +72,6 @@
   "@authTabLogin": {
     "description": "Label tab masuk akun pada pengalih mode autentikasi."
   },
-  "authLoginComingSoon": "Halaman Masuk sedang disiapkan pada tahap berikutnya.",
-  "@authLoginComingSoon": {
-    "description": "Pesan informasi saat tab Masuk ditekan sebelum layar 05-login-masuk tersedia."
-  },
   "registerTitle": "Buat akun",
   "@registerTitle": {
     "description": "Judul utama pada layar daftar akun 03-daftar-akun."
@@ -310,5 +306,61 @@
         "type": "String"
       }
     }
+  },
+  "loginTitle": "Masuk",
+  "@loginTitle": {
+    "description": "Judul utama pada layar masuk akun 05-login-masuk."
+  },
+  "loginSubtitle": "Lanjutkan catatan & preferensi gizimu.",
+  "@loginSubtitle": {
+    "description": "Subjudul pengantar pada layar masuk akun."
+  },
+  "loginPasswordHint": "Masukkan kata sandi",
+  "@loginPasswordHint": {
+    "description": "Placeholder jujur untuk kolom kata sandi pada layar masuk."
+  },
+  "loginForgotPasswordAction": "Lupa kata sandi?",
+  "@loginForgotPasswordAction": {
+    "description": "Label tautan untuk memulihkan kata sandi yang terlupa."
+  },
+  "loginPrimaryCta": "Masuk",
+  "@loginPrimaryCta": {
+    "description": "Label tombol aksi utama untuk masuk menggunakan email dan kata sandi."
+  },
+  "loginGoogleCta": "Masuk dengan Google",
+  "@loginGoogleCta": {
+    "description": "Label tombol untuk masuk menggunakan akun Google bawaan perangkat."
+  },
+  "loginLegalNoticePrefix": "Dengan masuk, kamu menyetujui",
+  "@loginLegalNoticePrefix": {
+    "description": "Baris pembuka catatan persetujuan hukum di bagian bawah layar masuk."
+  },
+  "loginLegalNoticeSeparator": " & ",
+  "@loginLegalNoticeSeparator": {
+    "description": "Penghubung antara tautan Syarat & Ketentuan dan Kebijakan Privasi pada layar masuk."
+  },
+  "loginSubmittingStatus": "Memproses masuk akun...",
+  "@loginSubmittingStatus": {
+    "description": "Label status aksesibilitas saat proses masuk akun sedang berjalan."
+  },
+  "forgotPasswordDialogTitle": "Atur ulang kata sandi",
+  "@forgotPasswordDialogTitle": {
+    "description": "Judul dialog permintaan pengaturan ulang kata sandi."
+  },
+  "forgotPasswordDialogBody": "Masukkan alamat email akunmu untuk menerima tautan atau kode pengaturan ulang kata sandi.",
+  "@forgotPasswordDialogBody": {
+    "description": "Petunjuk singkat pada dialog permintaan pengaturan ulang kata sandi."
+  },
+  "forgotPasswordCancel": "Batal",
+  "@forgotPasswordCancel": {
+    "description": "Label tombol batal pada dialog lupa kata sandi."
+  },
+  "forgotPasswordSubmit": "Kirim Instruksi",
+  "@forgotPasswordSubmit": {
+    "description": "Label tombol kirim permintaan pengaturan ulang kata sandi."
+  },
+  "forgotPasswordNeutralFeedback": "Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.",
+  "@forgotPasswordNeutralFeedback": {
+    "description": "Pesan netral setelah permintaan pengaturan ulang kata sandi tanpa membocorkan status kepemilikan email."
   }
 }

@@ -134,3 +134,52 @@ final class EmailOtpDispatchResult {
   /// Batas waktu kedaluwarsa kode OTP terbaru (UTC).
   final DateTime expiresAt;
 }
+
+/// Permintaan masuk ke akun seporsee menggunakan alamat email dan kata sandi.
+final class EmailLoginRequest {
+  /// Membuat [EmailLoginRequest] dari masukan email yang dirapikan dan kata sandi mentah.
+  const EmailLoginRequest({
+    required this.email,
+    required this.password,
+  });
+
+  /// Alamat email akun yang terdaftar.
+  final String email;
+
+  /// Kata sandi mentah akun (spasi dipertahankan).
+  final String password;
+}
+
+/// Hasil proses masuk akun seporsee melalui email/kata sandi atau Google.
+final class AuthLoginResult {
+  /// Membuat [AuthLoginResult] setelah kredensial pengguna terautentikasi.
+  const AuthLoginResult({
+    required this.accountId,
+    required this.email,
+    required this.provider,
+    required this.requiresEmailOtp,
+  });
+
+  /// Pengenal akun unik dari layanan autentikasi.
+  final String accountId;
+
+  /// Alamat email akun yang berhasil masuk.
+  final String email;
+
+  /// Penyedia identitas yang digunakan saat masuk.
+  final AuthProviderType provider;
+
+  /// Menandakan apakah email belum terverifikasi sehingga perlu diarahkan ke layar OTP (`04`).
+  final bool requiresEmailOtp;
+}
+
+/// Konfirmasi netral permintaan pemulihan kata sandi tanpa membocorkan status akun.
+final class PasswordResetRequestResult {
+  /// Membuat [PasswordResetRequestResult] pada waktu permintaan diterima server.
+  const PasswordResetRequestResult({
+    required this.requestedAt,
+  });
+
+  /// Waktu permintaan diterima oleh server (UTC).
+  final DateTime requestedAt;
+}

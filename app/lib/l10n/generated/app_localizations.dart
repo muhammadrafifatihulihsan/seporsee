@@ -75,7 +75,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -83,7 +84,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -196,12 +199,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Masuk'**
   String get authTabLogin;
-
-  /// Pesan informasi saat tab Masuk ditekan sebelum layar 05-login-masuk tersedia.
-  ///
-  /// In id, this message translates to:
-  /// **'Halaman Masuk sedang disiapkan pada tahap berikutnya.'**
-  String get authLoginComingSoon;
 
   /// Judul utama pada layar daftar akun 03-daftar-akun.
   ///
@@ -532,6 +529,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Alamat email diperbarui ke {email}. Kode verifikasi baru telah dikirim.'**
   String otpEmailChangedFeedback(String email);
+
+  /// Judul utama pada layar masuk akun 05-login-masuk.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get loginTitle;
+
+  /// Subjudul pengantar pada layar masuk akun.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan catatan & preferensi gizimu.'**
+  String get loginSubtitle;
+
+  /// Placeholder jujur untuk kolom kata sandi pada layar masuk.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan kata sandi'**
+  String get loginPasswordHint;
+
+  /// Label tautan untuk memulihkan kata sandi yang terlupa.
+  ///
+  /// In id, this message translates to:
+  /// **'Lupa kata sandi?'**
+  String get loginForgotPasswordAction;
+
+  /// Label tombol aksi utama untuk masuk menggunakan email dan kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get loginPrimaryCta;
+
+  /// Label tombol untuk masuk menggunakan akun Google bawaan perangkat.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dengan Google'**
+  String get loginGoogleCta;
+
+  /// Baris pembuka catatan persetujuan hukum di bagian bawah layar masuk.
+  ///
+  /// In id, this message translates to:
+  /// **'Dengan masuk, kamu menyetujui'**
+  String get loginLegalNoticePrefix;
+
+  /// Penghubung antara tautan Syarat & Ketentuan dan Kebijakan Privasi pada layar masuk.
+  ///
+  /// In id, this message translates to:
+  /// **' & '**
+  String get loginLegalNoticeSeparator;
+
+  /// Label status aksesibilitas saat proses masuk akun sedang berjalan.
+  ///
+  /// In id, this message translates to:
+  /// **'Memproses masuk akun...'**
+  String get loginSubmittingStatus;
+
+  /// Judul dialog permintaan pengaturan ulang kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur ulang kata sandi'**
+  String get forgotPasswordDialogTitle;
+
+  /// Petunjuk singkat pada dialog permintaan pengaturan ulang kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan alamat email akunmu untuk menerima tautan atau kode pengaturan ulang kata sandi.'**
+  String get forgotPasswordDialogBody;
+
+  /// Label tombol batal pada dialog lupa kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get forgotPasswordCancel;
+
+  /// Label tombol kirim permintaan pengaturan ulang kata sandi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Instruksi'**
+  String get forgotPasswordSubmit;
+
+  /// Pesan netral setelah permintaan pengaturan ulang kata sandi tanpa membocorkan status kepemilikan email.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.'**
+  String get forgotPasswordNeutralFeedback;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

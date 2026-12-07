@@ -117,6 +117,17 @@ abstract final class AuthFormValidator {
     return null;
   }
 
+  /// Memvalidasi [value] saat masuk akun tanpa menolak kata sandi lama yang lebih pendek.
+  static PasswordValidationError? validateLoginPassword(String value) {
+    if (value.isEmpty) {
+      return PasswordValidationError.empty;
+    }
+    if (value.runes.length > maxPasswordLength) {
+      return PasswordValidationError.tooLong;
+    }
+    return null;
+  }
+
   /// Memvalidasi [value] sebagai kode OTP string 6 digit (mempertahankan nol di awal).
   static OtpValidationError? validateOtp(String value) {
     if (value.isEmpty) {

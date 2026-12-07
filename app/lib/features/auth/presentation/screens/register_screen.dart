@@ -17,6 +17,7 @@ import '../../domain/entities/auth_registration.dart';
 import '../../domain/validators/auth_form_validator.dart';
 import '../providers/auth_providers.dart';
 import '../widgets/auth_header.dart';
+import '../widgets/auth_legal_preview_dialog.dart';
 import '../widgets/auth_mode_switcher.dart';
 import '../widgets/auth_text_field.dart';
 
@@ -54,9 +55,10 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   void initState() {
     super.initState();
-    _termsRecognizer = TapGestureRecognizer()..onTap = () => _showLegalPreviewDialog(isTerms: true);
+    _termsRecognizer = TapGestureRecognizer()
+      ..onTap = () => unawaited(showAuthLegalPreviewDialog(context, isTerms: true));
     _privacyRecognizer = TapGestureRecognizer()
-      ..onTap = () => _showLegalPreviewDialog(isTerms: false);
+      ..onTap = () => unawaited(showAuthLegalPreviewDialog(context, isTerms: false));
   }
 
   @override
@@ -85,40 +87,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return;
     }
 
-    // TODO(auth): arahkan ke rute /login saat layar 05-login-masuk tersedia.
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.authLoginComingSoon),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-  }
-
-  Future<void> _showLegalPreviewDialog({required bool isTerms}) async {
-    final l10n = AppLocalizations.of(context);
-    // TODO(auth): arahkan ke layar penuh 06-syarat-ketentuan-dan-privasi saat tersedia.
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(
-            isTerms ? l10n.legalTermsSummaryTitle : l10n.legalPrivacySummaryTitle,
-          ),
-          content: Text(
-            isTerms ? l10n.legalTermsSummaryBody : l10n.legalPrivacySummaryBody,
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.legalPreviewClose),
-            ),
-          ],
-        );
-      },
-    );
+    context.go(AppRoutes.login);
   }
 
   AuthLegalConsent _buildConsentRecord() {

@@ -66,9 +66,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get authTabLogin => 'Masuk';
 
   @override
-  String get authLoginComingSoon => 'Halaman Masuk sedang disiapkan pada tahap berikutnya.';
-
-  @override
   String get registerTitle => 'Buat akun';
 
   @override
@@ -244,4 +241,48 @@ class AppLocalizationsId extends AppLocalizations {
   String otpEmailChangedFeedback(String email) {
     return 'Alamat email diperbarui ke $email. Kode verifikasi baru telah dikirim.';
   }
+
+  @override
+  String get loginTitle => 'Masuk';
+
+  @override
+  String get loginSubtitle => 'Lanjutkan catatan & preferensi gizimu.';
+
+  @override
+  String get loginPasswordHint => 'Masukkan kata sandi';
+
+  @override
+  String get loginForgotPasswordAction => 'Lupa kata sandi?';
+
+  @override
+  String get loginPrimaryCta => 'Masuk';
+
+  @override
+  String get loginGoogleCta => 'Masuk dengan Google';
+
+  @override
+  String get loginLegalNoticePrefix => 'Dengan masuk, kamu menyetujui';
+
+  @override
+  String get loginLegalNoticeSeparator => ' & ';
+
+  @override
+  String get loginSubmittingStatus => 'Memproses masuk akun...';
+
+  @override
+  String get forgotPasswordDialogTitle => 'Atur ulang kata sandi';
+
+  @override
+  String get forgotPasswordDialogBody =>
+      'Masukkan alamat email akunmu untuk menerima tautan atau kode pengaturan ulang kata sandi.';
+
+  @override
+  String get forgotPasswordCancel => 'Batal';
+
+  @override
+  String get forgotPasswordSubmit => 'Kirim Instruksi';
+
+  @override
+  String get forgotPasswordNeutralFeedback =>
+      'Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.';
 }

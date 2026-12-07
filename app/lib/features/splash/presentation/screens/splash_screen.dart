@@ -141,6 +141,7 @@ final class _SplashScreenState extends ConsumerState<SplashScreen>
   String _routeFor(SplashDestination destination) {
     return switch (destination) {
       SplashDestination.gettingStarted => AppRoutes.gettingStarted,
+      SplashDestination.login => AppRoutes.login,
       SplashDestination.home => AppRoutes.home,
     };
   }

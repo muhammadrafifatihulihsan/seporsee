@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seporsee/app/app.dart';
 import 'package:seporsee/core/theme/app_gradients.dart';
 import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
+import 'package:seporsee/features/auth/presentation/screens/login_screen.dart';
 import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
 import 'package:seporsee/features/home/presentation/screens/home_placeholder_screen.dart';
 import 'package:seporsee/features/splash/domain/entities/splash_startup_outcome.dart';
@@ -165,6 +166,28 @@ void main() {
 
         expect(find.byType(HomePlaceholderScreen), findsOneWidget);
         expect(find.text('Gagal memuat data awal'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'mengarahkan sesi kedaluwarsa dengan fallback login ke LoginScreen (05-login-masuk)',
+      (tester) async {
+        final repository = _QueuedSplashRepository(const <SplashStartupOutcome>[
+          SplashSessionExpired(fallbackDestination: SplashDestination.login),
+        ]);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              splashStartupRepositoryProvider.overrideWithValue(repository),
+            ],
+            child: const SeporseeApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(find.text('Masuk dengan Google'), findsOneWidget);
       },
     );
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/validators/auth_form_validator.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_otp_screen.dart';
 import '../../features/getting_started/presentation/screens/getting_started_screen.dart';
@@ -19,6 +20,9 @@ abstract final class AppRoutes {
 
   /// Jalur pendaftaran akun baru (`03-daftar-akun`).
   static const String register = '/register';
+
+  /// Jalur masuk akun terdaftar (`05-login-masuk`).
+  static const String login = '/login';
 
   /// Jalur verifikasi kode OTP email 6 digit (`04-verifikasi-otp-email`).
   static const String verifyEmailOtp = '/verify-email';
@@ -54,6 +58,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         path: AppRoutes.register,
         name: 'register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        name: 'login',
+        builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
         path: AppRoutes.verifyEmailOtp,

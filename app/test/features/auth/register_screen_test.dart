@@ -12,6 +12,7 @@ import 'package:seporsee/features/auth/domain/entities/auth_registration.dart';
 import 'package:seporsee/features/auth/domain/repositories/auth_repository.dart';
 import 'package:seporsee/features/auth/domain/validators/auth_form_validator.dart';
 import 'package:seporsee/features/auth/presentation/providers/auth_providers.dart';
+import 'package:seporsee/features/auth/presentation/screens/login_screen.dart';
 import 'package:seporsee/features/auth/presentation/screens/register_screen.dart';
 import 'package:seporsee/features/auth/presentation/screens/verify_email_otp_screen.dart';
 import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
@@ -112,6 +113,41 @@ final class _RecordingAuthRepository implements AuthRepository {
       ),
     );
   }
+
+  @override
+  Future<Result<AuthLoginResult>> signInWithEmail(
+    EmailLoginRequest request,
+  ) async {
+    return Success<AuthLoginResult>(
+      AuthLoginResult(
+        accountId: 'test-email-id',
+        email: request.email,
+        provider: AuthProviderType.email,
+        requiresEmailOtp: false,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<AuthLoginResult>> signInWithGoogle() async {
+    return const Success<AuthLoginResult>(
+      AuthLoginResult(
+        accountId: 'test-google-id',
+        email: 'uji@example.com',
+        provider: AuthProviderType.google,
+        requiresEmailOtp: false,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<PasswordResetRequestResult>> requestPasswordReset({
+    required String email,
+  }) async {
+    return Success<PasswordResetRequestResult>(
+      PasswordResetRequestResult(requestedAt: DateTime.utc(2026, 1, 1)),
+    );
+  }
 }
 
 Widget _buildRouterApp({
@@ -144,6 +180,10 @@ GoRouter _createTestRouter() {
       GoRoute(
         path: AppRoutes.register,
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
         path: AppRoutes.verifyEmailOtp,
@@ -305,7 +345,7 @@ void main() {
     });
 
     testWidgets(
-      'tautan Syarat & Ketentuan dan Kebijakan Privasi membuka ringkasan dan tab Masuk menampilkan informasi',
+      'tautan Syarat & Ketentuan dan Kebijakan Privasi membuka ringkasan dan tab Masuk berpindah ke LoginScreen',
       (tester) async {
         final router = _createTestRouter();
         addTearDown(router.dispose);
@@ -315,10 +355,12 @@ void main() {
 
         await tester.tap(find.text('Masuk'));
         await tester.pumpAndSettle();
-        expect(
-          find.text('Halaman Masuk sedang disiapkan pada tahap berikutnya.'),
-          findsOneWidget,
-        );
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(find.byType(RegisterScreen), findsNothing);
+
+        await tester.tap(find.text('Buat Akun'));
+        await tester.pumpAndSettle();
+        expect(find.byType(RegisterScreen), findsOneWidget);
 
         final richTextFinder = find.byWidgetPredicate(
           (widget) =>
