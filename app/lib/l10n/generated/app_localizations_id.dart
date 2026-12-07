@@ -30,4 +30,259 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get apiMarkerLabel => 'Penanda Backend API';
+
+  @override
+  String get splashLoadingStatus => 'Memuat aplikasi seporsee';
+
+  @override
+  String get splashNetworkErrorTitle => 'Gagal memuat data awal';
+
+  @override
+  String get splashNetworkErrorBody => 'Periksa koneksi internet Anda, lalu coba lagi.';
+
+  @override
+  String get splashRetryAction => 'Coba lagi';
+
+  @override
+  String get splashSessionExpiredNotice => 'Sesi Anda telah berakhir. Silakan masuk kembali.';
+
+  @override
+  String get gettingStartedHeadline => 'Kenali Setiap\nSajian & Gizinya';
+
+  @override
+  String get gettingStartedSubtitle =>
+      'Pindai hidangan atau label kemasan, pahami kandungan gizinya lewat asisten AI.';
+
+  @override
+  String get gettingStartedCta => 'Mulai Sekarang';
+
+  @override
+  String get backButtonTooltip => 'Kembali';
+
+  @override
+  String get authTabRegister => 'Buat Akun';
+
+  @override
+  String get authTabLogin => 'Masuk';
+
+  @override
+  String get registerTitle => 'Buat akun';
+
+  @override
+  String get registerSubtitle => 'Simpan hasil pindai & atur preferensi gizimu.';
+
+  @override
+  String get registerNicknameLabel => 'Nama panggilan';
+
+  @override
+  String get registerNicknameHint => 'Masukkan nama panggilan';
+
+  @override
+  String get registerEmailLabel => 'Email';
+
+  @override
+  String get registerEmailHint => 'nama@email.com';
+
+  @override
+  String get registerPasswordLabel => 'Kata sandi';
+
+  @override
+  String get registerPasswordHint => 'Masukkan minimal 15 karakter';
+
+  @override
+  String get registerPasswordHelper =>
+      'Minimal 15 karakter. Frasa sandi dengan spasi diperbolehkan.';
+
+  @override
+  String get registerShowPassword => 'Tampilkan kata sandi';
+
+  @override
+  String get registerHidePassword => 'Sembunyikan kata sandi';
+
+  @override
+  String get registerConsentPrefix => 'Saya telah membaca dan menyetujui ';
+
+  @override
+  String get registerTermsLink => 'Syarat & Ketentuan';
+
+  @override
+  String get registerConsentMiddle => ' serta ';
+
+  @override
+  String get registerPrivacyLink => 'Kebijakan Privasi';
+
+  @override
+  String get registerPrimaryCta => 'Buat Akun & Lanjut';
+
+  @override
+  String get registerDividerOr => 'atau';
+
+  @override
+  String get registerGoogleCta => 'Daftar dengan Google';
+
+  @override
+  String get registerNicknameRequired => 'Nama panggilan wajib diisi.';
+
+  @override
+  String get registerNicknameTooShort => 'Nama panggilan minimal 2 karakter.';
+
+  @override
+  String get registerNicknameTooLong => 'Nama panggilan maksimal 60 karakter.';
+
+  @override
+  String get registerEmailRequired => 'Email wajib diisi.';
+
+  @override
+  String get registerEmailInvalid => 'Format alamat email belum valid.';
+
+  @override
+  String get registerPasswordRequired => 'Kata sandi wajib diisi.';
+
+  @override
+  String get registerPasswordTooShort => 'Kata sandi minimal 15 karakter.';
+
+  @override
+  String get registerPasswordTooLong => 'Kata sandi maksimal 128 karakter.';
+
+  @override
+  String get registerConsentRequired =>
+      'Setujui Syarat & Ketentuan serta Kebijakan Privasi terlebih dahulu.';
+
+  @override
+  String get registerSubmittingStatus => 'Memproses pendaftaran akun...';
+
+  @override
+  String get legalPreviewClose => 'Tutup';
+
+  @override
+  String get legalTermsSummaryTitle => 'Ringkasan Syarat & Ketentuan';
+
+  @override
+  String get legalTermsSummaryBody =>
+      'seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.';
+
+  @override
+  String get legalPrivacySummaryTitle => 'Ringkasan Kebijakan Privasi';
+
+  @override
+  String get legalPrivacySummaryBody =>
+      'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.';
+
+  @override
+  String get otpTitle => 'Verifikasi email';
+
+  @override
+  String get otpSubtitle => 'Masukkan kode 6 digit untuk mengaktifkan akunmu.';
+
+  @override
+  String get otpChangeEmailAction => 'Ubah';
+
+  @override
+  String get otpCodeLabel => 'Kode verifikasi (6 digit)';
+
+  @override
+  String get otpCodeSemanticLabel => 'Masukkan 6 digit kode verifikasi email';
+
+  @override
+  String get otpResendPrompt => 'Belum menerima kode? ';
+
+  @override
+  String otpResendCountdown(String timer) {
+    return 'Kirim ulang ($timer)';
+  }
+
+  @override
+  String get otpResendAction => 'Kirim ulang';
+
+  @override
+  String otpResentFeedback(String email) {
+    return 'Kode verifikasi baru telah dikirim ke $email.';
+  }
+
+  @override
+  String get otpNoteTitle => 'Cek kotak masuk atau folder spam';
+
+  @override
+  String get otpNoteBody =>
+      'Daftar atau masuk lewat Google otomatis terverifikasi tanpa perlu kode OTP.';
+
+  @override
+  String get otpPrimaryCta => 'Verifikasi & Lanjut';
+
+  @override
+  String get otpGoogleAlternativeCta => 'Gunakan akun Google saja';
+
+  @override
+  String get otpCodeIncompleteError => 'Masukkan lengkap 6 digit kode verifikasi.';
+
+  @override
+  String get otpCodeInvalidError => 'Kode verifikasi harus terdiri dari 6 angka.';
+
+  @override
+  String get otpVerifyingStatus => 'Memverifikasi kode email...';
+
+  @override
+  String get otpResendingStatus => 'Mengirim ulang kode verifikasi...';
+
+  @override
+  String get otpChangeEmailDialogTitle => 'Ubah alamat email';
+
+  @override
+  String get otpChangeEmailDialogBody =>
+      'Masukkan alamat email baru. Kode verifikasi sebelumnya akan dibatalkan dan kode baru dikirim.';
+
+  @override
+  String get otpChangeEmailCancel => 'Batal';
+
+  @override
+  String get otpChangeEmailSave => 'Simpan & Kirim Kode';
+
+  @override
+  String otpEmailChangedFeedback(String email) {
+    return 'Alamat email diperbarui ke $email. Kode verifikasi baru telah dikirim.';
+  }
+
+  @override
+  String get loginTitle => 'Masuk';
+
+  @override
+  String get loginSubtitle => 'Lanjutkan catatan & preferensi gizimu.';
+
+  @override
+  String get loginPasswordHint => 'Masukkan kata sandi';
+
+  @override
+  String get loginForgotPasswordAction => 'Lupa kata sandi?';
+
+  @override
+  String get loginPrimaryCta => 'Masuk';
+
+  @override
+  String get loginGoogleCta => 'Masuk dengan Google';
+
+  @override
+  String get loginLegalNoticePrefix => 'Dengan masuk, kamu menyetujui';
+
+  @override
+  String get loginLegalNoticeSeparator => ' & ';
+
+  @override
+  String get loginSubmittingStatus => 'Memproses masuk akun...';
+
+  @override
+  String get forgotPasswordDialogTitle => 'Atur ulang kata sandi';
+
+  @override
+  String get forgotPasswordDialogBody =>
+      'Masukkan alamat email akunmu untuk menerima tautan atau kode pengaturan ulang kata sandi.';
+
+  @override
+  String get forgotPasswordCancel => 'Batal';
+
+  @override
+  String get forgotPasswordSubmit => 'Kirim Instruksi';
+
+  @override
+  String get forgotPasswordNeutralFeedback =>
+      'Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.';
 }

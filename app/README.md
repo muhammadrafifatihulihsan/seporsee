@@ -13,7 +13,10 @@ Untuk integrasi prototipe Android, lihat [kontrak backend](../docs/engineering/b
 
 ```text
 app/
-├── assets/fonts/              # Fon Plus Jakarta Sans beserta lisensi OFL
+├── assets/
+│   ├── brand/                 # Ikon aplikasi Fresh Mint dan wordmark Ink Green resmi
+│   ├── fonts/                 # Fon Plus Jakarta Sans beserta lisensi OFL
+│   └── illustrations/         # Aset ilustrasi layar pembuka (getting-started-hero.png)
 ├── lib/
 │   ├── app/                   # Konfigurasi aplikasi akar, bootstrap, dan GoRouter
 │   ├── core/                  # Utilitas lintas fitur (konfigurasi, galat, tema, jaringan)
@@ -21,11 +24,14 @@ app/
 │   │   ├── constants/         # Konstanta produk dan zona waktu Asia/Jakarta
 │   │   ├── error/             # AppException dan pembungkus tipe aman Result<T>
 │   │   ├── network/           # Konstanta jalur endpoint selaras backend api/
-│   │   ├── theme/             # Palet Warm Lime–Mint, tipografi, dan ThemeData Material 3
-│   │   └── utils/             # Deskriptor modul fitur terdaftar
+│   │   ├── theme/             # Palet Warm Lime–Mint, gradien, tipografi, dan ThemeData Material 3
+│   │   ├── utils/             # Deskriptor modul fitur terdaftar
+│   │   └── widgets/           # Komponen UI lintas fitur (identitas merek dan ikon Flex Duo)
 │   ├── features/              # Modul fitur terisolasi per batas domain
+│   │   ├── splash/            # Layar pembuka resmi (01-splash-screen) dan alur inisialisasi
+│   │   ├── getting_started/   # Layar pembuka editorial (02-getting-started) dan CTA mulai
 │   │   ├── home/              # Irisan vertikal awal penampil status fondasi
-│   │   ├── auth/              # Struktur awal data/domain/presentation
+│   │   ├── auth/              # Daftar akun (03-daftar-akun), OTP email (04-verifikasi-otp-email), masuk akun (05-login-masuk), validasi, dan repositori auth
 │   │   ├── onboarding/        # Struktur awal data/domain/presentation
 │   │   ├── scan/              # Struktur awal data/domain/presentation
 │   │   ├── assistant/         # Struktur awal data/domain/presentation
