@@ -365,36 +365,6 @@ abstract class AppLocalizations {
   /// **'Memproses pendaftaran akun...'**
   String get registerSubmittingStatus;
 
-  /// Label tombol tutup pada dialog ringkasan dokumen hukum.
-  ///
-  /// In id, this message translates to:
-  /// **'Tutup'**
-  String get legalPreviewClose;
-
-  /// Judul dialog ringkasan Syarat & Ketentuan sementara sebelum layar 06 tersedia.
-  ///
-  /// In id, this message translates to:
-  /// **'Ringkasan Syarat & Ketentuan'**
-  String get legalTermsSummaryTitle;
-
-  /// Isi ringkas Syarat & Ketentuan pada dialog pratinjau.
-  ///
-  /// In id, this message translates to:
-  /// **'seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.'**
-  String get legalTermsSummaryBody;
-
-  /// Judul dialog ringkasan Kebijakan Privasi sementara sebelum layar 06 tersedia.
-  ///
-  /// In id, this message translates to:
-  /// **'Ringkasan Kebijakan Privasi'**
-  String get legalPrivacySummaryTitle;
-
-  /// Isi ringkas Kebijakan Privasi pada dialog pratinjau.
-  ///
-  /// In id, this message translates to:
-  /// **'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.'**
-  String get legalPrivacySummaryBody;
-
   /// Judul utama pada layar verifikasi OTP email 04-verifikasi-otp-email.
   ///
   /// In id, this message translates to:
@@ -610,6 +580,288 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.'**
   String get forgotPasswordNeutralFeedback;
+
+  /// Judul utama pada halaman dokumen hukum 06-syarat-ketentuan-dan-privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketentuan & Privasi'**
+  String get legalPageTitle;
+
+  /// Keterangan tanggal berlaku dokumen Syarat & Ketentuan dan Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Berlaku sejak 5 Desember 2026'**
+  String get legalEffectiveDate;
+
+  /// Judul bagian pertama untuk Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat & Ketentuan'**
+  String get legalTermsSectionTitle;
+
+  /// Judul klausul 01 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Edukasi gizi, bukan saran medis'**
+  String get legalTermsClause1Title;
+
+  /// Isi klausul 01 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi dari pindai dan Asisten AI bersifat edukatif, bukan diagnosis medis maupun saran dokter.'**
+  String get legalTermsClause1Body;
+
+  /// Judul klausul 02 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Estimasi foto & periksa ulang label'**
+  String get legalTermsClause2Title;
+
+  /// Isi klausul 02 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai gizi dari foto adalah perkiraan. Periksa kembali porsi dan hasil baca label kemasan sebelum disimpan.'**
+  String get legalTermsClause2Body;
+
+  /// Judul klausul 03 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas alergi & penggunaan akun'**
+  String get legalTermsClause3Title;
+
+  /// Isi klausul 03 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto tidak menjamin bebas alergen tersembunyi. Jaga kerahasiaan akun serta gunakan layanan dengan bijak.'**
+  String get legalTermsClause3Body;
+
+  /// Judul bagian kedua untuk Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Privasi'**
+  String get legalPrivacySectionTitle;
+
+  /// Judul klausul 01 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Data yang kami kumpulkan'**
+  String get legalPrivacyClause1Title;
+
+  /// Isi klausul 01 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama, email, foto makanan yang dipindai, riwayat makan, serta preferensi & daftar alergi yang kamu pilih sendiri.'**
+  String get legalPrivacyClause1Body;
+
+  /// Judul klausul 02 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara data dipakai & dilindungi'**
+  String get legalPrivacyClause2Title;
+
+  /// Isi klausul 02 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Data dipakai untuk menampilkan hasil pindai & saran AI. Audio hanya diproses sementara dan tidak disimpan.'**
+  String get legalPrivacyClause2Body;
+
+  /// Judul klausul 03 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Hak akses, ubah & hapus penuh'**
+  String get legalPrivacyClause3Title;
+
+  /// Isi klausul 03 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu berhak melihat, mengubah, atau menghapus foto, riwayat, alergi, dan seluruh akun kapan saja di Profil.'**
+  String get legalPrivacyClause3Body;
+
+  /// Catatan hukum penutup pada halaman Ketentuan & Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Penggunaan layanan tunduk pada hukum Indonesia.'**
+  String get legalFooterNote;
+
+  /// Penanda langkah saat ini pada header onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Langkah {current} dari {total}'**
+  String onboardingStepCounter(int current, int total);
+
+  /// Tombol lewati pada header halaman onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Lewati'**
+  String get onboardingSkipAction;
+
+  /// Tombol utama Lanjut pada onboarding fokus dan alergi.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get onboardingNextAction;
+
+  /// Label langkah 1 pada stepper onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Fokus'**
+  String get onboardingStepFocus;
+
+  /// Label langkah 2 pada stepper onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Alergi'**
+  String get onboardingStepAllergy;
+
+  /// Label langkah 3 pada stepper onboarding.
+  ///
+  /// In id, this message translates to:
+  /// **'Gaya'**
+  String get onboardingStepStyle;
+
+  /// Judul pertanyaan utama pada halaman onboarding 07-onboarding-1-fokus.
+  ///
+  /// In id, this message translates to:
+  /// **'Apa fokus gizimu\nsaat ini?'**
+  String get onboardingFocusTitle;
+
+  /// Subjudul pengantar pada halaman onboarding fokus.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih satu atau lebih agar beranda & jawaban Asisten AI langsung relevan.'**
+  String get onboardingFocusSubtitle;
+
+  /// Judul pilihan fokus gizi harian.
+  ///
+  /// In id, this message translates to:
+  /// **'Kenali kandungan gizi harian'**
+  String get onboardingFocusDailyTitle;
+
+  /// Subjudul pilihan fokus gizi harian.
+  ///
+  /// In id, this message translates to:
+  /// **'Pahami energi, protein, karbo & serat harian.'**
+  String get onboardingFocusDailySubtitle;
+
+  /// Judul pilihan fokus label kemasan.
+  ///
+  /// In id, this message translates to:
+  /// **'Bandingkan olahan & label kemasan'**
+  String get onboardingFocusLabelTitle;
+
+  /// Subjudul pilihan fokus label kemasan.
+  ///
+  /// In id, this message translates to:
+  /// **'Cek gula, garam & lemak pada kemasan.'**
+  String get onboardingFocusLabelSubtitle;
+
+  /// Judul pilihan fokus makanan lokal Nusantara.
+  ///
+  /// In id, this message translates to:
+  /// **'Pelajari makanan lokal Indonesia'**
+  String get onboardingFocusLocalTitle;
+
+  /// Subjudul pilihan fokus makanan lokal Nusantara.
+  ///
+  /// In id, this message translates to:
+  /// **'Kenali gizi aneka hidangan khas Nusantara.'**
+  String get onboardingFocusLocalSubtitle;
+
+  /// Judul pilihan fokus jurnal makan harian.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat kebiasaan makan harian'**
+  String get onboardingFocusJournalTitle;
+
+  /// Subjudul pilihan fokus jurnal makan harian.
+  ///
+  /// In id, this message translates to:
+  /// **'Jurnal ringan tanpa tekanan diet ketat.'**
+  String get onboardingFocusJournalSubtitle;
+
+  /// Judul pertanyaan utama pada halaman onboarding 08-onboarding-2-alergi.
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah kamu punya\nalergi makanan?'**
+  String get onboardingAllergyTitle;
+
+  /// Subjudul pengantar pada halaman onboarding alergi makanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Asisten AI akan memberi tanda jika ada bahan pemicu saat memberi saran makanan.'**
+  String get onboardingAllergySubtitle;
+
+  /// Label di atas kelompok chip pilihan alergi makanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih bahan yang perlu dihindari'**
+  String get onboardingAllergyChipsHeading;
+
+  /// Pilihan chip Tidak ada alergi makanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada'**
+  String get onboardingAllergyNone;
+
+  /// Pilihan chip untuk membuka masukan alergi tulis sendiri.
+  ///
+  /// In id, this message translates to:
+  /// **'+ Lainnya'**
+  String get onboardingAllergyOther;
+
+  /// Judul kolom input alergi kustom.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah alergi lainnya'**
+  String get onboardingAllergyCustomLabel;
+
+  /// Placeholder kolom input alergi kustom.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik bahan alergi...'**
+  String get onboardingAllergyCustomHint;
+
+  /// Label tombol untuk menambahkan alergi kustom ke daftar.
+  ///
+  /// In id, this message translates to:
+  /// **'+ Tambah'**
+  String get onboardingAllergyCustomAdd;
+
+  /// Pesan validasi saat masukan alergi kustom masih kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan nama bahan alergi terlebih dahulu.'**
+  String get onboardingAllergyCustomEmptyError;
+
+  /// Pesan validasi saat nama alergi kustom melebihi 40 karakter.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama bahan alergi maksimal 40 karakter.'**
+  String get onboardingAllergyCustomTooLongError;
+
+  /// Pesan validasi saat bahan alergi sudah pernah ditambahkan.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahan alergi tersebut sudah ada di daftar.'**
+  String get onboardingAllergyCustomDuplicateError;
+
+  /// Tooltip aksesibel tombol hapus pada badge alergi kustom.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus {allergen}'**
+  String onboardingAllergyRemoveTooltip(String allergen);
+
+  /// Judul banner catatan keamanan alergen pada onboarding alergi.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap cek bahan secara langsung'**
+  String get onboardingAllergySafetyTitle;
+
+  /// Isi banner catatan keamanan alergen pada onboarding alergi.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto tidak selalu mendeteksi bumbu atau bahan tersembunyi di dalam makanan.'**
+  String get onboardingAllergySafetyBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

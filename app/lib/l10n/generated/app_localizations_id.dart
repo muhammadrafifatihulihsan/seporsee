@@ -152,23 +152,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get registerSubmittingStatus => 'Memproses pendaftaran akun...';
 
   @override
-  String get legalPreviewClose => 'Tutup';
-
-  @override
-  String get legalTermsSummaryTitle => 'Ringkasan Syarat & Ketentuan';
-
-  @override
-  String get legalTermsSummaryBody =>
-      'seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.';
-
-  @override
-  String get legalPrivacySummaryTitle => 'Ringkasan Kebijakan Privasi';
-
-  @override
-  String get legalPrivacySummaryBody =>
-      'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.';
-
-  @override
   String get otpTitle => 'Verifikasi email';
 
   @override
@@ -285,4 +268,158 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get forgotPasswordNeutralFeedback =>
       'Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.';
+
+  @override
+  String get legalPageTitle => 'Ketentuan & Privasi';
+
+  @override
+  String get legalEffectiveDate => 'Berlaku sejak 5 Desember 2026';
+
+  @override
+  String get legalTermsSectionTitle => 'Syarat & Ketentuan';
+
+  @override
+  String get legalTermsClause1Title => 'Edukasi gizi, bukan saran medis';
+
+  @override
+  String get legalTermsClause1Body =>
+      'Informasi dari pindai dan Asisten AI bersifat edukatif, bukan diagnosis medis maupun saran dokter.';
+
+  @override
+  String get legalTermsClause2Title => 'Estimasi foto & periksa ulang label';
+
+  @override
+  String get legalTermsClause2Body =>
+      'Nilai gizi dari foto adalah perkiraan. Periksa kembali porsi dan hasil baca label kemasan sebelum disimpan.';
+
+  @override
+  String get legalTermsClause3Title => 'Batas alergi & penggunaan akun';
+
+  @override
+  String get legalTermsClause3Body =>
+      'Foto tidak menjamin bebas alergen tersembunyi. Jaga kerahasiaan akun serta gunakan layanan dengan bijak.';
+
+  @override
+  String get legalPrivacySectionTitle => 'Kebijakan Privasi';
+
+  @override
+  String get legalPrivacyClause1Title => 'Data yang kami kumpulkan';
+
+  @override
+  String get legalPrivacyClause1Body =>
+      'Nama, email, foto makanan yang dipindai, riwayat makan, serta preferensi & daftar alergi yang kamu pilih sendiri.';
+
+  @override
+  String get legalPrivacyClause2Title => 'Cara data dipakai & dilindungi';
+
+  @override
+  String get legalPrivacyClause2Body =>
+      'Data dipakai untuk menampilkan hasil pindai & saran AI. Audio hanya diproses sementara dan tidak disimpan.';
+
+  @override
+  String get legalPrivacyClause3Title => 'Hak akses, ubah & hapus penuh';
+
+  @override
+  String get legalPrivacyClause3Body =>
+      'Kamu berhak melihat, mengubah, atau menghapus foto, riwayat, alergi, dan seluruh akun kapan saja di Profil.';
+
+  @override
+  String get legalFooterNote => 'Penggunaan layanan tunduk pada hukum Indonesia.';
+
+  @override
+  String onboardingStepCounter(int current, int total) {
+    return 'Langkah $current dari $total';
+  }
+
+  @override
+  String get onboardingSkipAction => 'Lewati';
+
+  @override
+  String get onboardingNextAction => 'Lanjut';
+
+  @override
+  String get onboardingStepFocus => 'Fokus';
+
+  @override
+  String get onboardingStepAllergy => 'Alergi';
+
+  @override
+  String get onboardingStepStyle => 'Gaya';
+
+  @override
+  String get onboardingFocusTitle => 'Apa fokus gizimu\nsaat ini?';
+
+  @override
+  String get onboardingFocusSubtitle =>
+      'Pilih satu atau lebih agar beranda & jawaban Asisten AI langsung relevan.';
+
+  @override
+  String get onboardingFocusDailyTitle => 'Kenali kandungan gizi harian';
+
+  @override
+  String get onboardingFocusDailySubtitle => 'Pahami energi, protein, karbo & serat harian.';
+
+  @override
+  String get onboardingFocusLabelTitle => 'Bandingkan olahan & label kemasan';
+
+  @override
+  String get onboardingFocusLabelSubtitle => 'Cek gula, garam & lemak pada kemasan.';
+
+  @override
+  String get onboardingFocusLocalTitle => 'Pelajari makanan lokal Indonesia';
+
+  @override
+  String get onboardingFocusLocalSubtitle => 'Kenali gizi aneka hidangan khas Nusantara.';
+
+  @override
+  String get onboardingFocusJournalTitle => 'Catat kebiasaan makan harian';
+
+  @override
+  String get onboardingFocusJournalSubtitle => 'Jurnal ringan tanpa tekanan diet ketat.';
+
+  @override
+  String get onboardingAllergyTitle => 'Apakah kamu punya\nalergi makanan?';
+
+  @override
+  String get onboardingAllergySubtitle =>
+      'Asisten AI akan memberi tanda jika ada bahan pemicu saat memberi saran makanan.';
+
+  @override
+  String get onboardingAllergyChipsHeading => 'Pilih bahan yang perlu dihindari';
+
+  @override
+  String get onboardingAllergyNone => 'Tidak ada';
+
+  @override
+  String get onboardingAllergyOther => '+ Lainnya';
+
+  @override
+  String get onboardingAllergyCustomLabel => 'Tambah alergi lainnya';
+
+  @override
+  String get onboardingAllergyCustomHint => 'Ketik bahan alergi...';
+
+  @override
+  String get onboardingAllergyCustomAdd => '+ Tambah';
+
+  @override
+  String get onboardingAllergyCustomEmptyError => 'Masukkan nama bahan alergi terlebih dahulu.';
+
+  @override
+  String get onboardingAllergyCustomTooLongError => 'Nama bahan alergi maksimal 40 karakter.';
+
+  @override
+  String get onboardingAllergyCustomDuplicateError => 'Bahan alergi tersebut sudah ada di daftar.';
+
+  @override
+  String onboardingAllergyRemoveTooltip(String allergen) {
+    return 'Hapus $allergen';
+  }
+
+  @override
+  String get onboardingAllergySafetyTitle => 'Tetap cek bahan secara langsung';
+
+  @override
+  String get onboardingAllergySafetyBody =>
+      'Foto tidak selalu mendeteksi bumbu atau bahan tersembunyi di dalam makanan.';
 }
