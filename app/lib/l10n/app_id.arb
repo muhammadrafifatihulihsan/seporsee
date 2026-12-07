@@ -184,26 +184,6 @@
   "@registerSubmittingStatus": {
     "description": "Label status pemrosesan saat pendaftaran sedang dikirim."
   },
-  "legalPreviewClose": "Tutup",
-  "@legalPreviewClose": {
-    "description": "Label tombol tutup pada dialog ringkasan dokumen hukum."
-  },
-  "legalTermsSummaryTitle": "Ringkasan Syarat & Ketentuan",
-  "@legalTermsSummaryTitle": {
-    "description": "Judul dialog ringkasan Syarat & Ketentuan sementara sebelum layar 06 tersedia."
-  },
-  "legalTermsSummaryBody": "seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.",
-  "@legalTermsSummaryBody": {
-    "description": "Isi ringkas Syarat & Ketentuan pada dialog pratinjau."
-  },
-  "legalPrivacySummaryTitle": "Ringkasan Kebijakan Privasi",
-  "@legalPrivacySummaryTitle": {
-    "description": "Judul dialog ringkasan Kebijakan Privasi sementara sebelum layar 06 tersedia."
-  },
-  "legalPrivacySummaryBody": "Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.",
-  "@legalPrivacySummaryBody": {
-    "description": "Isi ringkas Kebijakan Privasi pada dialog pratinjau."
-  },
   "otpTitle": "Verifikasi email",
   "@otpTitle": {
     "description": "Judul utama pada layar verifikasi OTP email 04-verifikasi-otp-email."
@@ -362,5 +342,73 @@
   "forgotPasswordNeutralFeedback": "Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.",
   "@forgotPasswordNeutralFeedback": {
     "description": "Pesan netral setelah permintaan pengaturan ulang kata sandi tanpa membocorkan status kepemilikan email."
+  },
+  "legalPageTitle": "Ketentuan & Privasi",
+  "@legalPageTitle": {
+    "description": "Judul utama pada halaman dokumen hukum 06-syarat-ketentuan-dan-privasi."
+  },
+  "legalEffectiveDate": "Berlaku sejak 5 Desember 2026",
+  "@legalEffectiveDate": {
+    "description": "Keterangan tanggal berlaku dokumen Syarat & Ketentuan dan Kebijakan Privasi."
+  },
+  "legalTermsSectionTitle": "Syarat & Ketentuan",
+  "@legalTermsSectionTitle": {
+    "description": "Judul bagian pertama untuk Syarat & Ketentuan."
+  },
+  "legalTermsClause1Title": "Edukasi gizi, bukan saran medis",
+  "@legalTermsClause1Title": {
+    "description": "Judul klausul 01 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause1Body": "Informasi dari pindai dan Asisten AI bersifat edukatif, bukan diagnosis medis maupun saran dokter.",
+  "@legalTermsClause1Body": {
+    "description": "Isi klausul 01 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause2Title": "Estimasi foto & periksa ulang label",
+  "@legalTermsClause2Title": {
+    "description": "Judul klausul 02 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause2Body": "Nilai gizi dari foto adalah perkiraan. Periksa kembali porsi dan hasil baca label kemasan sebelum disimpan.",
+  "@legalTermsClause2Body": {
+    "description": "Isi klausul 02 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause3Title": "Batas alergi & penggunaan akun",
+  "@legalTermsClause3Title": {
+    "description": "Judul klausul 03 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause3Body": "Foto tidak menjamin bebas alergen tersembunyi. Jaga kerahasiaan akun serta gunakan layanan dengan bijak.",
+  "@legalTermsClause3Body": {
+    "description": "Isi klausul 03 pada bagian Syarat & Ketentuan."
+  },
+  "legalPrivacySectionTitle": "Kebijakan Privasi",
+  "@legalPrivacySectionTitle": {
+    "description": "Judul bagian kedua untuk Kebijakan Privasi."
+  },
+  "legalPrivacyClause1Title": "Data yang kami kumpulkan",
+  "@legalPrivacyClause1Title": {
+    "description": "Judul klausul 01 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause1Body": "Nama, email, foto makanan yang dipindai, riwayat makan, serta preferensi & daftar alergi yang kamu pilih sendiri.",
+  "@legalPrivacyClause1Body": {
+    "description": "Isi klausul 01 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause2Title": "Cara data dipakai & dilindungi",
+  "@legalPrivacyClause2Title": {
+    "description": "Judul klausul 02 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause2Body": "Data dipakai untuk menampilkan hasil pindai & saran AI. Audio hanya diproses sementara dan tidak disimpan.",
+  "@legalPrivacyClause2Body": {
+    "description": "Isi klausul 02 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause3Title": "Hak akses, ubah & hapus penuh",
+  "@legalPrivacyClause3Title": {
+    "description": "Judul klausul 03 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause3Body": "Kamu berhak melihat, mengubah, atau menghapus foto, riwayat, alergi, dan seluruh akun kapan saja di Profil.",
+  "@legalPrivacyClause3Body": {
+    "description": "Isi klausul 03 pada bagian Kebijakan Privasi."
+  },
+  "legalFooterNote": "Penggunaan layanan tunduk pada hukum Indonesia.",
+  "@legalFooterNote": {
+    "description": "Catatan hukum penutup pada halaman Ketentuan & Privasi."
   }
 }

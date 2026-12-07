@@ -2,12 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/assistant/presentation/screens/assistant_screen.dart';
 import '../../features/auth/domain/validators/auth_form_validator.dart';
+import '../../features/auth/presentation/screens/legal_terms_privacy_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_otp_screen.dart';
 import '../../features/getting_started/presentation/screens/getting_started_screen.dart';
-import '../../features/home/presentation/screens/home_placeholder_screen.dart';
+import '../../features/history/presentation/screens/history_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_style_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/scan/presentation/screens/scan_camera_screen.dart';
+import '../../features/scan/presentation/screens/scan_estimation_result_screen.dart';
+import '../../features/scan/presentation/screens/scan_nutrition_label_screen.dart';
+import '../../features/scan/presentation/screens/scan_portion_confirm_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
 
 /// Menyimpan konstanta jalur rute deklaratif aplikasi seporsee.
@@ -20,29 +29,6 @@ abstract final class AppRoutes {
 
   /// Jalur pendaftaran akun baru (`03-daftar-akun`).
   static const String register = '/register';
-import '../../features/assistant/presentation/screens/assistant_screen.dart';
-import '../../features/history/presentation/screens/history_screen.dart';
-import '../../features/home/presentation/screens/home_screen.dart';
-import '../../features/onboarding/presentation/screens/onboarding_style_screen.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../../features/scan/presentation/screens/scan_camera_screen.dart';
-import '../../features/scan/presentation/screens/scan_estimation_result_screen.dart';
-import '../../features/scan/presentation/screens/scan_nutrition_label_screen.dart';
-import '../../features/scan/presentation/screens/scan_portion_confirm_screen.dart';
-
-/// Menyimpan konstanta jalur rute deklaratif aplikasi seporsee.
-abstract final class AppRoutes {
-  /// Jalur layar Onboarding Gaya Belajar (Desain 09).
-  static const String onboardingStyle = '/onboarding/style';
-
-  /// Jalur layar Beranda (Desain 10).
-  static const String home = '/';
-
-  /// Jalur layar Asisten Gizi AI (Desain 11).
-  static const String assistant = '/assistant';
-
-  /// Jalur layar Riwayat Jurnal (Desain 16).
-  static const String history = '/history';
 
   /// Jalur masuk akun terdaftar (`05-login-masuk`).
   static const String login = '/login';
@@ -50,8 +36,24 @@ abstract final class AppRoutes {
   /// Jalur verifikasi kode OTP email 6 digit (`04-verifikasi-otp-email`).
   static const String verifyEmailOtp = '/verify-email';
 
-  /// Jalur beranda awal aplikasi.
+  /// Jalur halaman lengkap Syarat & Ketentuan dan Kebijakan Privasi (`06-syarat-ketentuan-dan-privasi`).
+  static const String legal = '/legal';
+
+  /// Jalur layar Onboarding Gaya Belajar (Desain 09).
+  static const String onboardingStyle = '/onboarding/style';
+
+  /// Jalur layar Beranda (Desain 10).
   static const String home = '/home';
+
+  /// Jalur layar Asisten Gizi AI (Desain 11).
+  static const String assistant = '/assistant';
+
+  /// Jalur layar Riwayat Jurnal (Desain 16).
+  static const String history = '/history';
+
+  /// Jalur layar Profil Saya (Desain 17).
+  static const String profile = '/profile';
+
   /// Jalur layar Kamera Pindai (Desain 12).
   static const String scan = '/scan';
 
@@ -61,11 +63,24 @@ abstract final class AppRoutes {
   /// Jalur layar Hasil Estimasi (Desain 14).
   static const String scanResult = '/scan/result';
 
+  /// Jalur layar Label Gizi Kemasan (Desain 15).
+  static const String scanLabel = '/scan/label';
+
   /// Membangun lokasi rute `/verify-email` dengan parameter kueri `email`.
   static String verifyEmailOtpLocation(String email) {
     return Uri(
       path: verifyEmailOtp,
       queryParameters: <String, String>{'email': email.trim()},
+    ).toString();
+  }
+
+  /// Membangun lokasi rute `/legal` dengan parameter kueri `section`.
+  static String legalLocation({
+    LegalDocumentSection section = LegalDocumentSection.terms,
+  }) {
+    return Uri(
+      path: legal,
+      queryParameters: <String, String>{'section': section.name},
     ).toString();
   }
 }
@@ -109,6 +124,19 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
           final email = state.uri.queryParameters['email']!.trim();
           return VerifyEmailOtpScreen(email: email);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.legal,
+        name: 'legal',
+        builder: (context, state) {
+          return LegalTermsPrivacyScreen(
+            initialSection: LegalDocumentSection.fromQuery(
+              state.uri.queryParameters['section'],
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.onboardingStyle,
         name: 'onboarding-style',
         builder: (context, state) => const OnboardingStyleScreen(),

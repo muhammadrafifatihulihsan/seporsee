@@ -24,6 +24,12 @@ enum FlexDuoIconKind {
 
   /// Ikon informasi melingkar untuk banner petunjuk verifikasi OTP.
   info,
+
+  /// Ikon dokumen untuk bagian Syarat & Ketentuan.
+  document,
+
+  /// Ikon perisai centang untuk bagian Kebijakan Privasi.
+  shieldCheck,
 }
 
 /// Menampilkan ikon vektor Flex Duo dengan isian duotone mint dan garis presisi.
@@ -156,6 +162,39 @@ final class _FlexDuoPainter extends CustomPainter {
           ..style = PaintingStyle.fill;
         canvas.drawCircle(const Offset(12, 8.2), 1.15, dotFill);
         canvas.drawLine(const Offset(12, 11.2), const Offset(12, 16), stroke);
+
+      case FlexDuoIconKind.document:
+        final doc = Path()
+          ..moveTo(6, 4)
+          ..lineTo(14, 4)
+          ..lineTo(18, 8)
+          ..lineTo(18, 19)
+          ..quadraticBezierTo(18, 20, 17, 20)
+          ..lineTo(7, 20)
+          ..quadraticBezierTo(6, 20, 6, 19)
+          ..close();
+        canvas.drawPath(doc, duoFill);
+        canvas.drawPath(doc, stroke);
+        canvas.drawLine(const Offset(9, 11.5), const Offset(15, 11.5), stroke);
+        canvas.drawLine(const Offset(9, 15.2), const Offset(13.5, 15.2), stroke);
+
+      case FlexDuoIconKind.shieldCheck:
+        final shield = Path()
+          ..moveTo(12, 3.5)
+          ..lineTo(5.5, 6.2)
+          ..lineTo(5.5, 11.5)
+          ..cubicTo(5.5, 15.8, 8.3, 19.4, 12, 20.6)
+          ..cubicTo(15.7, 19.4, 18.5, 15.8, 18.5, 11.5)
+          ..lineTo(18.5, 6.2)
+          ..close();
+        canvas.drawPath(shield, duoFill);
+        canvas.drawPath(shield, stroke);
+
+        final check = Path()
+          ..moveTo(9.4, 11.8)
+          ..lineTo(11.2, 13.6)
+          ..lineTo(14.8, 9.8);
+        canvas.drawPath(check, stroke);
     }
 
     canvas.restore();

@@ -31,7 +31,7 @@ app/
 │   │   ├── splash/            # Layar pembuka resmi (01-splash-screen) dan alur inisialisasi
 │   │   ├── getting_started/   # Layar pembuka editorial (02-getting-started) dan CTA mulai
 │   │   ├── home/              # Irisan vertikal awal penampil status fondasi
-│   │   ├── auth/              # Daftar akun (03-daftar-akun), OTP email (04-verifikasi-otp-email), masuk akun (05-login-masuk), validasi, dan repositori auth
+│   │   ├── auth/              # Daftar akun (03), OTP email (04), masuk (05), ketentuan & privasi (06), validasi, dan repositori auth
 │   │   ├── onboarding/        # Struktur awal data/domain/presentation
 │   │   ├── scan/              # Struktur awal data/domain/presentation
 │   │   ├── assistant/         # Struktur awal data/domain/presentation

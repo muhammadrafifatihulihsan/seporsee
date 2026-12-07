@@ -11,6 +11,18 @@ import 'package:seporsee/features/profile/domain/entities/user_profile.dart';
 import 'package:seporsee/features/profile/domain/repositories/profile_repository.dart';
 import 'package:seporsee/features/profile/presentation/providers/profile_providers.dart';
 import 'package:seporsee/features/profile/presentation/screens/profile_screen.dart';
+import 'package:seporsee/features/splash/domain/entities/splash_startup_outcome.dart';
+import 'package:seporsee/features/splash/domain/repositories/splash_startup_repository.dart';
+import 'package:seporsee/features/splash/presentation/providers/splash_providers.dart';
+
+final class _DirectHomeSplashRepository implements SplashStartupRepository {
+  const _DirectHomeSplashRepository();
+
+  @override
+  Future<SplashStartupOutcome> resolveStartup() async {
+    return const SplashStartupReady(destination: SplashDestination.home);
+  }
+}
 
 final class _FailingProfileRepository implements ProfileRepository {
   @override
@@ -401,22 +413,22 @@ void main() {
   });
 
   group('Navigasi rute Profil Saya dari SeporseeApp', () {
-    testWidgets('dapat membuka /profile dari modul Profil Pengguna dan kembali ke Beranda', (
+    testWidgets('dapat membuka /profile dari Beranda dan kembali ke Beranda', (
       tester,
     ) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: SeporseeApp(),
+        ProviderScope(
+          overrides: [
+            splashStartupRepositoryProvider.overrideWithValue(
+              const _DirectHomeSplashRepository(),
+            ),
+          ],
+          child: const SeporseeApp(),
         ),
       );
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Profil Pengguna'),
-        200,
-        scrollable: find.byType(Scrollable),
-      );
-      await tester.tap(find.text('Profil Pengguna'));
+      await tester.tap(find.bySemanticsLabel('Profil'));
       await tester.pumpAndSettle();
 
       expect(find.text('Profil Saya'), findsOneWidget);
@@ -425,7 +437,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Beranda'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Pondasi Aplikasi Siap'), findsOneWidget);
+      expect(find.text('Ringkasan gizi hari ini'), findsOneWidget);
     });
   });
 }

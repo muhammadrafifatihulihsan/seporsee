@@ -16,8 +16,8 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/auth_registration.dart';
 import '../../domain/validators/auth_form_validator.dart';
 import '../providers/auth_providers.dart';
+import '../screens/legal_terms_privacy_screen.dart';
 import '../widgets/auth_header.dart';
-import '../widgets/auth_legal_preview_dialog.dart';
 import '../widgets/auth_mode_switcher.dart';
 import '../widgets/auth_text_field.dart';
 
@@ -56,9 +56,17 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void initState() {
     super.initState();
     _termsRecognizer = TapGestureRecognizer()
-      ..onTap = () => unawaited(showAuthLegalPreviewDialog(context, isTerms: true));
+      ..onTap = () => unawaited(
+        context.push(
+          AppRoutes.legalLocation(section: LegalDocumentSection.terms),
+        ),
+      );
     _privacyRecognizer = TapGestureRecognizer()
-      ..onTap = () => unawaited(showAuthLegalPreviewDialog(context, isTerms: false));
+      ..onTap = () => unawaited(
+        context.push(
+          AppRoutes.legalLocation(section: LegalDocumentSection.privacy),
+        ),
+      );
   }
 
   @override

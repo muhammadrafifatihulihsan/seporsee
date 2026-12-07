@@ -75,7 +75,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -83,7 +84,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -365,36 +368,6 @@ abstract class AppLocalizations {
   /// **'Memproses pendaftaran akun...'**
   String get registerSubmittingStatus;
 
-  /// Label tombol tutup pada dialog ringkasan dokumen hukum.
-  ///
-  /// In id, this message translates to:
-  /// **'Tutup'**
-  String get legalPreviewClose;
-
-  /// Judul dialog ringkasan Syarat & Ketentuan sementara sebelum layar 06 tersedia.
-  ///
-  /// In id, this message translates to:
-  /// **'Ringkasan Syarat & Ketentuan'**
-  String get legalTermsSummaryTitle;
-
-  /// Isi ringkas Syarat & Ketentuan pada dialog pratinjau.
-  ///
-  /// In id, this message translates to:
-  /// **'seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.'**
-  String get legalTermsSummaryBody;
-
-  /// Judul dialog ringkasan Kebijakan Privasi sementara sebelum layar 06 tersedia.
-  ///
-  /// In id, this message translates to:
-  /// **'Ringkasan Kebijakan Privasi'**
-  String get legalPrivacySummaryTitle;
-
-  /// Isi ringkas Kebijakan Privasi pada dialog pratinjau.
-  ///
-  /// In id, this message translates to:
-  /// **'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.'**
-  String get legalPrivacySummaryBody;
-
   /// Judul utama pada layar verifikasi OTP email 04-verifikasi-otp-email.
   ///
   /// In id, this message translates to:
@@ -610,6 +583,108 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.'**
   String get forgotPasswordNeutralFeedback;
+
+  /// Judul utama pada halaman dokumen hukum 06-syarat-ketentuan-dan-privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketentuan & Privasi'**
+  String get legalPageTitle;
+
+  /// Keterangan tanggal berlaku dokumen Syarat & Ketentuan dan Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Berlaku sejak 5 Desember 2026'**
+  String get legalEffectiveDate;
+
+  /// Judul bagian pertama untuk Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat & Ketentuan'**
+  String get legalTermsSectionTitle;
+
+  /// Judul klausul 01 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Edukasi gizi, bukan saran medis'**
+  String get legalTermsClause1Title;
+
+  /// Isi klausul 01 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi dari pindai dan Asisten AI bersifat edukatif, bukan diagnosis medis maupun saran dokter.'**
+  String get legalTermsClause1Body;
+
+  /// Judul klausul 02 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Estimasi foto & periksa ulang label'**
+  String get legalTermsClause2Title;
+
+  /// Isi klausul 02 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai gizi dari foto adalah perkiraan. Periksa kembali porsi dan hasil baca label kemasan sebelum disimpan.'**
+  String get legalTermsClause2Body;
+
+  /// Judul klausul 03 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas alergi & penggunaan akun'**
+  String get legalTermsClause3Title;
+
+  /// Isi klausul 03 pada bagian Syarat & Ketentuan.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto tidak menjamin bebas alergen tersembunyi. Jaga kerahasiaan akun serta gunakan layanan dengan bijak.'**
+  String get legalTermsClause3Body;
+
+  /// Judul bagian kedua untuk Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Privasi'**
+  String get legalPrivacySectionTitle;
+
+  /// Judul klausul 01 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Data yang kami kumpulkan'**
+  String get legalPrivacyClause1Title;
+
+  /// Isi klausul 01 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama, email, foto makanan yang dipindai, riwayat makan, serta preferensi & daftar alergi yang kamu pilih sendiri.'**
+  String get legalPrivacyClause1Body;
+
+  /// Judul klausul 02 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara data dipakai & dilindungi'**
+  String get legalPrivacyClause2Title;
+
+  /// Isi klausul 02 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Data dipakai untuk menampilkan hasil pindai & saran AI. Audio hanya diproses sementara dan tidak disimpan.'**
+  String get legalPrivacyClause2Body;
+
+  /// Judul klausul 03 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Hak akses, ubah & hapus penuh'**
+  String get legalPrivacyClause3Title;
+
+  /// Isi klausul 03 pada bagian Kebijakan Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu berhak melihat, mengubah, atau menghapus foto, riwayat, alergi, dan seluruh akun kapan saja di Profil.'**
+  String get legalPrivacyClause3Body;
+
+  /// Catatan hukum penutup pada halaman Ketentuan & Privasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Penggunaan layanan tunduk pada hukum Indonesia.'**
+  String get legalFooterNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -152,23 +152,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get registerSubmittingStatus => 'Memproses pendaftaran akun...';
 
   @override
-  String get legalPreviewClose => 'Tutup';
-
-  @override
-  String get legalTermsSummaryTitle => 'Ringkasan Syarat & Ketentuan';
-
-  @override
-  String get legalTermsSummaryBody =>
-      'seporsee menyajikan estimasi kandungan gizi dan informasi edukatif berbasis sumber terkurasi, bukan diagnosis medis. Anda bertanggung jawab meninjau hasil pindai dan informasi alergen sebelum mengambil keputusan makan.';
-
-  @override
-  String get legalPrivacySummaryTitle => 'Ringkasan Kebijakan Privasi';
-
-  @override
-  String get legalPrivacySummaryBody =>
-      'Data akun, preferensi gizi, dan catatan jurnal digunakan untuk menyajikan fitur aplikasi secara personal. Foto jurnal yang disimpan ke server memiliki batas retensi 10 hari dan Anda dapat menghapus data atau akun kapan saja.';
-
-  @override
   String get otpTitle => 'Verifikasi email';
 
   @override
@@ -285,4 +268,61 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get forgotPasswordNeutralFeedback =>
       'Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.';
+
+  @override
+  String get legalPageTitle => 'Ketentuan & Privasi';
+
+  @override
+  String get legalEffectiveDate => 'Berlaku sejak 5 Desember 2026';
+
+  @override
+  String get legalTermsSectionTitle => 'Syarat & Ketentuan';
+
+  @override
+  String get legalTermsClause1Title => 'Edukasi gizi, bukan saran medis';
+
+  @override
+  String get legalTermsClause1Body =>
+      'Informasi dari pindai dan Asisten AI bersifat edukatif, bukan diagnosis medis maupun saran dokter.';
+
+  @override
+  String get legalTermsClause2Title => 'Estimasi foto & periksa ulang label';
+
+  @override
+  String get legalTermsClause2Body =>
+      'Nilai gizi dari foto adalah perkiraan. Periksa kembali porsi dan hasil baca label kemasan sebelum disimpan.';
+
+  @override
+  String get legalTermsClause3Title => 'Batas alergi & penggunaan akun';
+
+  @override
+  String get legalTermsClause3Body =>
+      'Foto tidak menjamin bebas alergen tersembunyi. Jaga kerahasiaan akun serta gunakan layanan dengan bijak.';
+
+  @override
+  String get legalPrivacySectionTitle => 'Kebijakan Privasi';
+
+  @override
+  String get legalPrivacyClause1Title => 'Data yang kami kumpulkan';
+
+  @override
+  String get legalPrivacyClause1Body =>
+      'Nama, email, foto makanan yang dipindai, riwayat makan, serta preferensi & daftar alergi yang kamu pilih sendiri.';
+
+  @override
+  String get legalPrivacyClause2Title => 'Cara data dipakai & dilindungi';
+
+  @override
+  String get legalPrivacyClause2Body =>
+      'Data dipakai untuk menampilkan hasil pindai & saran AI. Audio hanya diproses sementara dan tidak disimpan.';
+
+  @override
+  String get legalPrivacyClause3Title => 'Hak akses, ubah & hapus penuh';
+
+  @override
+  String get legalPrivacyClause3Body =>
+      'Kamu berhak melihat, mengubah, atau menghapus foto, riwayat, alergi, dan seluruh akun kapan saja di Profil.';
+
+  @override
+  String get legalFooterNote => 'Penggunaan layanan tunduk pada hukum Indonesia.';
 }
