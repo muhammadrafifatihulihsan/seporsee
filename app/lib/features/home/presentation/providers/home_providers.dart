@@ -62,7 +62,7 @@ final Provider<List<FeatureModuleDescriptor>> registeredFeatureModulesProvider =
           key: 'profile',
           title: 'Profil Pengguna',
           summary: 'Pengelolaan informasi akun, preferensi alergi, dan pengaturan aplikasi.',
-          status: FeatureLayerStatus.scaffolded,
+          status: FeatureLayerStatus.placeholderActive,
         ),
       ],
     );

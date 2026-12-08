@@ -27,5 +27,521 @@
   "apiMarkerLabel": "Penanda Backend API",
   "@apiMarkerLabel": {
     "description": "Label untuk menunjukkan alamat endpoint penanda API."
+  },
+  "splashLoadingStatus": "Memuat aplikasi seporsee",
+  "@splashLoadingStatus": {
+    "description": "Label aksesibilitas untuk indikator pemuatan pada layar splash."
+  },
+  "splashNetworkErrorTitle": "Gagal memuat data awal",
+  "@splashNetworkErrorTitle": {
+    "description": "Judul galat saat pemeriksaan awal atau koneksi pada layar splash gagal."
+  },
+  "splashNetworkErrorBody": "Periksa koneksi internet Anda, lalu coba lagi.",
+  "@splashNetworkErrorBody": {
+    "description": "Pesan panduan pemulihan ketika pemuatan awal pada layar splash mengalami gangguan jaringan."
+  },
+  "splashRetryAction": "Coba lagi",
+  "@splashRetryAction": {
+    "description": "Label tombol untuk mengulang inisialisasi awal pada layar splash."
+  },
+  "splashSessionExpiredNotice": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+  "@splashSessionExpiredNotice": {
+    "description": "Pesan informasi saat kredensial sesi yang tersimpan sudah kedaluwarsa."
+  },
+  "gettingStartedHeadline": "Kenali Setiap\nSajian & Gizinya",
+  "@gettingStartedHeadline": {
+    "description": "Judul utama dua baris pada layar pembuka 02-getting-started."
+  },
+  "gettingStartedSubtitle": "Pindai hidangan atau label kemasan, pahami kandungan gizinya lewat asisten AI.",
+  "@gettingStartedSubtitle": {
+    "description": "Subjudul pengantar pada layar pembuka 02-getting-started."
+  },
+  "gettingStartedCta": "Mulai Sekarang",
+  "@gettingStartedCta": {
+    "description": "Label tombol aksi utama pada layar pembuka 02-getting-started."
+  },
+  "backButtonTooltip": "Kembali",
+  "@backButtonTooltip": {
+    "description": "Tooltip dan nama aksesibel untuk tombol kembali di bagian atas layar."
+  },
+  "authTabRegister": "Buat Akun",
+  "@authTabRegister": {
+    "description": "Label tab pendaftaran akun pada pengalih mode autentikasi."
+  },
+  "authTabLogin": "Masuk",
+  "@authTabLogin": {
+    "description": "Label tab masuk akun pada pengalih mode autentikasi."
+  },
+  "registerTitle": "Buat akun",
+  "@registerTitle": {
+    "description": "Judul utama pada layar daftar akun 03-daftar-akun."
+  },
+  "registerSubtitle": "Simpan hasil pindai & atur preferensi gizimu.",
+  "@registerSubtitle": {
+    "description": "Subjudul pengantar di bawah judul Buat akun."
+  },
+  "registerNicknameLabel": "Nama panggilan",
+  "@registerNicknameLabel": {
+    "description": "Label kolom input nama panggilan."
+  },
+  "registerNicknameHint": "Masukkan nama panggilan",
+  "@registerNicknameHint": {
+    "description": "Placeholder jujur untuk kolom nama panggilan."
+  },
+  "registerEmailLabel": "Email",
+  "@registerEmailLabel": {
+    "description": "Label kolom input alamat email."
+  },
+  "registerEmailHint": "nama@email.com",
+  "@registerEmailHint": {
+    "description": "Placeholder jujur untuk kolom alamat email."
+  },
+  "registerPasswordLabel": "Kata sandi",
+  "@registerPasswordLabel": {
+    "description": "Label kolom input kata sandi."
+  },
+  "registerPasswordHint": "Masukkan minimal 15 karakter",
+  "@registerPasswordHint": {
+    "description": "Placeholder jujur untuk kolom kata sandi."
+  },
+  "registerPasswordHelper": "Minimal 15 karakter. Frasa sandi dengan spasi diperbolehkan.",
+  "@registerPasswordHelper": {
+    "description": "Petunjuk kebijakan kata sandi minimal 15 karakter selaras backend."
+  },
+  "registerShowPassword": "Tampilkan kata sandi",
+  "@registerShowPassword": {
+    "description": "Label aksesibel tombol untuk memperlihatkan isi kata sandi."
+  },
+  "registerHidePassword": "Sembunyikan kata sandi",
+  "@registerHidePassword": {
+    "description": "Label aksesibel tombol untuk menyembunyikan isi kata sandi."
+  },
+  "registerConsentPrefix": "Saya telah membaca dan menyetujui ",
+  "@registerConsentPrefix": {
+    "description": "Awal kalimat kotak centang persetujuan dokumen hukum."
+  },
+  "registerTermsLink": "Syarat & Ketentuan",
+  "@registerTermsLink": {
+    "description": "Teks tautan untuk membuka Syarat & Ketentuan."
+  },
+  "registerConsentMiddle": " serta ",
+  "@registerConsentMiddle": {
+    "description": "Kata penghubung di antara tautan Syarat & Ketentuan dan Kebijakan Privasi."
+  },
+  "registerPrivacyLink": "Kebijakan Privasi",
+  "@registerPrivacyLink": {
+    "description": "Teks tautan untuk membuka Kebijakan Privasi."
+  },
+  "registerPrimaryCta": "Buat Akun & Lanjut",
+  "@registerPrimaryCta": {
+    "description": "Label tombol aksi utama untuk mendaftar dengan email."
+  },
+  "registerDividerOr": "atau",
+  "@registerDividerOr": {
+    "description": "Pemisah teks antara pendaftaran email dan tombol Google."
+  },
+  "registerGoogleCta": "Daftar dengan Google",
+  "@registerGoogleCta": {
+    "description": "Label tombol pendaftaran menggunakan akun Google."
+  },
+  "registerNicknameRequired": "Nama panggilan wajib diisi.",
+  "@registerNicknameRequired": {
+    "description": "Pesan validasi saat nama panggilan kosong."
+  },
+  "registerNicknameTooShort": "Nama panggilan minimal 2 karakter.",
+  "@registerNicknameTooShort": {
+    "description": "Pesan validasi saat nama panggilan kurang dari 2 karakter."
+  },
+  "registerNicknameTooLong": "Nama panggilan maksimal 60 karakter.",
+  "@registerNicknameTooLong": {
+    "description": "Pesan validasi saat nama panggilan melebihi 60 karakter."
+  },
+  "registerEmailRequired": "Email wajib diisi.",
+  "@registerEmailRequired": {
+    "description": "Pesan validasi saat email kosong."
+  },
+  "registerEmailInvalid": "Format alamat email belum valid.",
+  "@registerEmailInvalid": {
+    "description": "Pesan validasi saat format email tidak sesuai."
+  },
+  "registerPasswordRequired": "Kata sandi wajib diisi.",
+  "@registerPasswordRequired": {
+    "description": "Pesan validasi saat kata sandi kosong."
+  },
+  "registerPasswordTooShort": "Kata sandi minimal 15 karakter.",
+  "@registerPasswordTooShort": {
+    "description": "Pesan validasi saat kata sandi kurang dari 15 karakter."
+  },
+  "registerPasswordTooLong": "Kata sandi maksimal 128 karakter.",
+  "@registerPasswordTooLong": {
+    "description": "Pesan validasi saat kata sandi melebihi 128 karakter."
+  },
+  "registerConsentRequired": "Setujui Syarat & Ketentuan serta Kebijakan Privasi terlebih dahulu.",
+  "@registerConsentRequired": {
+    "description": "Pesan validasi saat pengguna belum mencentang persetujuan hukum."
+  },
+  "registerSubmittingStatus": "Memproses pendaftaran akun...",
+  "@registerSubmittingStatus": {
+    "description": "Label status pemrosesan saat pendaftaran sedang dikirim."
+  },
+  "otpTitle": "Verifikasi email",
+  "@otpTitle": {
+    "description": "Judul utama pada layar verifikasi OTP email 04-verifikasi-otp-email."
+  },
+  "otpSubtitle": "Masukkan kode 6 digit untuk mengaktifkan akunmu.",
+  "@otpSubtitle": {
+    "description": "Subjudul pengantar pada layar verifikasi OTP email."
+  },
+  "otpChangeEmailAction": "Ubah",
+  "@otpChangeEmailAction": {
+    "description": "Label tombol untuk mengubah alamat email tujuan OTP."
+  },
+  "otpCodeLabel": "Kode verifikasi (6 digit)",
+  "@otpCodeLabel": {
+    "description": "Label di atas enam kotak masukan kode OTP."
+  },
+  "otpCodeSemanticLabel": "Masukkan 6 digit kode verifikasi email",
+  "@otpCodeSemanticLabel": {
+    "description": "Label aksesibilitas untuk kolom masukan OTP 6 digit."
+  },
+  "otpResendPrompt": "Belum menerima kode? ",
+  "@otpResendPrompt": {
+    "description": "Teks pengantar sebelum tombol atau hitung mundur kirim ulang OTP."
+  },
+  "otpResendCountdown": "Kirim ulang ({timer})",
+  "@otpResendCountdown": {
+    "description": "Teks hitung mundur sebelum kirim ulang OTP dapat ditekan.",
+    "placeholders": {
+      "timer": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResendAction": "Kirim ulang",
+  "@otpResendAction": {
+    "description": "Label tombol untuk mengirim ulang kode OTP email."
+  },
+  "otpResentFeedback": "Kode verifikasi baru telah dikirim ke {email}.",
+  "@otpResentFeedback": {
+    "description": "Pesan konfirmasi setelah kode OTP baru dikirim ulang.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "otpNoteTitle": "Cek kotak masuk atau folder spam",
+  "@otpNoteTitle": {
+    "description": "Judul banner catatan petunjuk pada layar verifikasi OTP email."
+  },
+  "otpNoteBody": "Daftar atau masuk lewat Google otomatis terverifikasi tanpa perlu kode OTP.",
+  "@otpNoteBody": {
+    "description": "Isi banner catatan perbedaan verifikasi email OTP dan Google."
+  },
+  "otpPrimaryCta": "Verifikasi & Lanjut",
+  "@otpPrimaryCta": {
+    "description": "Label tombol aksi utama untuk memverifikasi kode OTP email."
+  },
+  "otpGoogleAlternativeCta": "Gunakan akun Google saja",
+  "@otpGoogleAlternativeCta": {
+    "description": "Label tombol alternatif untuk melanjutkan pendaftaran lewat Google."
+  },
+  "otpCodeIncompleteError": "Masukkan lengkap 6 digit kode verifikasi.",
+  "@otpCodeIncompleteError": {
+    "description": "Pesan validasi saat kode OTP kosong atau kurang dari 6 digit."
+  },
+  "otpCodeInvalidError": "Kode verifikasi harus terdiri dari 6 angka.",
+  "@otpCodeInvalidError": {
+    "description": "Pesan validasi saat masukan OTP mengandung karakter selain angka."
+  },
+  "otpVerifyingStatus": "Memverifikasi kode email...",
+  "@otpVerifyingStatus": {
+    "description": "Label status aksesibilitas saat verifikasi kode OTP sedang berlangsung."
+  },
+  "otpResendingStatus": "Mengirim ulang kode verifikasi...",
+  "@otpResendingStatus": {
+    "description": "Label status saat pengiriman ulang kode OTP sedang berlangsung."
+  },
+  "otpChangeEmailDialogTitle": "Ubah alamat email",
+  "@otpChangeEmailDialogTitle": {
+    "description": "Judul dialog untuk mengubah alamat email tujuan OTP."
+  },
+  "otpChangeEmailDialogBody": "Masukkan alamat email baru. Kode verifikasi sebelumnya akan dibatalkan dan kode baru dikirim.",
+  "@otpChangeEmailDialogBody": {
+    "description": "Penjelasan pada dialog ubah alamat email tujuan OTP."
+  },
+  "otpChangeEmailCancel": "Batal",
+  "@otpChangeEmailCancel": {
+    "description": "Label tombol batal pada dialog ubah alamat email."
+  },
+  "otpChangeEmailSave": "Simpan & Kirim Kode",
+  "@otpChangeEmailSave": {
+    "description": "Label tombol simpan dan kirim kode baru pada dialog ubah alamat email."
+  },
+  "otpEmailChangedFeedback": "Alamat email diperbarui ke {email}. Kode verifikasi baru telah dikirim.",
+  "@otpEmailChangedFeedback": {
+    "description": "Pesan konfirmasi setelah alamat email tujuan OTP diubah.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "loginTitle": "Masuk",
+  "@loginTitle": {
+    "description": "Judul utama pada layar masuk akun 05-login-masuk."
+  },
+  "loginSubtitle": "Lanjutkan catatan & preferensi gizimu.",
+  "@loginSubtitle": {
+    "description": "Subjudul pengantar pada layar masuk akun."
+  },
+  "loginPasswordHint": "Masukkan kata sandi",
+  "@loginPasswordHint": {
+    "description": "Placeholder jujur untuk kolom kata sandi pada layar masuk."
+  },
+  "loginForgotPasswordAction": "Lupa kata sandi?",
+  "@loginForgotPasswordAction": {
+    "description": "Label tautan untuk memulihkan kata sandi yang terlupa."
+  },
+  "loginPrimaryCta": "Masuk",
+  "@loginPrimaryCta": {
+    "description": "Label tombol aksi utama untuk masuk menggunakan email dan kata sandi."
+  },
+  "loginGoogleCta": "Masuk dengan Google",
+  "@loginGoogleCta": {
+    "description": "Label tombol untuk masuk menggunakan akun Google bawaan perangkat."
+  },
+  "loginLegalNoticePrefix": "Dengan masuk, kamu menyetujui",
+  "@loginLegalNoticePrefix": {
+    "description": "Baris pembuka catatan persetujuan hukum di bagian bawah layar masuk."
+  },
+  "loginLegalNoticeSeparator": " & ",
+  "@loginLegalNoticeSeparator": {
+    "description": "Penghubung antara tautan Syarat & Ketentuan dan Kebijakan Privasi pada layar masuk."
+  },
+  "loginSubmittingStatus": "Memproses masuk akun...",
+  "@loginSubmittingStatus": {
+    "description": "Label status aksesibilitas saat proses masuk akun sedang berjalan."
+  },
+  "forgotPasswordDialogTitle": "Atur ulang kata sandi",
+  "@forgotPasswordDialogTitle": {
+    "description": "Judul dialog permintaan pengaturan ulang kata sandi."
+  },
+  "forgotPasswordDialogBody": "Masukkan alamat email akunmu untuk menerima tautan atau kode pengaturan ulang kata sandi.",
+  "@forgotPasswordDialogBody": {
+    "description": "Petunjuk singkat pada dialog permintaan pengaturan ulang kata sandi."
+  },
+  "forgotPasswordCancel": "Batal",
+  "@forgotPasswordCancel": {
+    "description": "Label tombol batal pada dialog lupa kata sandi."
+  },
+  "forgotPasswordSubmit": "Kirim Instruksi",
+  "@forgotPasswordSubmit": {
+    "description": "Label tombol kirim permintaan pengaturan ulang kata sandi."
+  },
+  "forgotPasswordNeutralFeedback": "Jika alamat email terdaftar, instruksi pengaturan ulang kata sandi telah dikirim. Periksa kotak masuk atau folder spam.",
+  "@forgotPasswordNeutralFeedback": {
+    "description": "Pesan netral setelah permintaan pengaturan ulang kata sandi tanpa membocorkan status kepemilikan email."
+  },
+  "legalPageTitle": "Ketentuan & Privasi",
+  "@legalPageTitle": {
+    "description": "Judul utama pada halaman dokumen hukum 06-syarat-ketentuan-dan-privasi."
+  },
+  "legalEffectiveDate": "Berlaku sejak 5 Desember 2026",
+  "@legalEffectiveDate": {
+    "description": "Keterangan tanggal berlaku dokumen Syarat & Ketentuan dan Kebijakan Privasi."
+  },
+  "legalTermsSectionTitle": "Syarat & Ketentuan",
+  "@legalTermsSectionTitle": {
+    "description": "Judul bagian pertama untuk Syarat & Ketentuan."
+  },
+  "legalTermsClause1Title": "Edukasi gizi, bukan saran medis",
+  "@legalTermsClause1Title": {
+    "description": "Judul klausul 01 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause1Body": "Informasi dari pindai dan Asisten AI bersifat edukatif, bukan diagnosis medis maupun saran dokter.",
+  "@legalTermsClause1Body": {
+    "description": "Isi klausul 01 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause2Title": "Estimasi foto & periksa ulang label",
+  "@legalTermsClause2Title": {
+    "description": "Judul klausul 02 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause2Body": "Nilai gizi dari foto adalah perkiraan. Periksa kembali porsi dan hasil baca label kemasan sebelum disimpan.",
+  "@legalTermsClause2Body": {
+    "description": "Isi klausul 02 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause3Title": "Batas alergi & penggunaan akun",
+  "@legalTermsClause3Title": {
+    "description": "Judul klausul 03 pada bagian Syarat & Ketentuan."
+  },
+  "legalTermsClause3Body": "Foto tidak menjamin bebas alergen tersembunyi. Jaga kerahasiaan akun serta gunakan layanan dengan bijak.",
+  "@legalTermsClause3Body": {
+    "description": "Isi klausul 03 pada bagian Syarat & Ketentuan."
+  },
+  "legalPrivacySectionTitle": "Kebijakan Privasi",
+  "@legalPrivacySectionTitle": {
+    "description": "Judul bagian kedua untuk Kebijakan Privasi."
+  },
+  "legalPrivacyClause1Title": "Data yang kami kumpulkan",
+  "@legalPrivacyClause1Title": {
+    "description": "Judul klausul 01 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause1Body": "Nama, email, foto makanan yang dipindai, riwayat makan, serta preferensi & daftar alergi yang kamu pilih sendiri.",
+  "@legalPrivacyClause1Body": {
+    "description": "Isi klausul 01 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause2Title": "Cara data dipakai & dilindungi",
+  "@legalPrivacyClause2Title": {
+    "description": "Judul klausul 02 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause2Body": "Data dipakai untuk menampilkan hasil pindai & saran AI. Audio hanya diproses sementara dan tidak disimpan.",
+  "@legalPrivacyClause2Body": {
+    "description": "Isi klausul 02 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause3Title": "Hak akses, ubah & hapus penuh",
+  "@legalPrivacyClause3Title": {
+    "description": "Judul klausul 03 pada bagian Kebijakan Privasi."
+  },
+  "legalPrivacyClause3Body": "Kamu berhak melihat, mengubah, atau menghapus foto, riwayat, alergi, dan seluruh akun kapan saja di Profil.",
+  "@legalPrivacyClause3Body": {
+    "description": "Isi klausul 03 pada bagian Kebijakan Privasi."
+  },
+  "legalFooterNote": "Penggunaan layanan tunduk pada hukum Indonesia.",
+  "@legalFooterNote": {
+    "description": "Catatan hukum penutup pada halaman Ketentuan & Privasi."
+  },
+  "onboardingStepCounter": "Langkah {current} dari {total}",
+  "@onboardingStepCounter": {
+    "description": "Penanda langkah saat ini pada header onboarding.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSkipAction": "Lewati",
+  "@onboardingSkipAction": {
+    "description": "Tombol lewati pada header halaman onboarding."
+  },
+  "onboardingNextAction": "Lanjut",
+  "@onboardingNextAction": {
+    "description": "Tombol utama Lanjut pada onboarding fokus dan alergi."
+  },
+  "onboardingStepFocus": "Fokus",
+  "@onboardingStepFocus": {
+    "description": "Label langkah 1 pada stepper onboarding."
+  },
+  "onboardingStepAllergy": "Alergi",
+  "@onboardingStepAllergy": {
+    "description": "Label langkah 2 pada stepper onboarding."
+  },
+  "onboardingStepStyle": "Gaya",
+  "@onboardingStepStyle": {
+    "description": "Label langkah 3 pada stepper onboarding."
+  },
+  "onboardingFocusTitle": "Apa fokus gizimu\nsaat ini?",
+  "@onboardingFocusTitle": {
+    "description": "Judul pertanyaan utama pada halaman onboarding 07-onboarding-1-fokus."
+  },
+  "onboardingFocusSubtitle": "Pilih satu atau lebih agar beranda & jawaban Asisten AI langsung relevan.",
+  "@onboardingFocusSubtitle": {
+    "description": "Subjudul pengantar pada halaman onboarding fokus."
+  },
+  "onboardingFocusDailyTitle": "Kenali kandungan gizi harian",
+  "@onboardingFocusDailyTitle": {
+    "description": "Judul pilihan fokus gizi harian."
+  },
+  "onboardingFocusDailySubtitle": "Pahami energi, protein, karbo & serat harian.",
+  "@onboardingFocusDailySubtitle": {
+    "description": "Subjudul pilihan fokus gizi harian."
+  },
+  "onboardingFocusLabelTitle": "Bandingkan olahan & label kemasan",
+  "@onboardingFocusLabelTitle": {
+    "description": "Judul pilihan fokus label kemasan."
+  },
+  "onboardingFocusLabelSubtitle": "Cek gula, garam & lemak pada kemasan.",
+  "@onboardingFocusLabelSubtitle": {
+    "description": "Subjudul pilihan fokus label kemasan."
+  },
+  "onboardingFocusLocalTitle": "Pelajari makanan lokal Indonesia",
+  "@onboardingFocusLocalTitle": {
+    "description": "Judul pilihan fokus makanan lokal Nusantara."
+  },
+  "onboardingFocusLocalSubtitle": "Kenali gizi aneka hidangan khas Nusantara.",
+  "@onboardingFocusLocalSubtitle": {
+    "description": "Subjudul pilihan fokus makanan lokal Nusantara."
+  },
+  "onboardingFocusJournalTitle": "Catat kebiasaan makan harian",
+  "@onboardingFocusJournalTitle": {
+    "description": "Judul pilihan fokus jurnal makan harian."
+  },
+  "onboardingFocusJournalSubtitle": "Jurnal ringan tanpa tekanan diet ketat.",
+  "@onboardingFocusJournalSubtitle": {
+    "description": "Subjudul pilihan fokus jurnal makan harian."
+  },
+  "onboardingAllergyTitle": "Apakah kamu punya\nalergi makanan?",
+  "@onboardingAllergyTitle": {
+    "description": "Judul pertanyaan utama pada halaman onboarding 08-onboarding-2-alergi."
+  },
+  "onboardingAllergySubtitle": "Asisten AI akan memberi tanda jika ada bahan pemicu saat memberi saran makanan.",
+  "@onboardingAllergySubtitle": {
+    "description": "Subjudul pengantar pada halaman onboarding alergi makanan."
+  },
+  "onboardingAllergyChipsHeading": "Pilih bahan yang perlu dihindari",
+  "@onboardingAllergyChipsHeading": {
+    "description": "Label di atas kelompok chip pilihan alergi makanan."
+  },
+  "onboardingAllergyNone": "Tidak ada",
+  "@onboardingAllergyNone": {
+    "description": "Pilihan chip Tidak ada alergi makanan."
+  },
+  "onboardingAllergyOther": "+ Lainnya",
+  "@onboardingAllergyOther": {
+    "description": "Pilihan chip untuk membuka masukan alergi tulis sendiri."
+  },
+  "onboardingAllergyCustomLabel": "Tambah alergi lainnya",
+  "@onboardingAllergyCustomLabel": {
+    "description": "Judul kolom input alergi kustom."
+  },
+  "onboardingAllergyCustomHint": "Ketik bahan alergi...",
+  "@onboardingAllergyCustomHint": {
+    "description": "Placeholder kolom input alergi kustom."
+  },
+  "onboardingAllergyCustomAdd": "+ Tambah",
+  "@onboardingAllergyCustomAdd": {
+    "description": "Label tombol untuk menambahkan alergi kustom ke daftar."
+  },
+  "onboardingAllergyCustomEmptyError": "Masukkan nama bahan alergi terlebih dahulu.",
+  "@onboardingAllergyCustomEmptyError": {
+    "description": "Pesan validasi saat masukan alergi kustom masih kosong."
+  },
+  "onboardingAllergyCustomTooLongError": "Nama bahan alergi maksimal 40 karakter.",
+  "@onboardingAllergyCustomTooLongError": {
+    "description": "Pesan validasi saat nama alergi kustom melebihi 40 karakter."
+  },
+  "onboardingAllergyCustomDuplicateError": "Bahan alergi tersebut sudah ada di daftar.",
+  "@onboardingAllergyCustomDuplicateError": {
+    "description": "Pesan validasi saat bahan alergi sudah pernah ditambahkan."
+  },
+  "onboardingAllergyRemoveTooltip": "Hapus {allergen}",
+  "@onboardingAllergyRemoveTooltip": {
+    "description": "Tooltip aksesibel tombol hapus pada badge alergi kustom.",
+    "placeholders": {
+      "allergen": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingAllergySafetyTitle": "Tetap cek bahan secara langsung",
+  "@onboardingAllergySafetyTitle": {
+    "description": "Judul banner catatan keamanan alergen pada onboarding alergi."
+  },
+  "onboardingAllergySafetyBody": "Foto tidak selalu mendeteksi bumbu atau bahan tersembunyi di dalam makanan.",
+  "@onboardingAllergySafetyBody": {
+    "description": "Isi banner catatan keamanan alergen pada onboarding alergi."
   }
 }
