@@ -4,6 +4,7 @@ Folder ini merangkum seluruh kebutuhan harian tim backend, frontend Flutter, dan
 
 | Topik | Berkas | Isi Utama |
 | --- | --- | --- |
+| **Audit Sinkronisasi & Panduan Konfigurasi** | [audit-sinkronisasi-dan-panduan-konfigurasi.md](audit-sinkronisasi-dan-panduan-konfigurasi.md) | Matriks sinkronisasi 4-arah (`00`–`17` Desain ↔ Flutter ↔ API ↔ Docs), status verifikasi, dan checklist lengkap konfigurasi lokal hingga produksi. |
 | **Konfigurasi `.env` & Deploy** | [env-dan-setup.md](env-dan-setup.md) | Daftar lengkap variabel `.env`, cara generate kunci, kredensial provider, Docker Compose, dan Cloudflare Tunnel (`8888`). |
 | **Daftar 51 Endpoint API** | [daftar-endpoint.md](daftar-endpoint.md) | Seluruh method, URL path, header/auth, SSE streaming chat, RAG PDF, dan pemetaan 18 layar (`00`–`17`). |
 | **Testing & Troubleshooting** | [testing-dan-troubleshooting.md](testing-dan-troubleshooting.md) | Cara jalanin semua tes, contoh `curl` cepat (login demo, SSE, Swagger), dan solusi kendala umum. |
