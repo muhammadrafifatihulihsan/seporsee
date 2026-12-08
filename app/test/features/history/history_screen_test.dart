@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seporsee/core/theme/app_theme.dart';
+import 'package:seporsee/features/history/data/in_memory_history_repository.dart';
+import 'package:seporsee/features/history/presentation/providers/history_providers.dart';
 import 'package:seporsee/features/history/presentation/screens/history_screen.dart';
 
 void main() {
@@ -10,6 +12,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          historyRepositoryProvider.overrideWithValue(InMemoryHistoryRepository()),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           home: const HistoryScreen(),

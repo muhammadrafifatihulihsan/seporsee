@@ -1,22 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../domain/entities/journal_entry.dart';
 import '../providers/history_providers.dart';
 import '../widgets/history_detail_sheets.dart';
 
-/// Layar Riwayat Jurnal makanan (Desain 16) dengan linimasa dan foto makanan interaktif.
+/// Layar Riwayat Jurnal makanan (Desain 16) dengan linimasa, pagination kursor,
+/// edit waktu makan, hapus sementara dengan Urungkan (5 menit), hapus permanen,
+/// serta foto privat berotorisasi.
 final class HistoryScreen extends ConsumerWidget {
   /// Membuat [HistoryScreen].
   const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entriesAsync = ref.watch(journalEntriesProvider);
+    final historyAsync = ref.watch(historyControllerProvider);
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -25,7 +30,7 @@ final class HistoryScreen extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
-            child: entriesAsync.when(
+            child: historyAsync.when(
               loading: () => const Center(
                 child: CircularProgressIndicator(color: AppColors.primaryGreen),
               ),
@@ -38,20 +43,20 @@ final class HistoryScreen extends ConsumerWidget {
                       Text(
                         'Gagal memuat riwayat jurnal',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: AppColors.textInk,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: AppColors.textInk,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       FilledButton(
-                        onPressed: () => ref.invalidate(journalEntriesProvider),
+                        onPressed: () => ref.invalidate(historyControllerProvider),
                         child: const Text('Coba lagi'),
                       ),
                     ],
                   ),
                 ),
               ),
-              data: (entries) => _HistoryTimelineBody(entries: entries),
+              data: (viewState) => _HistoryTimelineBody(viewState: viewState),
             ),
           ),
         ),
@@ -79,63 +84,130 @@ final class HistoryScreen extends ConsumerWidget {
   }
 }
 
-final class _HistoryTimelineBody extends StatelessWidget {
-  const _HistoryTimelineBody({required this.entries});
+final class _HistoryTimelineBody extends ConsumerWidget {
+  const _HistoryTimelineBody({required this.viewState});
 
-  final List<JournalEntry> entries;
+  final HistoryViewState viewState;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final grouped = <String, List<JournalEntry>>{};
-    for (final entry in entries) {
+    for (final entry in viewState.entries) {
       grouped.putIfAbsent(entry.dateGroupLabel, () => <JournalEntry>[]).add(entry);
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      children: <Widget>[
-        Text(
-          'Riwayat Jurnal',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: AppColors.textInk,
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-              ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Ketuk foto untuk memperbesar atau buka hasil analisis',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-        ),
-        const SizedBox(height: 20),
-        for (final group in grouped.entries) ...<Widget>[
+    return RefreshIndicator(
+      color: AppColors.primaryGreen,
+      onRefresh: () => ref.read(historyControllerProvider.notifier).refresh(),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: <Widget>[
           Text(
-            group.key,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            'Riwayat Jurnal',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: AppColors.textInk,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Ketuk foto untuk memperbesar atau buka hasil analisis',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (viewState.entries.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Column(
+                children: <Widget>[
+                  const Icon(Icons.book_outlined, color: AppColors.primaryGreen, size: 36),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Belum ada catatan jurnal',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textInk,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pindai hidangan atau label kemasan lalu simpan untuk mencatat asupan harianmu.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else ...<Widget>[
+            for (final group in grouped.entries) ...<Widget>[
+              Text(
+                group.key,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: AppColors.textMuted,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
-          ),
-          const SizedBox(height: 12),
-          for (int i = 0; i < group.value.length; i++)
-            _TimelineEntryRow(
-              entry: group.value[i],
-              isFirstInGroup: i == 0,
-              hasNextInGroup: i < group.value.length - 1,
-            ),
-          const SizedBox(height: 10),
+              ),
+              const SizedBox(height: 12),
+              for (int i = 0; i < group.value.length; i++)
+                _TimelineEntryRow(
+                  entry: group.value[i],
+                  isFirstInGroup: i == 0,
+                  hasNextInGroup: i < group.value.length - 1,
+                ),
+              const SizedBox(height: 10),
+            ],
+            if (viewState.hasMore)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: OutlinedButton(
+                  onPressed: viewState.isLoadingMore
+                      ? null
+                      : () async {
+                          final error = await ref
+                              .read(historyControllerProvider.notifier)
+                              .loadMore();
+                          if (error != null && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(error.message),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
+                        },
+                  child: viewState.isLoadingMore
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Muat riwayat lebih lama'),
+                ),
+              ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
 
-final class _TimelineEntryRow extends StatelessWidget {
+enum _EntryMenuAction { editMealType, removeTemp, deletePhoto, deletePermanent }
+
+final class _TimelineEntryRow extends ConsumerWidget {
   const _TimelineEntryRow({
     required this.entry,
     required this.isFirstInGroup,
@@ -146,11 +218,102 @@ final class _TimelineEntryRow extends StatelessWidget {
   final bool isFirstInGroup;
   final bool hasNextInGroup;
 
+  Future<void> _handleMenu(BuildContext context, WidgetRef ref, _EntryMenuAction action) async {
+    final controller = ref.read(historyControllerProvider.notifier);
+    switch (action) {
+      case _EntryMenuAction.editMealType:
+        final selected = await showDialog<JournalMealType>(
+          context: context,
+          builder: (dialogContext) => SimpleDialog(
+            title: const Text('Ubah waktu makan'),
+            children: <Widget>[
+              for (final type in JournalMealType.values)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.of(dialogContext).pop(type),
+                  child: Text(type.label),
+                ),
+            ],
+          ),
+        );
+        if (selected == null || !context.mounted) return;
+        final err = await controller.updateMealType(entry: entry, mealType: selected);
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(err?.message ?? 'Waktu makan diubah ke ${selected.label}.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      case _EntryMenuAction.removeTemp:
+        final result = await controller.removeTemporarily(entry);
+        if (!context.mounted) return;
+        switch (result) {
+          case Success<JournalEntry>(:final value):
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text('${entry.title} dihapus dari riwayat.'),
+                  behavior: SnackBarBehavior.floating,
+                  action: SnackBarAction(
+                    label: 'Urungkan',
+                    onPressed: () {
+                      unawaited(controller.restoreEntry(value));
+                    },
+                  ),
+                ),
+              );
+          case Failure<JournalEntry>(:final exception):
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(exception.message), behavior: SnackBarBehavior.floating),
+            );
+        }
+      case _EntryMenuAction.deletePhoto:
+        final err = await controller.deleteEntryMedia(entry);
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(err?.message ?? 'Foto server dihapus. Data gizi tetap tersimpan.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      case _EntryMenuAction.deletePermanent:
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Hapus permanen catatan?'),
+            content: Text(
+              'Catatan "${entry.title}" beserta fotonya di server akan dihapus permanen dan tidak dapat dipulihkan.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Hapus Permanen'),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true || !context.mounted) return;
+        final err = await controller.deletePermanently(entry);
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(err?.message ?? 'Catatan jurnal dihapus permanen.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ringColor = entry.isToday ? AppColors.freshMint : const Color(0xFFC3DACB);
-    final nodeFill =
-        isFirstInGroup && entry.isToday ? AppColors.limeMist : AppColors.surface;
+    final nodeFill = isFirstInGroup && entry.isToday ? AppColors.limeMist : AppColors.surface;
     final dotColor = entry.isToday ? AppColors.actionGreen : AppColors.textMuted;
 
     return Padding(
@@ -259,15 +422,55 @@ final class _TimelineEntryRow extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 7),
-                              Text(
-                                entry.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textInk,
-                                ),
+                              Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Text(
+                                      entry.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textInk,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  PopupMenuButton<_EntryMenuAction>(
+                                    padding: EdgeInsets.zero,
+                                    tooltip: 'Aksi catatan',
+                                    onSelected: (action) =>
+                                        unawaited(_handleMenu(context, ref, action)),
+                                    itemBuilder: (context) => <PopupMenuEntry<_EntryMenuAction>>[
+                                      const PopupMenuItem<_EntryMenuAction>(
+                                        value: _EntryMenuAction.editMealType,
+                                        child: Text('Ubah waktu makan'),
+                                      ),
+                                      const PopupMenuItem<_EntryMenuAction>(
+                                        value: _EntryMenuAction.removeTemp,
+                                        child: Text('Hapus sementara (bisa Urungkan)'),
+                                      ),
+                                      if (entry.hasActiveServerMedia)
+                                        const PopupMenuItem<_EntryMenuAction>(
+                                          value: _EntryMenuAction.deletePhoto,
+                                          child: Text('Hapus foto di server'),
+                                        ),
+                                      const PopupMenuItem<_EntryMenuAction>(
+                                        value: _EntryMenuAction.deletePermanent,
+                                        child: Text(
+                                          'Hapus permanen',
+                                          style: TextStyle(color: AppColors.danger),
+                                        ),
+                                      ),
+                                    ],
+                                    child: const Icon(
+                                      Icons.more_vert_rounded,
+                                      size: 18,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 3),
                               Text(
@@ -327,11 +530,22 @@ final class _TimelineEntryRow extends StatelessWidget {
                           flex: 13,
                           child: InkWell(
                             onTap: () {
+                              final router = GoRouter.maybeOf(context);
+                              if (router != null) {
+                                context.go(
+                                  Uri(
+                                    path: AppRoutes.assistant,
+                                    queryParameters: <String, String>{
+                                      'journalEntryId': entry.id,
+                                      'title': entry.title,
+                                    },
+                                  ).toString(),
+                                );
+                                return;
+                              }
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(
-                                    'Membuka Asisten AI untuk ${entry.title}.',
-                                  ),
+                                  content: Text('Membuka Asisten AI untuk ${entry.title}.'),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
@@ -369,7 +583,7 @@ final class _TimelineEntryRow extends StatelessWidget {
   }
 }
 
-final class _ClickableFoodThumbnail extends StatelessWidget {
+final class _ClickableFoodThumbnail extends ConsumerWidget {
   const _ClickableFoodThumbnail({
     required this.entry,
     required this.onTap,
@@ -379,10 +593,30 @@ final class _ClickableFoodThumbnail extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bgColor = entry.mealType == JournalMealType.snack
         ? AppColors.softMint
         : const Color(0xFFF4F1EA);
+
+    Widget imageWidget = Image.asset(
+      entry.photoAssetPath,
+      width: 72,
+      height: 72,
+      fit: BoxFit.cover,
+    );
+
+    if (entry.hasActiveServerMedia && entry.mediaId != null) {
+      final bytesAsync = ref.watch(privateMediaBytesProvider(entry.mediaId!));
+      final bytes = bytesAsync.asData?.value;
+      if (bytes != null && bytes.isNotEmpty) {
+        imageWidget = Image.memory(
+          bytes,
+          width: 72,
+          height: 72,
+          fit: BoxFit.cover,
+        );
+      }
+    }
 
     return InkWell(
       onTap: onTap,
@@ -402,12 +636,7 @@ final class _ClickableFoodThumbnail extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.asset(
-                  entry.photoAssetPath,
-                  width: 72,
-                  height: 72,
-                  fit: BoxFit.cover,
-                ),
+                child: imageWidget,
               ),
             ),
             Positioned(

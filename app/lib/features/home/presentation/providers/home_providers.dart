@@ -1,10 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/result.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/utils/feature_module.dart';
 import '../../data/health_repository_impl.dart';
+import '../../data/remote_home_repository.dart';
 import '../../domain/entities/app_status.dart';
+import '../../domain/entities/home_dashboard.dart';
 import '../../domain/repositories/health_repository.dart';
+
+/// Provider repositori data Beranda (`GET /v1/home`).
+final Provider<HomeRepository> homeRepositoryProvider = Provider<HomeRepository>(
+  (ref) => RemoteHomeRepository(apiClient: ref.watch(apiClientProvider)),
+);
+
+/// Provider asinkron yang memuat ringkasan harian, tren 7 hari, dan 5 entri terbaru.
+final FutureProvider<HomeDashboardData> homeDashboardProvider = FutureProvider<HomeDashboardData>((
+  ref,
+) async {
+  final result = await ref.watch(homeRepositoryProvider).getHomeDashboard();
+  return switch (result) {
+    Success<HomeDashboardData>(:final value) => value,
+    Failure<HomeDashboardData>(:final exception) => throw exception,
+  };
+});
 
 /// Provider untuk repositori status kesiapan awal aplikasi.
 final Provider<HealthRepository> healthRepositoryProvider = Provider<HealthRepository>(

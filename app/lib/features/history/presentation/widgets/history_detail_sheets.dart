@@ -25,9 +25,9 @@ Future<void> showJournalPhotoZoomDialog(
                   child: Text(
                     entry.title,
                     style: Theme.of(dialogContext).textTheme.titleMedium?.copyWith(
-                          color: AppColors.textInk,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      color: AppColors.textInk,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -52,9 +52,9 @@ Future<void> showJournalPhotoZoomDialog(
               entry.portionSummary,
               textAlign: TextAlign.center,
               style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: AppColors.textMuted,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -96,24 +96,24 @@ Future<void> showJournalAnalysisSheet(
             Text(
               'Hasil Analisis',
               style: Theme.of(sheetContext).textTheme.labelLarge?.copyWith(
-                    color: AppColors.actionGreen,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: AppColors.actionGreen,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               entry.title,
               style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
-                    color: AppColors.textInk,
-                    fontWeight: FontWeight.w800,
-                  ),
+                color: AppColors.textInk,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               '${entry.dateGroupLabel} · ${entry.timeLabel}',
               style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                color: AppColors.textMuted,
+              ),
             ),
             const SizedBox(height: 16),
             Row(
@@ -158,9 +158,9 @@ Future<void> showJournalAnalysisSheet(
               child: Text(
                 entry.aiNote,
                 style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textInk,
-                      height: 1.45,
-                    ),
+                  color: AppColors.textInk,
+                  height: 1.45,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -206,17 +206,17 @@ final class _MacroChip extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textInk,
-                  fontWeight: FontWeight.w800,
-                ),
+              color: AppColors.textInk,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
