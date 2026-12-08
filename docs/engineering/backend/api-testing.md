@@ -1,6 +1,6 @@
 # Swagger and verification for every API operation
 
-This contract applies from the first Fastify slice. The initial HTTP server provides `GET /` and `GET /health`. App routes, OpenAPI, suites and UAT records are tracked in the [OpenSpec tasks](../../../openspec/changes/plan-android-backend-prototype/tasks.md).
+This contract applies from the first Fastify slice. The service foundation provides `GET /`, `GET /health`, `GET /ready`, and loopback Swagger. Product operations and UAT are tracked in the [OpenSpec tasks](../../../openspec/changes/plan-android-backend-prototype/tasks.md).
 
 ## Required API documentation
 
@@ -34,6 +34,183 @@ Expected status, response and persisted/user-visible effect:
 Actual result, timestamp and evidence:
 Fixture cleanup and reviewer:
 ```
+
+## Foundation verification
+
+On 2026-12-06, the task 1.1 build was verified on Windows with Node.js 26.13.0, pnpm 12.16.1, and a temporary native PostgreSQL 18.1 cluster on loopback. The fixture used a new empty database, temporary credentials, and separate migration and runtime roles. The regular PostgreSQL service on port 5432 was outside the fixture.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `getRoot` · `GET /` | Anonymous request against the compiled listener. Compare the JSON and cache header with the original API. | 200, original payload with `Asia/Jakarta`, and `Cache-Control: no-store`. |
+| `getHealth` · `GET /health` | Anonymous request before and during a database outage. | 200 in both states. The original payload was also asserted with `fastify.inject()`. |
+| `getReadiness` · `GET /ready` | Anonymous request before migration, after runtime access, and during a controlled native PostgreSQL stop and restart. Send an unsupported query field to test the boundary. | 503 before migration, then 200 → 503 → 200 through stop and restart. Unsupported query returned 400 with an Indonesian error and request ID. The 503 response contained no database details. |
+| `showSwagger` · `GET /docs` | Loopback operator loads the UI and its assets. Inject requests for UI and assets under production and a non-loopback bind. | 200 UI and JavaScript on live HTTP, with a content security policy. Both protected configurations returned 404. |
+| `getOpenApi` · `GET /docs/json` | Loopback operator reads the contract and checks the readiness operation. Inject access to JSON and YAML under production and a non-loopback bind. | 200 with the three expected operation IDs and readiness response schemas. Both protected configurations returned 404 for JSON and YAML. |
+| `applyPostgresMigrations` · `pnpm api:migrate` | Dedicated migration role applies SQL to the empty database. Repeat with the compiled migration entry point. Check runtime privileges independently. | One migration applied, then zero on retry. The runtime role reached readiness with schema usage, without schema creation or access to migration history. |
+
+The compiled Fastify listener closed cleanly after the live checks. The compiled startup entry point also returned readiness 200 and closed its listener after a SIGINT event. The temporary PostgreSQL fixture was stopped after verification. Its data directory remains outside the workspace. Hosted ingress and live PostgreSQL TLS are release-environment checks.
+
+The bootstrap command verified 1,111 tracked skill and plugin files and 81 pinned bundles. Consulted the documentation index, skill inventory, backend handoff, stack ADR, architecture, deployment, security and verification guides, and the prototype OpenSpec artifacts. Applied the backend, OpenSpec apply, Fastify/API design, PostgreSQL best-practices and TDD guidance.
+
+The frozen install, typecheck, build, nine HTTP/configuration tests, and one live PostgreSQL integration test passed. `pnpm audit --prod` reported no known vulnerabilities. The [local setup guide](../../../api/README.md) lists the reproducible commands and fixture prerequisites.
+
+## Foundation hardening verification
+
+The follow-up on 2026-12-06 used the same Windows toolchain and isolated PostgreSQL 18.1 service, with a disposable TLS certificate and a fresh test database. Bootstrap verified 1,111 tracked files and 81 pinned bundles. Consulted the backend index, stack ADR, security baseline, security-and-hardening, code-review-and-quality, and comment guidance.
+
+| Order | Boundary and verification | Observed result |
+| --- | --- | --- |
+| 1 | Swagger UI, JSON, YAML and assets. Exercise direct loopback access, a non-loopback peer, a forwarded public host, a public bind, and production. | Local IPv4 and IPv6 requests succeeded. Nonlocal requests returned 404 even with loopback forwarding headers. The UI returned `no-store` and `nosniff`. |
+| 2 | Environment and PostgreSQL configuration. Run the new configuration tests and compare the keys in the template and ignored local environment. | All seven keys matched. Unknown runtime modes, invalid ports and time zones, invalid URL encoding, and attempts to bypass required TLS were rejected. The developer instance's database URLs remained blank. |
+| 3 | Native PostgreSQL TLS. Check a self-signed certificate without a configured CA, a trusted certificate with a name mismatch, and a certificate matching the loopback address. | The client rejected the first two connections. A trusted, matching connection succeeded, and PostgreSQL reported TLS on the actual session. |
+| 4 | Migration and runtime authorization. Run the compiled migration with a fresh database, retry using `pnpm api:migrate`, and run `pnpm api:test:postgres` over verified TLS. | One migration applied to the fresh database and zero on retry. Runtime readiness passed with schema usage and without schema creation or migration history privileges. |
+| 5 | Log handling. Run the HTTP suite with a subprocess that emits actual Fastify logs. | Logs retained request ID, route template, and status. Synthetic URL, query, bearer token, and cookie values were absent. |
+
+`pnpm api:typecheck`, `pnpm api:build`, all 14 HTTP/configuration tests, the PostgreSQL integration test, and strict OpenSpec validation passed. `pnpm audit --prod` reported no known vulnerabilities. The isolated PostgreSQL service was stopped. The developer database and hosted ingress are separate checks.
+
+## Developer PostgreSQL verification
+
+On 2026-12-06, bootstrap verified 1,111 tracked files and 81 pinned bundles. The backend handoff, database architecture, deployment guide, and PostgreSQL 18 documentation informed the setup. The existing Windows PostgreSQL service on port 5432 required credentials. The workspace now uses a dedicated native cluster on `127.0.0.1:55432`, with separate development and test databases and a scoped migration login. Both runtime users authenticate with SCRAM. The ignored `.env` has the same keys as the template and three locally generated connection URLs. The temporary initialization password file was removed.
+
+| Order | Verification | Observed result |
+| --- | --- | --- |
+| 1 | Apply `pnpm api:migrate` to the development database and apply the compiled migration command to the test database. | One migration applied to each empty database. |
+| 2 | Grant only application schema usage to each runtime user and run `pnpm api:test:postgres` using the configured environment. | Test passed. The runtime has no schema creation privilege or migration history access. |
+| 3 | Start the compiled listener using `.env` on an ephemeral loopback port. | `GET /ready` and `GET /docs` returned 200 over HTTP. |
+| 4 | Try a fixture password and target the test database with the development runtime login. | PostgreSQL rejected incorrect authentication and denied the cross-database connection. |
+
+The project cluster remains running for local development. The existing Windows service on port 5432 remains running.
+
+## Legal document verification
+
+On 2026-12-06, used the provisioned native PostgreSQL databases and the compiled Fastify listener. Consulted the backend skill, OpenSpec apply workflow and account/profile contract, database architecture, and API testing requirements.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `getLegalVersions` · `GET /v1/legal/current` | Use an anonymous request to fetch current terms and privacy. The test database contains past, current, and future terms, plus current privacy. | 200 with the expected current pair, date, title and body. Superseded and future versions were absent. The response was marked `no-store`. |
+| `getLegalVersions` · controlled failures | On an empty development document table, request the same endpoint. Pass an unsupported version query in both environments. Check PostgreSQL privileges. | 503 with a request ID while documents were missing, and 400 for the unsupported query. The runtime could read documents and had no INSERT, UPDATE, or DELETE privilege. |
+| `applyPostgresMigrations` · migration 002 | Apply to development and test databases before granting table SELECT. Seed the test database with synthetic content. | One migration applied in each environment. The development document table was left empty pending approved copy. |
+
+Typecheck, build, 16 HTTP/configuration tests, two PostgreSQL integration tests, dependency audit and strict OpenSpec validation passed. Live HTTP returned 200 for readiness in both databases. Registration consent capture remains open in [task 1.2](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts).
+
+## Email registration request verification
+
+On 2026-12-06, verified migration 003, the local registration endpoint, Mailpit v1.34.1, and native PostgreSQL 18 using synthetic recipients and the existing legal fixtures. Consulted the backend auth contract, OpenSpec, Nodemailer SMTP guidance, and OWASP password storage guidance.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `registerEmail` · `POST /v1/auth/register` | Submit the active terms and privacy versions as a guest. Send the same registration twice concurrently and inspect Mailpit and the test database. | One request returned 202 and the other 429. One email reached the exact submitted address. The response contained the challenge ID and deadline. The pending row retained the selected versions, an Argon2id hash, the bound OTP digest, and the sent timestamp. |
+| `registerEmail` · defensive cases | Submit the old legal version, missing consent, an invalid password, and more requests than the per-origin budget. Simulate a failing SMTP provider. | Stale versions returned 409, invalid input returned 400, and the request over budget returned 429. The failed delivery had no sent timestamp. Configuration tests confirmed the local adapter stays disabled on staging, production, and public binds. |
+| `applyPostgresMigrations` · migration 003 | Migrate separate development and test databases. Keep the test fixture local. | One migration applied to each database. The local ignored OTP key was generated and the template retained an empty placeholder. |
+
+## Email activation verification
+
+On 2026-12-06, a compiled HTTP listener used the native PostgreSQL test database and Mailpit with synthetic data. Migration 004 applied successfully to development and test databases.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `verifyEmail` · `POST /v1/auth/email/verify` | Register a fixture via SMTP, submit the exact challenge ID and OTP, and repeat the verification. | Registration returned 202, activation returned 200 with session tokens, and replay returned 400. The two accepted legal versions and session digests were present in PostgreSQL. |
+| `verifyEmail` · controlled failures | Verify the same challenge concurrently. Try expired and unsent codes, five wrong codes, then the correct code. | One concurrent request activated the account. The competing request and each invalid state returned 400. Five mistakes locked the challenge. |
+| `registerEmail` · existing address | Submit the email again after activation. Inspect the pending table and Mailpit. | The response used the same public 202 shape. No additional pending registration or email was created. |
+
+The first reviewed legal release remains open. See the later [session lifecycle verification](#session-lifecycle-verification).
+
+The final local check passed formatting/lint, typecheck, build, 25 HTTP/configuration cases, four Mailpit/authentication cases, two PostgreSQL cases, one S3 case, Actionlint, the dependency audit, strict OpenSpec validation, and redacted Gitleaks scans. Hosted GitHub execution and provider staging remain pending.
+
+## Email replacement verification
+
+On 2026-12-07, the local HTTP listener used native PostgreSQL and Mailpit with isolated synthetic recipients. Migration 005 applied to both local databases. The runtime roles received SELECT, INSERT, and UPDATE on the replacement table. Agent bootstrap passed with 1,111 files checked across 81 bundles. This slice consulted the backend and OpenSpec apply skills, the backend auth contract, and the account and profile spec.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `resendEmailCode` · `POST /v1/auth/email/resend` | Request a resend before cooldown. Expire the original code, submit two different operation IDs concurrently, and replay the accepted operation. | Cooldown returned 429. One operation returned 202, Mailpit captured one new code, and replay returned the same receipt. The previous challenge returned 400. |
+| `changePendingEmail` · `PATCH /v1/auth/email/address` | Reuse the resend ID with a different payload, then submit a fresh operation with a new exact address. Verify each challenge. | The reused ID returned 409. The new operation returned 202 and exactly one message reached the new address. The replaced challenge returned 400. The new code activated the account at the new address and retained the original consent timestamp. |
+| Replacement with SMTP failure | Hold delivery open. Replay the same ID, compete with a new ID, and try fresh registration at both addresses. Fail delivery and verify the predecessor code. | In-flight replay returned 503. Competing requests returned 429. The failed operation stayed at 503 without a second send, and the predecessor still activated the account. |
+
+OpenAPI and injected HTTP checks cover both operations and reject invalid replacement requests. Lint, typecheck, build, 26 HTTP and configuration cases, six Mailpit and authentication cases, two PostgreSQL cases, one S3 case, the dependency audit, Actionlint, and strict OpenSpec validation passed locally. Staging provider evidence is pending.
+
+## Registration cleanup verification
+
+On 2026-12-07, migration 006 applied to the native development and isolated test databases. Agent bootstrap verified 1,111 tracked files and 81 bundles. This slice consulted the backend, PostgreSQL locking and indexing, security hardening, and OpenSpec guidance.
+
+| Entry point | Actor and check | Observed result |
+| --- | --- | --- |
+| `cleanupRegistrationBatch` | Run `pnpm api:test:postgres` against synthetic PostgreSQL fixtures. Seed expired and active state and hold a row lock from a separate connection. | The job removed expired receipts and old hourly budgets, preserved active and renewable OTPs and current hourly budgets, and skipped the locked row. After the lock was released, overlapping invocations removed the remaining expired row. |
+
+Both `pnpm api:cleanup:registration` and the built job exited successfully against the isolated database after the test. They reported zero remaining expired rows. Typecheck, build, lint, strict OpenSpec validation, and Actionlint passed locally. Hosted scheduling is a deployment checkpoint.
+
+## Registration password verification
+
+On 2026-12-07, `pnpm api:test` verified the 15–128 code-point boundaries, an invalid Unicode surrogate, and the OpenAPI request contract. `pnpm api:test:mailpit` ran with isolated native PostgreSQL and Mailpit. This slice used the backend and security hardening guidance and the NIST password policy reference.
+
+| Operation | Actor and check | Observed result |
+| --- | --- | --- |
+| `registerEmail` · `POST /v1/auth/register` | Submit a synthetic candidate known to match the bundled digest set. Inspect the response, pending registrations and Mailpit. | 400 with `WEAK_PASSWORD` and `Cache-Control: no-store`. The response omitted the input. No pending row or OTP email was created. |
+| `registerEmail` · Unicode passphrase | Submit a synthetic passphrase with spaces at both ends, an accented character and an emoji. Verify the resulting Argon2id hash with the exact input. | The registration returned 202 and dispatched an OTP. Verification against the stored hash accepted the unmodified passphrase. |
+
+The screen 03 [design preview](../../../assets/ui-design/preview/03-daftar-akun.png) was rendered from its SVG with Chromium at 2× scale. The comparison with a baseline render placed all changed pixels inside the password hint. Native form and TalkBack verification remain part of the Android implementation.
+
+## Session lifecycle verification
+
+On 2026-12-07, migration 007 applied to the native development and isolated test databases. Bootstrap verified 1,111 tracked files and 81 bundles. The backend, TDD, OpenSpec apply, PostgreSQL and security guidance informed this slice. The OpenAPI case first failed for the three missing operations and passed after registration.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `getCurrentAccount` · `GET /v1/me` | Request with an access token in a loopback listener. Supply a second account's ID, a refresh token, and an expired access token. | The owner read returned 200 with safe fields. The extra account selector returned 400. Refresh or expired access credentials returned 401. |
+| `refreshSession` · `POST /v1/auth/refresh` | Exchange an active refresh token, replay the predecessor, race two requests, and try an expired refresh token. | Rotation returned 200 with new tokens and the same deadline. Reuse returned 401 and revoked the rotated session. Concurrent calls returned 200 and 401 and the resulting session was revoked. An expired refresh token returned 401. |
+| `logout` · `POST /v1/auth/logout` | Use the access token on a loopback listener and retry reads and refresh after logout. Check an independent session. | Logout returned 204. The revoked session's access and refresh tokens returned 401. An independent session still read its account. |
+
+## Password login verification
+
+On 2026-12-07, migration 008 applied to both native databases. `pnpm api:test:postgres` verified `POST /v1/auth/login` with a mixed-case email and an exact synthetic Unicode passphrase, then used the returned access token on `GET /v1/me`. Responses for an unknown email and a wrong password shared the same 401 code and message. Address case variants shared the same budget and the seventh attempt returned 429. Rotating through distinct addresses hit the origin limit of thirty. A local cleanup fixture verified that expired login budget rows are eligible for pruning.
+
+## Profile and onboarding verification
+
+On 2026-12-07, migration 009 applied to both native local databases. `pnpm api:test:postgres` exercised the profile operations with two synthetic accounts and preserved the existing login and session tests.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `getCurrentAccount` | Read the profile before and after edits and from a second account. | The response showed saved choices only for the authenticated account. A fresh account showed unanswered allergies and a hidden home summary. |
+| `updateProfile` | Update a nickname with whitespace, then submit an owner ID or email in the patch. | The nickname was trimmed. The extra fields returned 400 and the other account was unchanged. |
+| `updatePreferences` | Race unrelated patches, save standard and custom allergies, submit duplicates and switch to explicit none. Complete onboarding, send an older step and repeat a patch after logout. | Both unrelated patches persisted. Mixed allergy states and duplicates returned 400. Explicit none was distinct from unanswered. The earlier step did not regress completion and the revoked session returned 401. |
+
+## Label scan verification
+
+On 2026-12-07, migration 010 added scan and immutable revision tables to both native databases. `POST /v1/scans` takes `kind: label` and structured data from the client. Each decimal is transmitted as a string with a dot and up to three decimal places. The payload specifies label basis, serving amount and unit, consumption in servings, and the nutrients present. Package serving count is optional. Nutrient keys carry their units, including distinct sodium in mg and salt in g. Results round half up at three decimal places from the original label basis.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `createScan` | Submit an invalid decimal, incompatible basis and a valid structured label. | Both invalid inputs returned 400. The valid scan returned 201 with draft revision 1 and no confirmed result. |
+| `getScan` | Read a scan as its owner and as a separate account. | The owner received the current revision. The separate account received 404. |
+| `confirmScan` | Race two confirmations, recalculate consumption at half a serving, and attempt confirmation from the second account. | Concurrent requests returned 201 and 409. One 140 kcal serving from four was distinguished from 560 kcal per package. Half a serving returned 70 kcal. The separate account received 404. |
+
+The calculator unit tests cover unknown package counts, zero versus missing values, and basis conversion without intermediate rounding. Android OCR, the meal-vision path and the composition catalog remain separate checkpoints.
+
+## Journal and home verification
+
+On 2026-12-07, migration 011 applied to the native development and test databases. A journal save references a confirmed scan revision, its consumption amount, the meal category, consumption instant and original save instant. The endpoint caps future times at first receipt. A stable save ID binds the full submitted intent to its account. An unchanged retry returns the same entry; a different intent under the same ID returns 409. The photo deadline stores 240 hours from the original save instant for later media support.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `addJournalEntry` | Try a draft, a different account's confirmed scan, then two concurrent explicit saves of one confirmed revision. | Draft and foreign reference returned 404. The first save returned 201 and the same save ID returned 200 with identical fields and deadline. A changed retry returned 409. |
+| `listJournalEntries` | Save entries at different instants and use the first page's cursor. | Pages returned the owned entries once each, latest first. |
+| `getJournalEntry` | Read the entry after correcting the underlying scan and try the same read as another account. | The saved entry retained its original 140 kcal result. The second account received 404. |
+| `getHome` | Open without opting in, then enable summaries and save entries on either side of Jakarta midnight. | The hidden view omitted summary and trend. The seven-day series assigned 140 kcal to the preceding day, preserved a measured zero on the current day, and used null on a day without records. Confirmation alone created no journal entry. |
+| `updateJournalEntry` | Update the meal and select a confirmed revision of the same scan, then repeat an edit with the old entry version. | The edited entry changed the aggregate and kept the original photo deadline. The stale edit returned 409. |
+| `removeJournalEntry` | Try as a second account, remove as the owner, then replay the original save. | The second account received 404. The removed entry left history and totals. The save retry returned the removed entry without restoring it. |
+| `restoreJournalEntry` | Race two restorations within five minutes, then attempt a later restore after the window. | Concurrent calls returned 200 and 409 and counted the entry once. An expired undo returned 409. |
+
+Migration 013 adds an entry version and a removal timestamp. Edits, removal and restoration require `expectedVersion`. A successful mutation advances the version by one. Removed entries remain addressable to the owner as tombstones and are excluded from lists and home totals. The local undo window is five minutes. Home includes a contributing-entry count per returned nutrient, which distinguishes missing or partial data from measured zero. Photo delivery, permanent deletion and cross-device sync remain separate checkpoints.
+
+## Password recovery verification
+
+On 2026-12-07, migration 012 applied to the native development and test databases. `pnpm api:test:mailpit` exercised synthetic password-reset requests, two concurrent native Mailpit workers, one-time consumption and subsequent password login. `pnpm api:test:postgres` verified cleanup of expired resets, sessions and consumed token digests.
+
+| Operation | Local check | Observed result |
+| --- | --- | --- |
+| `requestPasswordReset` | Submit known and unknown addresses, then repeat using different casing. Run two delivery batches. | Every request returned the same 202 body. Mailpit captured one message for the known address and none for the other. |
+| `confirmPasswordReset` | Try a compromised password, race confirmations with an allowed password, and reuse the previous access/refresh tokens and password. | The compromised password returned 400. Concurrent confirmations returned 204 and 400. Existing tokens and the old password returned 401; the new password logged in. |
+| `deliverPasswordResetBatch` | Inject a synthetic SMTP failure, confirm with an unsent token, retry delivery, then expire the token. | The failed send was not recorded as delivered. The worker retried and both unsent and expired tokens returned 400. |
 
 ## Prototype manual coverage
 
@@ -101,3 +278,15 @@ Use this as the initial implementation and coverage register. Paths and status c
 | `publishKnowledgeVersion` | Operator review/publish/revoke | Show valid page references only after publish, and prove rollback and historical provenance. |
 | `cleanupMediaBatch` | Scheduled job | At an injected deadline, deny expired reads, delete objects and derivatives, and verify retry/resume after transient storage failure. |
 | `cleanupAccountBatch` | Background job | Revoke access before deleting account data. Verify progress and resume with the same deletion record. |
+
+## Full Android Prototype Backend Verification (2026-12-07)
+
+All **51 registered HTTP operations** (3 system + 48 product/operator operations covering Screens `00`–`17` button-by-button, including real-time SSE streaming) were verified locally on `rafi` across migrations `001`–`019` with **76/76 automated tests passing** (45 unit/contract/security + 20 PostgreSQL + 9 Mailpit + 2 SeaweedFS S3), default port **`8888`** aligned with Cloudflare Tunnel (`api.rafitesting.cloud` → `http://localhost:8888`):
+
+- **Permanent journal delete, sync tombstones & account deletion (`014`)**: Verified `DELETE /v1/journal-entries/{id}?expectedVersion`, `GET /v1/journal-entries/sync`, tombstone `409` blocking old-client re-save, `GET /v1/me/data-summary`, `POST /v1/me/deletions`, and header-only `GET /v1/me/deletions/status`.
+- **Private media, profile media controls & 10-day retention (`015`)**: Verified JPEG/PNG EXIF stripping, `POST /v1/media/uploads`, owner-only `GET /v1/media/{id}/content` (`404` foreign, `410` expired/deleted), early single-entry deletion (`DELETE /v1/journal-entries/{id}/media`), profile-level listing and bulk purge (`GET /v1/me/media`, `DELETE /v1/me/media` preserving journal nutrition), injected-clock `cleanupMediaBatch`, and live SigV4 PUT/GET/DELETE against native SeaweedFS (`127.0.0.1:8333` / `28333`, dev filer moved to `18889`).
+- **Google identity, origin throttling & Resend transport (`016`)**: Verified RS256 Google JWT checks, single-use nonce (`POST /v1/auth/google/challenges` with 30/15 min per-origin throttling returning `429`), signup without email OTP (`POST /v1/auth/google`), email collision (`409 ACCOUNT_LINK_REQUIRED`), authenticated linking (`POST /v1/auth/google/link`), and Resend HTTPS adapter (`Idempotency-Key`, redacted errors).
+- **Reviewed food catalog, meal scans & historical revisions (`017`)**: Verified published-only `GET /v1/catalog/foods`, meal candidate creation (`POST /v1/scans` with `kind: 'meal'`), deterministic confirmation and portion-only recalculation without re-calling vision, immutable historical revision read (`GET /v1/scans/{id}?revision=N`), and unified label+meal projection in Journal and Home.
+- **Knowledge PDF RAG & HTTP routes (`018`)**: Verified synthetic PDFs (including partial unreadable pages), the staged 8-page local Peraturan BGN Nomor 5 Tahun 2026 (`SHA-256 2f16492a...`), and HTTP endpoints (`GET /v1/knowledge/documents`, `GET /v1/knowledge/search`, operator-gated `POST /v1/internal/knowledge/versions/{id}/publish` & `/revoke`): excluded while `in_review`, page-cited retrieval on pages 3 & 5 once `published`, immediate exclusion on `revoke` / `rollback`, and safe handling of SQLi/`tsquery`/XSS/path-traversal payloads.
+- **Nutrition assistant, real-time SSE & demo seed (`019`)**: Verified `POST/GET /v1/conversations`, `GET/DELETE /v1/conversations/{id}`, `POST /v1/conversations/{id}/messages`, `POST /v1/conversations/{id}/messages/stream` (SSE `status` / `delta` / `done` frames with `X-Accel-Buffering: no`), and `POST /v1/conversations/{id}/preference-proposals/{proposalId}/resolve`, plus idempotent non-production demo account seeding (`demo@seporsee.local`) verified via live password login and skipped in `production`.
+- **HTTP, Docker & config security hardening**: Verified `x-frame-options: DENY`, `referrer-policy: no-referrer`, `permissions-policy`, non-`/docs` `content-security-policy: default-src 'none'; frame-ancestors 'none'`, `DOCS_TOKEN` production Swagger gate, `CORS_ALLOWED_ORIGINS`, `TRUST_PROXY`, outbound URL anti-SSRF validation (`RESEND_ENDPOINT`, `DEEPSEEK_BASE_URL`), `SMTP_HOST` hygiene, `staging`/`production` startup fail-fast, and production container packaging ([api/Dockerfile](../../../api/Dockerfile), [compose.yaml](../../../compose.yaml)).

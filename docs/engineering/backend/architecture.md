@@ -6,21 +6,25 @@ The stack is defined in [ADR 0001](../../decisions/0001-backend-stack.md). This 
 api/
   src/
     app.ts                 # App factory, plugin and route registration
-    index.ts               # Configuration, listen, graceful shutdown
-    config/                # Startup configuration validation
-    plugins/               # Infrastructure, shared hooks and adapters
+    index.ts               # Configuration, production fail-fast, listen, graceful shutdown
+    config/                # Startup validation (env, database, http/CORS/SSRF, s3, runtime-mode)
+    http/                  # Security headers, CORS, error mapper, auth guard, status routes
+    postgres/              # Pool, transaction helper, canonical grants.sql, db:setup & db:seed
+    plugins/               # S3 SigV4 storage adapter
     modules/
-      auth/                # Identity, OTP, sessions and recovery
-      profiles/            # Preferences, allergies and consent
-      food-catalog/        # Catalog, portions and nutrition calculation
-      food-recognition/    # Food scans and nutrition-label input
-      journal/             # Entries, summaries and synchronization
-      media/               # File authorization, lifecycle and expiry
-      assistant/           # Conversations, read tools and response validation
-      knowledge/           # PDF import, retrieval and source versions
-    jobs/                  # Media cleanup and import entry points
-  migrations/              # Versioned SQL owned by the application
-  tests/                   # Unit, HTTP, integration and synthetic fixtures
+      auth/                # Identity, Google OIDC + throttling, OTP, Resend/SMTP, sessions, recovery
+      legal/               # Effective terms and privacy document versions
+      profiles/            # Preferences, allergies, data summary and account deletion
+      food-catalog/        # Reviewed catalog search and deterministic meal nutrition
+      scans/               # Label OCR and meal candidate/confirmation + historical revisions
+      journal/             # Entries, sync tombstones, edits, undo and permanent delete
+      home/                # Jakarta-day nutrition summary and 7-day trend
+      media/               # Private image validation/EXIF strip, account media controls, 10-day cleanup
+      assistant/           # Conversations, read-only tools, response validator and provider
+      knowledge/           # PDF intake, page provenance, full-text RAG search and HTTP routes
+    jobs/                  # Unified worker, doctor, cleanup, password-reset and PDF intake CLIs
+  migrations/              # Versioned SQL owned by the application (001–019)
+  tests/                   # Unit, 50-op OpenAPI contract, security, Postgres, Mailpit and S3 suites
 ```
 
 ## Fastify and module boundaries
@@ -37,6 +41,8 @@ api/
 Register `@fastify/swagger` before business routes and expose `@fastify/swagger-ui` according to environment. Give each operation a stable OpenAPI `operationId`, the relevant authorization and error schema, and automatic plus manual coverage. Document separately authorized internal operations for operators. [API testing contract](api-testing.md)
 
 ## PostgreSQL
+
+The [structured label module](../../../api/src/modules/scans/scan-routes.ts) implements draft, read and confirmation for the label kind. Confirmations append immutable revisions with their calculation version. The owning account and expected revision constrain each new confirmation. [API verification](api-testing.md#label-scan-verification)
 
 - Use a standard parameterized driver and one pool per process. Size the total pool against the host limit and replica count. Run versioned migrations from a separate role. Limit runtime and backup roles to their duties.
 - Store instants as `timestamptz`. Group business days in `Asia/Jakarta` by default. Store nutrition units and source basis with numeric values. Use foreign keys and unique constraints for provider identity and journal save identifiers per account. Index owner/timeline and cursor reads and the expiry queue. Inspect representative query plans.

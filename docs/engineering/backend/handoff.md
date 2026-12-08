@@ -1,6 +1,6 @@
 # Android backend implementation handoff
 
-Begin with [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts). The conversation and the setup review settled implementation direction. Product routes, provider integrations, migrations, scheduled jobs, and Android flows are still open implementation tasks.
+The Fastify and PostgreSQL foundation is implemented in [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-prototype/tasks.md#1-foundation-and-accounts). See the [foundation verification](api-testing.md#foundation-verification) and [local setup](../../../api/README.md). The legal read operation, registration via Mailpit, and consent recording during email activation are verified with synthetic documents. The first reviewed publication remains open in task 1.2.
 
 ## Decisions from the conversation
 
@@ -40,19 +40,56 @@ Begin with [OpenSpec task 1.1](../../../openspec/changes/plan-android-backend-pr
 | Documentation | Verified repository-relative links and Markdown anchors for the backend, OpenSpec, agent and engineering entry points. Read the SVG component text, inspected PNG previews, and checked that all 18 image pairs match the design map. |
 | Product and release evidence | Open. Product integration, real Android flows, provider credentials, domain cutover, UAT and restore belong to the implementation or release gates below. |
 
-## First implementation checkpoints
+## Implementation checkpoints
 
-1. Complete [required agent startup](../development-workflow.md#agent-tooling). Read the backend skill, architecture and task references. Preserve the root and health contract while introducing the Fastify app factory, error handling, request IDs, graceful close, and injectable tests.
-2. Add OpenAPI and Swagger UI with environment-specific access, PostgreSQL migration and readiness, and deterministic test setup in small commits. Run foundation tasks 1.1, 1.7 and 1.8 in dependency order as each integration becomes necessary. Keep any new configuration documented beside its implementation.
-3. Add versions of legal documents, email/OTP, Google, sessions, reset, onboarding, and profile. Implement one end-to-end operation at a time and include the schema, migrations, logs/redaction checks, relevant negative cases, Swagger, and manual test record in the same slice.
-4. Implement scan and label, journal/media and summaries, then knowledge/assistant and personalization. Use the OpenSpec scenario tables for acceptance. Keep known fixture values and design examples distinct.
-5. Verify cross-account boundaries, parallel and offline requests, simultaneous retry/cleanup, and the 10-day deadline with an injected clock. Record performance and provider results separately from fixture results. Keep the [release checklist](quality.md#release-evidence) open until the provider, deployment and restore evidence is available.
+The [OpenSpec task list](../../../openspec/changes/plan-android-backend-prototype/tasks.md) tracks individual features. Use this checklist to see what is verified and what unlocks the next slice.
+
+- [x] **Foundation (1.1).** Preserve the root and liveness responses in Fastify. Apply the initial PostgreSQL migration and verify readiness through database loss and recovery. Exercise Swagger and its OpenAPI export. [Foundation verification](api-testing.md#foundation-verification)
+- [x] **Foundation hardening.** Prove Swagger access is limited to loopback outside production, PostgreSQL verifies TLS where required, logs omit sensitive inputs, and the ignored local environment has the same settings as the template. [Hardening verification](api-testing.md#foundation-hardening-verification)
+- [x] **Developer PostgreSQL.** Provision a native project cluster on loopback with an ignored, populated `.env` and distinct development and test databases. Apply the migration and verify readiness, credential enforcement, and runtime permissions. [Local setup](../../../api/README.md#provisioned-windows-workspace) · [Verification](api-testing.md#developer-postgresql-verification)
+- [x] **Legal document read operation (part of 1.2).** Verify guest access to the effective terms and privacy versions using isolated PostgreSQL fixtures. [Acceptance evidence](api-testing.md#legal-document-verification)
+- [ ] **First legal publication (remaining 1.2).** Confirm and publish the approved terms and privacy text, identifiers, and effective dates.
+- [x] **Local Mailpit (part of 1.7).** Verify native loopback SMTP delivery and UI host restrictions with a synthetic message. [Verification and startup](deployment.md#native-mailpit-on-windows)
+- [x] **Local OTP mail adapter (part of 1.3).** Verify one exact recipient, a six-digit code with a leading zero, rejection of header injection, and redacted SMTP failures. [Auth guide](auth.md#email-registration-password-and-recovery)
+- [x] **Local registration request (part of 1.3).** Validate the current legal pair, protect passwords and OTPs, throttle by origin and address, and verify one delivery from concurrent requests. [Acceptance evidence](api-testing.md#email-registration-request-verification)
+- [x] **Local email activation (parts of 1.2–1.3).** Consume an OTP once and atomically persist the account, accepted legal versions, and the session digests. [Acceptance evidence](api-testing.md#email-activation-verification)
+- [x] **Local registration recovery (part of 1.3).** Verify idempotent resend, exact-address replacement, cooldown, SMTP failure recovery, and preservation of the original legal consent. [Acceptance evidence](api-testing.md#email-replacement-verification)
+- [x] **Registration cleanup job (part of 1.3).** Verify that a bounded batch removes expired registration state, keeps recoverable and active challenges, and skips locked rows. [Acceptance evidence](api-testing.md#registration-cleanup-verification)
+- [x] **Local registration password screening (part of 1.3).** Reject matches in a pinned common-breach snapshot before persisting registration or sending an OTP. [Acceptance evidence](api-testing.md#registration-password-verification)
+- [x] **Android registration design (part of 1.3).** Align the password hint in the screen 03 master and preview with the API limits. [Screen 03](../../../assets/ui-design/svg/03-daftar-akun.svg)
+- [ ] **Android email registration (remaining 1.3).** Connect forms for registration and OTP to the API and present the server-aligned password hint and error.
+- [x] **Session lifecycle (part of 1.5–1.6).** Read the authenticated account, rotate tokens and revoke the affected device session after logout or refresh-token reuse. [Acceptance evidence](api-testing.md#session-lifecycle-verification)
+- [x] **Password sign-in (part of 1.5).** Verify password login and persistent throttling with synthetic PostgreSQL accounts. [Acceptance evidence](api-testing.md#password-login-verification)
+- [x] **Local password recovery (completes the backend service for 1.5).** Queue neutral password-reset requests, dispatch through Mailpit, and revoke old sessions on token consumption. [Acceptance evidence](api-testing.md#password-recovery-verification)
+- [x] **Profile and preference API (part of 1.6).** Read and edit the authenticated account, save multiple focuses and manage allergies, explanation style, summary visibility and onboarding progress. [Acceptance evidence](api-testing.md#profile-and-onboarding-verification)
+- [ ] **Google, session lifecycle, and onboarding (1.4–1.6).** Verify native Google sign-in, password login and recovery, refresh and revocation, onboarding, and profile. [Auth contract](auth.md)
+- [x] **Local SeaweedFS (completes 1.7).** Verify separate development and test volumes and credentials, private buckets, and PUT, HEAD, GET, and DELETE. [Verification and startup](deployment.md#native-seaweedfs-on-windows)
+- [x] **Backend CI definition (1.8).** Check OpenAPI coverage, native PostgreSQL migrations, and registration recovery against a pinned Mailpit service on pull requests. Record the first hosted run separately. [CI evidence](quality.md#pull-request-quality-gate)
+- [x] **Structured label API (parts of 2.5 and 2.8).** Create owned drafts, confirm revisions and calculate serving, package and consumed quantities independently. [Acceptance evidence](api-testing.md#label-scan-verification)
+- [x] **Journal save, reads and home summary (parts of 3.1, 3.3 and 3.5).** Save an explicit confirmed revision once, list and read owned entries, and aggregate by Jakarta business day. [Acceptance evidence](api-testing.md#journal-and-home-verification)
+- [x] **Journal versioned edits and undo (part of 3.4).** Update an owned entry, remove it from history and summaries, and restore once within the local prototype's five-minute window. [Acceptance evidence](api-testing.md#journal-and-home-verification)
+- [x] **Journal permanent delete, sync tombstones and account deletion (backend for 3.4 & 3.6).** Delete entries permanently with tombstones, serve sequence-ordered sync cursors, summarize stored account data, revoke sessions and issue header-only deletion receipts.
+- [x] **Private media uploads, EXIF stripping and 10-day cleanup (backend for 2.3 & 3.2).** Validate JPEG/PNG bytes and dimensions, strip EXIF metadata, store privately via S3 SigV4 (SeaweedFS/R2), enforce 10-day access cutoffs (`410`) and run bounded cleanup batches with injected-clock verification.
+- [x] **Google ID token verification, account linking and Resend transport (backend for 1.4).** Verify RS256 Google tokens with single-use nonces, enforce `ACCOUNT_LINK_REQUIRED` on email collisions, support authenticated linking and send OTP/reset mail via SMTP or Resend HTTPS (`Idempotency-Key`).
+- [x] **Reviewed food catalog and deterministic meal scans (backend for 2.1, 2.4 & 2.5).** Search published catalog items, propose meal candidates via DeepSeek or local catalog matching, confirm/recalculate portions without re-calling vision and integrate meal entries into Journal and Home.
+- [x] **Knowledge PDF intake, full-text RAG and nutrition assistant (backend for 4.1–4.4).** Ingest PDFs (`pdfjs-dist`) into `in_review` with page provenance, expose HTTP RAG search/documents and operator publish/revoke routes, verify retrieval on synthetic PDFs and the local 8-page BGN Standar Gizi PDF, and serve consultation/comparison conversations (including owner delete) with validated citations, allergy notices and confirmation-gated preference proposals.
+- [x] **Unified local/prod setup, 18-screen completeness and security hardening.** Canonical `api:db:setup`, `api:db:seed`, `api:doctor`, and `api:worker` workflows; 100% logic files `<= 200` lines; historical scan revision reads (`?revision=`), profile media list/bulk-delete (`GET/DELETE /v1/me/media`), security response headers, outbound anti-SSRF URL validation, Google challenge origin throttling, and 50/50 OpenAPI operation coverage verified with 75 automated tests.
+- [ ] **Android client integration (1.3–4.4).** Connect Flutter screens 00–17 to the verified backend APIs, including on-device ML Kit gates, local OCR, local private photo cache and release-signed Google Credential Manager.
+- [ ] **Cross-flow and release (5).** Run the Android flow from account to assistant. Record staging provider, ingress, TLS, restore, and rollback evidence. [Release checklist](quality.md#release-evidence)
+
+### Order of work for each slice
+
+1. Verify the branch and workspace. Read the contract, identify callers and data boundaries, and establish the actor, authorization rules, and permitted response fields.
+2. Define the operation schema and failure cases. Write regression tests for the security boundary and the intended behavior. Confirm that the new tests detect the gap before implementing the change.
+3. Implement the smallest complete operation with its migration or adapter. Keep secrets outside Git and omit sensitive request data from logs. Add any new environment key to the template and preserve existing local values.
+4. Run the relevant HTTP, integration, and dependency checks. Exercise the compiled service against the applicable native or isolated dependencies, then record actual results and environment limits per operation.
+5. Review the staged files, update the contract and checkpoint evidence, and make a focused local commit. Check the worktree before moving to the next operation.
 
 ## Inputs needed at their respective gates
 
 | Gate | Required input or evidence |
 | --- | --- |
-| Foundation and local features | Repository toolchain, Docker or compatible local service host, synthetic fixtures. Production credentials are unnecessary. |
+| Foundation and local features | Repository toolchain, a native PostgreSQL instance or compatible local service host, scoped database roles, and synthetic fixtures. |
 | Google release smoke | OAuth project, Android package and signing fingerprints for the selected distributions, Web audience ID, configured test users, release-signed APK and a supported Android device. |
 | Email and media staging | Resend sender domain verification and key, isolated R2 bucket and scoped credentials, PostgreSQL project, synthetic test accounts and inboxes. |
 | Nutrition and AI validation | Team-approved PDF sources, licenses and fixture expectations, server-side DeepSeek credentials, supported model capabilities, representative Indonesian food and label samples, and privacy review before using personal data. |

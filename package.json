@@ -1,20 +1,35 @@
 {
   "name": "seporsee-monorepo",
   "private": true,
-  "description": "Monorepo resmi proyek seporsee: aplikasi Flutter (app/) dan penanda awal layanan backend TypeScript (api/).",
+  "description": "seporsee monorepo with a Flutter app and a TypeScript API.",
   "packageManager": "pnpm@12.16.1",
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.18.0",
     "pnpm": ">=12.0.0"
   },
   "scripts": {
     "api:dev": "pnpm --filter @seporsee/api dev",
     "api:build": "pnpm --filter @seporsee/api build",
+    "api:lint": "biome check --error-on-warnings api/src api/tests",
     "api:typecheck": "pnpm --filter @seporsee/api typecheck",
     "api:test": "pnpm --filter @seporsee/api test",
+    "api:test:postgres": "pnpm --filter @seporsee/api test:postgres",
+    "api:test:s3": "pnpm --filter @seporsee/api test:s3",
+    "api:test:mailpit": "pnpm --filter @seporsee/api test:mailpit",
+    "api:db:setup": "pnpm --filter @seporsee/api db:setup",
+    "api:db:seed": "pnpm --filter @seporsee/api db:seed",
+    "api:doctor": "pnpm --filter @seporsee/api run doctor",
+    "api:worker": "pnpm --filter @seporsee/api worker",
+    "api:worker:start": "pnpm --filter @seporsee/api worker:start",
+    "api:migrate": "pnpm --filter @seporsee/api migrate",
+    "api:cleanup:registration": "pnpm --filter @seporsee/api cleanup:registration",
+    "api:cleanup:media": "pnpm --filter @seporsee/api cleanup:media",
+    "api:deliver:password-resets": "pnpm --filter @seporsee/api deliver:password-resets",
+    "api:intake:pdf": "pnpm --filter @seporsee/api intake:pdf",
     "api:start": "pnpm --filter @seporsee/api start"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
