@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/seporsee_brand_mark.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../domain/entities/onboarding_preferences.dart';
 import '../providers/onboarding_providers.dart';
 import '../widgets/onboarding_stepper.dart';
@@ -20,7 +22,20 @@ final class OnboardingFocusScreen extends ConsumerWidget {
   /// Membuat widget [OnboardingFocusScreen].
   const OnboardingFocusScreen({super.key});
 
-  void _continueToAllergies(BuildContext context) {
+  Future<void> _continueToAllergies(BuildContext context, WidgetRef ref) async {
+    if (ref.read(authSessionProvider) != null) {
+      final focuses = ref
+          .read(onboardingDraftProvider)
+          .selectedFocuses
+          .map((item) => item.toNutritionFocus())
+          .toList(growable: false);
+      unawaited(
+        ref
+            .read(profileRepositoryProvider)
+            .saveOnboardingProgress(focuses: focuses, onboardingStep: 2),
+      );
+    }
+    if (!context.mounted) return;
     unawaited(context.push(AppRoutes.onboardingAllergies));
   }
 
@@ -104,7 +119,7 @@ final class OnboardingFocusScreen extends ConsumerWidget {
                             ),
                             TextButton(
                               key: const Key('onboarding_focus_skip_button'),
-                              onPressed: () => _continueToAllergies(context),
+                              onPressed: () => unawaited(_continueToAllergies(context, ref)),
                               style: const ButtonStyle(
                                 minimumSize: WidgetStatePropertyAll<Size>(
                                   Size(48, 48),
@@ -215,7 +230,8 @@ final class OnboardingFocusScreen extends ConsumerWidget {
                                       ),
                                       child: FilledButton(
                                         key: const Key('onboarding_focus_next_button'),
-                                        onPressed: () => _continueToAllergies(context),
+                                        onPressed: () =>
+                                            unawaited(_continueToAllergies(context, ref)),
                                         style: const ButtonStyle(
                                           backgroundColor: WidgetStatePropertyAll<Color>(
                                             Colors.transparent,

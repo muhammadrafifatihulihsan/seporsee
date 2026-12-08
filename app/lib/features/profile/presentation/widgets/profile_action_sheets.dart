@@ -102,6 +102,7 @@ Future<void> showManageStorageSheet({
   required BuildContext context,
   required UserProfile profile,
   required Future<AppException?> Function() onClearCache,
+  Future<AppException?> Function()? onDeleteServerMedia,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -114,6 +115,7 @@ Future<void> showManageStorageSheet({
     builder: (context) => _ManageStorageSheet(
       profile: profile,
       onClearCache: onClearCache,
+      onDeleteServerMedia: onDeleteServerMedia,
     ),
   );
 }
@@ -141,7 +143,9 @@ Future<bool> showSignOutConfirmDialog({
 /// Menjalankan alur dua langkah untuk meninjau dampak dan mengonfirmasi hapus akun.
 Future<bool> showDeleteAccountFlow({
   required BuildContext context,
-  required Future<AppException?> Function(String confirmationPhrase) onConfirmDelete,
+  required Future<AppException?> Function(String confirmationPhrase, {String? password})
+  onConfirmDelete,
+  bool requiresPassword = false,
 }) async {
   final proceedToFinalStep = await showDialog<bool>(
     context: context,
@@ -195,6 +199,7 @@ Future<bool> showDeleteAccountFlow({
   final deleted = await showDialog<bool>(
     context: context,
     builder: (context) => _FinalDeleteAccountDialog(
+      requiresPassword: requiresPassword,
       onConfirmDelete: onConfirmDelete,
     ),
   );
@@ -709,7 +714,10 @@ final class _EditPreferencesSheetState extends State<_EditPreferencesSheet> {
                     },
                     child: Column(
                       children: <Widget>[
-                        for (final style in ExplanationStyle.values)
+                        for (final style in const <ExplanationStyle>[
+                          ExplanationStyle.concise,
+                          ExplanationStyle.detailed,
+                        ])
                           RadioListTile<ExplanationStyle>(
                             value: style,
                             enabled: !_isSaving,
@@ -935,10 +943,12 @@ final class _ManageStorageSheet extends StatefulWidget {
   const _ManageStorageSheet({
     required this.profile,
     required this.onClearCache,
+    this.onDeleteServerMedia,
   });
 
   final UserProfile profile;
   final Future<AppException?> Function() onClearCache;
+  final Future<AppException?> Function()? onDeleteServerMedia;
 
   @override
   State<_ManageStorageSheet> createState() => _ManageStorageSheetState();
@@ -970,10 +980,33 @@ final class _ManageStorageSheetState extends State<_ManageStorageSheet> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _handleDeleteServerMedia() async {
+    final handler = widget.onDeleteServerMedia;
+    if (_isClearing || handler == null) {
+      return;
+    }
+    setState(() {
+      _isClearing = true;
+      _statusMessage = null;
+    });
+    final error = await handler();
+    if (!mounted) return;
+    if (error != null) {
+      setState(() {
+        _isClearing = false;
+        _statusMessage = error.message;
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final hasLocalPhotos = widget.profile.localPhotoCacheCount > 0;
+    final summary = widget.profile.dataSummary;
+    final hasServerPhotos = (summary?.activeMediaCount ?? 0) > 0;
     final formattedMb = widget.profile.localPhotoCacheMb.toStringAsFixed(1).replaceAll('.', ',');
 
     return Padding(
@@ -990,7 +1023,31 @@ final class _ManageStorageSheetState extends State<_ManageStorageSheet> {
             'tidak dihapus.',
             style: textTheme.bodyMedium,
           ),
-          const SizedBox(height: 16),
+          if (summary != null) ...<Widget>[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.canvas,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('Ringkasan data akun di server', style: textTheme.labelLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${summary.journalEntryCount} entri jurnal · '
+                    '${summary.activeMediaCount} foto aktif · '
+                    '${summary.conversationCount} percakapan AI',
+                    style: textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -1020,6 +1077,17 @@ final class _ManageStorageSheetState extends State<_ManageStorageSheet> {
             ),
           ],
           const SizedBox(height: 18),
+          if (hasServerPhotos && widget.onDeleteServerMedia != null) ...<Widget>[
+            OutlinedButton(
+              onPressed: _isClearing ? null : _handleDeleteServerMedia,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.dangerInk,
+                side: const BorderSide(color: AppColors.dangerSoft),
+              ),
+              child: const Text('Hapus semua foto di server'),
+            ),
+            const SizedBox(height: 10),
+          ],
           Row(
             children: <Widget>[
               Expanded(
@@ -1135,9 +1203,14 @@ final class _ConfirmActionDialogState extends State<_ConfirmActionDialog> {
 }
 
 final class _FinalDeleteAccountDialog extends StatefulWidget {
-  const _FinalDeleteAccountDialog({required this.onConfirmDelete});
+  const _FinalDeleteAccountDialog({
+    required this.onConfirmDelete,
+    this.requiresPassword = false,
+  });
 
-  final Future<AppException?> Function(String confirmationPhrase) onConfirmDelete;
+  final Future<AppException?> Function(String confirmationPhrase, {String? password})
+  onConfirmDelete;
+  final bool requiresPassword;
 
   @override
   State<_FinalDeleteAccountDialog> createState() => _FinalDeleteAccountDialogState();
@@ -1145,12 +1218,15 @@ final class _FinalDeleteAccountDialog extends StatefulWidget {
 
 final class _FinalDeleteAccountDialogState extends State<_FinalDeleteAccountDialog> {
   final TextEditingController _phraseController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   bool _isSubmitting = false;
+  bool _obscurePassword = true;
   String? _errorMessage;
 
   @override
   void dispose() {
     _phraseController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -1163,7 +1239,10 @@ final class _FinalDeleteAccountDialogState extends State<_FinalDeleteAccountDial
       _errorMessage = null;
     });
 
-    final error = await widget.onConfirmDelete(_phraseController.text);
+    final error = await widget.onConfirmDelete(
+      _phraseController.text,
+      password: widget.requiresPassword ? _passwordController.text : null,
+    );
     if (!mounted) {
       return;
     }
@@ -1184,29 +1263,53 @@ final class _FinalDeleteAccountDialogState extends State<_FinalDeleteAccountDial
     return AlertDialog(
       backgroundColor: AppColors.surface,
       title: const Text('Konfirmasi akhir hapus akun'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Text(
-            'Ketik HAPUS di bawah ini untuk memverifikasi penghapusan permanen akun dan '
-            'seluruh data Anda.',
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _phraseController,
-            enabled: !_isSubmitting,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(
-              labelText: 'Konfirmasi penghapusan',
-              hintText: 'Ketik HAPUS',
-              errorText: _errorMessage,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text(
+              'Ketik HAPUS AKUN di bawah ini untuk memverifikasi penghapusan permanen akun dan '
+              'seluruh data Anda.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('delete_account_phrase_field'),
+              controller: _phraseController,
+              enabled: !_isSubmitting,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                labelText: 'Konfirmasi penghapusan',
+                hintText: 'Ketik HAPUS AKUN',
+                errorText: widget.requiresPassword ? null : _errorMessage,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
-          ),
-        ],
+            if (widget.requiresPassword) ...<Widget>[
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('delete_account_password_field'),
+                controller: _passwordController,
+                enabled: !_isSubmitting,
+                obscureText: _obscurePassword,
+                decoration: InputDecoration(
+                  labelText: 'Kata sandi akun',
+                  hintText: 'Masukkan kata sandi saat ini',
+                  errorText: _errorMessage,
+                  suffixIcon: IconButton(
+                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
       actions: <Widget>[
         TextButton(

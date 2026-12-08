@@ -149,6 +149,7 @@ final class ProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     _ProfileMenuSection(
+                      googleLinked: profile.googleLinked,
                       onOpenLegal: () => showLegalDocumentsSheet(
                         context: context,
                         effectiveDate: profile.legalEffectiveDate,
@@ -166,7 +167,27 @@ final class ProfileScreen extends ConsumerWidget {
                           }
                           return error;
                         },
+                        onDeleteServerMedia: () async {
+                          final error = await controller.deleteAllServerMedia();
+                          if (error == null && context.mounted) {
+                            _showFeedback(
+                              context,
+                              'Seluruh foto privat di server berhasil dihapus.',
+                            );
+                          }
+                          return error;
+                        },
                       ),
+                      onLinkGoogle: profile.googleLinked
+                          ? null
+                          : () async {
+                              final error = await controller.linkGoogleAccount();
+                              if (!context.mounted) return;
+                              _showFeedback(
+                                context,
+                                error?.message ?? 'Akun Google berhasil ditautkan.',
+                              );
+                            },
                       onSignOut: () async {
                         final signedOut = await showSignOutConfirmDialog(
                           context: context,
@@ -182,7 +203,9 @@ final class ProfileScreen extends ConsumerWidget {
                       onPressed: () async {
                         final deleted = await showDeleteAccountFlow(
                           context: context,
-                          onConfirmDelete: controller.deleteAccount,
+                          requiresPassword: profile.hasPassword,
+                          onConfirmDelete: (phrase, {password}) =>
+                              controller.deleteAccount(phrase, password: password),
                         );
                         if (deleted && context.mounted) {
                           _showFeedback(
@@ -616,13 +639,17 @@ final class _InlineCardAction extends StatelessWidget {
 
 final class _ProfileMenuSection extends StatelessWidget {
   const _ProfileMenuSection({
+    required this.googleLinked,
     required this.onOpenLegal,
     required this.onOpenStorage,
     required this.onSignOut,
+    this.onLinkGoogle,
   });
 
+  final bool googleLinked;
   final VoidCallback onOpenLegal;
   final VoidCallback onOpenStorage;
+  final VoidCallback? onLinkGoogle;
   final VoidCallback onSignOut;
 
   @override
@@ -639,6 +666,12 @@ final class _ProfileMenuSection extends StatelessWidget {
           icon: SeporseeIcons.shieldCheck(),
           title: 'Kelola foto & data tersimpan',
           onTap: onOpenStorage,
+        ),
+        const SizedBox(height: 10),
+        _ProfileMenuTile(
+          icon: const Icon(Icons.link_rounded, color: AppColors.actionGreen, size: 20),
+          title: googleLinked ? 'Akun Google sudah tertaut' : 'Tautkan akun Google',
+          onTap: onLinkGoogle ?? () {},
         ),
         const SizedBox(height: 10),
         _ProfileMenuTile(

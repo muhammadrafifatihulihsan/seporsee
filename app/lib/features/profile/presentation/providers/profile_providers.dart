@@ -2,16 +2,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
-import '../../data/in_memory_profile_repository.dart';
+import '../../../../core/network/network_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../data/remote_profile_repository.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/repositories/profile_repository.dart';
 
-/// Provider untuk instans [ProfileRepository] aktif.
+/// Provider untuk instans [ProfileRepository] aktif yang terhubung ke `/v1/me*`.
 final Provider<ProfileRepository> profileRepositoryProvider = Provider<ProfileRepository>(
-  (ref) => InMemoryProfileRepository(),
+  (ref) => RemoteProfileRepository(
+    apiClient: ref.watch(apiClientProvider),
+    authRepository: ref.watch(authRepositoryProvider),
+    legalRepository: ref.watch(legalRepositoryProvider),
+    sessionStorage: ref.watch(sessionStorageProvider),
+    preferencesStorage: ref.watch(appPreferencesStorageProvider),
+    onSessionCleared: () {
+      ref.read(authSessionProvider.notifier).syncFromStorage(null);
+    },
+  ),
 );
 
-/// Pengelola state asinkron untuk layar Profil Saya.
+/// Pengelola state asinkron untuk layar Profil Saya dan penyimpanan onboarding.
 final class ProfileController extends AsyncNotifier<UserProfile> {
   @override
   Future<UserProfile> build() async {
@@ -48,6 +59,7 @@ final class ProfileController extends AsyncNotifier<UserProfile> {
     required List<NutritionFocus> focuses,
     required ExplanationStyle explanationStyle,
     required bool showHomeSummary,
+    int? onboardingStep,
   }) async {
     final repository = ref.read(profileRepositoryProvider);
     return _applyMutation(
@@ -55,6 +67,7 @@ final class ProfileController extends AsyncNotifier<UserProfile> {
         focuses: focuses,
         explanationStyle: explanationStyle,
         showHomeSummary: showHomeSummary,
+        onboardingStep: onboardingStep,
       ),
     );
   }
@@ -65,23 +78,41 @@ final class ProfileController extends AsyncNotifier<UserProfile> {
     return _applyMutation(repository.clearLocalPhotoCache);
   }
 
+  /// Menghapus seluruh foto privat aktif pada server (`DELETE /v1/me/media`).
+  Future<AppException?> deleteAllServerMedia() async {
+    final repository = ref.read(profileRepositoryProvider);
+    return _applyMutation(repository.deleteAllServerMedia);
+  }
+
+  /// Menautkan akun Google ke akun aktif (`POST /v1/auth/google/link`).
+  Future<AppException?> linkGoogleAccount() async {
+    final repository = ref.read(profileRepositoryProvider);
+    return _applyMutation(repository.linkGoogleAccount);
+  }
+
   /// Mengakhiri sesi akun aktif pada perangkat.
   Future<AppException?> signOut() async {
     final repository = ref.read(profileRepositoryProvider);
     return _applyMutation(repository.signOut);
   }
 
-  /// Memulihkan sesi contoh lokal untuk meninjau ulang layar Profil.
+  /// Memulihkan sesi atau memuat ulang profil akun.
   Future<AppException?> restoreDemoSession() async {
     final repository = ref.read(profileRepositoryProvider);
     return _applyMutation(repository.restoreDemoSession);
   }
 
-  /// Menghapus akun dan data setelah frasa konfirmasi diverifikasi.
-  Future<AppException?> deleteAccount(String confirmationPhrase) async {
+  /// Menghapus akun dan data setelah frasa konfirmasi (`HAPUS AKUN`) dan sandi diverifikasi.
+  Future<AppException?> deleteAccount(
+    String confirmationPhrase, {
+    String? password,
+  }) async {
     final repository = ref.read(profileRepositoryProvider);
     return _applyMutation(
-      () => repository.deleteAccount(confirmationPhrase: confirmationPhrase),
+      () => repository.deleteAccount(
+        confirmationPhrase: confirmationPhrase,
+        password: password,
+      ),
     );
   }
 
