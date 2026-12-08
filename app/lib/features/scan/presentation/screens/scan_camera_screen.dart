@@ -46,9 +46,9 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
       case SeporseeNavTab.home:
         context.go(AppRoutes.home);
       case SeporseeNavTab.assistant:
-        _showFeedback('Membuka Asisten Gizi AI');
+        context.go(AppRoutes.assistant);
       case SeporseeNavTab.scan:
-        _showFeedback('Kamera pindai sudah aktif');
+        break;
       case SeporseeNavTab.history:
         context.go(AppRoutes.history);
       case SeporseeNavTab.profile:

@@ -13,11 +13,18 @@ abstract final class AppEnv {
 
   /// URL dasar layanan backend `api/` seporsee.
   ///
-  /// Nilai bawaan mengarah ke server lokal `http://127.0.0.1:3000`. Saat
-  /// menguji pada emulator Android, oper `--dart-define=API_BASE_URL=http://10.0.2.2:3000`.
+  /// Nilai bawaan mengarah ke server lokal `http://127.0.0.1:8888`. Saat
+  /// menguji pada emulator Android, oper `--dart-define=API_BASE_URL=http://10.0.2.2:8888`
+  /// atau untuk staging `--dart-define=API_BASE_URL=https://api.rafitesting.cloud`.
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:3000',
+    defaultValue: 'http://127.0.0.1:8888',
+  );
+
+  /// Web OAuth 2.0 Client ID dari Google Cloud Console untuk Google Sign-In native.
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '',
   );
 
   /// URI dasar backend yang telah diuraikan dari [apiBaseUrl].

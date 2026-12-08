@@ -41,8 +41,8 @@ void main() {
   group('Konfigurasi inti dan Result', () {
     test('AppEnv mengarah ke endpoint penanda backend bawaan', () {
       expect(AppEnv.environment, 'development');
-      expect(AppEnv.apiBaseUrl, 'http://127.0.0.1:3000');
-      expect(AppEnv.healthUri.toString(), 'http://127.0.0.1:3000${ApiEndpoints.health}');
+      expect(AppEnv.apiBaseUrl, 'http://127.0.0.1:8888');
+      expect(AppEnv.healthUri.toString(), 'http://127.0.0.1:8888${ApiEndpoints.health}');
       expect(AppConstants.defaultTimeZone, 'Asia/Jakarta');
     });
 
@@ -128,7 +128,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Penanda Backend API'), findsOneWidget);
-        expect(find.text('http://127.0.0.1:3000/health'), findsOneWidget);
+        expect(find.text('http://127.0.0.1:8888/health'), findsOneWidget);
         expect(find.text('Autentikasi & Verifikasi'), findsOneWidget);
 
         await tester.scrollUntilVisible(

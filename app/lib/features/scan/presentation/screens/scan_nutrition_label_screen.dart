@@ -343,9 +343,9 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
       case SeporseeNavTab.home:
         context.go(AppRoutes.home);
       case SeporseeNavTab.assistant:
-        _showFeedback('Membuka Asisten Gizi AI');
+        context.go(AppRoutes.assistant);
       case SeporseeNavTab.scan:
-        _showFeedback('Siap memindai label gizi baru');
+        context.go(AppRoutes.scan);
       case SeporseeNavTab.history:
         context.go(AppRoutes.history);
       case SeporseeNavTab.profile:

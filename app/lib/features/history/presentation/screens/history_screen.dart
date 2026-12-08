@@ -67,18 +67,14 @@ final class HistoryScreen extends ConsumerWidget {
     switch (tab) {
       case SeporseeNavTab.home:
         context.go(AppRoutes.home);
-      case SeporseeNavTab.profile:
-        context.go(AppRoutes.profile);
+      case SeporseeNavTab.assistant:
+        context.go(AppRoutes.assistant);
+      case SeporseeNavTab.scan:
+        context.go(AppRoutes.scan);
       case SeporseeNavTab.history:
         break;
-      case SeporseeNavTab.assistant:
-      case SeporseeNavTab.scan:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Halaman ${tab.label} sedang disiapkan.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      case SeporseeNavTab.profile:
+        context.go(AppRoutes.profile);
     }
   }
 }
