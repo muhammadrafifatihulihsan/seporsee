@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/journal_entry.dart';
+import '../providers/history_providers.dart';
 
 /// Menampilkan pratinjau foto makanan yang diperbesar saat thumbnail diketuk.
 Future<void> showJournalPhotoZoomDialog(
@@ -40,13 +42,30 @@ Future<void> showJournalPhotoZoomDialog(
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(18),
-              child: Image.asset(
-                entry.photoAssetPath,
-                height: 220,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
+              child: _ZoomableJournalImage(entry: entry),
             ),
+            if (entry.mediaState == JournalMediaState.expired ||
+                entry.mediaState == JournalMediaState.deleted) ...<Widget>[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF6DF),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFF3E2B3)),
+                ),
+                child: Text(
+                  entry.mediaState == JournalMediaState.expired
+                      ? 'Foto di server sudah melewati batas retensi 10 hari. Data gizi tetap tersimpan.'
+                      : 'Foto di server telah dihapus. Data gizi tetap tersimpan.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
+                    color: AppColors.warning,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Text(
               entry.portionSummary,
@@ -147,6 +166,43 @@ Future<void> showJournalAnalysisSheet(
                 ),
               ],
             ),
+            if (_extraNutrientLabels(entry).isNotEmpty) ...<Widget>[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  for (final item in _extraNutrientLabels(entry))
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.canvas,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.borderSubtle),
+                      ),
+                      child: Text(
+                        item,
+                        style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textInk,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+            if (entry.mediaState == JournalMediaState.expired ||
+                entry.mediaState == JournalMediaState.deleted) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(
+                entry.mediaState == JournalMediaState.expired
+                    ? 'Catatan: Foto di server telah kedaluwarsa (>10 hari), tetapi catatan gizi tetap tersedia.'
+                    : 'Catatan: Foto di server telah dihapus, tetapi catatan gizi tetap tersedia.',
+                style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(14),
@@ -220,6 +276,72 @@ final class _MacroChip extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+List<String> _extraNutrientLabels(JournalEntry entry) {
+  final nutrients = entry.consumedNutrients;
+  if (nutrients.isEmpty) return const <String>[];
+  final items = <String>[];
+  void addIfPresent(String key, String label, String unit) {
+    final raw = nutrients[key];
+    if (raw != null && raw.trim().isNotEmpty) {
+      items.add('$label: $raw $unit');
+    }
+  }
+
+  addIfPresent('fibreG', 'Serat', 'g');
+  addIfPresent('sugarG', 'Gula', 'g');
+  addIfPresent('sodiumMg', 'Natrium', 'mg');
+  addIfPresent('saturatedFatG', 'Lemak jenuh', 'g');
+  addIfPresent('saltG', 'Garam', 'g');
+  return items;
+}
+
+final class _ZoomableJournalImage extends StatelessWidget {
+  const _ZoomableJournalImage({required this.entry});
+
+  final JournalEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget fallback() => Image.asset(
+      entry.photoAssetPath,
+      height: 220,
+      width: double.infinity,
+      fit: BoxFit.cover,
+    );
+
+    if (!entry.hasActiveServerMedia) {
+      return fallback();
+    }
+
+    var hasProviderScope = true;
+    try {
+      ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      hasProviderScope = false;
+    }
+    if (!hasProviderScope) {
+      return fallback();
+    }
+
+    return Consumer(
+      builder: (context, ref, _) {
+        final bytesAsync = ref.watch(privateMediaBytesProvider(entry.mediaId!));
+        final bytes = bytesAsync.asData?.value;
+        if (bytes != null && bytes.isNotEmpty) {
+          return Image.memory(
+            bytes,
+            height: 220,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => fallback(),
+          );
+        }
+        return fallback();
+      },
     );
   }
 }

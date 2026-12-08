@@ -28,7 +28,10 @@ class ScanNutritionLabelScreen extends StatefulWidget {
 }
 
 class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
-  static const int _servingsPerPack = 4;
+  String _productName = 'Biskuit Gandum Oat';
+  double _servingAmountGrams = 30;
+  double _servingsPerPack = 4;
+  double _consumedServings = 1;
 
   double _energyKcal = 140;
   double _sugarGrams = 6;
@@ -36,16 +39,19 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
   double _sodiumMg = 110;
   double _proteinGrams = 3;
   double _fiberGrams = 2.5;
+  double? _carbohydrateGrams;
+  double? _saturatedFatGrams;
+  double? _saltGrams;
   bool _isSubmitting = false;
 
   LabelScanInput _buildLabelInput() {
     return LabelScanInput(
-      productName: 'Biskuit Gandum Oat',
+      productName: _productName.trim().isEmpty ? 'Produk Kemasan' : _productName.trim(),
       basis: 'serving',
-      servingAmount: '30',
+      servingAmount: LabelScanInput.formatDecimal(_servingAmountGrams),
       servingUnit: 'g',
-      packageServings: _servingsPerPack.toString(),
-      consumedServings: '1',
+      packageServings: LabelScanInput.formatDecimal(_servingsPerPack),
+      consumedServings: LabelScanInput.formatDecimal(_consumedServings),
       nutrients: <String, String>{
         'energyKcal': LabelScanInput.formatDecimal(_energyKcal),
         'sugarG': LabelScanInput.formatDecimal(_sugarGrams),
@@ -53,6 +59,11 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
         'sodiumMg': LabelScanInput.formatDecimal(_sodiumMg),
         'proteinG': LabelScanInput.formatDecimal(_proteinGrams),
         'fibreG': LabelScanInput.formatDecimal(_fiberGrams),
+        if (_carbohydrateGrams != null)
+          'carbohydrateG': LabelScanInput.formatDecimal(_carbohydrateGrams!),
+        if (_saturatedFatGrams != null)
+          'saturatedFatG': LabelScanInput.formatDecimal(_saturatedFatGrams!),
+        if (_saltGrams != null) 'saltG': LabelScanInput.formatDecimal(_saltGrams!),
       },
     );
   }
@@ -105,7 +116,7 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
     }
 
     if (container == null || container.read(authSessionProvider) == null) {
-      _showFeedback('Biskuit Gandum Oat ditambahkan ke Jurnal');
+      _showFeedback('$_productName ditambahkan ke Jurnal');
       return;
     }
 
@@ -287,6 +298,16 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
   }
 
   Future<void> _editAllValues() async {
+    final productCtrl = TextEditingController(text: _productName);
+    final servingAmountCtrl = TextEditingController(
+      text: _formatNumber(_servingAmountGrams).replaceAll(',', '.'),
+    );
+    final servingsPackCtrl = TextEditingController(
+      text: _formatNumber(_servingsPerPack).replaceAll(',', '.'),
+    );
+    final consumedServingsCtrl = TextEditingController(
+      text: _formatNumber(_consumedServings).replaceAll(',', '.'),
+    );
     final energyCtrl = TextEditingController(
       text: _formatNumber(_energyKcal).replaceAll(',', '.'),
     );
@@ -305,6 +326,19 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
     final fiberCtrl = TextEditingController(
       text: _formatNumber(_fiberGrams).replaceAll(',', '.'),
     );
+    final carbCtrl = TextEditingController(
+      text: _carbohydrateGrams == null
+          ? ''
+          : _formatNumber(_carbohydrateGrams!).replaceAll(',', '.'),
+    );
+    final satFatCtrl = TextEditingController(
+      text: _saturatedFatGrams == null
+          ? ''
+          : _formatNumber(_saturatedFatGrams!).replaceAll(',', '.'),
+    );
+    final saltCtrl = TextEditingController(
+      text: _saltGrams == null ? '' : _formatNumber(_saltGrams!).replaceAll(',', '.'),
+    );
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -313,14 +347,17 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          20,
-          20,
-          MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+      builder: (sheetContext) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
         ),
-        child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -329,73 +366,162 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
                 'Edit semua nilai gizi',
                 style: Theme.of(sheetContext).textTheme.titleMedium,
               ),
+              const SizedBox(height: 14),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      TextField(
+                        controller: productCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama produk',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: TextField(
+                              controller: servingAmountCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: const InputDecoration(
+                                labelText: 'Takaran saji',
+                                suffixText: 'g',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: servingsPackCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: const InputDecoration(
+                                labelText: 'Sajian / kemasan',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: consumedServingsCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: const InputDecoration(
+                                labelText: 'Dikonsumsi',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: energyCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(
+                          labelText: 'Energi per sajian',
+                          suffixText: 'kkal',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: sugarCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(
+                          labelText: 'Gula',
+                          suffixText: 'g',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: fatCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(
+                          labelText: 'Lemak total',
+                          suffixText: 'g',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: sodiumCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(
+                          labelText: 'Natrium',
+                          suffixText: 'mg',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: TextField(
+                              controller: proteinCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: const InputDecoration(
+                                labelText: 'Protein',
+                                suffixText: 'g',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextField(
+                              controller: fiberCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: const InputDecoration(
+                                labelText: 'Serat',
+                                suffixText: 'g',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: TextField(
+                              controller: carbCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: const InputDecoration(
+                                labelText: 'Karbo (opsional)',
+                                suffixText: 'g',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: satFatCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: const InputDecoration(
+                                labelText: 'Lemak jenuh',
+                                suffixText: 'g',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: saltCtrl,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: const InputDecoration(
+                                labelText: 'Garam',
+                                suffixText: 'g',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: 16),
-              TextField(
-                controller: energyCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Energi per sajian',
-                  suffixText: 'kkal',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: sugarCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Gula',
-                  suffixText: 'g',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: fatCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Lemak total',
-                  suffixText: 'g',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: sodiumCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Natrium',
-                  suffixText: 'mg',
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TextField(
-                      controller: proteinCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Protein',
-                        suffixText: 'g',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: fiberCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Serat',
-                        suffixText: 'g',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
               FilledButton(
                 onPressed: () => Navigator.of(sheetContext).pop(true),
                 style: FilledButton.styleFrom(
@@ -411,25 +537,51 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
     );
 
     if (saved == true) {
+      double? parsePositive(String raw) {
+        final v = double.tryParse(raw.trim().replaceAll(',', '.'));
+        return (v != null && v > 0) ? v : null;
+      }
+
+      double? parseNonNegative(String raw) {
+        final trimmed = raw.trim();
+        if (trimmed.isEmpty) return null;
+        final v = double.tryParse(trimmed.replaceAll(',', '.'));
+        return (v != null && v >= 0) ? v : null;
+      }
+
       setState(() {
-        _energyKcal = double.tryParse(energyCtrl.text.trim().replaceAll(',', '.')) ?? _energyKcal;
-        _sugarGrams = double.tryParse(sugarCtrl.text.trim().replaceAll(',', '.')) ?? _sugarGrams;
-        _fatGrams = double.tryParse(fatCtrl.text.trim().replaceAll(',', '.')) ?? _fatGrams;
-        _sodiumMg = double.tryParse(sodiumCtrl.text.trim().replaceAll(',', '.')) ?? _sodiumMg;
-        _proteinGrams =
-            double.tryParse(proteinCtrl.text.trim().replaceAll(',', '.')) ?? _proteinGrams;
-        _fiberGrams = double.tryParse(fiberCtrl.text.trim().replaceAll(',', '.')) ?? _fiberGrams;
+        final nextName = productCtrl.text.trim();
+        if (nextName.isNotEmpty) _productName = nextName;
+        _servingAmountGrams = parsePositive(servingAmountCtrl.text) ?? _servingAmountGrams;
+        _servingsPerPack = parsePositive(servingsPackCtrl.text) ?? _servingsPerPack;
+        _consumedServings = parsePositive(consumedServingsCtrl.text) ?? _consumedServings;
+        _energyKcal = parseNonNegative(energyCtrl.text) ?? _energyKcal;
+        _sugarGrams = parseNonNegative(sugarCtrl.text) ?? _sugarGrams;
+        _fatGrams = parseNonNegative(fatCtrl.text) ?? _fatGrams;
+        _sodiumMg = parseNonNegative(sodiumCtrl.text) ?? _sodiumMg;
+        _proteinGrams = parseNonNegative(proteinCtrl.text) ?? _proteinGrams;
+        _fiberGrams = parseNonNegative(fiberCtrl.text) ?? _fiberGrams;
+        _carbohydrateGrams = parseNonNegative(carbCtrl.text);
+        _saturatedFatGrams = parseNonNegative(satFatCtrl.text);
+        _saltGrams = parseNonNegative(saltCtrl.text);
       });
       _showFeedback('Semua nilai gizi diperbarui');
     }
 
     Future<void>.delayed(const Duration(milliseconds: 350), () {
+      productCtrl.dispose();
+      servingAmountCtrl.dispose();
+      servingsPackCtrl.dispose();
+      consumedServingsCtrl.dispose();
       energyCtrl.dispose();
       sugarCtrl.dispose();
       fatCtrl.dispose();
       sodiumCtrl.dispose();
       proteinCtrl.dispose();
       fiberCtrl.dispose();
+      carbCtrl.dispose();
+      satFatCtrl.dispose();
+      saltCtrl.dispose();
     });
   }
 
@@ -450,9 +602,33 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ScanCapturedPhoto? capturedPhoto;
+    LabelScanSnapshot? confirmedLabel;
+    try {
+      final workflow = ProviderScope.containerOf(context, listen: false).read(scanWorkflowProvider);
+      capturedPhoto = workflow.capturedPhoto;
+      confirmedLabel = workflow.activeLabelScan;
+    } catch (_) {
+      capturedPhoto = null;
+      confirmedLabel = null;
+    }
+
     final totalEnergy = _energyKcal * _servingsPerPack;
     final totalSugar = _sugarGrams * _servingsPerPack;
     final totalSodium = _sodiumMg * _servingsPerPack;
+    final totalWeight = _servingAmountGrams * _servingsPerPack;
+    final servingSubtitle =
+        'Takaran saji ${_formatNumber(_servingAmountGrams)} g '
+        '(${_formatNumber(_servingsPerPack)} sajian / kemasan)';
+    final confirmedPerPackage = confirmedLabel?.result?.perPackage;
+    final fullPackageSummary =
+        confirmedPerPackage != null && confirmedPerPackage['energyKcal'] != null
+        ? 'Sekitar ~${confirmedPerPackage['energyKcal']} kkal, '
+              '${confirmedPerPackage['sugarG'] ?? _formatNumber(totalSugar)} g gula, dan '
+              '${confirmedPerPackage['sodiumMg'] ?? _formatNumber(totalSodium)} mg natrium.'
+        : 'Sekitar ~${_formatNumber(totalEnergy)} kkal, '
+              '${_formatNumber(totalSugar)} g gula, dan '
+              '${_formatNumber(totalSodium)} mg natrium.';
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -490,11 +666,15 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _ProductSummaryCard(),
+                  _ProductSummaryCard(
+                    title: '$_productName (${_formatNumber(totalWeight)} g)',
+                    capturedPhoto: capturedPhoto,
+                  ),
                   const SizedBox(height: 12),
                   const _CorrectionBanner(),
                   const SizedBox(height: 12),
                   _NutritionInfoCard(
+                    servingSubtitle: servingSubtitle,
                     energyText: '${_formatNumber(_energyKcal)} kkal',
                     sugarText: '${_formatNumber(_sugarGrams)} g',
                     fatText: '${_formatNumber(_fatGrams)} g',
@@ -529,12 +709,7 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
                     onEditProteinFiber: _editProteinFiber,
                   ),
                   const SizedBox(height: 12),
-                  _FullPackageSummaryCard(
-                    summaryText:
-                        'Sekitar ~${_formatNumber(totalEnergy)} kkal, '
-                        '${_formatNumber(totalSugar)} g gula, dan '
-                        '${_formatNumber(totalSodium)} mg natrium.',
-                  ),
+                  _FullPackageSummaryCard(summaryText: fullPackageSummary),
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: _isSubmitting ? null : () => unawaited(_confirmAndAskAi()),
@@ -582,6 +757,14 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
 }
 
 class _ProductSummaryCard extends StatelessWidget {
+  const _ProductSummaryCard({
+    required this.title,
+    this.capturedPhoto,
+  });
+
+  final String title;
+  final ScanCapturedPhoto? capturedPhoto;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -600,11 +783,21 @@ class _ProductSummaryCard extends StatelessWidget {
               color: AppColors.softMint,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Center(
-              child: SeporseeIcons.document(
-                size: 26,
-              ),
-            ),
+            child: capturedPhoto != null
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.memory(
+                      capturedPhoto!.bytes,
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : Center(
+                    child: SeporseeIcons.document(
+                      size: 26,
+                    ),
+                  ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -630,7 +823,7 @@ class _ProductSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Biskuit Gandum Oat (120 g)',
+                  title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: AppColors.textInk,
                     fontWeight: FontWeight.w700,
@@ -678,6 +871,7 @@ class _CorrectionBanner extends StatelessWidget {
 
 class _NutritionInfoCard extends StatelessWidget {
   const _NutritionInfoCard({
+    required this.servingSubtitle,
     required this.energyText,
     required this.sugarText,
     required this.fatText,
@@ -691,6 +885,7 @@ class _NutritionInfoCard extends StatelessWidget {
     required this.onEditProteinFiber,
   });
 
+  final String servingSubtitle;
   final String energyText;
   final String sugarText;
   final String fatText;
@@ -731,7 +926,7 @@ class _NutritionInfoCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Takaran saji 30 g (4 sajian / kemasan)',
+                      servingSubtitle,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 13,

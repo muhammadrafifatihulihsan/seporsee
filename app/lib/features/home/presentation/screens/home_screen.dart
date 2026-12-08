@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
@@ -9,6 +13,8 @@ import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../history/domain/entities/journal_entry.dart';
 import '../../../history/presentation/widgets/history_detail_sheets.dart';
+import '../../../scan/domain/entities/scan_models.dart';
+import '../../../scan/presentation/providers/scan_providers.dart';
 import '../../domain/entities/home_dashboard.dart';
 import '../providers/home_providers.dart';
 
@@ -28,6 +34,44 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isSevenDays = true;
+  final ImagePicker _imagePicker = ImagePicker();
+
+  Future<void> _openGalleryScan() async {
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      container = null;
+    }
+    if (container == null || container.read(authSessionProvider) == null) {
+      _showFeedback('Membuka galeri foto');
+      return;
+    }
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 85,
+      );
+      if (!mounted || picked == null) return;
+      final bytes = await picked.readAsBytes();
+      final lower = picked.name.toLowerCase();
+      container
+          .read(scanWorkflowProvider.notifier)
+          .setCapturedPhoto(
+            ScanCapturedPhoto(
+              bytes: bytes,
+              contentType: lower.endsWith('.png') ? 'image/png' : 'image/jpeg',
+              fileName: picked.name,
+            ),
+          );
+      if (!mounted) return;
+      unawaited(context.push(AppRoutes.scanConfirm));
+    } catch (_) {
+      if (mounted) _showFeedback('Gagal membuka galeri foto.');
+    }
+  }
 
   void _showFeedback(String message) {
     ScaffoldMessenger.of(context)
@@ -58,30 +102,32 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    HomeDashboardData? liveDashboard;
-    var hasActiveSession = false;
+    var hasProviderScope = false;
     try {
-      final container = ProviderScope.containerOf(context, listen: false);
-      hasActiveSession = container.read(authSessionProvider) != null;
+      ProviderScope.containerOf(context, listen: false);
+      hasProviderScope = true;
     } catch (_) {
-      hasActiveSession = false;
+      hasProviderScope = false;
     }
 
-    if (hasActiveSession) {
+    if (hasProviderScope) {
       return Consumer(
         builder: (context, ref, _) {
+          final hasSession = ref.watch(authSessionProvider) != null;
+          if (!hasSession) {
+            return _buildScaffold(context);
+          }
           final asyncHome = ref.watch(homeDashboardProvider);
-          liveDashboard = asyncHome.asData?.value;
           return RefreshIndicator(
             color: AppColors.primaryGreen,
             onRefresh: () => ref.refresh(homeDashboardProvider.future),
-            child: _buildScaffold(context, liveDashboard: liveDashboard),
+            child: _buildScaffold(context, liveDashboard: asyncHome.asData?.value),
           );
         },
       );
     }
 
-    return _buildScaffold(context, liveDashboard: liveDashboard);
+    return _buildScaffold(context);
   }
 
   Widget _buildScaffold(BuildContext context, {HomeDashboardData? liveDashboard}) {
@@ -142,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     summary: summary,
                     isSummaryHidden: hideSummaryCards,
                     onScanTap: () => context.push(AppRoutes.scan),
-                    onGalleryTap: () => _showFeedback('Membuka galeri foto'),
+                    onGalleryTap: () => unawaited(_openGalleryScan()),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -195,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     )
                   else if (latestEntries.isNotEmpty)
-                    for (final entry in latestEntries.take(3))
+                    for (final entry in latestEntries.take(5))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: _RecentMealCard(
@@ -507,9 +553,45 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
   final VoidCallback onToggleRange;
   final List<HomeDayTotals>? trend;
 
+  String _weekdayShort(String isoDate) {
+    const names = <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    final dt = DateTime.tryParse(isoDate);
+    if (dt == null) return '-';
+    return names[(dt.weekday - 1).clamp(0, 6)];
+  }
+
+  String _formatKcal(double value) {
+    final rounded = value.round().toString();
+    final formatted = rounded.replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]}.',
+    );
+    return '$formatted kkal';
+  }
+
   @override
   Widget build(BuildContext context) {
-    const days = <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    final liveTrend = trend != null && trend!.isNotEmpty ? trend! : null;
+    final days = liveTrend != null
+        ? liveTrend.map((item) => _weekdayShort(item.date)).toList(growable: false)
+        : const <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+    var highlightIndex = liveTrend != null ? liveTrend.length - 1 : 4;
+    String badgeText = '1.650 kkal';
+    List<double?>? energyPoints;
+
+    if (liveTrend != null) {
+      energyPoints = liveTrend.map((item) => item.energyKcal).toList(growable: false);
+      double best = -1;
+      for (var i = 0; i < liveTrend.length; i++) {
+        final v = liveTrend[i].energyKcal;
+        if (v != null && v >= best) {
+          best = v;
+          highlightIndex = i;
+        }
+      }
+      badgeText = best >= 0 ? _formatKcal(best) : 'Belum ada data';
+    }
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -533,7 +615,7 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
                 ),
               ),
               InkWell(
-                onTap: onToggleRange,
+                onTap: liveTrend != null ? null : onToggleRange,
                 borderRadius: BorderRadius.circular(999),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -545,7 +627,7 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    isSevenDays ? '7 hari' : '14 hari',
+                    liveTrend != null ? '7 hari' : (isSevenDays ? '7 hari' : '14 hari'),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.actionGreen,
                       fontWeight: FontWeight.w600,
@@ -562,11 +644,14 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
               children: <Widget>[
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: _WeeklyTrendChartPainter(),
+                    painter: _WeeklyTrendChartPainter(
+                      energyValues: energyPoints,
+                      highlightIndex: highlightIndex,
+                    ),
                   ),
                 ),
                 Positioned(
-                  right: 48,
+                  right: 16,
                   top: 2,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -578,7 +663,7 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '1.650 kkal',
+                      badgeText,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Colors.white,
                         fontSize: 11,
@@ -593,16 +678,16 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: days.map((day) {
-              final isJum = day == 'Jum';
-              return Text(
-                day,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: isJum ? AppColors.textInk : AppColors.textMuted,
-                  fontWeight: isJum ? FontWeight.w700 : FontWeight.w500,
+            children: <Widget>[
+              for (var i = 0; i < days.length; i++)
+                Text(
+                  days[i],
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: i == highlightIndex ? AppColors.textInk : AppColors.textMuted,
+                    fontWeight: i == highlightIndex ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
-              );
-            }).toList(),
+            ],
           ),
         ],
       ),
@@ -611,17 +696,39 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
 }
 
 class _WeeklyTrendChartPainter extends CustomPainter {
+  const _WeeklyTrendChartPainter({
+    this.energyValues,
+    this.highlightIndex = 5,
+  });
+
+  final List<double?>? energyValues;
+  final int highlightIndex;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final points = <Offset>[
-      Offset(0, size.height * 0.78),
-      Offset(size.width * 0.16, size.height * 0.65),
-      Offset(size.width * 0.32, size.height * 0.56),
-      Offset(size.width * 0.48, size.height * 0.42),
-      Offset(size.width * 0.65, size.height * 0.46),
-      Offset(size.width * 0.80, size.height * 0.34),
-      Offset(size.width, size.height * 0.30),
-    ];
+    final List<Offset> points;
+    if (energyValues != null && energyValues!.length >= 2) {
+      final nonNull = energyValues!.whereType<double>().toList(growable: false);
+      final maxVal = nonNull.isEmpty ? 2000.0 : math.max(500.0, nonNull.reduce(math.max));
+      final count = energyValues!.length;
+      points = List<Offset>.generate(count, (i) {
+        final x = count == 1 ? size.width / 2 : size.width * (i / (count - 1));
+        final val = energyValues![i];
+        final norm = val == null ? 0.08 : (val / maxVal).clamp(0.08, 1.0);
+        final y = size.height * (0.86 - norm * 0.62);
+        return Offset(x, y);
+      });
+    } else {
+      points = <Offset>[
+        Offset(0, size.height * 0.78),
+        Offset(size.width * 0.16, size.height * 0.65),
+        Offset(size.width * 0.32, size.height * 0.56),
+        Offset(size.width * 0.48, size.height * 0.42),
+        Offset(size.width * 0.65, size.height * 0.46),
+        Offset(size.width * 0.80, size.height * 0.34),
+        Offset(size.width, size.height * 0.30),
+      ];
+    }
 
     final linePath = Path()..moveTo(points.first.dx, points.first.dy);
     for (var i = 0; i < points.length - 1; i++) {
@@ -661,7 +768,8 @@ class _WeeklyTrendChartPainter extends CustomPainter {
 
     canvas.drawPath(linePath, linePaint);
 
-    final highlight = points[5];
+    final safeIdx = highlightIndex.clamp(0, points.length - 1);
+    final highlight = points[safeIdx];
     canvas.drawCircle(
       highlight,
       6,
@@ -675,7 +783,9 @@ class _WeeklyTrendChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _WeeklyTrendChartPainter oldDelegate) {
+    return oldDelegate.energyValues != energyValues || oldDelegate.highlightIndex != highlightIndex;
+  }
 }
 
 class _RecentMealCard extends StatelessWidget {

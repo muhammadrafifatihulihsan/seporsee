@@ -198,9 +198,10 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
       _isSubmitting = true;
     });
 
+    final legalDocs = ref.read(currentLegalDocumentsProvider).asData?.value;
     final consent = AuthLegalConsent(
-      termsVersion: AuthLegalConsent.currentTermsVersion,
-      privacyVersion: AuthLegalConsent.currentPrivacyVersion,
+      termsVersion: legalDocs?.terms.version ?? AuthLegalConsent.currentTermsVersion,
+      privacyVersion: legalDocs?.privacy.version ?? AuthLegalConsent.currentPrivacyVersion,
       acceptedAt: DateTime.now().toUtc(),
     );
 

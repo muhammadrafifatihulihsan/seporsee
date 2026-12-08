@@ -4,6 +4,7 @@ import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../home/presentation/providers/home_providers.dart';
 import '../../data/remote_profile_repository.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/repositories/profile_repository.dart';
@@ -62,7 +63,7 @@ final class ProfileController extends AsyncNotifier<UserProfile> {
     int? onboardingStep,
   }) async {
     final repository = ref.read(profileRepositoryProvider);
-    return _applyMutation(
+    final error = await _applyMutation(
       () => repository.updatePreferences(
         focuses: focuses,
         explanationStyle: explanationStyle,
@@ -70,6 +71,10 @@ final class ProfileController extends AsyncNotifier<UserProfile> {
         onboardingStep: onboardingStep,
       ),
     );
+    if (error == null) {
+      ref.invalidate(homeDashboardProvider);
+    }
+    return error;
   }
 
   /// Membersihkan cache foto lokal perangkat.
@@ -114,6 +119,18 @@ final class ProfileController extends AsyncNotifier<UserProfile> {
         password: password,
       ),
     );
+  }
+
+  /// Memeriksa status pembersihan penghapusan akun memakai token struk (`GET /v1/me/deletions/status`).
+  Future<Result<AccountDeletionReceipt>> checkDeletionStatus(String receiptToken) async {
+    final result = await ref.read(profileRepositoryProvider).checkDeletionStatus(receiptToken);
+    if (result case Success<AccountDeletionReceipt>(:final value)) {
+      final current = state.asData?.value;
+      if (current != null) {
+        state = AsyncData<UserProfile>(current.copyWith(deletionReceipt: value));
+      }
+    }
+    return result;
   }
 
   Future<AppException?> _applyMutation(

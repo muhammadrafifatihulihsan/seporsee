@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../home/presentation/providers/home_providers.dart';
 import '../../../profile/domain/entities/user_profile.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
 
@@ -43,6 +44,9 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
           showHomeSummary: skipped ? null : _enableHomeSummary,
           onboardingStep: 4,
         );
+        container
+          ..invalidate(profileControllerProvider)
+          ..invalidate(homeDashboardProvider);
       }
     } catch (_) {
       // Aman bila widget diuji terisolasi tanpa ProviderScope atau saat offline.

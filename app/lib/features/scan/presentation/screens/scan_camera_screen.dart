@@ -29,7 +29,10 @@ class ScanCameraScreen extends StatefulWidget {
 class _ScanCameraScreenState extends State<ScanCameraScreen> {
   bool _flashEnabled = false;
   bool _isPicking = false;
+  bool _labelMode = false;
   final ImagePicker _imagePicker = ImagePicker();
+
+  String get _nextRoute => _labelMode ? AppRoutes.scanLabel : AppRoutes.scanConfirm;
 
   Future<void> _pickPhoto(ImageSource source) async {
     ProviderContainer? container;
@@ -43,7 +46,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
       if (source == ImageSource.gallery) {
         _showFeedback('Membuka galeri foto');
       } else {
-        unawaited(context.push(AppRoutes.scanConfirm));
+        unawaited(context.push(_nextRoute));
       }
       return;
     }
@@ -76,12 +79,12 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
           );
       setState(() => _isPicking = false);
       if (!mounted) return;
-      unawaited(context.push(AppRoutes.scanConfirm));
+      unawaited(context.push(_nextRoute));
     } catch (_) {
       if (!mounted) return;
       setState(() => _isPicking = false);
       _showFeedback('Gagal membuka kamera/galeri. Anda tetap dapat mengisi detail manual.');
-      unawaited(context.push(AppRoutes.scanConfirm));
+      unawaited(context.push(_nextRoute));
     }
   }
 
@@ -398,7 +401,43 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(width: 52),
+                      const SizedBox(width: 24),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          InkWell(
+                            key: const Key('scan_mode_label_toggle'),
+                            onTap: () => setState(() => _labelMode = !_labelMode),
+                            customBorder: const CircleBorder(),
+                            child: Container(
+                              width: 52,
+                              height: 52,
+                              decoration: BoxDecoration(
+                                color: _labelMode ? AppColors.primaryGreen : AppColors.surface,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: _labelMode
+                                      ? AppColors.primaryGreen
+                                      : AppColors.borderSubtle,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.fact_check_outlined,
+                                color: _labelMode ? Colors.white : AppColors.primaryGreen,
+                                size: 22,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _labelMode ? 'Label' : 'Hidangan',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textInk,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ],

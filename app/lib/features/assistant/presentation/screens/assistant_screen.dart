@@ -52,6 +52,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
   String _selectedMode = 'Bandingkan makanan';
   bool _showModeSelector = true;
   bool _didLoadLiveConversations = false;
+  bool _detachedFromInitialContext = false;
+
+  String? get _effectiveScanId => _detachedFromInitialContext ? null : widget.initialScanId;
+  int? get _effectiveScanRevision =>
+      _detachedFromInitialContext ? null : widget.initialScanRevision;
+  String? get _effectiveJournalEntryId =>
+      _detachedFromInitialContext ? null : widget.initialJournalEntryId;
+  String? get _effectiveContextTitle =>
+      _detachedFromInitialContext ? null : widget.initialContextTitle;
 
   AssistantMode get _activeMode =>
       _selectedMode == 'Bandingkan makanan' ? AssistantMode.comparison : AssistantMode.consultation;
@@ -123,6 +132,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     ),
                     TextButton.icon(
                       onPressed: () {
+                        setState(() => _detachedFromInitialContext = true);
                         notifier.startNewConversation();
                         Navigator.of(sheetContext).pop();
                       },
@@ -165,6 +175,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                             },
                           ),
                           onTap: () async {
+                            setState(() => _detachedFromInitialContext = true);
                             await notifier.selectConversation(item.conversationId);
                             if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                           },
@@ -232,10 +243,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
             .sendMessage(
               mode: _activeMode,
               message: text,
-              scanId: widget.initialScanId,
-              scanRevision: widget.initialScanRevision,
-              journalEntryId: widget.initialJournalEntryId,
-              initialTitle: widget.initialContextTitle,
+              scanId: _effectiveScanId,
+              scanRevision: _effectiveScanRevision,
+              journalEntryId: _effectiveJournalEntryId,
+              initialTitle: _effectiveContextTitle,
             )
             .then((ok) {
               if (ok && mounted) {
@@ -359,8 +370,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         ),
                         IconButton(
                           tooltip: 'Percakapan baru',
-                          onPressed: () =>
-                              ref.read(assistantChatProvider.notifier).startNewConversation(),
+                          onPressed: () {
+                            setState(() => _detachedFromInitialContext = true);
+                            ref.read(assistantChatProvider.notifier).startNewConversation();
+                          },
                           icon: const Icon(
                             Icons.add_comment_outlined,
                             color: AppColors.primaryGreen,
@@ -370,7 +383,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     ],
                   ),
                 ),
-                if (widget.initialContextTitle != null)
+                if (_effectiveContextTitle != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                     child: Container(
@@ -382,7 +395,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         border: Border.all(color: AppColors.borderSubtle),
                       ),
                       child: Text(
-                        'Membahas: ${widget.initialContextTitle}',
+                        'Membahas: $_effectiveContextTitle',
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,

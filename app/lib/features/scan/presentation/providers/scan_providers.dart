@@ -245,19 +245,17 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
     return result;
   }
 
-  /// Menyimpan pemindaian label aktif ke jurnal dan menyegarkan Beranda & Riwayat.
+  /// Menyimpan pemindaian label aktif ke jurnal (selalu mengonfirmasi revisi terbaru dulu)
+  /// dan menyegarkan Beranda & Riwayat.
   Future<Result<JournalEntry>> saveActiveLabelToJournal({
     required LabelScanInput label,
     required JournalMealType mealType,
   }) async {
-    var active = state.activeLabelScan;
-    if (active == null) {
-      final confirmed = await submitAndConfirmLabel(label);
-      if (confirmed case Failure<LabelScanSnapshot>(:final exception)) {
-        return Failure<JournalEntry>(exception);
-      }
-      active = confirmed.valueOrNull;
+    final confirmed = await submitAndConfirmLabel(label);
+    if (confirmed case Failure<LabelScanSnapshot>(:final exception)) {
+      return Failure<JournalEntry>(exception);
     }
+    final active = confirmed.valueOrNull;
     if (active == null) {
       return const Failure<JournalEntry>(
         ValidationException(message: 'Label belum terkonfirmasi.', code: 'label_unconfirmed'),

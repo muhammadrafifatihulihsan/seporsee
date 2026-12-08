@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
+import '../../../home/presentation/providers/home_providers.dart';
 import '../../data/remote_history_repository.dart';
 import '../../domain/entities/journal_entry.dart';
 import '../../domain/repositories/history_repository.dart';
@@ -119,6 +120,7 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
               .toList(growable: false);
           state = AsyncData<HistoryViewState>(current.copyWith(entries: updated));
         }
+        ref.invalidate(homeDashboardProvider);
         return null;
       }(),
       Failure<JournalEntry>(:final exception) => exception,
@@ -142,6 +144,7 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
           ),
         );
       }
+      ref.invalidate(homeDashboardProvider);
     }
     return result;
   }
@@ -157,6 +160,7 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
     return switch (result) {
       Success<JournalEntry>() => () {
         ref.invalidateSelf();
+        ref.invalidate(homeDashboardProvider);
         return null;
       }(),
       Failure<JournalEntry>(:final exception) => exception,
@@ -181,6 +185,7 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
             ),
           );
         }
+        ref.invalidate(homeDashboardProvider);
         return null;
       }(),
       Failure<void>(:final exception) => exception,

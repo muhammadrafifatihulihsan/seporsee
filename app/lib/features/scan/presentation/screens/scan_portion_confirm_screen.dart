@@ -51,6 +51,136 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
     text: 'Nasi setengah porsi, ayam paha goreng tepung, tumis kangkung sedikit minyak + sambal 1 sdm.',
   );
 
+  bool _didInitSessionNotes = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didInitSessionNotes) {
+      _didInitSessionNotes = true;
+      try {
+        final container = ProviderScope.containerOf(context, listen: false);
+        if (container.read(authSessionProvider) != null) {
+          _notesController.clear();
+        }
+      } catch (_) {
+        // Biarkan catatan pratinjau pada pengujian widget tanpa ProviderScope.
+      }
+    }
+  }
+
+  Future<void> _openCatalogSearchSheet() async {
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      return;
+    }
+    if (container.read(authSessionProvider) == null) return;
+    final repo = container.read(scanRepositoryProvider);
+    final queryController = TextEditingController();
+    var results = <CatalogFoodItem>[];
+    var isSearching = false;
+
+    final picked = await showModalBottomSheet<CatalogFoodItem>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              20,
+              20,
+              MediaQuery.of(context).viewInsets.bottom + 20,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'Cari Katalog Pangan Terkurasi',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: TextField(
+                        controller: queryController,
+                        decoration: const InputDecoration(
+                          hintText: 'Contoh: tempe, nasi, ayam...',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: isSearching
+                          ? null
+                          : () async {
+                              setSheetState(() => isSearching = true);
+                              final res = await repo.searchCatalogFoods(
+                                query: queryController.text,
+                              );
+                              setSheetState(() {
+                                isSearching = false;
+                                results = res.valueOrNull ?? const <CatalogFoodItem>[];
+                              });
+                            },
+                      child: const Text('Cari'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (isSearching)
+                  const Center(child: CircularProgressIndicator())
+                else if (results.isEmpty)
+                  const Text(
+                    'Ketik nama makanan lalu ketuk Cari untuk menambahkan ke deskripsi.',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12.5),
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 240),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: results.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final item = results[index];
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(item.name),
+                          subtitle: Text(
+                            '${item.preparation} · ${item.defaultServingGrams.round()} g'
+                            '${item.energyKcal != null ? ' · ${item.energyKcal!.round()} kkal' : ''}',
+                          ),
+                          onTap: () => Navigator.of(sheetContext).pop(item),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    queryController.dispose();
+    if (picked != null && mounted) {
+      final current = _notesController.text.trim();
+      _notesController.text = current.isEmpty ? picked.name : '$current, ${picked.name}';
+      _showFeedback('${picked.name} ditambahkan ke catatan analisis.');
+    }
+  }
+
   @override
   void dispose() {
     _gramsController.dispose();
@@ -154,7 +284,16 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: OutlinedButton(
-              onPressed: () => _showFeedback('Membuka kamera untuk foto ulang'),
+              onPressed: () {
+                try {
+                  final container = ProviderScope.containerOf(context, listen: false);
+                  if (container.read(authSessionProvider) != null && context.canPop()) {
+                    context.pop();
+                    return;
+                  }
+                } catch (_) {}
+                _showFeedback('Membuka kamera untuk foto ulang');
+              },
               style: OutlinedButton.styleFrom(
                 backgroundColor: AppColors.surface,
                 foregroundColor: AppColors.textInk,
@@ -188,7 +327,45 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                       children: <Widget>[
                         const _ScanStepIndicator(),
                         const SizedBox(height: 16),
-                        const _DetectedFoodCard(),
+                        Builder(
+                          builder: (context) {
+                            ScanCapturedPhoto? capturedPhoto;
+                            try {
+                              final container = ProviderScope.containerOf(context, listen: false);
+                              capturedPhoto = container.read(scanWorkflowProvider).capturedPhoto;
+                            } catch (_) {}
+                            return _DetectedFoodCard(capturedPhoto: capturedPhoto);
+                          },
+                        ),
+                        Builder(
+                          builder: (context) {
+                            var hasLiveSession = false;
+                            try {
+                              hasLiveSession =
+                                  ProviderScope.containerOf(
+                                    context,
+                                    listen: false,
+                                  ).read(authSessionProvider) !=
+                                  null;
+                            } catch (_) {
+                              hasLiveSession = false;
+                            }
+                            if (!hasLiveSession) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: () => unawaited(_openCatalogSearchSheet()),
+                                  icon: const Icon(Icons.search_rounded, size: 18),
+                                  label: const Text('Cari di katalog pangan'),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                         const SizedBox(height: 18),
                         Text(
                           'Ukuran porsi',
@@ -548,7 +725,9 @@ class _StepNode extends StatelessWidget {
 }
 
 class _DetectedFoodCard extends StatelessWidget {
-  const _DetectedFoodCard();
+  const _DetectedFoodCard({this.capturedPhoto});
+
+  final ScanCapturedPhoto? capturedPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -569,11 +748,19 @@ class _DetectedFoodCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.borderSubtle),
             ),
-            child: const Icon(
-              Icons.restaurant_rounded,
-              color: AppColors.primaryGreen,
-              size: 30,
-            ),
+            clipBehavior: Clip.antiAlias,
+            child: capturedPhoto != null
+                ? Image.memory(
+                    capturedPhoto!.bytes,
+                    width: 64,
+                    height: 64,
+                    fit: BoxFit.cover,
+                  )
+                : const Icon(
+                    Icons.restaurant_rounded,
+                    color: AppColors.primaryGreen,
+                    size: 30,
+                  ),
           ),
           const SizedBox(width: 14),
           Expanded(
