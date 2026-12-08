@@ -2,10 +2,16 @@ import type { Pool } from 'pg';
 
 export type AssistantMode = 'consultation' | 'comparison';
 
+export interface ConfirmedPreference {
+  readonly preferenceKey: string;
+  readonly proposedValue: string;
+}
+
 export interface AccountAssistantContext {
   readonly focuses: readonly string[];
   readonly explanationStyle: 'unset' | 'concise' | 'detailed';
   readonly reportedAllergens: readonly string[];
+  readonly confirmedPreferences: readonly ConfirmedPreference[];
 }
 
 export interface OwnedReferenceContext {
@@ -33,14 +39,23 @@ export async function readAssistantAccountContext(
   pool: Pool,
   accountId: string,
 ): Promise<AccountAssistantContext> {
-  const { rows } = await pool.query<{
-    focuses: string[];
-    explanation_style: 'unset' | 'concise' | 'detailed';
-    allergies: { status?: string; known?: string[]; custom?: string[] };
-  }>('SELECT focuses, explanation_style, allergies FROM seporsee.accounts WHERE id = $1', [
-    accountId,
+  const [accountRes, prefsRes] = await Promise.all([
+    pool.query<{
+      focuses: string[];
+      explanation_style: 'unset' | 'concise' | 'detailed';
+      allergies: { status?: string; known?: string[]; custom?: string[] };
+    }>('SELECT focuses, explanation_style, allergies FROM seporsee.accounts WHERE id = $1', [
+      accountId,
+    ]),
+    pool.query<ConfirmedPreference>(
+      `SELECT preference_key AS "preferenceKey", proposed_value AS "proposedValue"
+       FROM seporsee.assistant_preference_proposals
+       WHERE account_id = $1 AND status = 'confirmed'
+       ORDER BY resolved_at DESC LIMIT 10`,
+      [accountId],
+    ),
   ]);
-  const row = rows[0];
+  const row = accountRes.rows[0];
   const reportedAllergens =
     row?.allergies?.status === 'reported'
       ? [...(row.allergies.known ?? []), ...(row.allergies.custom ?? [])]
@@ -49,6 +64,7 @@ export async function readAssistantAccountContext(
     focuses: row?.focuses ?? [],
     explanationStyle: row?.explanation_style ?? 'unset',
     reportedAllergens,
+    confirmedPreferences: prefsRes.rows,
   };
 }
 

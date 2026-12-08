@@ -12,6 +12,10 @@ import type { RawProviderOutput } from './validator.ts';
 export interface AssistantProviderInput {
   readonly mode: AssistantMode;
   readonly message: string;
+  readonly recentHistory?: readonly {
+    readonly role: 'user' | 'assistant';
+    readonly content: string;
+  }[];
   readonly account: AccountAssistantContext;
   readonly reference: OwnedReferenceContext | null;
   readonly comparisonTable: ComparisonTable | null;
@@ -101,23 +105,21 @@ export async function runGroundedLocalAssistant(
   };
 }
 
-/** Adapter DeepSeek Chat dengan batas waktu ketat, metrik token/cache, dan keluaran JSON terstruktur. */
+const DEEPSEEK_SYSTEM_PROMPT =
+  'Anda adalah Asisten Gizi AI seporsee berbahasa Indonesia alami. Jawab hanya berdasarkan fakta konteks yang diberikan. Jangan mengarang angka gizi atau sitasi. Jangan pernah mengubah atau menghapus data jurnal pengguna. Kembalikan JSON: {"summary":"...","citedKeys":["..."]}.';
+
+/** Adapter DeepSeek Chat dengan batas waktu ketat, metrik token/cache, fallback aman, dan keluaran JSON terstruktur. */
 export function createDeepSeekAssistantProvider(
   config: DeepSeekConfig,
   fetchImpl: typeof fetch = fetch,
 ): AssistantProvider {
   return async (input) => {
     const started = Date.now();
-    const systemPrompt = [
-      'Anda adalah Asisten Gizi AI seporsee berbahasa Indonesia alami.',
-      'Jawab hanya berdasarkan fakta konteks yang diberikan. Jangan mengarang angka gizi atau sitasi.',
-      'Jangan pernah mengubah atau menghapus data jurnal pengguna.',
-      'Kembalikan JSON: {"summary":"...","citedKeys":["..."]}.',
-    ].join(' ');
     const contextBlock = JSON.stringify({
       mode: input.mode,
       explanationStyle: input.account.explanationStyle,
       allergens: input.account.reportedAllergens,
+      confirmedPreferences: input.account.confirmedPreferences,
       reference: input.reference,
       comparisonTable: input.comparisonTable,
       journalPattern: input.journalPattern.summary,
@@ -128,30 +130,40 @@ export function createDeepSeekAssistantProvider(
         excerpt: c.excerpt,
       })),
     });
+    const historyTurns = (input.recentHistory ?? []).map((turn) => ({
+      role: turn.role,
+      content: turn.content.slice(0, 600),
+    }));
 
-    const response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${config.apiKey}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: config.chatModel,
-        temperature: 0.2,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: systemPrompt },
-          {
-            role: 'user',
-            content: `Konteks terverifikasi:\n${contextBlock}\n\nPertanyaan pengguna:\n${input.message}`,
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
-    });
+    let response: Response;
+    try {
+      response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${config.apiKey}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: config.chatModel,
+          temperature: 0.2,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: DEEPSEEK_SYSTEM_PROMPT },
+            ...historyTurns,
+            {
+              role: 'user',
+              content: `Konteks terverifikasi:\n${contextBlock}\n\nPertanyaan pengguna:\n${input.message}`,
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
+      });
+    } catch {
+      return runGroundedLocalAssistant(input);
+    }
     if (!response.ok) {
       await response.arrayBuffer();
-      throw new Error(`DeepSeek assistant failed (${response.status})`);
+      return runGroundedLocalAssistant(input);
     }
     const payload = (await response.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
@@ -175,7 +187,6 @@ export function createDeepSeekAssistantProvider(
     const citedKeys = Array.isArray(parsed.citedKeys)
       ? parsed.citedKeys.filter((k): k is string => typeof k === 'string')
       : [];
-
     return {
       output: { summary, citedKeys },
       meta: {
