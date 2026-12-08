@@ -279,6 +279,7 @@ test('OpenAPI valid dan setiap operasi terdaftar mempunyai kasus HTTP', async (t
       Record<
         string,
         {
+          security?: Array<Record<string, string[]>>;
           responses?: Record<
             string,
             { content?: Record<string, { schema?: { required?: string[] } }> }
@@ -292,6 +293,13 @@ test('OpenAPI valid dan setiap operasi terdaftar mempunyai kasus HTTP', async (t
       ?.required ?? [];
   assert.ok(meRequired.includes('hasPassword'));
   assert.ok(meRequired.includes('googleLinked'));
+  assert.deepEqual(
+    swagger.paths?.['/v1/internal/knowledge/versions/{id}/publish']?.post?.security,
+    [{ operatorToken: [] }],
+  );
+  assert.deepEqual(swagger.paths?.['/v1/internal/knowledge/versions/{id}/revoke']?.post?.security, [
+    { operatorToken: [] },
+  ]);
 });
 
 test('pemeriksaan gagal jika rute terdaftar tidak punya operasi OpenAPI', async (t) => {

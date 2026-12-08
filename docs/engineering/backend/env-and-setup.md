@@ -88,7 +88,7 @@ All cross-platform helper scripts live in [scripts/](../../../scripts/README.md)
 # Linux / macOS / WSL / Git Bash
 ./scripts/seporsee.sh setup      # pnpm install + .env + db:setup + db:seed + doctor
 ./scripts/seporsee.sh dev        # doctor + start dev API on port 8888
-./scripts/seporsee.sh test-all   # skills + lint + typecheck + build + audit + all 76 tests
+./scripts/seporsee.sh test-all   # skills + lint + typecheck + build + audit + all 74 backend tests
 ./scripts/seporsee.sh docker-up  # Docker build + migrations + API & worker (add --with-db for Postgres)
 ```
 
@@ -121,7 +121,7 @@ All cross-platform helper scripts live in [scripts/](../../../scripts/README.md)
 
 ### Demo Seed Accounts (Non-Production Only)
 
-Running `pnpm api:db:seed` in `development` or `test` idempotently creates **5 verified demo accounts** sharing one memorable password (**`seporsee-demo-2026`**). When `NODE_ENV=production`, `pnpm api:db:seed` automatically skips all demo accounts.
+Running `pnpm api:db:seed` in `development` or `test` idempotently creates baseline synthetic legal/catalog/RAG rows and **5 verified demo accounts** sharing one memorable password (**`seporsee-demo-2026`**). When `NODE_ENV=production`, `pnpm api:db:seed` is a **complete no-op** (skips all synthetic fixtures and demo accounts so synthetic data never leaks into production). Publish real reviewed legal documents, food catalog rows, and RAG PDFs explicitly in production.
 
 | Email | Nickname | Onboarding | Allergies | Home Summary | Sample Data / Purpose |
 | --- | --- | --- | --- | --- | --- |
@@ -165,13 +165,15 @@ docker compose build
 # 3. Apply SQL migrations and least-privilege grants
 docker compose run --rm api node api/dist/postgres/setup.js
 
-# 4. (Optional) Seed baseline legal/catalog/RAG rows (demo account is skipped in production)
-docker compose run --rm api node api/dist/postgres/seed.js
+# 4. Publish real legal documents, reviewed catalog items, and RAG PDFs (seed.js is a complete no-op when NODE_ENV=production)
+#    For non-production staging with synthetic fixtures only:
+docker compose run --rm -e NODE_ENV=development api node api/dist/postgres/seed.js
 
 # 5. Start API (bound to 127.0.0.1:8888) and background worker
 docker compose up -d
 
-# Optional: if self-hosting PostgreSQL 18 in Docker instead of Supabase/external Postgres:
+# Optional: local/dev self-hosted PostgreSQL 18 in Docker (uses POSTGRES_PASSWORD, default seporsee_local_pg;
+# note: this bundled container does not provision TLS certificates required by sslmode=verify-full in NODE_ENV=production)
 docker compose --profile with-db up -d
 
 # 6. Verify readiness through localhost and Cloudflare Tunnel

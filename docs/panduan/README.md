@@ -18,7 +18,7 @@ Semua skrip ada di [scripts/](../../scripts/README.md):
 # Linux / macOS / WSL / Git Bash
 ./scripts/seporsee.sh setup       # install + .env + migrasi + seed + doctor
 ./scripts/seporsee.sh dev         # nyalakan API di http://127.0.0.1:8888
-./scripts/seporsee.sh test-all    # jalankan seluruh quality gate + 76 tes
+./scripts/seporsee.sh test-all    # jalankan seluruh quality gate + 74 tes backend
 ./scripts/seporsee.sh docker-up   # build & jalankan Docker produksi (port 8888)
 ```
 
@@ -37,7 +37,7 @@ Semua skrip ada di [scripts/](../../scripts/README.md):
 - **Swagger UI**: `http://127.0.0.1:8888/docs` (di produksi tertutup; buka dengan header `x-docs-token`)
 ## 5 Akun Seed Demo (Non-Produksi — dari `pnpm api:db:seed`)
 
-Semua akun demo memakai **password yang sama**: **`seporsee-demo-2026`** (otomatis dilewati saat `NODE_ENV=production`).
+Semua akun demo memakai **password yang sama**: **`seporsee-demo-2026`** (seluruh data seed sintetis otomatis dilewati saat `NODE_ENV=production`).
 
 | Email | Nama | Onboarding | Alergi | Ringkasan Beranda | Cocok Untuk Uji |
 | --- | --- | --- | --- | --- | --- |

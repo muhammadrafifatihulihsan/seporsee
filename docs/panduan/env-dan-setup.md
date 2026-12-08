@@ -10,7 +10,7 @@ Salin [.env.example](../../.env.example) menjadi `.env` di root repo (jangan per
 
 | Variabel | Lokal | Produksi | Keterangan |
 | --- | --- | --- | --- |
-| `NODE_ENV` | `development` | `production` | Di produksi: wajib `DATABASE_URL` + `AUTH_RATE_LIMIT_KEY`, Swagger tertutup default, akun seed demo otomatis dilewati. |
+| `NODE_ENV` | `development` | `production` | Di produksi: wajib `DATABASE_URL` + `AUTH_RATE_LIMIT_KEY`, Swagger tertutup default, dan `db:seed` otomatis melewati seluruh data sintetis & akun demo. |
 | `PORT` | `8888` | `8888` | Selaras dengan Cloudflare Tunnel `api.rafitesting.cloud` → `http://localhost:8888`. |
 | `HOST` | `127.0.0.1` | `0.0.0.0` (Docker) | Loopback untuk native lokal; di `compose.yaml` dipetakan ke `127.0.0.1:8888:8888`. |
 | `APP_TIMEZONE` | `Asia/Jakarta` | `Asia/Jakarta` | Batas hari bisnis untuk ringkasan Beranda & tren 7 hari. |
@@ -83,7 +83,8 @@ cp .env.example .env
 
 # 2. Build image, jalankan migrasi + grant minimum, lalu nyalakan API (port 8888) + worker
 ./scripts/seporsee.sh docker-up
-# Jika ingin PostgreSQL 18 ikut berjalan dalam Docker:
+# Opsional (khusus pengembangan/uji lokal, bukan produksi TLS verify-full):
+# pakai PostgreSQL 18 di Docker (set POSTGRES_PASSWORD jika perlu, default seporsee_local_pg):
 ./scripts/seporsee.sh docker-up --with-db
 
 # 3. Cek kesiapan lokal & publik lewat Cloudflare Tunnel

@@ -111,36 +111,41 @@ export function createDeepSeekVisionProvider(
       });
     }
 
-    const response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${config.apiKey}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: config.visionModel,
-        temperature: 0.1,
-        response_format: { type: 'json_object' },
-        messages: [{ role: 'user', content }],
-      }),
-      signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
-    });
+    let response: Response;
+    try {
+      response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${config.apiKey}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: config.visionModel,
+          temperature: 0.1,
+          response_format: { type: 'json_object' },
+          messages: [{ role: 'user', content }],
+        }),
+        signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
+      });
+    } catch {
+      return proposeLocalMealCandidates(pool, input);
+    }
     if (!response.ok) {
       await response.arrayBuffer();
-      throw new Error(`DeepSeek vision failed (${response.status})`);
+      return proposeLocalMealCandidates(pool, input);
     }
     const payload = (await response.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
     };
     const raw = payload.choices?.[0]?.message?.content;
-    if (!raw) return [];
+    if (!raw) return proposeLocalMealCandidates(pool, input);
     let parsed: { candidates?: unknown[] };
     try {
       parsed = JSON.parse(raw) as { candidates?: unknown[] };
     } catch {
-      return [];
+      return proposeLocalMealCandidates(pool, input);
     }
-    if (!Array.isArray(parsed.candidates)) return [];
+    if (!Array.isArray(parsed.candidates)) return proposeLocalMealCandidates(pool, input);
     const results: MealCandidate[] = [];
     for (const item of parsed.candidates.slice(0, 8)) {
       if (!item || typeof item !== 'object') continue;

@@ -9,13 +9,12 @@ import type {
 } from './tools.ts';
 import type { RawProviderOutput } from './validator.ts';
 
+export type AssistantTurn = { readonly role: 'user' | 'assistant'; readonly content: string };
+
 export interface AssistantProviderInput {
   readonly mode: AssistantMode;
   readonly message: string;
-  readonly recentHistory?: readonly {
-    readonly role: 'user' | 'assistant';
-    readonly content: string;
-  }[];
+  readonly recentHistory?: readonly AssistantTurn[];
   readonly account: AccountAssistantContext;
   readonly reference: OwnedReferenceContext | null;
   readonly comparisonTable: ComparisonTable | null;
@@ -38,10 +37,7 @@ export type AssistantProvider = (
 
 const CHAT_TIMEOUT_MS = 15_000;
 
-/**
- * Orkestrator lokal deterministik berbasis data katalog, jurnal, dan potongan RAG terbit
- * untuk pengujian lokal/CI tanpa kunci DeepSeek.
- */
+/** Orkestrator lokal deterministik berbasis katalog, jurnal, dan RAG terbit saat kunci DeepSeek kosong. */
 export async function runGroundedLocalAssistant(
   input: AssistantProviderInput,
 ): Promise<{ readonly output: RawProviderOutput; readonly meta: AssistantProviderMeta }> {
@@ -63,20 +59,20 @@ export async function runGroundedLocalAssistant(
   }
 
   if (input.reference) {
-    const ref = input.reference;
+    const r = input.reference;
+    const exp = r.mediaExpired
+      ? ' Foto server sudah kedaluwarsa, namun data gizi tetap dapat dianalisis.'
+      : '';
     parts.push(
-      `Mengacu pada ${ref.title} (${ref.portionSummary || 'porsi tercatat'}): perkiraan energi ${ref.energyKcal ?? 'belum tersedia'} kkal, karbohidrat ${ref.carbohydrateG ?? '-'} g, protein ${ref.proteinG ?? '-'} g, lemak ${ref.fatG ?? '-'} g.${ref.mediaExpired ? ' Foto server sudah kedaluwarsa, namun data gizi tetap dapat dianalisis.' : ''}`,
+      `Mengacu pada ${r.title} (${r.portionSummary || 'porsi tercatat'}): perkiraan energi ${r.energyKcal ?? 'belum tersedia'} kkal, karbohidrat ${r.carbohydrateG ?? '-'} g, protein ${r.proteinG ?? '-'} g, lemak ${r.fatG ?? '-'} g.${exp}`,
     );
   }
-
-  const knowledgeCitations = input.citations.filter((c) => c.kind === 'knowledge');
-  if (knowledgeCitations.length > 0) {
-    const first = knowledgeCitations[0];
-    if (first) {
-      parts.push(`Berdasarkan ${first.title} (hlm. ${first.pageNumber ?? '-'}): ${first.excerpt}`);
-    }
+  const firstKnowledge = input.citations.find((c) => c.kind === 'knowledge');
+  if (firstKnowledge) {
+    parts.push(
+      `Berdasarkan ${firstKnowledge.title} (hlm. ${firstKnowledge.pageNumber ?? '-'}): ${firstKnowledge.excerpt}`,
+    );
   }
-
   if (input.journalPattern.hasSufficientEvidence && input.journalPattern.summary) {
     parts.push(input.journalPattern.summary);
   }
