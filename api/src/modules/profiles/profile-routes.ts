@@ -62,6 +62,8 @@ const profileProperties = {
   email: { type: 'string', format: 'email' },
   nickname: { type: 'string' },
   emailVerifiedAt: { type: 'string', format: 'date-time' },
+  hasPassword: { type: 'boolean' },
+  googleLinked: { type: 'boolean' },
   ...preferenceProperties,
 };
 

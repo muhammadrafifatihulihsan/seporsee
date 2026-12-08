@@ -273,6 +273,25 @@ test('OpenAPI valid dan setiap operasi terdaftar mempunyai kasus HTTP', async (t
   const server = createContractServer();
   t.after(() => server.close());
   await verifyOperationCoverage(server);
+  const swagger = server.swagger() as {
+    paths?: Record<
+      string,
+      Record<
+        string,
+        {
+          responses?: Record<
+            string,
+            { content?: Record<string, { schema?: { required?: string[] } }> }
+          >;
+        }
+      >
+    >;
+  };
+  const meRequired =
+    swagger.paths?.['/v1/me']?.get?.responses?.['200']?.content?.['application/json']?.schema
+      ?.required ?? [];
+  assert.ok(meRequired.includes('hasPassword'));
+  assert.ok(meRequired.includes('googleLinked'));
 });
 
 test('pemeriksaan gagal jika rute terdaftar tidak punya operasi OpenAPI', async (t) => {

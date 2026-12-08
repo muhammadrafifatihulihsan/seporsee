@@ -66,7 +66,7 @@ export function createApiServer(
     trustProxy,
     requestIdHeader: false,
     genReqId: () => randomUUID(),
-    requestTimeout: 10_000,
+    requestTimeout: 30_000,
     exposeHeadRoutes: false,
     ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
     frameworkErrors: (error, _request, reply) => {
