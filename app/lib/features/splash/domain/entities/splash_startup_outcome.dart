@@ -6,7 +6,16 @@ enum SplashDestination {
   /// Mengarah ke layar masuk akun (`05-login-masuk`) saat sesi kedaluwarsa.
   login,
 
-  /// Mengarah ke halaman beranda awal aplikasi.
+  /// Mengarah ke tahap onboarding 1 fokus gizi (`07-onboarding-1-fokus`).
+  onboardingFocus,
+
+  /// Mengarah ke tahap onboarding 2 alergi makanan (`08-onboarding-2-alergi`).
+  onboardingAllergies,
+
+  /// Mengarah ke tahap onboarding 3 gaya belajar (`09-onboarding-3-gaya`).
+  onboardingStyle,
+
+  /// Mengarah ke halaman beranda awal aplikasi (`10-beranda`).
   home,
 }
 

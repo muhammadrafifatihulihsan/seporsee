@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seporsee/app/app.dart';
@@ -12,6 +13,7 @@ import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
 import 'package:seporsee/features/auth/presentation/screens/register_screen.dart';
 import 'package:seporsee/features/getting_started/presentation/screens/getting_started_screen.dart';
 import 'package:seporsee/l10n/generated/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _buildLocalizedGettingStarted({VoidCallback? onStartPressed}) {
   return MaterialApp(
@@ -24,6 +26,11 @@ Widget _buildLocalizedGettingStarted({VoidCallback? onStartPressed}) {
 }
 
 void main() {
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues(<String, String>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   group('GettingStartedScreen (02-getting-started)', () {
     testWidgets(
       'menampilkan lockup horizontal, judul editorial, ilustrasi hero, dan tombol Mulai Sekarang',

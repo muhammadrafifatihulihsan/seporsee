@@ -163,4 +163,30 @@ final class LocalAuthRepository implements AuthRepository {
       PasswordResetRequestResult(requestedAt: DateTime.now().toUtc()),
     );
   }
+
+  @override
+  Future<Result<void>> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    if (token.trim().isEmpty || AuthFormValidator.validatePassword(newPassword) != null) {
+      return const Failure<void>(
+        ValidationException(
+          message: 'Token atau kata sandi baru belum valid.',
+          code: 'invalid_password_reset',
+        ),
+      );
+    }
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<String>> linkGoogleAccount() async {
+    return const Success<String>('google-preview@seporsee.local');
+  }
+
+  @override
+  Future<Result<void>> logout() async {
+    return const Success<void>(null);
+  }
 }

@@ -91,6 +91,24 @@ final class _RecordingLoginRepository implements AuthRepository {
   }
 
   @override
+  Future<Result<void>> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<String>> linkGoogleAccount() async {
+    return const Success<String>('google@seporsee.id');
+  }
+
+  @override
+  Future<Result<void>> logout() async {
+    return const Success<void>(null);
+  }
+
+  @override
   Future<Result<AuthRegistrationResult>> registerWithEmail(
     EmailRegistrationRequest request,
   ) async {

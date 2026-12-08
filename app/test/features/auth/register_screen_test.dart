@@ -149,6 +149,24 @@ final class _RecordingAuthRepository implements AuthRepository {
       PasswordResetRequestResult(requestedAt: DateTime.utc(2026, 1, 1)),
     );
   }
+
+  @override
+  Future<Result<void>> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<String>> linkGoogleAccount() async {
+    return const Success<String>('google@seporsee.id');
+  }
+
+  @override
+  Future<Result<void>> logout() async {
+    return const Success<void>(null);
+  }
 }
 
 Widget _buildRouterApp({

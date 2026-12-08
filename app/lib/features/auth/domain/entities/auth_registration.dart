@@ -64,6 +64,8 @@ final class AuthRegistrationResult {
     required this.email,
     required this.provider,
     required this.requiresEmailOtp,
+    this.challengeId,
+    this.expiresAt,
   });
 
   /// Pengenal akun unik yang dikembalikan oleh layanan autentikasi.
@@ -80,6 +82,12 @@ final class AuthRegistrationResult {
 
   /// Menandakan apakah alur harus melanjutkan ke layar verifikasi OTP email (`04`).
   final bool requiresEmailOtp;
+
+  /// ID tantangan pendaftaran OTP dari server (tidak boleh dikirim di URL).
+  final String? challengeId;
+
+  /// Waktu kedaluwarsa tantangan OTP pendaftaran (UTC).
+  final DateTime? expiresAt;
 }
 
 /// Kebijakan tantangan OTP email yang diselaraskan dengan spesifikasi backend.
@@ -158,6 +166,7 @@ final class AuthLoginResult {
     required this.email,
     required this.provider,
     required this.requiresEmailOtp,
+    this.onboardingStep = 4,
   });
 
   /// Pengenal akun unik dari layanan autentikasi.
@@ -171,6 +180,9 @@ final class AuthLoginResult {
 
   /// Menandakan apakah email belum terverifikasi sehingga perlu diarahkan ke layar OTP (`04`).
   final bool requiresEmailOtp;
+
+  /// Tahap onboarding akun dari `GET /v1/me` (`1`–`3` onboarding, `4` selesai ke Beranda).
+  final int onboardingStep;
 }
 
 /// Konfirmasi netral permintaan pemulihan kata sandi tanpa membocorkan status akun.

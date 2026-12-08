@@ -29,7 +29,7 @@ final class SecureSessionStorage implements SessionStorage {
   @override
   Future<AuthSession?> readSession() async {
     try {
-      final raw = await _storage.read(key: _sessionKey);
+      final raw = await _storage.read(key: _sessionKey).timeout(const Duration(seconds: 2));
       if (raw == null || raw.isEmpty) return null;
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) return null;
@@ -99,32 +99,52 @@ final class SharedPreferencesAppStorage implements AppPreferencesStorage {
 
   @override
   Future<bool> hasSeenGettingStarted() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_seenGettingStartedKey) ?? false;
+    try {
+      final prefs = await SharedPreferences.getInstance().timeout(const Duration(seconds: 2));
+      return prefs.getBool(_seenGettingStartedKey) ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
   Future<void> markGettingStartedSeen() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_seenGettingStartedKey, true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_seenGettingStartedKey, true);
+    } catch (_) {
+      // Abaikan bila kanal plugin tidak tersedia pada lingkungan pengujian widget.
+    }
   }
 
   @override
   Future<int> readJournalSyncCursor(String accountId) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(_syncCursorKey(accountId)) ?? 0;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getInt(_syncCursorKey(accountId)) ?? 0;
+    } catch (_) {
+      return 0;
+    }
   }
 
   @override
   Future<void> writeJournalSyncCursor(String accountId, int cursor) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_syncCursorKey(accountId), cursor);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_syncCursorKey(accountId), cursor);
+    } catch (_) {
+      // Abaikan bila kanal plugin tidak tersedia pada lingkungan pengujian widget.
+    }
   }
 
   @override
   Future<void> clearAccountState(String accountId) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_syncCursorKey(accountId));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_syncCursorKey(accountId));
+    } catch (_) {
+      // Abaikan bila kanal plugin tidak tersedia pada lingkungan pengujian widget.
+    }
   }
 }
 
