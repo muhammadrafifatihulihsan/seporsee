@@ -4,14 +4,14 @@ Read the [proposal](proposal.md), [design and screen map](design.md), applicable
 
 ## 1. Foundation and accounts
 
-- [ ] 1.1 Set up the Fastify factory, PostgreSQL driver, initial migration, error contract, and Swagger/OpenAPI. Preserve `GET /` and `GET /health`. Test `GET /ready`, `/docs`, `/docs/json`, production documentation access, request/response validation, and the error contract.
+- [x] 1.1 Set up the Fastify factory, PostgreSQL driver, initial migration, error contract, and Swagger/OpenAPI. Preserve `GET /` and `GET /health`. Test `GET /ready`, `/docs`, `/docs/json`, production documentation access, request/response validation, and the error contract.
 - [ ] 1.2 Provide versioned legal documents and consent records. Verify public access to the displayed versions and save accepted versions when creating an account.
 - [ ] 1.3 Implement email registration, password and OTP delivery to the registration address. Match the Indonesian password hint to the [password policy](../../../docs/engineering/backend/auth.md#email-registration-password-and-recovery). Test password boundaries, single use, changed address, resend, throttling, provider failure and Mailpit delivery.
 - [ ] 1.4 Add the native Android Google account picker and account linking. Test wrong audience, expiry, replay, cancellation, address collision and Google signup without seporsee email OTP.
-- [ ] 1.5 Implement password recovery, login, refresh and session revocation. Test single-use recovery, login with the new password, logout and rejection of revoked sessions.
+- [x] 1.5 Implement password recovery, login, refresh and session revocation. Test single-use recovery, login with the new password, logout and rejection of revoked sessions.
 - [ ] 1.6 Connect onboarding and profile. Test multiple focuses, skipped choices, custom allergens, **Tidak ada**, explanation preference and home-summary toggle.
-- [ ] 1.7 Set up local PostgreSQL, SeaweedFS S3 with the development uploads volume, and Mailpit. Test startup, isolated test volumes, private buckets, the used S3 operations and local delivery.
-- [ ] 1.8 Add CI for formatting/lint, types, unit, OpenAPI, local integration, dependency and secret checks. Prove that contract and coverage checks detect an undocumented or untested operation.
+- [x] 1.7 Set up local PostgreSQL, SeaweedFS S3 with the development uploads volume, and Mailpit. Test startup, isolated test volumes, private buckets, the used S3 operations and local delivery.
+- [x] 1.8 Add CI for formatting/lint, types, unit, OpenAPI, local integration, dependency and secret checks. Prove that contract and coverage checks detect an undocumented or untested operation.
 
 **Checkpoint.** Screens 01–09 support registration, login and onboarding. Test pending verification, lost connectivity and exact legal version consent.
 

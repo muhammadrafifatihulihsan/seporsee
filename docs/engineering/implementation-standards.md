@@ -1,6 +1,6 @@
 # Implementation standards
 
-These standards apply to every implementation slice. Use English for technical docs and code-facing identifiers. Use natural Indonesian for UI, emails, public validation messages, and notifications. Read the [locale policy](../product/language-and-locale-policy.md) for formatting and terminology.
+These standards apply to every implementation slice. Use English for technical docs and code identifiers. Write human-authored code comments in natural Bahasa Indonesia. Preserve tool directives, license notices, and generated comments in their required form. Use natural Indonesian for UI, emails, public validation messages, and notifications. Read the [locale policy](../product/language-and-locale-policy.md) for formatting and terminology.
 
 ## Before editing
 

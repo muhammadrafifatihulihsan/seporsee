@@ -18,6 +18,11 @@ The system SHALL provide email and password registration with a six-digit OTP de
 - **WHEN** the user changes the address or successfully requests a replacement after the cooldown
 - **THEN** the system invalidates the old code, shows the destination and resend availability, and rejects expired codes or attempts beyond the limit
 
+#### Scenario: Choose a password during registration
+- **WHEN** the user submits a password outside the configured length limits or matching the reviewed compromised-password list
+- **THEN** the system rejects the request without creating a pending registration or sending an OTP
+- **AND** a compromised-password match asks the user to choose a different password without returning the submitted password
+
 #### Scenario: Verify Google identity
 - **WHEN** the user selects an Android Google account and the server receives a valid ID token
 - **THEN** registration or sign-in succeeds without a seporsee email OTP
@@ -30,6 +35,11 @@ The system SHALL provide email and password registration with a six-digit OTP de
 #### Scenario: Open the app with a persisted session
 - **WHEN** the user opens the app again
 - **THEN** the app follows the available session, email and onboarding state and distinguishes expiry from temporary network failure
+
+#### Scenario: Rotate a device session
+- **WHEN** a valid refresh token is exchanged
+- **THEN** the system issues new access and refresh tokens under the existing session deadline and invalidates the previous pair
+- **AND** reuse of a consumed refresh token revokes that device session
 
 ### Requirement: Onboarding and preferences
 

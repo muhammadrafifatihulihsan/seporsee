@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.agents
+.github
+api/.local
+api/dist
+node_modules
+api/node_modules
+assets
+docs
+openspec
+*.log
+*.md

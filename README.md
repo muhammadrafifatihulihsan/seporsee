@@ -174,14 +174,14 @@ Layar lengkap tahap autentikasi dan onboarding (`01` Splash, `02` Getting Starte
 | --- | --- | --- |
 | Aplikasi Klien | Flutter, Dart (`3.13+`), `flutter_riverpod`, `go_router`, `intl` (`id`) | Antarmuka Android `id.seporsee.app` dan Web pendukung dengan palet Warm Lime-Mint dan font Plus Jakarta Sans |
 | On-Device Vision | Google ML Kit (Object Detection &amp; Text Recognition v2) | Gerbang kelayakan foto makanan serta pembacaan teks tabel nilai gizi sebelum pengiriman ke server |
-| Backend API | Node.js (`>= 22`), TypeScript strict, Fastify, Swagger/OpenAPI | Orkestrasi layanan, validasi payload, autentikasi, kalkulasi nutrisi deterministik, dan penjadwalan retensi media |
+| Backend API | Node.js (`>= 22.18`), TypeScript strict, Fastify, Swagger/OpenAPI | Orkestrasi layanan, validasi payload, autentikasi, kalkulasi nutrisi deterministik, dan penjadwalan retensi media |
 | Basis Data &amp; Storage | PostgreSQL, SeaweedFS S3 (lokal), Cloudflare R2 (produksi) | Penyimpanan akun, jurnal, katalog komposisi pangan, sumber RAG berversi, serta bucket privat berbatas waktu 10 hari |
 | Autentikasi &amp; Email | Google Credential Manager (ID Token), Argon2id, Mailpit, Resend HTTPS | Login Google native tanpa OTP tambahan, login kata sandi, serta verifikasi OTP email 6 digit dan pemulihan sandi |
 | Model AI | DeepSeek API (`deepseek-flash` di backend) | Identifikasi kandidat makanan dari foto layak serta penyusunan penjelasan nutrisi berbasis retrieval dan tool read-only |
 
 ### Status Repositori Saat Ini
 
-Repositori ini berada pada tahap **fondasi siap implementasi**: PRD v1.1, desain antarmuka `00` sampai `17`, spesifikasi OpenSpec (`5` kapabilitas / `44` skenario dan `30` task pada [tasks.md](openspec/changes/plan-android-backend-prototype/tasks.md)), kerangka aplikasi Flutter (`app/`), serta penanda HTTP backend (`api/` dengan `GET /` dan `GET /health`) sudah tersedia. Implementasi rute Fastify, PostgreSQL, integrasi ML Kit, penyimpanan S3/R2, dan alur penuh Android dijalankan bertahap sesuai checklist OpenSpec.
+Fondasi backend sudah berjalan dengan Fastify, migrasi PostgreSQL, pemeriksaan kesiapan, dan Swagger lokal. PRD v1.1, desain antarmuka `00` sampai `17`, spesifikasi OpenSpec, dan kerangka aplikasi Flutter sudah tersedia. Fitur akun, integrasi ML Kit, penyimpanan S3/R2, dan alur Android dikerjakan bertahap sesuai [checklist OpenSpec](openspec/changes/plan-android-backend-prototype/tasks.md).
 
 ---
 
@@ -207,7 +207,7 @@ seporsee/
 
 ### 1. Cek Workspace dan Tooling
 
-Pastikan Node.js (`>= 22`), `pnpm` (`12.x`), Python (`3.9+`), Flutter SDK (`3.47+`), Git, dan OpenSpec CLI terpasang. Di Windows, gunakan `openspec.cmd` atau `pnpm.cmd` jika PowerShell membatasi skrip `.ps1`.
+Pastikan Node.js (`>= 22.18`), `pnpm` (`12.x`), Python (`3.9+`), Flutter SDK (`3.47+`), Git, dan OpenSpec CLI terpasang. Di Windows, gunakan `openspec.cmd` atau `pnpm.cmd` jika PowerShell membatasi skrip `.ps1`.
 
 ```bash
 git status --short --branch
@@ -228,7 +228,7 @@ pnpm api:test
 pnpm api:dev
 ```
 
-Salin `.env.example` menjadi `.env` untuk konfigurasi lokal (`PORT=3000`, `HOST=127.0.0.1`, `APP_TIMEZONE=Asia/Jakarta`).
+Setelah PostgreSQL lokal siap, isi koneksi di `.env` dan jalankan migrasi sesuai [panduan backend](api/README.md#connect-local-postgresql). Uji `GET /ready` melalui Swagger di `http://127.0.0.1:3000/docs`.
 
 ### 3. Menjalankan dan Menguji Aplikasi Flutter (`app/`)
 

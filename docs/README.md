@@ -2,6 +2,7 @@
 
 | Need | Open |
 | --- | --- |
+| **Panduan ringkas Bahasa Indonesia (`.env`, 51 endpoint, testing, Docker)** | **[Ringkasan Panduan](panduan/README.md)** · [`.env` & Setup](panduan/env-dan-setup.md) · [Daftar 51 Endpoint](panduan/daftar-endpoint.md) · [Testing & Troubleshooting](panduan/testing-dan-troubleshooting.md) |
 | Product scope and user decisions | [PRD v1.1](product/seporsee-prd-v1.1.md) · [Language and locale policy](product/language-and-locale-policy.md) |
 | Start Android backend implementation | [Conversation decisions and handoff](engineering/backend/handoff.md) · [Backend runbooks](engineering/backend/README.md) · [ADR 0001](decisions/0001-backend-stack.md) |
 | Behavior requirements and design coverage | [OpenSpec proposal](../openspec/changes/plan-android-backend-prototype/proposal.md) · [Screen map and contracts](../openspec/changes/plan-android-backend-prototype/design.md#7-screen-map-and-http-contract) · [Implementation tasks](../openspec/changes/plan-android-backend-prototype/tasks.md) |
@@ -11,13 +12,13 @@
 | Tooltips, confirmation, dialogs and recovery | [Interaction guidelines](engineering/ui-interaction-guidelines.md) |
 | Security and package management | [Security baseline](engineering/security-baseline.md) · [Monorepo policy](engineering/monorepo-dependency-policy.md) |
 | Design assets and synthetic fixtures | [Android SVG and PNG assets](../assets/ui-design/README.md) · [Brand assets](../assets/brand/README.md) · [Illustrations and food fixtures](../assets/illustrations/README.md) |
-| Current app and API baseline | [Flutter app instructions](../app/README.md) · [API commands](../api/README.md) |
+| Current app, API baseline, and runner scripts | [Flutter app instructions](../app/README.md) · [API commands](../api/README.md) · [Cross-platform scripts](../scripts/README.md) |
 
 ## Module entry points and baseline checks
 
 | Module | Entry points and responsibilities | Contract and tests | Commands |
 | --- | --- | --- | --- |
 | Flutter `app/` | [main.dart](../app/lib/main.dart), [bootstrap.dart](../app/lib/app/bootstrap.dart), [app router](../app/lib/app/router/app_router.dart). Android `id.seporsee.app` and Web foundation with `core/` and feature modules. | [API endpoints](../app/lib/core/network/api_endpoints.dart), [health contract](../app/lib/features/home/domain/repositories/health_repository.dart), [widget test](../app/test/widget_test.dart) | From `app/`: `flutter gen-l10n`, `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web` |
-| Backend `api/` | [index.ts](../api/src/index.ts), [app.ts](../api/src/app.ts). Bootstrap `GET /` and `GET /health` with basic module boundaries. | [HTTP contract](../api/src/app.ts), [environment](../api/src/config/env.ts), [health test](../api/tests/health.test.ts) | From root: `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm api:build`, `pnpm api:test` |
+| Backend `api/` | [Server startup](../api/src/index.ts), [Fastify factory](../api/src/app.ts), [PostgreSQL migrations](../api/migrations/), [Docker setup](../compose.yaml). | [API quickstart](../api/README.md), [Env & Docker guide](engineering/backend/env-and-setup.md), [verification](engineering/backend/api-testing.md#full-android-prototype-backend-verification-2026-12-07) | From root: `pnpm api:db:setup`, `pnpm api:db:seed`, `pnpm api:doctor`, `pnpm api:lint`, `pnpm api:typecheck`, `pnpm api:build`, `pnpm api:test`, `pnpm api:test:postgres`, `pnpm api:test:mailpit`, `pnpm api:test:s3` |
 
 When adding a module, record its entry point, responsibilities, contracts, tests and verification commands.

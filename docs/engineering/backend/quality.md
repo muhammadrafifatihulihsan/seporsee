@@ -13,7 +13,7 @@ Use the [project quality gates](../quality-gates.md), [implementation standards]
 | Manual and UAT | Record each method/path and internal operation with fixtures, expected effects, actual status, build and evidence. Follow the Android view for user-facing behavior. [API testing contract](api-testing.md) |
 | Real provider smoke | Use a separate staging environment. Verify inbox delivery, the release-signed Google path, R2 put/get/head/delete, and DeepSeek capabilities. Record success, retries, p50/p95 latency, tokens, cache behavior and cost per successful outcome. |
 
-From the root, run `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm api:build`, and `pnpm api:test`. At the bootstrap baseline, `api:test` runs the health test file. Expand test discovery with the first new suite and verify new cases actually run. Add lint, migration, integration and job commands with the code that needs them. For Flutter, run `flutter analyze --fatal-infos`, `flutter test`, and the applicable real Android tests. [Fastify testing](https://fastify.dev/docs/latest/Guides/Testing/)
+From the root, run `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm api:build`, and `pnpm api:test`. For live PostgreSQL coverage, apply `pnpm api:migrate` to an isolated database, grant the runtime role access, and run `pnpm api:test:postgres` with `TEST_DATABASE_URL`. For Flutter, run `flutter analyze --fatal-infos`, `flutter test`, and the applicable real Android tests. [Local setup](../../../api/README.md#connect-local-postgresql) · [Fastify testing](https://fastify.dev/docs/latest/Guides/Testing/)
 
 ## Security and code review
 
@@ -25,6 +25,18 @@ From the root, run `pnpm install --frozen-lockfile`, `pnpm api:typecheck`, `pnpm
 - CI must enforce formatting/lint, types, unit, HTTP/contract, local integration, OpenAPI validation, dependency checks and secret scanning. Review security-sensitive modules defensively and run applicable static analysis. Record reviewed exceptions with ownership and follow-up.
 
 [OWASP ASVS](https://cheatsheetseries.owasp.org/IndexASVS) · [OWASP REST Security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
+
+## Pull request quality gate
+
+The [Backend quality workflow](../../../.github/workflows/backend-quality.yml) runs on pull requests into `development` and `main`. It uses read-only repository access and scans incoming commits with redacted Gitleaks output. It verifies the frozen workspace install, Biome formatting and lint, types, build, the HTTP/OpenAPI suite, and the dependency audit. It applies both migration entry points and runs integration tests on a fresh native PostgreSQL database with generated migration and runtime credentials.
+
+The same check runs `pnpm api:test:mailpit` against a digest-pinned Mailpit service bound to runner loopback and the synthetic PostgreSQL fixture database. It exercises compromised-password rejection, real SMTP capture, resend, address changes, replay, throttling, and failed sends. Local development continues to use the native services. [Mailpit service documentation](https://mailpit.axllent.org/docs/install/docker/) · [GitHub service containers](https://docs.github.com/en/actions/tutorials/use-containerized-services/use-docker-service-containers)
+
+[The operation check](../../../api/tests/contract.test.ts) validates the generated OpenAPI document, compares it with Fastify's registered methods and paths, and issues a request for each registered operation. Add an HTTP case to this check and the applicable positive, negative, security, and manual acceptance cases when adding an operation. Two regression cases prove that the check rejects an undocumented route and a documented route without an HTTP case.
+
+On 2026-12-06, bootstrap verified 1,111 tracked files and 81 pinned bundles. The CI/CD, backend, OpenSpec, and official runner guidance informed this slice. Locally, `actionlint`, the frozen install, formatting/lint, typecheck, build, 19 HTTP/configuration tests, two PostgreSQL integration tests, dependency audit, strict OpenSpec validation, and redacted Gitleaks checks passed. Hosted execution remains a release checkpoint.
+
+On 2026-12-07, the registry confirmed the pinned Mailpit image included Linux amd64. Actionlint and the same integration commands passed locally against native PostgreSQL and Mailpit. The first GitHub-hosted execution of the updated workflow remains open.
 
 ## Release evidence
 
