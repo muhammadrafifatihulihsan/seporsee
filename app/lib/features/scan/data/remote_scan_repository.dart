@@ -1,0 +1,240 @@
+import 'dart:typed_data';
+
+import 'package:uuid/uuid.dart';
+
+import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/result.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/seporsee_api_client.dart';
+import '../../history/domain/entities/journal_entry.dart';
+import '../domain/entities/scan_models.dart';
+import '../domain/repositories/scan_repository.dart';
+
+/// Implementasi HTTP nyata [ScanRepository] yang terhubung ke `/v1/catalog/foods`,
+/// `/v1/media/uploads`, `/v1/scans*`, dan `/v1/journal-entries`.
+final class RemoteScanRepository implements ScanRepository {
+  /// Membuat [RemoteScanRepository] dengan [apiClient] dan [uuid].
+  const RemoteScanRepository({
+    required this.apiClient,
+    required this.uuid,
+  });
+
+  /// Klien HTTP terpusat seporsee.
+  final SeporseeApiClient apiClient;
+
+  /// Generator UUID v4 untuk `saveId` idempoten saat menyimpan ke jurnal.
+  final Uuid uuid;
+
+  @override
+  Future<Result<List<CatalogFoodItem>>> searchCatalogFoods({
+    String? query,
+    String? preparation,
+    int limit = 20,
+  }) async {
+    try {
+      final params = <String, String>{
+        'limit': limit.clamp(1, 50).toString(),
+        if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+        'preparation': ?preparation,
+      };
+      final json = await apiClient.getJson(ApiEndpoints.catalogFoods, queryParameters: params);
+      final rawItems = json['items'] as List<dynamic>? ?? const <dynamic>[];
+      return Success<List<CatalogFoodItem>>(
+        rawItems
+            .map((item) => CatalogFoodItem.fromJson(item as Map<String, dynamic>))
+            .toList(growable: false),
+      );
+    } on AppException catch (error) {
+      return Failure<List<CatalogFoodItem>>(error);
+    } catch (error) {
+      return Failure<List<CatalogFoodItem>>(UnexpectedException(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<UploadedMediaResult>> uploadScanDraftMedia({
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    try {
+      final json = await apiClient.uploadBinary(
+        ApiEndpoints.mediaUploads,
+        bytes: bytes,
+        contentType: contentType,
+        queryParameters: const <String, String>{'purpose': 'scan_draft'},
+      );
+      return Success<UploadedMediaResult>(UploadedMediaResult.fromJson(json));
+    } on AppException catch (error) {
+      return Failure<UploadedMediaResult>(error);
+    } catch (error) {
+      return Failure<UploadedMediaResult>(UnexpectedException(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<UploadedMediaResult>> uploadJournalPhoto({
+    required String entryId,
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    try {
+      final json = await apiClient.uploadBinary(
+        ApiEndpoints.mediaUploads,
+        bytes: bytes,
+        contentType: contentType,
+        queryParameters: <String, String>{
+          'purpose': 'journal_photo',
+          'entryId': entryId,
+        },
+      );
+      return Success<UploadedMediaResult>(UploadedMediaResult.fromJson(json));
+    } on AppException catch (error) {
+      return Failure<UploadedMediaResult>(error);
+    } catch (error) {
+      return Failure<UploadedMediaResult>(UnexpectedException(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<MealScanSnapshot>> createMealScan({
+    required ScanPortionSize portionSize,
+    required ScanCookingMethod cookingMethod,
+    double? portionGrams,
+    String? description,
+    String? mediaId,
+  }) async {
+    try {
+      final mealBody = <String, dynamic>{
+        'portionSize': portionSize.apiValue,
+        if (portionSize == ScanPortionSize.grams && portionGrams != null)
+          'portionGrams': portionGrams.clamp(1, 5000),
+        'cookingMethod': cookingMethod.apiValue,
+        if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+        'mediaId': ?mediaId,
+      };
+      final json = await apiClient.postJson(
+        ApiEndpoints.scans,
+        body: <String, dynamic>{'kind': 'meal', 'meal': mealBody},
+      );
+      return Success<MealScanSnapshot>(MealScanSnapshot.fromJson(json));
+    } on AppException catch (error) {
+      return Failure<MealScanSnapshot>(error);
+    } catch (error) {
+      return Failure<MealScanSnapshot>(UnexpectedException(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<MealScanSnapshot>> confirmMealScan({
+    required String scanId,
+    required int expectedRevision,
+    required String title,
+    required ScanPortionSize portionSize,
+    required ScanCookingMethod cookingMethod,
+    required List<MealComponentInput> components,
+    double? portionGrams,
+    String? description,
+  }) async {
+    try {
+      final mealBody = <String, dynamic>{
+        'title': title.trim(),
+        'portionSize': portionSize.apiValue,
+        if (portionSize == ScanPortionSize.grams && portionGrams != null)
+          'portionGrams': portionGrams.clamp(1, 5000),
+        'cookingMethod': cookingMethod.apiValue,
+        if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+        'components': components.map((item) => item.toJson()).toList(growable: false),
+      };
+      final json = await apiClient.postJson(
+        ApiEndpoints.scanConfirmations(scanId),
+        body: <String, dynamic>{
+          'expectedRevision': expectedRevision,
+          'kind': 'meal',
+          'meal': mealBody,
+        },
+      );
+      return Success<MealScanSnapshot>(MealScanSnapshot.fromJson(json));
+    } on AppException catch (error) {
+      return Failure<MealScanSnapshot>(error);
+    } catch (error) {
+      return Failure<MealScanSnapshot>(UnexpectedException(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<LabelScanSnapshot>> createLabelScan(LabelScanInput label) async {
+    try {
+      final json = await apiClient.postJson(
+        ApiEndpoints.scans,
+        body: <String, dynamic>{'kind': 'label', 'label': label.toJson()},
+      );
+      return Success<LabelScanSnapshot>(LabelScanSnapshot.fromJson(json));
+    } on AppException catch (error) {
+      return Failure<LabelScanSnapshot>(error);
+    } catch (error) {
+      return Failure<LabelScanSnapshot>(UnexpectedException(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<LabelScanSnapshot>> confirmLabelScan({
+    required String scanId,
+    required int expectedRevision,
+    required LabelScanInput label,
+  }) async {
+    try {
+      final json = await apiClient.postJson(
+        ApiEndpoints.scanConfirmations(scanId),
+        body: <String, dynamic>{
+          'expectedRevision': expectedRevision,
+          'kind': 'label',
+          'label': label.toJson(),
+        },
+      );
+      return Success<LabelScanSnapshot>(LabelScanSnapshot.fromJson(json));
+    } on AppException catch (error) {
+      return Failure<LabelScanSnapshot>(error);
+    } catch (error) {
+      return Failure<LabelScanSnapshot>(UnexpectedException(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<JournalEntry>> saveToJournal({
+    required String scanId,
+    required int scanRevision,
+    required JournalMealType mealType,
+    DateTime? consumedAt,
+    ScanCapturedPhoto? photo,
+  }) async {
+    try {
+      final now = DateTime.now().toUtc();
+      final effectiveConsumed = (consumedAt ?? now).toUtc();
+      final json = await apiClient.postJson(
+        ApiEndpoints.journalEntries,
+        body: <String, dynamic>{
+          'saveId': uuid.v4(),
+          'scanId': scanId,
+          'scanRevision': scanRevision,
+          'mealType': mealType.apiValue,
+          'consumedAt': effectiveConsumed.toIso8601String(),
+          'savedAt': now.toIso8601String(),
+        },
+      );
+      final saved = JournalEntry.fromApiJson(json);
+      if (photo != null) {
+        // Best-effort unggah foto jurnal privat (data gizi tetap tersimpan meski unggah foto gagal).
+        await uploadJournalPhoto(
+          entryId: saved.id,
+          bytes: photo.bytes,
+          contentType: photo.contentType,
+        );
+      }
+      return Success<JournalEntry>(saved);
+    } on AppException catch (error) {
+      return Failure<JournalEntry>(error);
+    } catch (error) {
+      return Failure<JournalEntry>(UnexpectedException(cause: error));
+    }
+  }
+}

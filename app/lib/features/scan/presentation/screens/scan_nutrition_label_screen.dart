@@ -1,10 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/result.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
+import '../../../history/domain/entities/journal_entry.dart';
+import '../../domain/entities/scan_models.dart';
+import '../providers/scan_providers.dart';
 
 /// Layar hasil pindai label gizi kemasan (Desain 15: `15-scan-label-gizi`).
 ///
@@ -16,8 +24,7 @@ class ScanNutritionLabelScreen extends StatefulWidget {
   const ScanNutritionLabelScreen({super.key});
 
   @override
-  State<ScanNutritionLabelScreen> createState() =>
-      _ScanNutritionLabelScreenState();
+  State<ScanNutritionLabelScreen> createState() => _ScanNutritionLabelScreenState();
 }
 
 class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
@@ -29,6 +36,111 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
   double _sodiumMg = 110;
   double _proteinGrams = 3;
   double _fiberGrams = 2.5;
+  bool _isSubmitting = false;
+
+  LabelScanInput _buildLabelInput() {
+    return LabelScanInput(
+      productName: 'Biskuit Gandum Oat',
+      basis: 'serving',
+      servingAmount: '30',
+      servingUnit: 'g',
+      packageServings: _servingsPerPack.toString(),
+      consumedServings: '1',
+      nutrients: <String, String>{
+        'energyKcal': LabelScanInput.formatDecimal(_energyKcal),
+        'sugarG': LabelScanInput.formatDecimal(_sugarGrams),
+        'fatG': LabelScanInput.formatDecimal(_fatGrams),
+        'sodiumMg': LabelScanInput.formatDecimal(_sodiumMg),
+        'proteinG': LabelScanInput.formatDecimal(_proteinGrams),
+        'fibreG': LabelScanInput.formatDecimal(_fiberGrams),
+      },
+    );
+  }
+
+  Future<void> _confirmAndAskAi() async {
+    if (_isSubmitting) return;
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      container = null;
+    }
+
+    if (container == null || container.read(authSessionProvider) == null) {
+      _showFeedback('Label gizi dikonfirmasi. Mengirim ke Asisten AI...');
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    final result = await container
+        .read(scanWorkflowProvider.notifier)
+        .submitAndConfirmLabel(_buildLabelInput());
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    switch (result) {
+      case Success<LabelScanSnapshot>(:final value):
+        context.go(
+          Uri(
+            path: AppRoutes.assistant,
+            queryParameters: <String, String>{
+              'scanId': value.scanId,
+              'scanRevision': value.revision.toString(),
+              'title': value.productName,
+            },
+          ).toString(),
+        );
+      case Failure<LabelScanSnapshot>(:final exception):
+        _showFeedback(exception.message);
+    }
+  }
+
+  Future<void> _saveLabelToJournal() async {
+    if (_isSubmitting) return;
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      container = null;
+    }
+
+    if (container == null || container.read(authSessionProvider) == null) {
+      _showFeedback('Biskuit Gandum Oat ditambahkan ke Jurnal');
+      return;
+    }
+
+    final mealType = await showDialog<JournalMealType>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Pilih waktu makan'),
+        children: <Widget>[
+          for (final type in JournalMealType.values)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(dialogContext).pop(type),
+              child: Text(type.label),
+            ),
+        ],
+      ),
+    );
+    if (mealType == null || !mounted) return;
+
+    setState(() => _isSubmitting = true);
+    final result = await container
+        .read(scanWorkflowProvider.notifier)
+        .saveActiveLabelToJournal(
+          label: _buildLabelInput(),
+          mealType: mealType,
+        );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    switch (result) {
+      case Success<JournalEntry>(:final value):
+        _showFeedback('${value.title} ditambahkan ke Jurnal (${mealType.label}).');
+      case Failure<JournalEntry>(:final exception):
+        _showFeedback(exception.message);
+    }
+  }
 
   String _formatNumber(double value) {
     if (value == value.roundToDouble()) {
@@ -124,8 +236,7 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
           children: <Widget>[
             TextField(
               controller: proteinController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'Protein',
                 suffixText: 'g',
@@ -134,8 +245,7 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: fiberController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'Serat',
                 suffixText: 'g',
@@ -222,8 +332,7 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
               const SizedBox(height: 16),
               TextField(
                 controller: energyCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Energi per sajian',
                   suffixText: 'kkal',
@@ -232,8 +341,7 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: sugarCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Gula',
                   suffixText: 'g',
@@ -242,8 +350,7 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: fatCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Lemak total',
                   suffixText: 'g',
@@ -252,8 +359,7 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: sodiumCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Natrium',
                   suffixText: 'mg',
@@ -306,24 +412,13 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
 
     if (saved == true) {
       setState(() {
-        _energyKcal =
-            double.tryParse(energyCtrl.text.trim().replaceAll(',', '.')) ??
-                _energyKcal;
-        _sugarGrams =
-            double.tryParse(sugarCtrl.text.trim().replaceAll(',', '.')) ??
-                _sugarGrams;
-        _fatGrams =
-            double.tryParse(fatCtrl.text.trim().replaceAll(',', '.')) ??
-                _fatGrams;
-        _sodiumMg =
-            double.tryParse(sodiumCtrl.text.trim().replaceAll(',', '.')) ??
-                _sodiumMg;
+        _energyKcal = double.tryParse(energyCtrl.text.trim().replaceAll(',', '.')) ?? _energyKcal;
+        _sugarGrams = double.tryParse(sugarCtrl.text.trim().replaceAll(',', '.')) ?? _sugarGrams;
+        _fatGrams = double.tryParse(fatCtrl.text.trim().replaceAll(',', '.')) ?? _fatGrams;
+        _sodiumMg = double.tryParse(sodiumCtrl.text.trim().replaceAll(',', '.')) ?? _sodiumMg;
         _proteinGrams =
-            double.tryParse(proteinCtrl.text.trim().replaceAll(',', '.')) ??
-                _proteinGrams;
-        _fiberGrams =
-            double.tryParse(fiberCtrl.text.trim().replaceAll(',', '.')) ??
-                _fiberGrams;
+            double.tryParse(proteinCtrl.text.trim().replaceAll(',', '.')) ?? _proteinGrams;
+        _fiberGrams = double.tryParse(fiberCtrl.text.trim().replaceAll(',', '.')) ?? _fiberGrams;
       });
       _showFeedback('Semua nilai gizi diperbarui');
     }
@@ -381,9 +476,9 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
         title: Text(
           'Label gizi kemasan',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textInk,
-                fontWeight: FontWeight.w700,
-              ),
+            color: AppColors.textInk,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       body: SafeArea(
@@ -442,27 +537,24 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: () => _showFeedback(
-                      'Label gizi dikonfirmasi. Mengirim ke Asisten AI...',
-                    ),
+                    onPressed: _isSubmitting ? null : () => unawaited(_confirmAndAskAi()),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primaryGreen,
                       foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(52),
                       shape: const StadiumBorder(),
                       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     child: const Text('Konfirmasi dan Tanya AI'),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
-                    onPressed: () =>
-                        _showFeedback('Biskuit Gandum Oat ditambahkan ke Jurnal'),
+                    onPressed: _isSubmitting ? null : () => unawaited(_saveLabelToJournal()),
                     icon: const Icon(Icons.add, size: 20),
-                    label: const Text('Tambahkan ke Jurnal'),
+                    label: Text(_isSubmitting ? 'Menyimpan...' : 'Tambahkan ke Jurnal'),
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppColors.mintControlFill,
                       foregroundColor: AppColors.primaryGreen,
@@ -470,9 +562,9 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
                       minimumSize: const Size.fromHeight(52),
                       shape: const StadiumBorder(),
                       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -531,25 +623,25 @@ class _ProductSummaryCard extends StatelessWidget {
                   child: Text(
                     'Terdeteksi otomatis',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.primaryGreen,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: AppColors.primaryGreen,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Biskuit Gandum Oat (120 g)',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.textInk,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: AppColors.textInk,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Hasil baca teks label gizi kemasan',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ],
             ),
@@ -575,10 +667,10 @@ class _CorrectionBanner extends StatelessWidget {
       child: Text(
         'Hasil baca bisa keliru, ketuk angka untuk koreksi.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.warning,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
+          color: AppColors.warning,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
@@ -633,17 +725,17 @@ class _NutritionInfoCard extends StatelessWidget {
                     Text(
                       'Informasi nilai gizi',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: AppColors.textInk,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: AppColors.textInk,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Takaran saji 30 g (4 sajian / kemasan)',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 13,
-                          ),
+                        color: AppColors.textMuted,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -730,17 +822,17 @@ class _NutritionRow extends StatelessWidget {
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: AppColors.textInk,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  color: AppColors.textInk,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             Text(
               value,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: valueColor ?? AppColors.textInk,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: valueColor ?? AppColors.textInk,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(width: 8),
             SeporseeIcons.edit(
@@ -773,17 +865,17 @@ class _FullPackageSummaryCard extends StatelessWidget {
           Text(
             'Jika habis 1 kemasan penuh',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textInk,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: AppColors.textInk,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             summaryText,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textMuted,
-                  fontSize: 13,
-                ),
+              color: AppColors.textMuted,
+              fontSize: 13,
+            ),
           ),
         ],
       ),

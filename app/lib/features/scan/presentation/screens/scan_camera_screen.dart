@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../domain/entities/scan_models.dart';
+import '../providers/scan_providers.dart';
 
 /// Layar kamera pindai makanan atau label gizi (Desain 12: `12-scan-kamera`).
 ///
@@ -21,6 +28,62 @@ class ScanCameraScreen extends StatefulWidget {
 
 class _ScanCameraScreenState extends State<ScanCameraScreen> {
   bool _flashEnabled = false;
+  bool _isPicking = false;
+  final ImagePicker _imagePicker = ImagePicker();
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      container = null;
+    }
+
+    if (container == null || container.read(authSessionProvider) == null) {
+      if (source == ImageSource.gallery) {
+        _showFeedback('Membuka galeri foto');
+      } else {
+        unawaited(context.push(AppRoutes.scanConfirm));
+      }
+      return;
+    }
+
+    if (_isPicking) return;
+    setState(() => _isPicking = true);
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 85,
+      );
+      if (!mounted) return;
+      if (picked == null) {
+        setState(() => _isPicking = false);
+        return;
+      }
+      final bytes = await picked.readAsBytes();
+      final lower = picked.name.toLowerCase();
+      final contentType = lower.endsWith('.png') ? 'image/png' : 'image/jpeg';
+      container
+          .read(scanWorkflowProvider.notifier)
+          .setCapturedPhoto(
+            ScanCapturedPhoto(
+              bytes: bytes,
+              contentType: contentType,
+              fileName: picked.name,
+            ),
+          );
+      setState(() => _isPicking = false);
+      if (!mounted) return;
+      unawaited(context.push(AppRoutes.scanConfirm));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isPicking = false);
+      _showFeedback('Gagal membuka kamera/galeri. Anda tetap dapat mengisi detail manual.');
+      unawaited(context.push(AppRoutes.scanConfirm));
+    }
+  }
 
   void _showFeedback(String message) {
     ScaffoldMessenger.of(context)
@@ -96,24 +159,17 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                             'Foto makanan atau label gizi',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                  color: AppColors.textInk,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: AppColors.textInk,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       _CircleTopButton(
-                        icon: _flashEnabled
-                            ? Icons.flash_on_rounded
-                            : Icons.bolt_rounded,
-                        iconColor: _flashEnabled
-                            ? AppColors.warning
-                            : AppColors.primaryGreen,
+                        icon: _flashEnabled ? Icons.flash_on_rounded : Icons.bolt_rounded,
+                        iconColor: _flashEnabled ? AppColors.warning : AppColors.primaryGreen,
                         tooltip: 'Lampu kilat',
                         onTap: _toggleFlash,
                       ),
@@ -152,8 +208,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                               child: Icon(
                                 Icons.restaurant_rounded,
                                 size: 64,
-                                color: AppColors.primaryGreen
-                                    .withValues(alpha: 0.55),
+                                color: AppColors.primaryGreen.withValues(alpha: 0.55),
                               ),
                             ),
                           ),
@@ -176,8 +231,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.textInk
-                                      .withValues(alpha: 0.85),
+                                  color: AppColors.textInk.withValues(alpha: 0.85),
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Row(
@@ -194,13 +248,10 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                                     const SizedBox(width: 8),
                                     Text(
                                       'Objek terdeteksi',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -236,29 +287,22 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: <Widget>[
                                         Text(
                                           'Deteksi otomatis aktif',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge
-                                              ?.copyWith(
-                                                color: AppColors.textInk,
-                                                fontWeight: FontWeight.w700,
-                                              ),
+                                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                            color: AppColors.textInk,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           'Kenali hidangan atau baca label gizi kemasan',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: AppColors.textMuted,
-                                              ),
+                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                            color: AppColors.textMuted,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -279,7 +323,9 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           InkWell(
-                            onTap: () => _showFeedback('Membuka galeri foto'),
+                            onTap: _isPicking
+                                ? null
+                                : () => unawaited(_pickPhoto(ImageSource.gallery)),
                             customBorder: const CircleBorder(),
                             child: Container(
                               width: 52,
@@ -301,13 +347,10 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                           const SizedBox(height: 6),
                           Text(
                             'Galeri',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: AppColors.textInk,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textInk,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ],
                       ),
@@ -316,7 +359,9 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           InkWell(
-                            onTap: () => context.push(AppRoutes.scanConfirm),
+                            onTap: _isPicking
+                                ? null
+                                : () => unawaited(_pickPhoto(ImageSource.camera)),
                             customBorder: const CircleBorder(),
                             child: Container(
                               width: 68,
@@ -346,13 +391,10 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                           const SizedBox(height: 6),
                           Text(
                             'Jepret',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: AppColors.textInk,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: AppColors.textInk,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ],
                       ),

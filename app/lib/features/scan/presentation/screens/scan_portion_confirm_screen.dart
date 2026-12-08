@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/result.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../domain/entities/scan_models.dart';
+import '../providers/scan_providers.dart';
 
 /// Layar konfirmasi porsi & detail makanan (Desain 13: `13-scan-konfirmasi-porsi`).
 ///
@@ -15,8 +22,7 @@ class ScanPortionConfirmScreen extends StatefulWidget {
   const ScanPortionConfirmScreen({super.key});
 
   @override
-  State<ScanPortionConfirmScreen> createState() =>
-      _ScanPortionConfirmScreenState();
+  State<ScanPortionConfirmScreen> createState() => _ScanPortionConfirmScreenState();
 }
 
 class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
@@ -37,16 +43,64 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
   String _selectedPortion = 'Sedang';
   String _selectedCooking = 'Digoreng';
   bool _isListening = false;
+  bool _isAnalyzing = false;
+
+  final TextEditingController _gramsController = TextEditingController(text: '250');
 
   late final TextEditingController _notesController = TextEditingController(
-    text:
-        'Nasi setengah porsi, ayam paha goreng tepung, tumis kangkung sedikit minyak + sambal 1 sdm.',
+    text: 'Nasi setengah porsi, ayam paha goreng tepung, tumis kangkung sedikit minyak + sambal 1 sdm.',
   );
 
   @override
   void dispose() {
+    _gramsController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitAnalysis() async {
+    if (_isAnalyzing) return;
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      container = null;
+    }
+
+    if (container == null || container.read(authSessionProvider) == null) {
+      unawaited(context.push(AppRoutes.scanResult));
+      return;
+    }
+
+    final portion = ScanPortionSize.fromValue(_selectedPortion);
+    final cooking = ScanCookingMethod.fromValue(_selectedCooking);
+    double? grams;
+    if (portion == ScanPortionSize.grams) {
+      grams = double.tryParse(_gramsController.text.trim().replaceAll(',', '.'));
+      if (grams == null || grams < 1 || grams > 5000) {
+        _showFeedback('Masukkan berat gram yang valid (1–5000 g).');
+        return;
+      }
+    }
+
+    setState(() => _isAnalyzing = true);
+    final result = await container
+        .read(scanWorkflowProvider.notifier)
+        .analyzeAndConfirmMeal(
+          portionSize: portion,
+          cookingMethod: cooking,
+          portionGrams: grams,
+          description: _notesController.text.trim(),
+        );
+    if (!mounted) return;
+    setState(() => _isAnalyzing = false);
+
+    switch (result) {
+      case Success<MealScanSnapshot>():
+        unawaited(context.push(AppRoutes.scanResult));
+      case Failure<MealScanSnapshot>(:final exception):
+        _showFeedback(exception.message);
+    }
   }
 
   void _showFeedback(String message) {
@@ -64,9 +118,7 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
   void _toggleMic() {
     setState(() => _isListening = !_isListening);
     _showFeedback(
-      _isListening
-          ? 'Mendengarkan dikte suara...'
-          : 'Dikte suara dihentikan',
+      _isListening ? 'Mendengarkan dikte suara...' : 'Dikte suara dihentikan',
     );
   }
 
@@ -94,9 +146,9 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
         title: Text(
           'Detail makanan',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textInk,
-                fontWeight: FontWeight.w700,
-              ),
+            color: AppColors.textInk,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         actions: <Widget>[
           Padding(
@@ -140,11 +192,10 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                         const SizedBox(height: 18),
                         Text(
                           'Ukuran porsi',
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: AppColors.textInk,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: AppColors.textInk,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Row(
@@ -168,8 +219,8 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                       color: isSelected
                                           ? AppColors.primaryGreen
                                           : isGram
-                                              ? AppColors.limeMist
-                                              : AppColors.surface,
+                                          ? AppColors.limeMist
+                                          : AppColors.surface,
                                       borderRadius: BorderRadius.circular(14),
                                       border: Border.all(
                                         color: isSelected
@@ -179,17 +230,14 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                     ),
                                     child: Text(
                                       option,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelLarge
-                                          ?.copyWith(
-                                            color: isSelected
-                                                ? Colors.white
-                                                : isGram
-                                                    ? AppColors.actionGreen
-                                                    : AppColors.textInk,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                        color: isSelected
+                                            ? Colors.white
+                                            : isGram
+                                            ? AppColors.actionGreen
+                                            : AppColors.textInk,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -197,14 +245,31 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                             );
                           }).toList(),
                         ),
+                        if (_selectedPortion == 'Gram') ...<Widget>[
+                          const SizedBox(height: 10),
+                          TextField(
+                            key: const Key('scan_portion_grams_field'),
+                            controller: _gramsController,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: InputDecoration(
+                              labelText: 'Perkiraan berat (gram)',
+                              hintText: 'Contoh: 250',
+                              suffixText: 'g',
+                              filled: true,
+                              fillColor: AppColors.surface,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 18),
                         Text(
                           'Cara pengolahan',
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: AppColors.textInk,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: AppColors.textInk,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Wrap(
@@ -219,20 +284,13 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                               selectedColor: AppColors.primaryGreen,
                               backgroundColor: AppColors.surface,
                               side: BorderSide(
-                                color: isSelected
-                                    ? AppColors.primaryGreen
-                                    : AppColors.borderSubtle,
+                                color: isSelected ? AppColors.primaryGreen : AppColors.borderSubtle,
                               ),
                               shape: const StadiumBorder(),
-                              labelStyle: Theme.of(context)
-                                  .textTheme
-                                  .labelLarge
-                                  ?.copyWith(
-                                    color: isSelected
-                                        ? Colors.white
-                                        : AppColors.textInk,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                              labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                color: isSelected ? Colors.white : AppColors.textInk,
+                                fontWeight: FontWeight.w600,
+                              ),
                               onSelected: (_) => setState(
                                 () => _selectedCooking = option,
                               ),
@@ -245,19 +303,14 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                           children: <Widget>[
                             Text(
                               'Deskripsi tambahan',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                    color: AppColors.textInk,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                color: AppColors.textInk,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             Text(
                               'Opsional',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
+                              style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: AppColors.textMuted),
                             ),
                           ],
@@ -275,19 +328,15 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                               TextField(
                                 controller: _notesController,
                                 maxLines: 3,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
-                                    ?.copyWith(
-                                      color: AppColors.textInk,
-                                      height: 1.45,
-                                    ),
+                                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                  color: AppColors.textInk,
+                                  height: 1.45,
+                                ),
                                 decoration: const InputDecoration(
                                   border: InputBorder.none,
                                   isDense: true,
                                   contentPadding: EdgeInsets.zero,
-                                  hintText:
-                                      'Tambahkan detail porsi atau bahan...',
+                                  hintText: 'Tambahkan detail porsi atau bahan...',
                                 ),
                               ),
                               const SizedBox(height: 10),
@@ -303,12 +352,9 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                       _isListening
                                           ? 'Sedang mendengarkan...'
                                           : 'Ketik atau tekan mikrofon untuk mendikte',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: AppColors.textMuted,
-                                          ),
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: AppColors.textMuted,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -321,8 +367,7 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                       decoration: BoxDecoration(
                                         color: _isListening
                                             ? AppColors.primaryGreen
-                                            : AppColors.lightMintCta
-                                                .withValues(alpha: 0.45),
+                                            : AppColors.lightMintCta.withValues(alpha: 0.45),
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                           color: AppColors.freshMint,
@@ -330,9 +375,7 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                       ),
                                       child: Icon(
                                         Icons.mic_none_rounded,
-                                        color: _isListening
-                                            ? Colors.white
-                                            : AppColors.textInk,
+                                        color: _isListening ? Colors.white : AppColors.textInk,
                                         size: 22,
                                       ),
                                     ),
@@ -360,19 +403,27 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: FilledButton(
-                    onPressed: () => context.push(AppRoutes.scanResult),
+                    onPressed: _isAnalyzing ? null : () => unawaited(_submitAnalysis()),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primaryGreen,
                       foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(52),
                       shape: const StadiumBorder(),
-                      textStyle:
-                          Theme.of(context).textTheme.labelLarge?.copyWith(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
+                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    child: const Text('Analisis dengan AI'),
+                    child: _isAnalyzing
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('Analisis dengan AI'),
                   ),
                 ),
               ),
@@ -417,9 +468,9 @@ class _ScanStepIndicator extends StatelessWidget {
           child: Text(
             '2',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textInk,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: AppColors.textInk,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const Expanded(
@@ -438,9 +489,9 @@ class _ScanStepIndicator extends StatelessWidget {
           child: Text(
             '3',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -473,13 +524,11 @@ class _StepNode extends StatelessWidget {
             color: isActive
                 ? AppColors.lightMintCta.withValues(alpha: 0.65)
                 : isCompleted
-                    ? AppColors.surface
-                    : AppColors.borderSubtle.withValues(alpha: 0.5),
+                ? AppColors.surface
+                : AppColors.borderSubtle.withValues(alpha: 0.5),
             shape: BoxShape.circle,
             border: Border.all(
-              color: isActive || isCompleted
-                  ? AppColors.freshMint
-                  : AppColors.borderStrong,
+              color: isActive || isCompleted ? AppColors.freshMint : AppColors.borderStrong,
               width: 1.5,
             ),
           ),
@@ -489,9 +538,9 @@ class _StepNode extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: isActive ? AppColors.textInk : AppColors.textMuted,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              ),
+            color: isActive ? AppColors.textInk : AppColors.textMuted,
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -543,25 +592,25 @@ class _DetectedFoodCard extends StatelessWidget {
                   child: Text(
                     'Makanan terdeteksi',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.primaryGreen,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: AppColors.primaryGreen,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Foto siap dianalisis AI',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.textInk,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: AppColors.textInk,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Atur porsi, cara olah & catatanmu.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ],
             ),

@@ -1,0 +1,287 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/error/app_exception.dart';
+import '../../../../core/error/result.dart';
+import '../../../../core/network/network_providers.dart';
+import '../../../history/domain/entities/journal_entry.dart';
+import '../../../history/presentation/providers/history_providers.dart';
+import '../../../home/presentation/providers/home_providers.dart';
+import '../../data/remote_scan_repository.dart';
+import '../../domain/entities/scan_models.dart';
+import '../../domain/repositories/scan_repository.dart';
+
+/// Provider [ScanRepository] aktif yang terhubung ke `/v1/scans*`, `/v1/catalog/foods`,
+/// `/v1/media/uploads`, dan `/v1/journal-entries`.
+final Provider<ScanRepository> scanRepositoryProvider = Provider<ScanRepository>(
+  (ref) => RemoteScanRepository(
+    apiClient: ref.watch(apiClientProvider),
+    uuid: ref.watch(uuidProvider),
+  ),
+);
+
+/// State alur pemindaian aktif lintas layar `12 -> 13 -> 14` dan `12 -> 15`.
+final class ScanWorkflowState {
+  /// Membuat [ScanWorkflowState].
+  const ScanWorkflowState({
+    this.capturedPhoto,
+    this.activeMealScan,
+    this.activeLabelScan,
+    this.isBusy = false,
+  });
+
+  /// Foto lokal yang baru diambil dari kamera/galeri.
+  final ScanCapturedPhoto? capturedPhoto;
+
+  /// Snapshot pemindaian hidangan aktif.
+  final MealScanSnapshot? activeMealScan;
+
+  /// Snapshot pemindaian label gizi aktif.
+  final LabelScanSnapshot? activeLabelScan;
+
+  /// Menandakan operasi jaringan pemindaian sedang berlangsung.
+  final bool isBusy;
+
+  /// Menghasilkan salinan [ScanWorkflowState].
+  ScanWorkflowState copyWith({
+    ScanCapturedPhoto? capturedPhoto,
+    bool clearPhoto = false,
+    MealScanSnapshot? activeMealScan,
+    bool clearMealScan = false,
+    LabelScanSnapshot? activeLabelScan,
+    bool clearLabelScan = false,
+    bool? isBusy,
+  }) {
+    return ScanWorkflowState(
+      capturedPhoto: clearPhoto ? null : (capturedPhoto ?? this.capturedPhoto),
+      activeMealScan: clearMealScan ? null : (activeMealScan ?? this.activeMealScan),
+      activeLabelScan: clearLabelScan ? null : (activeLabelScan ?? this.activeLabelScan),
+      isBusy: isBusy ?? this.isBusy,
+    );
+  }
+}
+
+/// Pengelola alur kerja pemindaian hidangan & label kemasan.
+final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
+  @override
+  ScanWorkflowState build() => const ScanWorkflowState();
+
+  /// Menyimpan foto tangkapan baru ke alur aktif.
+  void setCapturedPhoto(ScanCapturedPhoto photo) {
+    state = state.copyWith(capturedPhoto: photo, clearMealScan: true, clearLabelScan: true);
+  }
+
+  /// Mengatur ulang seluruh state alur pemindaian.
+  void reset() {
+    state = const ScanWorkflowState();
+  }
+
+  /// Menjalankan unggah draf foto (bila ada) → `POST /v1/scans` (`meal`) →
+  /// konfirmasi kandidat awal `POST /v1/scans/:id/confirmations`.
+  Future<Result<MealScanSnapshot>> analyzeAndConfirmMeal({
+    required ScanPortionSize portionSize,
+    required ScanCookingMethod cookingMethod,
+    double? portionGrams,
+    String? description,
+  }) async {
+    state = state.copyWith(isBusy: true);
+    final repo = ref.read(scanRepositoryProvider);
+    String? mediaId;
+
+    final photo = state.capturedPhoto;
+    if (photo != null) {
+      final upload = await repo.uploadScanDraftMedia(
+        bytes: photo.bytes,
+        contentType: photo.contentType,
+      );
+      if (upload case Failure<UploadedMediaResult>(:final exception)) {
+        state = state.copyWith(isBusy: false);
+        return Failure<MealScanSnapshot>(exception);
+      }
+      mediaId = upload.valueOrNull?.mediaId;
+    }
+
+    final draftResult = await repo.createMealScan(
+      portionSize: portionSize,
+      cookingMethod: cookingMethod,
+      portionGrams: portionGrams,
+      description: description,
+      mediaId: mediaId,
+    );
+    if (draftResult case Failure<MealScanSnapshot>(:final exception)) {
+      state = state.copyWith(isBusy: false);
+      return Failure<MealScanSnapshot>(exception);
+    }
+
+    final draft = draftResult.valueOrNull!;
+    final components = draft.candidates.isNotEmpty
+        ? draft.candidates.map((item) => item.toComponentInput()).toList(growable: false)
+        : <MealComponentInput>[
+            MealComponentInput(
+              customName: (description?.trim().isNotEmpty ?? false)
+                  ? description!.trim()
+                  : 'Hidangan Utama',
+              preparation: cookingMethod.apiValue,
+              grams: portionGrams ?? 250,
+            ),
+          ];
+    final title = draft.candidates.isNotEmpty
+        ? draft.candidates.map((item) => item.name).take(2).join(' & ')
+        : ((description?.trim().isNotEmpty ?? false) ? description!.trim() : draft.title);
+
+    final confirmed = await repo.confirmMealScan(
+      scanId: draft.scanId,
+      expectedRevision: draft.revision,
+      title: title,
+      portionSize: portionSize,
+      cookingMethod: cookingMethod,
+      portionGrams: portionGrams,
+      description: description,
+      components: components,
+    );
+
+    if (confirmed case Success<MealScanSnapshot>(:final value)) {
+      state = state.copyWith(activeMealScan: value, isBusy: false);
+    } else {
+      state = state.copyWith(activeMealScan: draft, isBusy: false);
+    }
+    return confirmed;
+  }
+
+  /// Menghitung ulang porsi/cara olah secara deterministik di server tanpa panggil vision ulang.
+  Future<Result<MealScanSnapshot>> updateMealPortion({
+    required ScanPortionSize portionSize,
+    required ScanCookingMethod cookingMethod,
+    double? portionGrams,
+  }) async {
+    final active = state.activeMealScan;
+    if (active == null) {
+      return const Failure<MealScanSnapshot>(
+        ValidationException(message: 'Belum ada hasil pemindaian aktif.', code: 'no_active_scan'),
+      );
+    }
+    state = state.copyWith(isBusy: true);
+    final result = await ref
+        .read(scanRepositoryProvider)
+        .confirmMealScan(
+          scanId: active.scanId,
+          expectedRevision: active.revision,
+          title: active.title,
+          portionSize: portionSize,
+          cookingMethod: cookingMethod,
+          portionGrams: portionGrams,
+          description: active.description,
+          components: active.components.isNotEmpty
+              ? active.components
+              : active.candidates.map((item) => item.toComponentInput()).toList(growable: false),
+        );
+    if (result case Success<MealScanSnapshot>(:final value)) {
+      state = state.copyWith(activeMealScan: value, isBusy: false);
+    } else {
+      state = state.copyWith(isBusy: false);
+    }
+    return result;
+  }
+
+  /// Membuat draf & mengonfirmasi label gizi kemasan di backend.
+  Future<Result<LabelScanSnapshot>> submitAndConfirmLabel(LabelScanInput label) async {
+    state = state.copyWith(isBusy: true);
+    final repo = ref.read(scanRepositoryProvider);
+    final active = state.activeLabelScan;
+
+    Result<LabelScanSnapshot> result;
+    if (active == null) {
+      final draft = await repo.createLabelScan(label);
+      if (draft case Failure<LabelScanSnapshot>(:final exception)) {
+        state = state.copyWith(isBusy: false);
+        return Failure<LabelScanSnapshot>(exception);
+      }
+      final created = draft.valueOrNull!;
+      result = await repo.confirmLabelScan(
+        scanId: created.scanId,
+        expectedRevision: created.revision,
+        label: label,
+      );
+    } else {
+      result = await repo.confirmLabelScan(
+        scanId: active.scanId,
+        expectedRevision: active.revision,
+        label: label,
+      );
+    }
+
+    if (result case Success<LabelScanSnapshot>(:final value)) {
+      state = state.copyWith(activeLabelScan: value, isBusy: false);
+    } else {
+      state = state.copyWith(isBusy: false);
+    }
+    return result;
+  }
+
+  /// Menyimpan pemindaian hidangan aktif ke jurnal dan menyegarkan Beranda & Riwayat.
+  Future<Result<JournalEntry>> saveActiveMealToJournal({
+    required JournalMealType mealType,
+  }) async {
+    final active = state.activeMealScan;
+    if (active == null) {
+      return const Failure<JournalEntry>(
+        ValidationException(message: 'Belum ada hasil pemindaian aktif.', code: 'no_active_scan'),
+      );
+    }
+    state = state.copyWith(isBusy: true);
+    final result = await ref
+        .read(scanRepositoryProvider)
+        .saveToJournal(
+          scanId: active.scanId,
+          scanRevision: active.revision,
+          mealType: mealType,
+          photo: state.capturedPhoto,
+        );
+    state = state.copyWith(isBusy: false);
+    if (result is Success<JournalEntry>) {
+      ref
+        ..invalidate(homeDashboardProvider)
+        ..invalidate(historyControllerProvider);
+    }
+    return result;
+  }
+
+  /// Menyimpan pemindaian label aktif ke jurnal dan menyegarkan Beranda & Riwayat.
+  Future<Result<JournalEntry>> saveActiveLabelToJournal({
+    required LabelScanInput label,
+    required JournalMealType mealType,
+  }) async {
+    var active = state.activeLabelScan;
+    if (active == null) {
+      final confirmed = await submitAndConfirmLabel(label);
+      if (confirmed case Failure<LabelScanSnapshot>(:final exception)) {
+        return Failure<JournalEntry>(exception);
+      }
+      active = confirmed.valueOrNull;
+    }
+    if (active == null) {
+      return const Failure<JournalEntry>(
+        ValidationException(message: 'Label belum terkonfirmasi.', code: 'label_unconfirmed'),
+      );
+    }
+    state = state.copyWith(isBusy: true);
+    final result = await ref
+        .read(scanRepositoryProvider)
+        .saveToJournal(
+          scanId: active.scanId,
+          scanRevision: active.revision,
+          mealType: mealType,
+          photo: state.capturedPhoto,
+        );
+    state = state.copyWith(isBusy: false);
+    if (result is Success<JournalEntry>) {
+      ref
+        ..invalidate(homeDashboardProvider)
+        ..invalidate(historyControllerProvider);
+    }
+    return result;
+  }
+}
+
+/// Provider state alur pemindaian aktif.
+final NotifierProvider<ScanWorkflowNotifier, ScanWorkflowState> scanWorkflowProvider =
+    NotifierProvider<ScanWorkflowNotifier, ScanWorkflowState>(ScanWorkflowNotifier.new);
