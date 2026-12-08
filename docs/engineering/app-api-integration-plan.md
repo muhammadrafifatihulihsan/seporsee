@@ -31,12 +31,22 @@ This document records the architecture, readiness audit, contract gap mapping, a
 | `16` History | `/history` | `GET /v1/journal-entries`, `GET /v1/journal-entries/sync`, `GET/PATCH/DELETE /v1/journal-entries/:id`, `POST .../{removals,restorations}`, `GET /v1/media/:id/content`, `DELETE /v1/journal-entries/:id/media` | Cursor pagination, optimistic locking (`expectedVersion`), 5-minute undo (`restoreUntil`), private Bearer image loading with `410 MEDIA_EXPIRED` placeholder fallback. |
 | `17` Profile | `/profile` | `GET /v1/me`, `PATCH /v1/me/{profile,preferences}`, `GET /v1/me/data-summary`, `GET/DELETE /v1/me/media`, `POST /v1/me/deletions`, `GET /v1/me/deletions/status`, `POST /v1/auth/google/link`, `POST /v1/auth/logout` | Uses `hasPassword` & `googleLinked` from `GET /v1/me`; enforces `'HAPUS AKUN'` + password confirmation on account deletion and clears local session. |
 
-## 3. Phased Execution Checklist
+## 3. Phased Execution Checklist & Verification Status
 
-- **Phase 0 (Foundation & API pre-integration):** Raise Fastify `requestTimeout` (`30s`), add `hasPassword` & `googleLinked` to `GET /v1/me`, guard production `seed.ts`, sync `storage.md`, add Flutter core HTTP/SSE/session/storage infrastructure and unify bottom-nav routes.
-- **Phase 1 (Splash, Legal, & Auth):** Live `GET /v1/legal/current`, email registration/OTP/resend/change-email (`challengeId` + `operationId`), login, password reset confirmation, logout, and startup session/onboarding routing.
-- **Phase 2 (Onboarding, Profile, & Google Sign-In):** Unify focus/allergy enums, connect Onboarding `07`–`09` and Profile `17` (`data-summary`, server media management, `HAPUS AKUN` + password + receipt status), and Google native sign-in/linking flow.
-- **Phase 3 (Home & History):** Connect `HomeScreen` to `GET /v1/home` and `HistoryScreen` to live journal CRUD, pagination, 5-minute undo, and Bearer private media loader (`410` fallback).
-- **Phase 4 (Scan, Catalog, & Media):** Connect camera/gallery picker, raw binary media upload, meal scan + candidate review + catalog search + confirmation, label scan + full nutrient editor, and explicit idempotent journal save (`saveId`).
-- **Phase 5 (Assistant SSE, Multi-Turn, & RAG):** Upgrade backend assistant with multi-turn context & persisted confirmed preference proposals; connect `AssistantScreen` with conversation management, SSE streaming, citations, comparison table, proposal resolution, and `Tanya AI` deep links.
-- **Phase 6 (Verification & Hardening):** Run full Flutter + API verification suites, check local integration / live staging boundaries, and report exact passed vs external-dependency checks.
+- [x] **Phase 0 (Foundation & API pre-integration):** Raised Fastify `requestTimeout` (`30s`), added `hasPassword` & `googleLinked` to `GET /v1/me`, guarded production `seed.ts`, synced `storage.md`, added Flutter core HTTP/SSE/session/storage infrastructure (`SeporseeApiClient`, single-flight refresh mutex, `SecureSessionStorage`, `SharedPreferencesAppStorage`), fixed default port (`8888`), added Android `INTERNET` + debug cleartext config, and unified bottom-nav routes.
+- [x] **Phase 1 (Splash, Legal, & Auth):** Live `GET /v1/legal/current`, email registration/OTP/resend/change-email (`challengeId` in memory + UUID `operationId`), login with `onboardingStep` routing, token-based password reset confirmation dialog, logout, and `RemoteSplashStartupRepository`.
+- [x] **Phase 2 (Onboarding, Profile, & Google Sign-In contract):** Unified focus/allergy mappers + `ExplanationStyle.unset`, connected Onboarding `07`–`09` (`onboardingStep` 2–4) and Profile `17` (`data-summary`, server media deletion `DELETE /v1/me/media`, `HAPUS AKUN` + password + receipt status, Google link action).
+- [x] **Phase 3 (Home & History):** Connected `HomeScreen` to `GET /v1/home` (handling `null` vs `0` and `showHomeSummary: false`) and `HistoryScreen` to live journal CRUD, cursor pagination, 5-minute undo (`removals`/`restorations`), permanent delete, sync delta (`change_seq`), and Bearer private media loader (`410` fallback).
+- [x] **Phase 4 (Scan, Catalog, & Media):** Added `image_picker` + Android `CAMERA` permission, raw binary media uploads (`scan_draft` & `journal_photo`), meal scan + catalog search + confirmation + gram input, label scan + confirmation, and explicit idempotent journal save (`saveId`).
+- [x] **Phase 5 (Assistant SSE, Multi-Turn, & RAG):** Upgraded backend assistant with multi-turn recent history, persisted confirmed preference proposals in account context, and safe DeepSeek-to-local fallback; connected `AssistantScreen` with conversation history/create/delete, SSE streaming (`status`/`delta`/`done`/`error`), 4-row comparison table, multi-citations, separated allergy/education notices, preference proposal resolution, and `Tanya AI` deep links.
+- [ ] **Phase 6 (On-Device Native Capabilities & Live Staging Verification — Remaining):**
+  - Native Android Google Credential Manager adapter (`google_sign_in` + SHA-1 + `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`).
+  - On-device ML Kit food gate, local Latin OCR parser, and optional speech-to-text dictation.
+  - Persistent SQLite/Drift offline outbox queue & background photo cache manager.
+  - Live integration run against local PostgreSQL + SeaweedFS + Mailpit (`pnpm api:doctor`, `pnpm api:test:postgres`, `pnpm api:test:mailpit`, `pnpm api:test:s3`) and staging `https://api.rafitesting.cloud` with production legal/catalog/PDF data.
+
+## 4. Verification Snapshot
+
+- `python -B .agents/verify-skills.py --bootstrap`: passed (1111 tracked files, 81 pinned skill bundles).
+- `pnpm api:lint`, `pnpm api:typecheck`, `pnpm api:build`, `pnpm api:test`: passed (**45/45** tests; `pnpm api:doctor` skipped/failed with `ECONNREFUSED 127.0.0.1:55432` because local Postgres service was not started).
+- `dart format`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web`: passed (**92/92** tests; `✓ Built build\web` & Wasm dry run succeeded).
