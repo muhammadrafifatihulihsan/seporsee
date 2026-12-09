@@ -26,6 +26,8 @@ Salin [.env.example](../../.env.example) menjadi `.env` di root repo (jangan per
 | `MIGRATION_DATABASE_URL` | Koneksi role migrator (`seporsee_migrator`) | Hanya dipakai `db:setup`, `migrate`, dan `db:seed`. |
 | `TEST_DATABASE_URL` | Database terisolasi (`seporsee_test`) | Opsional lokal saja untuk `api:test:postgres` & `api:test:mailpit`. |
 
+> **Catatan Supabase TLS & Session Pooler:** Unduh sertifikat Root CA (`prod-ca-2021.crt`) dari Supabase (*Project Settings → Database → SSL Configuration*), simpan di luar Git (mis. `api/.local/prod-ca-2021.crt`), lalu set `NODE_EXTRA_CA_CERTS=<path-ke-prod-ca-2021.crt>` sebelum menjalankan Node. Saat menggunakan Session Pooler (user `<role>.<project-ref>`), set `RUNTIME_DB_ROLE=<role>` ketika menjalankan `pnpm api:db:setup`.
+
 ### Kunci Keamanan & Token Operator
 
 Generate nilai acak lewat Node.js:
@@ -100,4 +102,6 @@ curl -sS https://api.rafitesting.cloud/ready
 
 # 2. Terbitkan versi setelah ditinjau (pakai versionId hasil langkah 1)
 ./scripts/seporsee.sh intake-pdf --publish <versionId> --notes "Terverifikasi"
+# Bila PDF resmi memiliki halaman ilustrasi tanpa teks (mis. Permenkes 41/2014):
+pnpm api:intake:pdf -- --publish <versionId> --allow-partial-pages --notes "Halaman teks terverifikasi"
 ```

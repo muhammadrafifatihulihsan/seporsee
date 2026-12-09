@@ -28,6 +28,8 @@ Copy `.env.example` to `.env` at the repository root and run `pnpm api:doctor` a
 | `MIGRATION_DATABASE_URL` | Migrator role URL (`seporsee_migrator`) | Migrator role URL + `?sslmode=verify-full` | Used only by `pnpm api:db:setup`, `pnpm api:migrate`, and `pnpm api:db:seed`. |
 | `TEST_DATABASE_URL` | Isolated test DB (`seporsee_test`) | *(leave empty)* | Used exclusively by `pnpm api:test:postgres` and `pnpm api:test:mailpit`. |
 
+> **Supabase TLS & Session Pooler notes:** Download Supabase's root CA (`prod-ca-2021.crt`) from *Project Settings → Database → SSL Configuration*, store it outside Git (e.g. `api/.local/prod-ca-2021.crt`), and export `NODE_EXTRA_CA_CERTS=<path-to-prod-ca-2021.crt>` before running Node commands with `sslmode=verify-full`. When connecting via Supabase Session Pooler (username `<role>.<project-ref>`), also set `RUNTIME_DB_ROLE=<role>` (e.g. `seporsee_runtime` or `postgres`) during `pnpm api:db:setup`.
+
 ### Security & Operator Secrets
 
 Generate cryptographically random secrets locally using Node.js:
@@ -187,6 +189,8 @@ curl -sS https://api.rafitesting.cloud/ready
 # Native host:
 pnpm api:intake:pdf -- --file path/to/regulasi.pdf --slug bgn-mbg-2026 --title "Peraturan BGN No. 5/2026" --publisher "Badan Gizi Nasional RI" --version 2026.1
 pnpm api:intake:pdf -- --publish <versionId> --notes "Reviewed and verified"
+# For official PDFs containing illustration-only pages (e.g. Permenkes 41/2014, 93/96 text pages):
+pnpm api:intake:pdf -- --publish <versionId> --allow-partial-pages --notes "Verified text pages; remaining pages are illustrations"
 
 # Or publish via operator HTTP endpoint:
 curl -X POST https://api.rafitesting.cloud/v1/internal/knowledge/versions/<versionId>/publish \

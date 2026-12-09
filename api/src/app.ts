@@ -97,6 +97,13 @@ export function createApiServer(
         description:
           'Backend API aplikasi Android seporsee (auth, pemindaian, jurnal, media privat, RAG, asisten gizi).',
       },
+      servers: [
+        { url: 'http://127.0.0.1:8888', description: 'Pengembangan lokal' },
+        {
+          url: 'https://api.rafitesting.cloud',
+          description: 'Staging / produksi (Cloudflare Tunnel)',
+        },
+      ],
       components: {
         securitySchemes: {
           bearerAuth: { type: 'http', scheme: 'bearer' },

@@ -54,23 +54,24 @@ Di bagian kedua, dokumen ini merangkum **seluruh daftar tindakan, file konfigura
 
 ## 3. Status Pengujian: Sudah Terverifikasi vs Belum Dapat Diuji Lokal
 
-### A. Sudah Terverifikasi Otomatis (Lulus 100%)
-| Lapisan | Perintah | Hasil |
+### A. Sudah Terverifikasi Otomatis & Live Provider (2026-12-10)
+| Lapisan | Perintah / Target | Hasil |
 | --- | --- | --- |
 | Skills & Bootstrap | `python -B .agents/verify-skills.py --bootstrap` | **Lulus** (1.111 berkas terlacak, 81 bundel skill) |
 | Backend Lint | `pnpm api:lint` | **Lulus** (Biome 116 berkas, 0 error/warning) |
 | Backend Typecheck & Build | `pnpm api:typecheck` & `pnpm api:build` | **Lulus** (`tsc --noEmit` & `api/dist/` bersih) |
-| Backend Unit, Kontrak 51 Op & Security | `pnpm api:test` | **Lulus** (`45/45` tes lulus, mencakup 51/51 operasi OpenAPI) |
-| Flutter Format & Static Analysis | `dart format --output=none --set-exit-if-changed lib test` & `flutter analyze --fatal-infos` | **Lulus** (0 error, 0 warning, 0 info) |
-| Flutter Widget & Unit Tests | `flutter test` | **Lulus** (`92/92` tes lulus) |
-| Flutter Web Build | `flutter build web` | **Lulus** (`build/web` terbangun bersih + Wasm dry run lulus) |
+| Backend Unit, Kontrak 51 Op & Security | `pnpm api:test` | **Lulus** (`46/46` tes lulus, mencakup 51/51 operasi OpenAPI, CSP, CORS, & ekstraksi PDF BGN + Permenkes 41/2014) |
+| Backend Integrasi PostgreSQL & Mailpit | `pnpm api:test:postgres` & `pnpm api:test:mailpit` | **Lulus** (`21/21` PostgreSQL + `9/9` Mailpit, 0 gagal) |
+| Audit Dependensi | `pnpm audit` | **Lulus** (0 kerentanan) |
+| Flutter Static Analysis & Tests | `flutter analyze` & `flutter test` | **Lulus** (0 isu, `92/92` tes lulus) |
+| Live Provider Cloud | Supabase TLS `verify-full`, Cloudflare R2 (`media` + `knowledge`), Resend (`mail.rafitesting.cloud`), DeepSeek, Google JWKS | **Terhubung** (19 migrasi Supabase & 2 PDF resmi BGN 5/2026 + Permenkes 41/2014 terbit di RAG & R2) |
 
-### B. Belum Diuji (Membutuhkan Daemon Lokal / Layanan Eksternal / Perangkat Fisik)
-1. **Integrasi PostgreSQL (`pnpm api:test:postgres` — 18 tes)** & `pnpm api:doctor`: memerlukan layanan PostgreSQL lokal di `127.0.0.1:55432` berjalan (saat pengecekan sesi ini daemon PostgreSQL sedang mati → `ECONNREFUSED 127.0.0.1:55432`).
-2. **Integrasi Mailpit (`pnpm api:test:mailpit` — 9 tes)**: memerlukan PostgreSQL `55432` + `api/.local/mailpit/mailpit.exe` (`127.0.0.1:1025`).
-3. **Integrasi S3 SeaweedFS (`pnpm api:test:s3` — 2 tes)**: memerlukan instance SeaweedFS test di `127.0.0.1:28333` (`api/.local/seaweedfs/s3-test.json`).
-4. **Layanan Pihak Ketiga Staging/Produksi**: Google Sign-In OIDC asli, DeepSeek API (`sk-...`), Resend HTTPS (`mail.rafitesting.cloud`), Cloudflare R2 privat, dan Cloudflare Tunnel (`api.rafitesting.cloud`).
-5. **Uji Fisik Android / Emulator**: kamera nyata, pemilih galeri, Credential Manager Google Sign-In pada APK bertanda tangan asli, aliran SSE end-to-end di jaringan seluler, dan verifikasi retensi/kedaluwarsa foto 10 hari.
+### B. Belum Selesai / Perlu Tindakan Operator & Perangkat Fisik
+1. **Data Produksi Wajib di Supabase:** tabel `seporsee.legal_documents` (`0/2`) dan `seporsee.food_catalog_items` (`0` item) masih kosong di Supabase produksi (karena `db:seed` no-op di produksi). Wajib terbitkan dokumen legal resmi & katalog TKPI sebelum user mendaftar.
+2. **Role Least-Privilege Supabase:** `DATABASE_URL` produksi saat ini masih memakai role `postgres.<project-ref>` (owner). Disarankan membuat role terpisah `seporsee_runtime` sebelum dibuka ke publik.
+3. **Origin API & Worker di Balik Cloudflare Tunnel:** `api.rafitesting.cloud` saat ini mengembalikan `502` karena proses API (`pnpm api:start` / Docker `compose.yaml`) & `worker` belum dijalankan permanen dengan `NODE_EXTRA_CA_CERTS` mengarah ke `api/.local/prod-ca-2021.crt`.
+4. **Integrasi S3 SeaweedFS Lokal (`pnpm api:test:s3`):** opsional bila ingin menguji lokal tanpa R2.
+5. **Perangkat Android Fisik & Release:** implementasi plugin native `google_sign_in` (Credential Manager), ML Kit food gate, OCR Latin lokal, keystore release Android (`build.gradle.kts`), dan uji E2E perangkat fisik.
 
 ---
 

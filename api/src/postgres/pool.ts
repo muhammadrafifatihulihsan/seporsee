@@ -3,11 +3,12 @@ import pg from 'pg';
 import type { DatabaseConnection } from '../config/database.ts';
 
 export function createDatabasePool(connection: DatabaseConnection): pg.Pool {
+  const loopback = ['localhost', '127.0.0.1', '::1'].includes(connection.host);
   return new pg.Pool({
     ...connection,
-    connectionTimeoutMillis: 1_000,
-    statement_timeout: 1_000,
-    query_timeout: 1_500,
+    connectionTimeoutMillis: loopback ? 1_000 : 5_000,
+    statement_timeout: loopback ? 1_000 : 5_000,
+    query_timeout: loopback ? 1_500 : 6_000,
   });
 }
 
