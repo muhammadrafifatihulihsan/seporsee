@@ -58,20 +58,19 @@ Di bagian kedua, dokumen ini merangkum **seluruh daftar tindakan, file konfigura
 | Lapisan | Perintah / Target | Hasil |
 | --- | --- | --- |
 | Skills & Bootstrap | `python -B .agents/verify-skills.py --bootstrap` | **Lulus** (1.111 berkas terlacak, 81 bundel skill) |
-| Backend Lint | `pnpm api:lint` | **Lulus** (Biome 116 berkas, 0 error/warning) |
+| Backend Lint | `pnpm api:lint` | **Lulus** (Biome 119 berkas, 0 error/warning) |
 | Backend Typecheck & Build | `pnpm api:typecheck` & `pnpm api:build` | **Lulus** (`tsc --noEmit` & `api/dist/` bersih) |
 | Backend Unit, Kontrak 51 Op & Security | `pnpm api:test` | **Lulus** (`46/46` tes lulus, mencakup 51/51 operasi OpenAPI, CSP, CORS, & ekstraksi PDF BGN + Permenkes 41/2014) |
 | Backend Integrasi PostgreSQL & Mailpit | `pnpm api:test:postgres` & `pnpm api:test:mailpit` | **Lulus** (`21/21` PostgreSQL + `9/9` Mailpit, 0 gagal) |
 | Audit Dependensi | `pnpm audit` | **Lulus** (0 kerentanan) |
-| Flutter Static Analysis & Tests | `flutter analyze` & `flutter test` | **Lulus** (0 isu, `92/92` tes lulus) |
-| Live Provider Cloud | Supabase TLS `verify-full`, Cloudflare R2 (`media` + `knowledge`), Resend (`mail.rafitesting.cloud`), DeepSeek, Google JWKS | **Terhubung** (19 migrasi Supabase & 2 PDF resmi BGN 5/2026 + Permenkes 41/2014 terbit di RAG & R2) |
+| Flutter Static Analysis, Tests & APK | `flutter analyze --fatal-infos`, `flutter test`, `flutter build apk --release` | **Lulus** (0 isu, `96/96` tes lulus, signed Release APK dengan `google_sign_in` + ML Kit Image Labeling + ML Kit Text Recognition) |
+| Live Cloud & Tunnel | `pnpm api:doctor` (`9/9 [OK]`), `https://api.rafitesting.cloud/ready` (`200`), `/v1/legal/current` (`200`), Swagger guard (`404`/`200`) | **Terhubung Penuh** (Supabase 19 migrasi + 2 dokumen legal UU PDP + 34 pangan TKPI + 6 PDF resmi terkompresi 733 chunk di RAG & R2, Resend verified, DeepSeek, Google JWKS) |
 
-### B. Belum Selesai / Perlu Tindakan Operator & Perangkat Fisik
-1. **Data Produksi Wajib di Supabase:** tabel `seporsee.legal_documents` (`0/2`) dan `seporsee.food_catalog_items` (`0` item) masih kosong di Supabase produksi (karena `db:seed` no-op di produksi). Wajib terbitkan dokumen legal resmi & katalog TKPI sebelum user mendaftar.
-2. **Role Least-Privilege Supabase:** `DATABASE_URL` produksi saat ini masih memakai role `postgres.<project-ref>` (owner). Disarankan membuat role terpisah `seporsee_runtime` sebelum dibuka ke publik.
-3. **Origin API & Worker di Balik Cloudflare Tunnel:** `api.rafitesting.cloud` saat ini mengembalikan `502` karena proses API (`pnpm api:start` / Docker `compose.yaml`) & `worker` belum dijalankan permanen dengan `NODE_EXTRA_CA_CERTS` mengarah ke `api/.local/prod-ca-2021.crt`.
-4. **Integrasi S3 SeaweedFS Lokal (`pnpm api:test:s3`):** opsional bila ingin menguji lokal tanpa R2.
-5. **Perangkat Android Fisik & Release:** implementasi plugin native `google_sign_in` (Credential Manager), ML Kit food gate, OCR Latin lokal, keystore release Android (`build.gradle.kts`), dan uji E2E perangkat fisik.
+### B. Langkah Terakhir Sebelum Uji Produksi di HP Android
+1. **Daftarkan Release SHA-1 ke Google Cloud Console:** tambahkan 1 OAuth Client Android baru (`id.seporsee.app`) dengan SHA-1 keystore release (`C8:2A:6E:AE:16:DF:82:CD:22:16:37:7D:B8:A6:24:8B:37:CF:B5:72`) dan klik **Publish app** (atau tambahkan akun uji di *Test users*).
+2. **Nyalakan API & Worker Permanen di Server Host:** jalankan `pnpm api:start` + `pnpm api:worker:start` (atau `docker compose up -d`) dengan `NODE_EXTRA_CA_CERTS` menunjuk ke `api/.local/prod-ca-2021.crt` agar `https://api.rafitesting.cloud` selalu aktif.
+3. **Instal APK Release & Uji E2E di Perangkat Android Fisik:** instal `app/build/app/outputs/flutter-apk/app-release.apk` di HP Android, uji login Google & Email OTP (Resend), kamera ML Kit food gate, OCR label gizi, simpan jurnal (foto R2), dan chat Asisten AI SSE (RAG 6 regulasi + DeepSeek).
+4. **Hardening Pasca-Prototipe (Sebelum Publik Luas):** pisahkan role `seporsee_runtime` di Supabase, pasang rate-limit Cloudflare WAF pada endpoint berbayar (`/v1/scans`, `/v1/media/uploads`, `/v1/conversations/*/messages*`), dan uji backup/restore.
 
 ---
 

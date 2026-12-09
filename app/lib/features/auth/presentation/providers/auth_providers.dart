@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/app_env.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../data/google_id_token_provider.dart';
 import '../../data/remote_auth_repository.dart';
@@ -8,9 +9,11 @@ import '../../domain/entities/auth_registration.dart';
 import '../../domain/entities/legal_documents.dart';
 import '../../domain/repositories/auth_repository.dart';
 
-/// Provider adaptor Google ID Token (ditimpa dengan Google Sign-In native di Android).
+/// Provider adaptor Google ID Token (memakai Google Sign-In native bila `GOOGLE_SERVER_CLIENT_ID` terisi).
 final Provider<GoogleIdTokenProvider> googleIdTokenProvider = Provider<GoogleIdTokenProvider>(
-  (ref) => const UnconfiguredGoogleIdTokenProvider(),
+  (ref) => AppEnv.googleServerClientId.trim().isNotEmpty
+      ? const NativeGoogleIdTokenProvider(serverClientId: AppEnv.googleServerClientId)
+      : const UnconfiguredGoogleIdTokenProvider(),
 );
 
 /// Provider repositori dokumen hukum aktif (`GET /v1/legal/current`).

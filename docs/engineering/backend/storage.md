@@ -44,4 +44,13 @@ Place PDFs supplied for local testing under the Git-ignored `api/.local/knowledg
 
 On 2026-12-07, the workspace staged `peraturan-bgn-no-5-2026-mbg.pdf` as a retrieval sample in review. The title and publisher match [the JDIH BPK record](https://peraturan.bpk.go.id/Details/350933/peraturan-bgn-no-5-tahun-2026). All eight pages had a readable text layer and the rendered cover matched the document identification. The local copy matched the supplied PDF SHA-256 `2f16492a6d33c79c0b5d8ee3f3ba442fe98e1671e8e3b11cf6e61981d97b661a`.
 
-On 2026-12-10, the workspace added `Permenkes Nomor 41 Tahun 2014.pdf` (*Peraturan Menteri Kesehatan RI Nomor 41 Tahun 2014 tentang Pedoman Gizi Seimbang*, [JDIH BPK record](https://peraturan.bpk.go.id/Details/119080/permenkes-no-41-tahun-2014)). Extraction verified SHA-256 `6b030d76043cb8aacdfacfc406f22c7e1a55270a994f5e356c4672dbeef71b90`, 93 of 96 readable text pages (pages 24–26 are pure Tumpeng Gizi Seimbang / Piring Makanku illustration pages), and 271 indexed chunks. Both official PDFs were ingested into PostgreSQL and archived privately in Cloudflare R2 (`seporsee-knowledge-prod/sources/<document-id>/<version-id>/source.pdf`).
+On 2026-12-10, the workspace added and compressed six official Indonesian nutrition and food-label regulations using `scripts/compress-knowledge-pdf.py` (PyMuPDF lossless text preservation + embedded raster compression) before archiving to Cloudflare R2 (`seporsee-knowledge-prod/sources/<document-id>/<version-id>/source.pdf`) and publishing to Supabase PostgreSQL RAG (733 indexed chunks across 268 readable pages):
+
+| Slug | Regulation | Readable Pages | Chunks | Compressed R2 Size | JDIH BPK Reference |
+| --- | --- | --- | --- | --- | --- |
+| `bgn-peraturan-5-2026` | Peraturan BGN No. 5/2026 (Standar Gizi MBG) | 8/8 | 24 | 1.40 MB | [BPK 350933](https://peraturan.bpk.go.id/Details/350933/peraturan-bgn-no-5-tahun-2026) |
+| `permenkes-41-2014-pgs` | Permenkes No. 41/2014 (Pedoman Gizi Seimbang) | 93/96 | 271 | 1.51 MB | [BPK 119080](https://peraturan.bpk.go.id/Details/119080/permenkes-no-41-tahun-2014) |
+| `permenkes-28-2019-akg` | Permenkes No. 28/2019 (Angka Kecukupan Gizi) | 34/34 | 85 | 920 KB | [BPK 138621](https://peraturan.bpk.go.id/Details/138621/permenkes-no-28-tahun-2019) |
+| `perbpom-10-2026-ing` | Peraturan BPOM No. 10/2026 (Informasi Nilai Gizi) | 73/73 | 205 | 2.96 MB | [BPK 357840](https://peraturan.bpk.go.id/Details/357840/peraturan-bpom-no-10-tahun-2026-informasi-nilai-gizi-pada-label-pangan-olahan) |
+| `perbpom-31-2018-label-pangan` | Peraturan BPOM No. 31/2018 (Label Pangan Olahan) | 42/43 | 105 | 309 KB | [BPK 219910](https://peraturan.bpk.go.id/Details/219910/peraturan-bpom-no-31-tahun-2018) |
+| `perbpom-1-2022-klaim-label` | Peraturan BPOM No. 1/2022 (Pengawasan Klaim Label) | 18/91 | 43 | 3.72 MB | [BPK 223956](https://peraturan.bpk.go.id/Details/223956/peraturan-bpom-no-1-tahun-2022) |

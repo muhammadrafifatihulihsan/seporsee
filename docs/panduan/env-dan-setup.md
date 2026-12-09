@@ -94,13 +94,19 @@ curl -sS http://127.0.0.1:8888/ready
 curl -sS https://api.rafitesting.cloud/ready
 ```
 
-## 3. Memasukkan & Menerbitkan PDF Pengetahuan RAG
+## 3. Memasukkan, Mengompresi, & Menerbitkan PDF Pengetahuan RAG & Data Baseline
 
 ```bash
-# 1. Ekstrak PDF ke status in_review (simpan nomor halaman & potongan teks)
-./scripts/seporsee.sh intake-pdf --file path/ke/dokumen.pdf --slug bgn-2026 --title "Standar Gizi BGN" --publisher "Badan Gizi Nasional RI" --version 2026.1
+# 0. Terbitkan dokumen legal resmi (UU PDP) + 34 katalog pangan TKPI ke database produksi
+pnpm api:db:publish-baseline
 
-# 2. Terbitkan versi setelah ditinjau (pakai versionId hasil langkah 1)
+# 1. Kompres PDF sebelum diunggah ke R2 (lapisan teks tetap utuh)
+python -B scripts/compress-knowledge-pdf.py path/ke/asli.pdf path/ke/kompres.pdf
+
+# 2. Ekstrak PDF ke status in_review (simpan nomor halaman & potongan teks)
+./scripts/seporsee.sh intake-pdf --file path/ke/kompres.pdf --slug bgn-2026 --title "Standar Gizi BGN" --publisher "Badan Gizi Nasional RI" --version 2026.1
+
+# 3. Terbitkan versi setelah ditinjau (pakai versionId hasil langkah 2)
 ./scripts/seporsee.sh intake-pdf --publish <versionId> --notes "Terverifikasi"
 # Bila PDF resmi memiliki halaman ilustrasi tanpa teks (mis. Permenkes 41/2014):
 pnpm api:intake:pdf -- --publish <versionId> --allow-partial-pages --notes "Halaman teks terverifikasi"

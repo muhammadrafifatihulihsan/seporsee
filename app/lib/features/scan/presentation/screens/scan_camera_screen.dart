@@ -9,6 +9,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../data/on_device_scan_analyzer.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
 
@@ -68,6 +69,31 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
       final bytes = await picked.readAsBytes();
       final lower = picked.name.toLowerCase();
       final contentType = lower.endsWith('.png') ? 'image/png' : 'image/jpeg';
+      final analyzer = container.read(onDeviceScanAnalyzerProvider);
+      var detectedFoodLabels = const <String>[];
+      ParsedNutritionLabel? ocrLabel;
+
+      if (_labelMode) {
+        ocrLabel = await analyzer.recognizeNutritionLabel(imagePath: picked.path);
+        if (!mounted) return;
+        if (ocrLabel == null) {
+          _showFeedback(
+            'Angka label gizi belum terbaca jelas oleh OCR. Anda dapat melengkapi secara manual.',
+          );
+        }
+      } else {
+        final gate = await analyzer.checkFoodEligibility(imagePath: picked.path);
+        if (!mounted) return;
+        detectedFoodLabels = gate.detectedLabels;
+        if (!gate.isFood) {
+          setState(() => _isPicking = false);
+          _showFeedback(
+            'Foto tidak terdeteksi sebagai makanan atau minuman. Silakan foto ulang hidangan.',
+          );
+          return;
+        }
+      }
+
       container
           .read(scanWorkflowProvider.notifier)
           .setCapturedPhoto(
@@ -76,6 +102,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
               contentType: contentType,
               fileName: picked.name,
             ),
+            detectedFoodLabels: detectedFoodLabels,
+            prefilledLabelFromOcr: ocrLabel,
           );
       setState(() => _isPicking = false);
       if (!mounted) return;

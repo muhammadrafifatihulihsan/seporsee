@@ -167,7 +167,9 @@ docker compose build
 # 3. Apply SQL migrations and least-privilege grants
 docker compose run --rm api node api/dist/postgres/setup.js
 
-# 4. Publish real legal documents, reviewed catalog items, and RAG PDFs (seed.js is a complete no-op when NODE_ENV=production)
+# 4. Publish official UU PDP legal documents and curated TKPI food catalog (idempotent)
+pnpm api:db:publish-baseline
+#    Note: seed.js is a complete no-op when NODE_ENV=production.
 #    For non-production staging with synthetic fixtures only:
 docker compose run --rm -e NODE_ENV=development api node api/dist/postgres/seed.js
 

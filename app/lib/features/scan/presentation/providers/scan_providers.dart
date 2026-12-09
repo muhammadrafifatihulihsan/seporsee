@@ -6,9 +6,15 @@ import '../../../../core/network/network_providers.dart';
 import '../../../history/domain/entities/journal_entry.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../../home/presentation/providers/home_providers.dart';
+import '../../data/on_device_scan_analyzer.dart';
 import '../../data/remote_scan_repository.dart';
 import '../../domain/entities/scan_models.dart';
 import '../../domain/repositories/scan_repository.dart';
+
+/// Provider penganalisis on-device (ML Kit food gate & OCR Latin label gizi).
+final Provider<OnDeviceScanAnalyzer> onDeviceScanAnalyzerProvider = Provider<OnDeviceScanAnalyzer>(
+  (ref) => const MlKitOnDeviceScanAnalyzer(),
+);
 
 /// Provider [ScanRepository] aktif yang terhubung ke `/v1/scans*`, `/v1/catalog/foods`,
 /// `/v1/media/uploads`, dan `/v1/journal-entries`.
@@ -26,6 +32,8 @@ final class ScanWorkflowState {
     this.capturedPhoto,
     this.activeMealScan,
     this.activeLabelScan,
+    this.prefilledLabelFromOcr,
+    this.detectedFoodLabels = const <String>[],
     this.isBusy = false,
   });
 
@@ -38,6 +46,12 @@ final class ScanWorkflowState {
   /// Snapshot pemindaian label gizi aktif.
   final LabelScanSnapshot? activeLabelScan;
 
+  /// Hasil pra-isi OCR Latin lokal untuk layar label gizi (`15`).
+  final ParsedNutritionLabel? prefilledLabelFromOcr;
+
+  /// Label makanan yang terdeteksi ML Kit di perangkat.
+  final List<String> detectedFoodLabels;
+
   /// Menandakan operasi jaringan pemindaian sedang berlangsung.
   final bool isBusy;
 
@@ -49,12 +63,19 @@ final class ScanWorkflowState {
     bool clearMealScan = false,
     LabelScanSnapshot? activeLabelScan,
     bool clearLabelScan = false,
+    ParsedNutritionLabel? prefilledLabelFromOcr,
+    bool clearOcrLabel = false,
+    List<String>? detectedFoodLabels,
     bool? isBusy,
   }) {
     return ScanWorkflowState(
       capturedPhoto: clearPhoto ? null : (capturedPhoto ?? this.capturedPhoto),
       activeMealScan: clearMealScan ? null : (activeMealScan ?? this.activeMealScan),
       activeLabelScan: clearLabelScan ? null : (activeLabelScan ?? this.activeLabelScan),
+      prefilledLabelFromOcr: clearOcrLabel
+          ? null
+          : (prefilledLabelFromOcr ?? this.prefilledLabelFromOcr),
+      detectedFoodLabels: detectedFoodLabels ?? this.detectedFoodLabels,
       isBusy: isBusy ?? this.isBusy,
     );
   }
@@ -66,8 +87,19 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
   ScanWorkflowState build() => const ScanWorkflowState();
 
   /// Menyimpan foto tangkapan baru ke alur aktif.
-  void setCapturedPhoto(ScanCapturedPhoto photo) {
-    state = state.copyWith(capturedPhoto: photo, clearMealScan: true, clearLabelScan: true);
+  void setCapturedPhoto(
+    ScanCapturedPhoto photo, {
+    List<String> detectedFoodLabels = const <String>[],
+    ParsedNutritionLabel? prefilledLabelFromOcr,
+  }) {
+    state = state.copyWith(
+      capturedPhoto: photo,
+      detectedFoodLabels: detectedFoodLabels,
+      prefilledLabelFromOcr: prefilledLabelFromOcr,
+      clearOcrLabel: prefilledLabelFromOcr == null,
+      clearMealScan: true,
+      clearLabelScan: true,
+    );
   }
 
   /// Mengatur ulang seluruh state alur pemindaian.
