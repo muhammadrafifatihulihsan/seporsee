@@ -115,18 +115,23 @@ test('HTTP membaca akun sendiri, merotasi token dan mencabut hanya sesi terkait'
   const profile = await current(first.accessToken);
   assert.equal(profile.status, 200);
   assert.equal(profile.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(Object.keys(await profile.clone().json()).sort(), [
+  const profileBody = await profile.json();
+  assert.deepEqual(Object.keys(profileBody).sort(), [
     'accountId',
     'allergies',
     'email',
     'emailVerifiedAt',
     'explanationStyle',
     'focuses',
+    'googleLinked',
+    'hasPassword',
     'nickname',
     'onboardingStep',
     'showHomeSummary',
   ]);
-  assert.equal((await profile.json()).accountId, accountId);
+  assert.equal(profileBody.accountId, accountId);
+  assert.equal(profileBody.hasPassword, true);
+  assert.equal(profileBody.googleLinked, false);
   assert.equal((await current(first.refreshToken)).status, 401);
 
   const refreshed = await rotate(first.refreshToken);
