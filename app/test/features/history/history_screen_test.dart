@@ -10,6 +10,10 @@ void main() {
   testWidgets('HistoryScreen renders Desain 16 timeline entries and sheets', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

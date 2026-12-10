@@ -26,13 +26,11 @@ enum SeporseeNavTab {
   final String label;
 }
 
-/// Bilah navigasi bawah 5 tab bergaya dok mengambang dengan tombol tengah Scan.
+/// Bilah navigasi bawah 5 tab bergaya dok melengkung (*organic contour dock*)
+/// dengan tombol tengah Pindai bertema gradien hijau muda Fresh Mint.
 ///
-/// Mengikuti spesifikasi `Component/Navbar-Odd-5Tab` pada sistem desain SVG:
-/// tombol Scan berada di tengah tanpa badge teks (dengan cincin fokus emerald
-/// pada halo luar saat aktif), sedangkan tab aktif non-tengah menampilkan ikon
-/// dan label di dalam pill lembut bergradien lime-mint tanpa pernah menempel
-/// ke tombol Scan tengah.
+/// Seluruh tab samping memakai ukuran ikon (`21px`) dan teks (`10.5px`) yang
+/// konsisten baik saat aktif maupun tidak aktif agar tampilan stabil ketika berpindah tab.
 final class SeporseeBottomNavBar extends StatelessWidget {
   /// Membuat [SeporseeBottomNavBar] dengan [activeTab] dan callback [onTabSelected].
   const SeporseeBottomNavBar({
@@ -58,15 +56,15 @@ final class SeporseeBottomNavBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
               child: SizedBox(
                 height: 88,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final totalWidth = constraints.maxWidth;
                     final centerX = totalWidth / 2;
-                    // Ruang eksklusif tombol tengah (r=28 + margin 4px kiri & kanan)
-                    const centerHalfClearance = 32.0;
+                    // Ruang eksklusif tombol tengah (r=30 + margin 6px kiri & kanan)
+                    const centerHalfClearance = 36.0;
                     final leftZoneWidth = (centerX - centerHalfClearance - 8).clamp(80.0, 200.0);
                     final rightZoneWidth = (totalWidth - (centerX + centerHalfClearance) - 8).clamp(
                       80.0,
@@ -79,54 +77,57 @@ final class SeporseeBottomNavBar extends StatelessWidget {
                       children: <Widget>[
                         Positioned.fill(
                           child: CustomPaint(
-                            painter: _NavDockBackgroundPainter(centerX: centerX),
+                            painter: _NavDockContourPainter(
+                              centerX: centerX,
+                              scanActive: activeTab == SeporseeNavTab.scan,
+                            ),
                           ),
                         ),
-                        // Zona kiri: Beranda & Asisten
+                        // Zona kiri: Beranda & Asisten (ukuran ikon & teks identik)
                         Positioned(
                           left: 8,
-                          bottom: 10,
+                          bottom: 8,
                           width: leftZoneWidth,
-                          height: 44,
+                          height: 48,
                           child: _NavSideGroup(
                             firstTab: SeporseeNavTab.home,
                             secondTab: SeporseeNavTab.assistant,
                             activeTab: activeTab,
                             firstIcon: SeporseeIcons.navHome(
                               active: activeTab == SeporseeNavTab.home,
-                              size: 24,
+                              size: 21,
                             ),
                             secondIcon: SeporseeIcons.navAssistant(
                               active: activeTab == SeporseeNavTab.assistant,
-                              size: 24,
+                              size: 21,
                             ),
                             onTabSelected: onTabSelected,
                           ),
                         ),
-                        // Zona kanan: Riwayat & Profil
+                        // Zona kanan: Riwayat & Profil (ukuran ikon & teks identik)
                         Positioned(
                           right: 8,
-                          bottom: 10,
+                          bottom: 8,
                           width: rightZoneWidth,
-                          height: 44,
+                          height: 48,
                           child: _NavSideGroup(
                             firstTab: SeporseeNavTab.history,
                             secondTab: SeporseeNavTab.profile,
                             activeTab: activeTab,
                             firstIcon: SeporseeIcons.navHistory(
                               active: activeTab == SeporseeNavTab.history,
-                              size: 24,
+                              size: 21,
                             ),
                             secondIcon: SeporseeIcons.navProfile(
                               active: activeTab == SeporseeNavTab.profile,
-                              size: 24,
+                              size: 21,
                             ),
                             onTabSelected: onTabSelected,
                           ),
                         ),
-                        // Tombol tengah Scan menonjol
+                        // Tombol tengah Pindai Fresh Mint menonjol mengikuti kontur kubah dok
                         Positioned(
-                          top: 6,
+                          top: 7,
                           left: centerX - 28,
                           child: _CenterScanButton(
                             active: activeTab == SeporseeNavTab.scan,
@@ -165,25 +166,21 @@ final class _NavSideGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final firstActive = activeTab == firstTab;
-    final secondActive = activeTab == secondTab;
-
     return Row(
       children: <Widget>[
         Expanded(
-          flex: firstActive ? 7 : (secondActive ? 3 : 5),
           child: _SideNavItem(
             tab: firstTab,
-            active: firstActive,
+            active: activeTab == firstTab,
             onTap: () => onTabSelected(firstTab),
             icon: firstIcon,
           ),
         ),
+        const SizedBox(width: 4),
         Expanded(
-          flex: secondActive ? 7 : (firstActive ? 3 : 5),
           child: _SideNavItem(
             tab: secondTab,
-            active: secondActive,
+            active: activeTab == secondTab,
             onTap: () => onTabSelected(secondTab),
             icon: secondIcon,
           ),
@@ -212,55 +209,62 @@ final class _SideNavItem extends StatelessWidget {
       button: true,
       selected: active,
       label: tab.label,
+      excludeSemantics: true,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(22),
-          child: SizedBox(
-            height: 44,
-            child: active
-                ? Container(
-                    height: 44,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: <Color>[
-                          AppColors.softCardStart,
-                          AppColors.softCardEnd,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: AppColors.softCardDivider,
-                        width: 0.9,
-                      ),
+          borderRadius: BorderRadius.circular(24),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            decoration: active
+                ? BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: <Color>[
+                        AppColors.softCardStart,
+                        AppColors.softCardEnd,
+                      ],
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          icon,
-                          const SizedBox(width: 6),
-                          Text(
-                            tab.label,
-                            maxLines: 1,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textInk,
-                              height: 1.1,
-                            ),
-                          ),
-                        ],
-                      ),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: AppColors.freshMint.withValues(alpha: 0.45),
+                      width: 1.0,
                     ),
                   )
-                : Center(child: icon),
+                : const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(24)),
+                  ),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.15,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(
+                    width: 21,
+                    height: 21,
+                    child: Center(child: icon),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    tab.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                      color: active ? AppColors.textInk : AppColors.textMuted,
+                      height: 1.05,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -289,9 +293,14 @@ final class _CenterScanButton extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: AppColors.canvas,
             shape: BoxShape.circle,
-            border: active ? Border.all(color: AppColors.freshMint, width: 1.6) : null,
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: AppColors.freshMint.withValues(alpha: active ? 0.42 : 0.28),
+                blurRadius: active ? 16 : 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
           alignment: Alignment.center,
           child: Material(
@@ -301,21 +310,27 @@ final class _CenterScanButton extends StatelessWidget {
               onTap: onTap,
               customBorder: const CircleBorder(),
               child: Ink(
-                width: 48,
-                height: 48,
-                decoration: const BoxDecoration(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
+                  gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: <Color>[
-                      AppColors.primaryGreen,
-                      AppColors.primaryDark,
+                      Color(0xFFD4E7A4),
+                      Color(0xFF8CCBA7),
+                      Color(0xFF2F9B76),
                     ],
+                    stops: <double>[0.0, 0.48, 1.0],
+                  ),
+                  border: Border.all(
+                    color: active ? AppColors.surface : AppColors.surface.withValues(alpha: 0.8),
+                    width: active ? 2.2 : 1.5,
                   ),
                 ),
                 child: Center(
-                  child: SeporseeIcons.navScan(size: 26),
+                  child: SeporseeIcons.navScan(size: 27),
                 ),
               ),
             ),
@@ -326,76 +341,93 @@ final class _CenterScanButton extends StatelessWidget {
   }
 }
 
-final class _NavDockBackgroundPainter extends CustomPainter {
-  const _NavDockBackgroundPainter({required this.centerX});
+/// Menggambar siluet kontur luar dok melengkung yang membungkus tombol tengah secara organik
+/// tanpa garis batas lurus kaku.
+final class _NavDockContourPainter extends CustomPainter {
+  const _NavDockContourPainter({
+    required this.centerX,
+    required this.scanActive,
+  });
 
   final double centerX;
+  final bool scanActive;
 
   @override
   void paint(Canvas canvas, Size size) {
     const topY = 24.0;
-    const bumpTopY = 2.0;
+    const domeTopY = 2.0;
     final bottomY = size.height;
-    const radius = 32.0;
-    final leftShoulder = (centerX - 53).clamp(radius + 8, centerX);
-    final rightShoulder = (centerX + 53).clamp(centerX, size.width - radius - 8);
+    const cornerRadius = 32.0;
+    final leftShoulder = (centerX - 58).clamp(cornerRadius + 6, centerX);
+    final rightShoulder = (centerX + 58).clamp(centerX, size.width - cornerRadius - 6);
 
     final path = Path()
-      ..moveTo(radius, topY)
+      ..moveTo(cornerRadius, topY)
       ..lineTo(leftShoulder, topY)
       ..cubicTo(
-        leftShoulder + 18,
+        leftShoulder + 22,
         topY,
-        centerX - 31,
-        bumpTopY,
+        centerX - 34,
+        domeTopY,
         centerX,
-        bumpTopY,
+        domeTopY,
       )
       ..cubicTo(
-        centerX + 31,
-        bumpTopY,
-        rightShoulder - 18,
+        centerX + 34,
+        domeTopY,
+        rightShoulder - 22,
         topY,
         rightShoulder,
         topY,
       )
-      ..lineTo(size.width - radius, topY)
+      ..lineTo(size.width - cornerRadius, topY)
       ..arcToPoint(
-        Offset(size.width, topY + radius),
-        radius: const Radius.circular(radius),
+        Offset(size.width, topY + cornerRadius),
+        radius: const Radius.circular(cornerRadius),
       )
       ..arcToPoint(
-        Offset(size.width - radius, bottomY),
-        radius: const Radius.circular(radius),
+        Offset(size.width - cornerRadius, bottomY),
+        radius: const Radius.circular(cornerRadius),
       )
-      ..lineTo(radius, bottomY)
+      ..lineTo(cornerRadius, bottomY)
       ..arcToPoint(
-        Offset(0, topY + radius),
-        radius: const Radius.circular(radius),
+        Offset(0, topY + cornerRadius),
+        radius: const Radius.circular(cornerRadius),
       )
       ..arcToPoint(
-        const Offset(radius, topY),
-        radius: const Radius.circular(radius),
+        const Offset(cornerRadius, topY),
+        radius: const Radius.circular(cornerRadius),
       )
       ..close();
 
+    // Bayangan lembut mengikuti lekuk luar dok
+    canvas.drawShadow(
+      path,
+      AppColors.primaryDark.withValues(alpha: 0.12),
+      8,
+      false,
+    );
+
+    // Latar dok putih bersih
     canvas.drawPath(
       path,
       Paint()
         ..color = AppColors.surface
         ..style = PaintingStyle.fill,
     );
+
+    // Garis kontur luar (outer stroke) yang menyatu mulus mengelilingi lekuk kubah tombol tengah
     canvas.drawPath(
       path,
       Paint()
-        ..color = AppColors.navBorder
+        ..color = scanActive ? AppColors.freshMint : const Color(0xFFC5DFD0)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0,
+        ..strokeWidth = scanActive ? 1.8 : 1.35,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _NavDockBackgroundPainter oldDelegate) {
-    return oldDelegate.centerX != centerX;
+  bool shouldRepaint(covariant _NavDockContourPainter oldDelegate) {
+    return oldDelegate.centerX != centerX || oldDelegate.scanActive != scanActive;
   }
 }

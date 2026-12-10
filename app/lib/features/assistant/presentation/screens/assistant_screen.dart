@@ -11,6 +11,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
+import '../../../../core/widgets/seporsee_refresh_indicator.dart';
+import '../../../../core/widgets/seporsee_skeleton.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../domain/entities/assistant_models.dart';
 import '../providers/assistant_providers.dart';
 
@@ -301,14 +304,16 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final isLive = liveState != null && ref != null;
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      appBar: const SeporseeTopAppBar(),
       body: SafeArea(
+        top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Column(
               children: <Widget>[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                   child: Row(
                     children: <Widget>[
                       Container(
@@ -429,79 +434,101 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     ),
                   ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: isLive
-                          ? <Widget>[
-                              if (liveState.messages.isEmpty && !liveState.isStreaming)
-                                Container(
-                                  padding: const EdgeInsets.all(18),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: AppColors.borderSubtle),
+                  child: isLive
+                      ? SeporseeRefreshWrapper(
+                          onRefresh: () async {
+                            final notifier = ref.read(assistantChatProvider.notifier);
+                            await notifier.loadConversations();
+                            final activeId = ref
+                                .read(assistantChatProvider)
+                                .activeConversation
+                                ?.conversationId;
+                            if (activeId != null) {
+                              await notifier.selectConversation(activeId);
+                            }
+                          },
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                if (liveState.isLoading && liveState.messages.isEmpty)
+                                  const AssistantSkeletonView()
+                                else if (liveState.messages.isEmpty && !liveState.isStreaming)
+                                  Container(
+                                    padding: const EdgeInsets.all(18),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: AppColors.borderSubtle),
+                                    ),
+                                    child: const Text(
+                                      'Tanyakan kandungan gizi, perbandingan dua hidangan, atau rujukan pedoman gizi resmi. Jawaban akan disusun berdasarkan katalog terkurasi & dokumen RAG.',
+                                      style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                                    ),
                                   ),
-                                  child: const Text(
-                                    'Tanyakan kandungan gizi, perbandingan dua hidangan, atau rujukan pedoman gizi resmi. Jawaban akan disusun berdasarkan katalog terkurasi & dokumen RAG.',
-                                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                                  ),
-                                ),
-                              for (final message in liveState.messages) ...<Widget>[
-                                if (message.isUser)
-                                  _UserBubble(text: message.content)
-                                else
-                                  _LiveAssistantReplyCard(
-                                    message: message,
-                                    onCopy: () => unawaited(_copyText(message.content)),
-                                    onFollowUp: () => _inputFocusNode.requestFocus(),
-                                    onResolveProposal: (proposalId, action) async {
-                                      final err = await ref
-                                          .read(assistantChatProvider.notifier)
-                                          .resolveProposal(
-                                            proposalId: proposalId,
-                                            action: action,
-                                          );
-                                      if (!mounted) return;
-                                      _showFeedback(
-                                        err ??
-                                            (action == 'confirm'
-                                                ? 'Preferensi disimpan ke akun Anda.'
-                                                : 'Usulan preferensi diabaikan.'),
-                                      );
-                                    },
-                                  ),
-                                const SizedBox(height: 12),
-                              ],
-                              if (liveState.isStreaming)
-                                Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: AppColors.borderSubtle),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        liveState.streamStatusMessage ?? 'Menyusun jawaban...',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.actionGreen,
+                                for (final message in liveState.messages) ...<Widget>[
+                                  if (message.isUser)
+                                    _UserBubble(text: message.content)
+                                  else
+                                    _LiveAssistantReplyCard(
+                                      message: message,
+                                      onCopy: () => unawaited(_copyText(message.content)),
+                                      onFollowUp: () => _inputFocusNode.requestFocus(),
+                                      onResolveProposal: (proposalId, action) async {
+                                        final err = await ref
+                                            .read(assistantChatProvider.notifier)
+                                            .resolveProposal(
+                                              proposalId: proposalId,
+                                              action: action,
+                                            );
+                                        if (!mounted) return;
+                                        _showFeedback(
+                                          err ??
+                                              (action == 'confirm'
+                                                  ? 'Preferensi disimpan ke akun Anda.'
+                                                  : 'Usulan preferensi diabaikan.'),
+                                        );
+                                      },
+                                    ),
+                                  const SizedBox(height: 12),
+                                ],
+                                if (liveState.isStreaming)
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: AppColors.borderSubtle),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          liveState.streamStatusMessage ?? 'Menyusun jawaban...',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.actionGreen,
+                                          ),
                                         ),
-                                      ),
-                                      if (liveState.streamingPreviewText.isNotEmpty) ...<Widget>[
-                                        const SizedBox(height: 6),
-                                        Text(liveState.streamingPreviewText),
+                                        if (liveState.streamingPreviewText.isNotEmpty) ...<Widget>[
+                                          const SizedBox(height: 6),
+                                          Text(liveState.streamingPreviewText),
+                                        ],
                                       ],
-                                    ],
+                                    ),
                                   ),
-                                ),
-                            ]
-                          : <Widget>[
+                              ],
+                            ),
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
                               const _UserBubble(
                                 text:
                                     'Bandingkan protein tempe goreng dan tempe rebus per 100 gram.',
@@ -519,8 +546,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                                 _UserBubble(text: msg),
                               ],
                             ],
-                    ),
-                  ),
+                          ),
+                        ),
                 ),
                 if (_showModeSelector)
                   Padding(

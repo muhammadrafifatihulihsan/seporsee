@@ -9,6 +9,7 @@ import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../domain/entities/scan_models.dart';
@@ -775,16 +776,11 @@ class _DetectedFoodCard extends StatelessWidget {
                     height: 64,
                     fit: BoxFit.cover,
                   )
-                : Image.asset(
-                    'assets/images/riwayat/nasi_ayam_goreng.png',
-                    width: 64,
-                    height: 64,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.restaurant_rounded,
-                      color: AppColors.primaryGreen,
-                      size: 30,
-                    ),
+                : const FlatFoodIllustration(
+                    title: 'Hidangan Utama',
+                    variant: FlatFoodVariant.bentoPlate,
+                    size: 64,
+                    borderRadius: 14,
                   ),
           ),
           const SizedBox(width: 14),

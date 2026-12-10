@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../domain/entities/journal_entry.dart';
 import '../providers/history_providers.dart';
 
@@ -306,11 +307,12 @@ final class _ZoomableJournalImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget fallback() => Image.asset(
-      entry.photoAssetPath,
-      height: 220,
+    Widget fallback() => FlatFoodIllustration(
+      title: entry.title,
+      seed: entry.id,
       width: double.infinity,
-      fit: BoxFit.cover,
+      height: 200,
+      borderRadius: 18,
     );
 
     if (!entry.hasActiveServerMedia) {

@@ -9,6 +9,9 @@ import '../../../../core/widgets/flat_character_avatar.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
+import '../../../../core/widgets/seporsee_refresh_indicator.dart';
+import '../../../../core/widgets/seporsee_skeleton.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/profile_action_sheets.dart';
@@ -53,78 +56,74 @@ final class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: profileAsync.when(
-              loading: () => const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    CircularProgressIndicator(),
-                    SizedBox(height: 12),
-                    Text('Memuat profil pengguna...'),
-                  ],
-                ),
-              ),
-              error: (error, stackTrace) => _ProfileErrorState(
-                onRetry: () => ref.invalidate(profileControllerProvider),
-              ),
-              data: (profile) {
-                void openLegal() {
-                  if (GoRouter.maybeOf(context) != null) {
-                    context.push(AppRoutes.legal);
-                  } else {
-                    showLegalDocumentsSheet(
-                      context: context,
-                      effectiveDate: profile.legalEffectiveDate,
-                    );
-                  }
-                }
-
-                if (profile.sessionStatus != ProfileSessionStatus.active) {
-                  final hasRouter = GoRouter.maybeOf(context) != null;
-                  return _SessionInactiveState(
-                    status: profile.sessionStatus,
-                    deletionReceipt: profile.deletionReceipt,
-                    primaryButtonLabel: hasRouter
-                        ? 'Masuk kembali'
-                        : (profile.sessionStatus == ProfileSessionStatus.deleted
-                              ? 'Pulihkan Sesi Demo'
-                              : 'Masuk Kembali ke Sesi Demo'),
-                    onRestoreSession: () async {
-                      if (hasRouter) {
-                        context.go(AppRoutes.login);
-                        return;
-                      }
-                      await controller.restoreDemoSession();
-                    },
-                    onCheckDeletionStatus: profile.deletionReceipt == null
-                        ? null
-                        : () async {
-                            final receipt = profile.deletionReceipt!;
-                            final res = await controller.checkDeletionStatus(receipt.receiptToken);
-                            if (!context.mounted) return;
-                            switch (res) {
-                              case Success<AccountDeletionReceipt>(:final value):
-                                _showFeedback(
-                                  context,
-                                  value.isCompleted
-                                      ? 'Penghapusan seluruh data & media telah selesai.'
-                                      : 'Status penghapusan: sedang diproses di latar belakang.',
-                                );
-                              case Failure<AccountDeletionReceipt>(:final exception):
-                                _showFeedback(context, exception.message);
-                            }
-                          },
-                    onOpenLegal: openLegal,
+      appBar: const SeporseeTopAppBar(maxContentWidth: 480),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: profileAsync.when(
+            loading: () => const ProfileSkeletonView(),
+            error: (error, stackTrace) => _ProfileErrorState(
+              onRetry: () => ref.invalidate(profileControllerProvider),
+            ),
+            data: (profile) {
+              void openLegal() {
+                if (GoRouter.maybeOf(context) != null) {
+                  context.push(AppRoutes.legal);
+                } else {
+                  showLegalDocumentsSheet(
+                    context: context,
+                    effectiveDate: profile.legalEffectiveDate,
                   );
                 }
+              }
 
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+              if (profile.sessionStatus != ProfileSessionStatus.active) {
+                final hasRouter = GoRouter.maybeOf(context) != null;
+                return _SessionInactiveState(
+                  status: profile.sessionStatus,
+                  deletionReceipt: profile.deletionReceipt,
+                  primaryButtonLabel: hasRouter
+                      ? 'Masuk kembali'
+                      : (profile.sessionStatus == ProfileSessionStatus.deleted
+                            ? 'Pulihkan Sesi Demo'
+                            : 'Masuk Kembali ke Sesi Demo'),
+                  onRestoreSession: () async {
+                    if (hasRouter) {
+                      context.go(AppRoutes.login);
+                      return;
+                    }
+                    await controller.restoreDemoSession();
+                  },
+                  onCheckDeletionStatus: profile.deletionReceipt == null
+                      ? null
+                      : () async {
+                          final receipt = profile.deletionReceipt!;
+                          final res = await controller.checkDeletionStatus(receipt.receiptToken);
+                          if (!context.mounted) return;
+                          switch (res) {
+                            case Success<AccountDeletionReceipt>(:final value):
+                              _showFeedback(
+                                context,
+                                value.isCompleted
+                                    ? 'Penghapusan seluruh data & media telah selesai.'
+                                    : 'Status penghapusan: sedang diproses di latar belakang.',
+                              );
+                            case Failure<AccountDeletionReceipt>(:final exception):
+                              _showFeedback(context, exception.message);
+                          }
+                        },
+                  onOpenLegal: openLegal,
+                );
+              }
+
+              return SeporseeRefreshWrapper(
+                onRefresh: () async {
+                  ref.invalidate(profileControllerProvider);
+                  await ref.read(profileControllerProvider.future);
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -272,9 +271,9 @@ final class ProfileScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),

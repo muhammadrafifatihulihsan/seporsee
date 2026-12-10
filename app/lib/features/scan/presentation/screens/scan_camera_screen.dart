@@ -12,9 +12,11 @@ import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../data/on_device_scan_analyzer.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
+import '../widgets/scan_gate_dialog.dart';
 
 /// Layar kamera pindai makanan atau label gizi (Desain 12: `12-scan-kamera`).
 ///
@@ -77,21 +79,29 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
       ParsedNutritionLabel? ocrLabel;
 
       if (_labelMode) {
-        ocrLabel = await analyzer.recognizeNutritionLabel(imagePath: picked.path);
+        final labelGate = await analyzer.checkNutritionLabelEligibility(imagePath: picked.path);
         if (!mounted) return;
-        if (ocrLabel == null) {
-          _showFeedback(
-            'Angka label gizi belum terbaca jelas oleh OCR. Anda dapat melengkapi secara manual.',
+        if (!labelGate.isValidLabel) {
+          setState(() => _isPicking = false);
+          await showScanGateRejectionDialog(
+            context,
+            kind: ScanGateRejectionKind.notNutritionLabel,
+            customMessage: labelGate.errorMessage,
           );
+          return;
         }
+        ocrLabel = labelGate.parsedLabel;
       } else {
         final gate = await analyzer.checkFoodEligibility(imagePath: picked.path);
         if (!mounted) return;
         detectedFoodLabels = gate.detectedLabels;
         if (!gate.isFood) {
           setState(() => _isPicking = false);
-          _showFeedback(
-            'Foto tidak terdeteksi sebagai makanan atau minuman. Silakan foto ulang hidangan.',
+          await showScanGateRejectionDialog(
+            context,
+            kind: ScanGateRejectionKind.notFood,
+            detectedLabels: gate.detectedLabels,
+            customMessage: gate.errorMessage,
           );
           return;
         }
@@ -114,8 +124,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _isPicking = false);
-      _showFeedback('Gagal membuka kamera/galeri. Anda tetap dapat mengisi detail manual.');
-      unawaited(context.push(_nextRoute));
+      _showFeedback('Gagal membuka kamera atau galeri. Silakan coba lagi.');
     }
   }
 
@@ -157,12 +166,14 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      appBar: const SeporseeTopAppBar(),
       body: SafeArea(
+        top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
               child: Column(
                 children: <Widget>[
                   Row(

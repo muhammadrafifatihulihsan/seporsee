@@ -9,9 +9,10 @@ void main() {
       expect(matchesFoodLabels(const <String>['Baked goods']), isTrue);
     });
 
-    test('menolak objek non-makanan seperti kendaraan atau furnitur', () {
+    test('menolak objek non-makanan seperti kendaraan, furnitur, atau botol kosong', () {
       expect(matchesFoodLabels(const <String>['Laptop', 'Desk', 'Chair']), isFalse);
       expect(matchesFoodLabels(const <String>['Car', 'Road']), isFalse);
+      expect(matchesFoodLabels(const <String>['Bottle', 'Tableware']), isFalse);
       expect(matchesFoodLabels(const <String>[]), isFalse);
     });
   });
@@ -48,7 +49,15 @@ void main() {
     test('menolak teks tanpa bukti penanda nilai gizi yang memadai', () {
       final parsed = parseNutritionLabelText('Halo dunia ini bukan tabel kemasan');
       expect(parsed.hasReliableEvidence, isFalse);
+      expect(parsed.passesKeywordSecurityGate, isFalse);
       expect(parsed.markerCount, 0);
+      expect(parsed.matchedKeywords, isEmpty);
+    });
+
+    test('meloloskan saringan kata kunci ketika minimal 2 kata kunci nilai gizi terbaca', () {
+      final parsed = parseNutritionLabelText('INFORMASI NILAI GIZI\nTakaran Saji\nEnergi Total');
+      expect(parsed.passesKeywordSecurityGate, isTrue);
+      expect(parsed.matchedKeywords.length, greaterThanOrEqualTo(2));
     });
   });
 }

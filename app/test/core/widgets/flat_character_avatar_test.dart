@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seporsee/core/theme/app_theme.dart';
 import 'package:seporsee/core/widgets/flat_character_avatar.dart';
+import 'package:seporsee/core/widgets/flat_food_illustration.dart';
 import 'package:seporsee/core/widgets/seporsee_bottom_nav_bar.dart';
+import 'package:seporsee/core/widgets/seporsee_skeleton.dart';
+import 'package:seporsee/core/widgets/seporsee_top_app_bar.dart';
+import 'package:seporsee/features/scan/presentation/widgets/scan_gate_dialog.dart';
 
 void main() {
   group('FlatCharacterAvatar', () {
@@ -60,7 +64,137 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
+        // Pastikan seluruh label samping tampil dengan ukuran teks konsisten saat aktif maupun tidak.
+        for (final label in const <String>['Beranda', 'Asisten', 'Riwayat', 'Profil']) {
+          final textWidget = tester.widget<Text>(find.text(label));
+          expect(textWidget.style?.fontSize, equals(10.5));
+        }
       }
+    });
+  });
+
+  group('SeporseeTopAppBar, Skeletons & ScanGateDialog', () {
+    testWidgets('merender seluruh skeleton loading tanpa galat', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              appBar: SeporseeTopAppBar(),
+              body: SingleChildScrollView(
+                child: Column(
+                  children: <Widget>[
+                    HomeSkeletonView(),
+                    AssistantSkeletonView(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(SeporseeTopAppBar), findsOneWidget);
+      expect(find.byType(HomeSkeletonView), findsOneWidget);
+      expect(find.byType(AssistantSkeletonView), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('menampilkan popup peringatan ML Kit untuk foto non-makanan dan non-label', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Column(
+                children: <Widget>[
+                  ElevatedButton(
+                    onPressed: () => showScanGateRejectionDialog(
+                      context,
+                      kind: ScanGateRejectionKind.notFood,
+                      detectedLabels: const <String>['Laptop', 'Desk'],
+                    ),
+                    child: const Text('Uji Non-Makanan'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => showScanGateRejectionDialog(
+                      context,
+                      kind: ScanGateRejectionKind.notNutritionLabel,
+                    ),
+                    child: const Text('Uji Non-Label'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Uji Non-Makanan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Objek bukan makanan'), findsOneWidget);
+      expect(find.text('Terdeteksi di foto: Laptop, Desk'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('scan_gate_retake_button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('scan_gate_rejection_dialog')), findsNothing);
+
+      await tester.tap(find.text('Uji Non-Label'));
+      await tester.pumpAndSettle();
+      expect(find.text('Label gizi tidak terdeteksi'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('scan_gate_retake_button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('scan_gate_rejection_dialog')), findsNothing);
+    });
+  });
+
+  group('FlatFoodIllustration', () {
+    test('memilih variasi ilustrasi cerdas berdasarkan kata kunci makanan', () {
+      expect(
+        FlatFoodIllustration.resolveVariant(title: 'Nasi Ayam Goreng & Tumis'),
+        equals(FlatFoodVariant.riceBowl),
+      );
+      expect(
+        FlatFoodIllustration.resolveVariant(title: 'Susu Kedelai Rendah Gula'),
+        equals(FlatFoodVariant.beverageGlass),
+      );
+      expect(
+        FlatFoodIllustration.resolveVariant(title: 'Biskuit Gandum Oat'),
+        equals(FlatFoodVariant.snackPack),
+      );
+      expect(
+        FlatFoodIllustration.resolveVariant(title: 'Tempe Goreng & Salad'),
+        equals(FlatFoodVariant.saladPlate),
+      );
+      expect(
+        FlatFoodIllustration.resolveVariant(title: 'Soto Ayam Kuah Bening'),
+        equals(FlatFoodVariant.soupBowl),
+      );
+    });
+
+    testWidgets('merender seluruh 6 variasi ilustrasi makanan flat tanpa galat', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                for (final variant in FlatFoodVariant.values)
+                  FlatFoodIllustration(
+                    title: variant.label,
+                    variant: variant,
+                    size: 56,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(FlatFoodIllustration), findsNWidgets(FlatFoodVariant.values.length));
+      expect(tester.takeException(), isNull);
     });
   });
 }

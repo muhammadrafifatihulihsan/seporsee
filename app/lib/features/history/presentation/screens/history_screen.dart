@@ -8,7 +8,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_refresh_indicator.dart';
+import '../../../../core/widgets/seporsee_skeleton.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../domain/entities/journal_entry.dart';
 import '../providers/history_providers.dart';
 import '../widgets/history_detail_sheets.dart';
@@ -26,39 +30,35 @@ final class HistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: historyAsync.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primaryGreen),
-              ),
-              error: (error, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        'Gagal memuat riwayat jurnal',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.textInk,
-                          fontWeight: FontWeight.w700,
-                        ),
+      appBar: const SeporseeTopAppBar(),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: historyAsync.when(
+            loading: () => const HistorySkeletonView(),
+            error: (error, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      'Gagal memuat riwayat jurnal',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppColors.textInk,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(height: 8),
-                      FilledButton(
-                        onPressed: () => ref.invalidate(historyControllerProvider),
-                        child: const Text('Coba lagi'),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: () => ref.invalidate(historyControllerProvider),
+                      child: const Text('Coba lagi'),
+                    ),
+                  ],
                 ),
               ),
-              data: (viewState) => _HistoryTimelineBody(viewState: viewState),
             ),
+            data: (viewState) => _HistoryTimelineBody(viewState: viewState),
           ),
         ),
       ),
@@ -97,11 +97,10 @@ final class _HistoryTimelineBody extends ConsumerWidget {
       grouped.putIfAbsent(entry.dateGroupLabel, () => <JournalEntry>[]).add(entry);
     }
 
-    return RefreshIndicator(
-      color: AppColors.primaryGreen,
+    return SeporseeRefreshWrapper(
       onRefresh: () => ref.read(historyControllerProvider.notifier).refresh(),
       child: ListView(
-        scrollCacheExtent: const ScrollCacheExtent.pixels(480),
+        scrollCacheExtent: const ScrollCacheExtent.pixels(600),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: <Widget>[
@@ -600,16 +599,14 @@ final class _ClickableFoodThumbnail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bgColor = entry.mealType == JournalMealType.snack
-        ? AppColors.softMint
-        : const Color(0xFFF4F1EA);
-
-    Widget imageWidget = Image.asset(
-      entry.photoAssetPath,
-      width: 72,
-      height: 72,
-      fit: BoxFit.cover,
+    Widget fallbackIllustration() => FlatFoodIllustration(
+      title: entry.title,
+      seed: entry.id,
+      size: 72,
+      borderRadius: 14,
     );
+
+    Widget imageWidget = fallbackIllustration();
 
     if (entry.hasActiveServerMedia && entry.mediaId != null) {
       final bytesAsync = ref.watch(privateMediaBytesProvider(entry.mediaId!));
@@ -620,6 +617,7 @@ final class _ClickableFoodThumbnail extends ConsumerWidget {
           width: 72,
           height: 72,
           fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallbackIllustration(),
         );
       }
     }
@@ -636,7 +634,7 @@ final class _ClickableFoodThumbnail extends ConsumerWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: bgColor,
+                color: AppColors.canvas,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.navBorder),
               ),

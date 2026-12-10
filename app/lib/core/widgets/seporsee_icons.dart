@@ -459,29 +459,49 @@ final class _NavScanPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 24, size.height / 24);
-    final stroke = _strokePaint(color: AppColors.surface, width: 1.95);
+    final stroke = _strokePaint(color: AppColors.surface, width: 2.05);
+    // 4 sudut viewfinder membulat modern
     final corners = Path()
-      ..moveTo(4.5, 8.5)
-      ..lineTo(4.5, 6.5)
-      ..arcToPoint(const Offset(6.5, 4.5), radius: const Radius.circular(2))
-      ..lineTo(8.5, 4.5)
-      ..moveTo(15.5, 4.5)
-      ..lineTo(17.5, 4.5)
-      ..arcToPoint(const Offset(19.5, 6.5), radius: const Radius.circular(2))
-      ..lineTo(19.5, 8.5)
-      ..moveTo(19.5, 15.5)
-      ..lineTo(19.5, 17.5)
-      ..arcToPoint(const Offset(17.5, 19.5), radius: const Radius.circular(2))
-      ..lineTo(15.5, 19.5)
-      ..moveTo(8.5, 19.5)
-      ..lineTo(6.5, 19.5)
-      ..arcToPoint(const Offset(4.5, 17.5), radius: const Radius.circular(2))
-      ..lineTo(4.5, 15.5);
+      ..moveTo(3.8, 8.2)
+      ..lineTo(3.8, 6.2)
+      ..arcToPoint(const Offset(6.2, 3.8), radius: const Radius.circular(2.4))
+      ..lineTo(8.2, 3.8)
+      ..moveTo(15.8, 3.8)
+      ..lineTo(17.8, 3.8)
+      ..arcToPoint(const Offset(20.2, 6.2), radius: const Radius.circular(2.4))
+      ..lineTo(20.2, 8.2)
+      ..moveTo(20.2, 15.8)
+      ..lineTo(20.2, 17.8)
+      ..arcToPoint(const Offset(17.8, 20.2), radius: const Radius.circular(2.4))
+      ..lineTo(15.8, 20.2)
+      ..moveTo(8.2, 20.2)
+      ..lineTo(6.2, 20.2)
+      ..arcToPoint(const Offset(3.8, 17.8), radius: const Radius.circular(2.4))
+      ..lineTo(3.8, 15.8);
     canvas.drawPath(corners, stroke);
+
+    // Kilau AI 4-titik di tengah sebagai ikon smart food scan
+    final sparkle = Path()
+      ..moveTo(12, 6.6)
+      ..quadraticBezierTo(12.35, 11.4, 17.2, 12)
+      ..quadraticBezierTo(12.35, 12.6, 12, 17.4)
+      ..quadraticBezierTo(11.65, 12.6, 6.8, 12)
+      ..quadraticBezierTo(11.65, 11.4, 12, 6.6)
+      ..close();
+    canvas.drawPath(
+      sparkle,
+      Paint()
+        ..color = AppColors.surface
+        ..style = PaintingStyle.fill,
+    );
+
+    // Aksen titik kilau kecil di sudut kanan atas
     canvas.drawCircle(
-      const Offset(12, 12),
-      3,
-      _strokePaint(color: AppColors.surface, width: 1.85),
+      const Offset(16.6, 7.4),
+      1.15,
+      Paint()
+        ..color = AppColors.surface.withValues(alpha: 0.9)
+        ..style = PaintingStyle.fill,
     );
     canvas.restore();
   }

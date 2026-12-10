@@ -353,6 +353,11 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Hapus Cache Foto'));
       await tester.pumpAndSettle();
 
+      ScaffoldMessenger.of(tester.element(find.byType(ProfileScreen))).clearSnackBars();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Kelola foto & data tersimpan'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Kelola foto & data tersimpan'));
       await tester.pumpAndSettle();
       expect(find.text('Tidak ada cache foto lokal tersimpan.'), findsOneWidget);

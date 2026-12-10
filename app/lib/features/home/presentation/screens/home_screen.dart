@@ -10,13 +10,18 @@ import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
-import '../../../../core/widgets/seporsee_brand_mark.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
+import '../../../../core/widgets/seporsee_refresh_indicator.dart';
+import '../../../../core/widgets/seporsee_skeleton.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../../history/domain/entities/journal_entry.dart';
+import '../../../history/presentation/providers/history_providers.dart';
 import '../../../history/presentation/widgets/history_detail_sheets.dart';
 import '../../../scan/domain/entities/scan_models.dart';
 import '../../../scan/presentation/providers/scan_providers.dart';
+import '../../../scan/presentation/widgets/scan_gate_dialog.dart';
 import '../../domain/entities/home_dashboard.dart';
 import '../providers/home_providers.dart';
 
@@ -59,6 +64,18 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted || picked == null) return;
       final bytes = await picked.readAsBytes();
       final lower = picked.name.toLowerCase();
+      final analyzer = container.read(onDeviceScanAnalyzerProvider);
+      final gate = await analyzer.checkFoodEligibility(imagePath: picked.path);
+      if (!mounted) return;
+      if (!gate.isFood) {
+        await showScanGateRejectionDialog(
+          context,
+          kind: ScanGateRejectionKind.notFood,
+          detectedLabels: gate.detectedLabels,
+          customMessage: gate.errorMessage,
+        );
+        return;
+      }
       container
           .read(scanWorkflowProvider.notifier)
           .setCapturedPhoto(
@@ -67,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
               contentType: lower.endsWith('.png') ? 'image/png' : 'image/jpeg',
               fileName: picked.name,
             ),
+            detectedFoodLabels: gate.detectedLabels,
           );
       if (!mounted) return;
       unawaited(context.push(AppRoutes.scanConfirm));
@@ -120,10 +138,20 @@ class _HomeScreenState extends State<HomeScreen> {
             return _buildScaffold(context);
           }
           final asyncHome = ref.watch(homeDashboardProvider);
-          return RefreshIndicator(
-            color: AppColors.primaryGreen,
-            onRefresh: () => ref.refresh(homeDashboardProvider.future),
-            child: _buildScaffold(context, liveDashboard: asyncHome.asData?.value),
+          final isInitialLoading = asyncHome.isLoading && !asyncHome.hasValue;
+          final hasLoadError = asyncHome.hasError && !asyncHome.hasValue;
+          return _buildScaffold(
+            context,
+            liveDashboard: asyncHome.asData?.value,
+            isLoading: isInitialLoading,
+            hasError: hasLoadError,
+            onRetry: () => ref.invalidate(homeDashboardProvider),
+            onRefresh: () async {
+              ref
+                ..invalidate(historyControllerProvider)
+                ..invalidate(homeDashboardProvider);
+              await ref.read(homeDashboardProvider.future);
+            },
           );
         },
       );
@@ -132,108 +160,148 @@ class _HomeScreenState extends State<HomeScreen> {
     return _buildScaffold(context);
   }
 
-  Widget _buildScaffold(BuildContext context, {HomeDashboardData? liveDashboard}) {
+  Widget _buildScaffold(
+    BuildContext context, {
+    HomeDashboardData? liveDashboard,
+    bool isLoading = false,
+    bool hasError = false,
+    VoidCallback? onRetry,
+    Future<void> Function()? onRefresh,
+  }) {
     final summary = liveDashboard?.summary;
     final latestEntries = liveDashboard?.latestEntries ?? const <JournalEntry>[];
     final hideSummaryCards = liveDashboard != null && summary == null;
 
-    return Scaffold(
-      backgroundColor: AppColors.canvas,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: SeporseeHorizontalLockup(
-                      semanticLabel: 'seporsee',
-                      iconSize: 36,
-                      wordmarkWidth: 114,
-                      spacing: 10,
-                    ),
+    final scrollContent = SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: isLoading
+              ? const HomeSkeletonView()
+              : hasError
+              ? Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppColors.borderSubtle),
                   ),
-                  const SizedBox(height: 16),
-                  _HeroNutritionCard(
-                    summary: summary,
-                    isSummaryHidden: hideSummaryCards,
-                    onScanTap: () => context.push(AppRoutes.scan),
-                    onGalleryTap: () => unawaited(_openGalleryScan()),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
+                  child: Column(
                     children: <Widget>[
-                      Expanded(
-                        child: _FeatureShortcutCard(
-                          icon: SeporseeIcons.assistant(
-                            size: 22,
-                            strokeColor: AppColors.actionGreen,
-                          ),
-                          iconBackground: AppColors.limeMist,
-                          title: 'Asisten Gizi AI',
-                          subtitle: 'Tanya & bandingkan',
-                          onTap: () => context.go(AppRoutes.assistant),
+                      const Icon(
+                        Icons.cloud_off_rounded,
+                        color: AppColors.textMuted,
+                        size: 36,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Gagal memuat ringkasan beranda',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: AppColors.textInk,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _FeatureShortcutCard(
-                          icon: SeporseeIcons.document(size: 22),
-                          iconBackground: AppColors.softMint,
-                          title: 'Label Gizi Kemasan',
-                          subtitle: 'Baca nilai gizi foto',
-                          onTap: () => context.push(AppRoutes.scanLabel),
-                        ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Tarik ke bawah atau ketuk tombol di bawah untuk memuat ulang data terbaru.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton(
+                        onPressed: onRetry,
+                        child: const Text('Muat ulang'),
                       ),
                     ],
                   ),
-                  if (!hideSummaryCards) ...<Widget>[
-                    const SizedBox(height: 12),
-                    _WeeklyEnergyTrendCard(
-                      isSevenDays: _isSevenDays,
-                      trend: liveDashboard?.trend,
-                      onToggleRange: () => setState(() => _isSevenDays = !_isSevenDays),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _HeroNutritionCard(
+                      summary: summary,
+                      isSummaryHidden: hideSummaryCards,
+                      onScanTap: () => context.push(AppRoutes.scan),
+                      onGalleryTap: () => unawaited(_openGalleryScan()),
                     ),
-                  ],
-                  const SizedBox(height: 12),
-                  if (liveDashboard != null && latestEntries.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.borderSubtle),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _FeatureShortcutCard(
+                            icon: SeporseeIcons.assistant(
+                              size: 22,
+                              strokeColor: AppColors.actionGreen,
+                            ),
+                            iconBackground: AppColors.limeMist,
+                            title: 'Asisten Gizi AI',
+                            subtitle: 'Tanya & bandingkan',
+                            onTap: () => context.go(AppRoutes.assistant),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _FeatureShortcutCard(
+                            icon: SeporseeIcons.document(size: 22),
+                            iconBackground: AppColors.softMint,
+                            title: 'Label Gizi Kemasan',
+                            subtitle: 'Baca nilai gizi foto',
+                            onTap: () => context.push(AppRoutes.scanLabel),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!hideSummaryCards) ...<Widget>[
+                      const SizedBox(height: 12),
+                      _WeeklyEnergyTrendCard(
+                        isSevenDays: _isSevenDays,
+                        trend: liveDashboard?.trend,
+                        onToggleRange: () => setState(() => _isSevenDays = !_isSevenDays),
                       ),
-                      child: const Text(
-                        'Belum ada catatan makan hari ini. Ketuk Scan Makanan untuk memulai.',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                      ),
-                    )
-                  else if (latestEntries.isNotEmpty)
-                    for (final entry in latestEntries.take(5))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: _RecentMealCard(
-                          title: entry.title,
-                          subtitle: '${entry.timeLabel} · ${entry.portionSummary}',
-                          onTap: () => showJournalAnalysisSheet(context, entry: entry),
+                    ],
+                    const SizedBox(height: 12),
+                    if (liveDashboard != null && latestEntries.isEmpty)
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.borderSubtle),
+                        ),
+                        child: const Text(
+                          'Belum ada catatan makan hari ini. Ketuk Scan Makanan untuk memulai.',
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                         ),
                       )
-                  else
-                    _RecentMealCard(
-                      onTap: () => context.push(AppRoutes.scanResult),
-                    ),
-                ],
-              ),
-            ),
-          ),
+                    else if (latestEntries.isNotEmpty)
+                      for (final entry in latestEntries.take(5))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _RecentMealCard(
+                            entry: entry,
+                            title: entry.title,
+                            subtitle: '${entry.timeLabel} · ${entry.portionSummary}',
+                            onTap: () => showJournalAnalysisSheet(context, entry: entry),
+                          ),
+                        )
+                    else
+                      _RecentMealCard(
+                        onTap: () => context.push(AppRoutes.scanResult),
+                      ),
+                  ],
+                ),
         ),
       ),
+    );
+
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      appBar: const SeporseeTopAppBar(),
+      body: onRefresh != null
+          ? SeporseeRefreshWrapper(onRefresh: onRefresh, child: scrollContent)
+          : scrollContent,
       bottomNavigationBar: SeporseeBottomNavBar(
         activeTab: SeporseeNavTab.home,
         onTabSelected: _handleNavTab,
@@ -291,37 +359,13 @@ class _HeroNutritionCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          'Ringkasan gizi hari ini',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.freshLime,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          'TKPI Kemenkes',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    'Ringkasan gizi hari ini',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.freshLime,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   RichText(
@@ -811,16 +855,56 @@ class _WeeklyTrendChartPainter extends CustomPainter {
 class _RecentMealCard extends StatelessWidget {
   const _RecentMealCard({
     required this.onTap,
+    this.entry,
     this.title = 'Nasi Ayam Goreng & Tumis',
     this.subtitle = '12:05 WIB · Estimasi ~540 kkal',
   });
 
   final VoidCallback onTap;
+  final JournalEntry? entry;
   final String title;
   final String subtitle;
 
   @override
   Widget build(BuildContext context) {
+    Widget thumbnail = FlatFoodIllustration(
+      title: title,
+      seed: entry?.id ?? title,
+      size: 48,
+      borderRadius: 14,
+    );
+
+    if (entry != null && entry!.hasActiveServerMedia && entry!.mediaId != null) {
+      thumbnail = Consumer(
+        builder: (context, ref, _) {
+          final bytes = ref.watch(privateMediaBytesProvider(entry!.mediaId!)).asData?.value;
+          if (bytes != null && bytes.isNotEmpty) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.memory(
+                bytes,
+                width: 48,
+                height: 48,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => FlatFoodIllustration(
+                  title: title,
+                  seed: entry!.id,
+                  size: 48,
+                  borderRadius: 14,
+                ),
+              ),
+            );
+          }
+          return FlatFoodIllustration(
+            title: title,
+            seed: entry!.id,
+            size: 48,
+            borderRadius: 14,
+          );
+        },
+      );
+    }
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -833,20 +917,7 @@ class _RecentMealCard extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.mintControlFill,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Center(
-                child: SeporseeIcons.scanReticle(
-                  size: 22,
-                  strokeColor: AppColors.actionGreen,
-                ),
-              ),
-            ),
+            thumbnail,
             const SizedBox(width: 12),
             Expanded(
               child: Column(

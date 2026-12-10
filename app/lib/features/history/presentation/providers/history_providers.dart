@@ -66,10 +66,11 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
     };
   }
 
-  /// Memuat ulang halaman pertama dari server.
+  /// Memuat ulang halaman pertama dari server dan menyelaraskan grafik Beranda.
   Future<void> refresh() async {
-    state = const AsyncLoading<HistoryViewState>();
-    state = await AsyncValue.guard<HistoryViewState>(build);
+    ref.invalidate(homeDashboardProvider);
+    final next = await AsyncValue.guard<HistoryViewState>(build);
+    state = next;
   }
 
   /// Memuat halaman berikutnya memakai [HistoryViewState.nextCursor].
@@ -196,7 +197,9 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
   Future<AppException?> deleteEntryMedia(JournalEntry entry) async {
     final result = await ref.read(historyRepositoryProvider).deleteEntryMedia(entry.id);
     if (result is Success<void>) {
-      ref.invalidateSelf();
+      ref
+        ..invalidateSelf()
+        ..invalidate(homeDashboardProvider);
       return null;
     }
     return result.errorOrNull;

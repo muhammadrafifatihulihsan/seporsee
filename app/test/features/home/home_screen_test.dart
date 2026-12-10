@@ -20,7 +20,7 @@ void main() {
     expect(find.byType(SeporseeHorizontalLockup), findsOneWidget);
     expect(find.bySemanticsLabel('seporsee'), findsOneWidget);
     expect(find.text('Ringkasan gizi hari ini'), findsOneWidget);
-    expect(find.text('TKPI Kemenkes'), findsOneWidget);
+    expect(find.text('TKPI Kemenkes'), findsNothing);
     expect(find.text('Scan Makanan'), findsOneWidget);
     expect(find.text('Galeri'), findsOneWidget);
     expect(find.text('Asisten Gizi AI'), findsOneWidget);
