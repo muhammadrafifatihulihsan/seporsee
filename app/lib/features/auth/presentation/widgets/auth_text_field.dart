@@ -23,7 +23,6 @@ final class AuthTextField extends StatelessWidget {
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.suffixIcon,
-    this.compact = false,
     this.onChanged,
     this.onSubmitted,
   });
@@ -70,9 +69,6 @@ final class AuthTextField extends StatelessWidget {
   /// Widget aksi opsional di sisi kanan dalam kolom (misal tombol lihat sandi).
   final Widget? suffixIcon;
 
-  /// Mode padat untuk menjaga seluruh formulir daftar tetap muat dalam satu layar.
-  final bool compact;
-
   /// Callback ketika nilai teks berubah.
   final ValueChanged<String>? onChanged;
 
@@ -114,7 +110,7 @@ final class AuthTextField extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(height: compact ? 5 : 8),
+        const SizedBox(height: 8),
         TextField(
           key: fieldKey,
           controller: controller,
@@ -143,10 +139,10 @@ final class AuthTextField extends StatelessWidget {
             filled: true,
             fillColor: AppColors.canvas,
             isDense: true,
-            constraints: BoxConstraints(minHeight: compact ? 46 : 50),
-            contentPadding: EdgeInsets.symmetric(
+            constraints: const BoxConstraints(minHeight: 50),
+            contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
-              vertical: compact ? 12 : 14,
+              vertical: 14,
             ),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 14, right: 10),
@@ -159,9 +155,9 @@ final class AuthTextField extends StatelessWidget {
                 ),
               ),
             ),
-            prefixIconConstraints: BoxConstraints(
+            prefixIconConstraints: const BoxConstraints(
               minWidth: 46,
-              minHeight: compact ? 44 : 48,
+              minHeight: 48,
             ),
             suffixIcon: suffixIcon,
             border: border,
@@ -172,7 +168,7 @@ final class AuthTextField extends StatelessWidget {
           ),
         ),
         if (hasError) ...<Widget>[
-          SizedBox(height: compact ? 4 : 6),
+          const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.only(left: 2),
             child: Text(
@@ -186,7 +182,7 @@ final class AuthTextField extends StatelessWidget {
             ),
           ),
         ] else if (helperText != null && helperText!.isNotEmpty) ...<Widget>[
-          SizedBox(height: compact ? 4 : 6),
+          const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.only(left: 2),
             child: Text(

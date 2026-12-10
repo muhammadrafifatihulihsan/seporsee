@@ -18,7 +18,6 @@ final class AuthHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onBackPressed,
-    this.compact = false,
   });
 
   /// Nama produk resmi untuk label semantik lockup merek.
@@ -36,9 +35,6 @@ final class AuthHeader extends StatelessWidget {
   /// Aksi ketika tombol kembali ditekan.
   final VoidCallback onBackPressed;
 
-  /// Mode padat agar seluruh formulir daftar muat tanpa gulir pada layar ponsel standar.
-  final bool compact;
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -47,7 +43,7 @@ final class AuthHeader extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20, compact ? 4 : 8, 24, compact ? 14 : 22),
+            padding: const EdgeInsets.fromLTRB(20, 8, 24, 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -98,7 +94,7 @@ final class AuthHeader extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: compact ? 6 : 12),
+                const SizedBox(height: 12),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
                   child: Column(
@@ -106,16 +102,16 @@ final class AuthHeader extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         title,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: AppTypography.fontFamily,
-                          fontSize: compact ? 27 : 31,
+                          fontSize: 31,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textInk,
                           height: 1.15,
                           letterSpacing: -0.5,
                         ),
                       ),
-                      SizedBox(height: compact ? 3 : 6),
+                      const SizedBox(height: 6),
                       Text(
                         subtitle,
                         style: const TextStyle(

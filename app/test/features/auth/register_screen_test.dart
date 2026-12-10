@@ -277,16 +277,8 @@ void main() {
         expect(find.text('Rafi Pradipta'), findsNothing);
         expect(find.text('rafi@seporsee.id'), findsNothing);
 
-        // Pastikan seluruh halaman Buat Akun muat tanpa gulir pada 390x844 dan ikon kolom proporsional 1:1.
-        final scrollable = tester.state<ScrollableState>(
-          find
-              .descendant(
-                of: find.byType(SingleChildScrollView),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        );
-        expect(scrollable.position.maxScrollExtent, equals(0.0));
+        // Pastikan ikon setiap kolom masukan proporsional 1:1 (tidak ter-stretch)
+        // dan lembaran putih memenuhi tinggi layar sampai bagian bawah.
         for (final fieldKey in const <Key>[
           Key('register_nickname_field'),
           Key('register_email_field'),
