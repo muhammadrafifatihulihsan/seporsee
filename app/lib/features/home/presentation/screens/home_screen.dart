@@ -65,17 +65,29 @@ class _HomeScreenState extends State<HomeScreen> {
       final bytes = await picked.readAsBytes();
       final lower = picked.name.toLowerCase();
       final analyzer = container.read(onDeviceScanAnalyzerProvider);
-      final gate = await analyzer.checkFoodEligibility(imagePath: picked.path);
+      final foodFuture = analyzer.checkFoodEligibility(imagePath: picked.path);
+      final labelFuture = analyzer.checkNutritionLabelEligibility(imagePath: picked.path);
+      final foodGate = await foodFuture;
+      final labelGate = await labelFuture;
       if (!mounted) return;
-      if (!gate.isFood) {
+
+      final isLabelPhoto = !labelGate.skipped && labelGate.isValidLabel;
+      final isFoodPhoto = foodGate.isFood;
+
+      if (!isFoodPhoto && !isLabelPhoto) {
         await showScanGateRejectionDialog(
           context,
           kind: ScanGateRejectionKind.notFood,
-          detectedLabels: gate.detectedLabels,
-          customMessage: gate.errorMessage,
+          detectedLabels: foodGate.detectedLabels,
+          customMessage:
+              foodGate.errorMessage ??
+              'Foto tidak terdeteksi sebagai makanan/minuman maupun tabel Informasi Nilai Gizi. '
+                  'Silakan pilih foto hidangan atau label kemasan yang jelas.',
         );
         return;
       }
+
+      final routeToLabel = isLabelPhoto && (!isFoodPhoto || foodGate.skipped);
       container
           .read(scanWorkflowProvider.notifier)
           .setCapturedPhoto(
@@ -84,10 +96,11 @@ class _HomeScreenState extends State<HomeScreen> {
               contentType: lower.endsWith('.png') ? 'image/png' : 'image/jpeg',
               fileName: picked.name,
             ),
-            detectedFoodLabels: gate.detectedLabels,
+            detectedFoodLabels: foodGate.detectedLabels,
+            prefilledLabelFromOcr: labelGate.parsedLabel,
           );
       if (!mounted) return;
-      unawaited(context.push(AppRoutes.scanConfirm));
+      unawaited(context.push(routeToLabel ? AppRoutes.scanLabel : AppRoutes.scanConfirm));
     } catch (_) {
       if (mounted) _showFeedback('Gagal membuka galeri foto.');
     }

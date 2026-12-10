@@ -78,6 +78,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
       var detectedFoodLabels = const <String>[];
       ParsedNutritionLabel? ocrLabel;
 
+      var targetRoute = _nextRoute;
+
       if (_labelMode) {
         final labelGate = await analyzer.checkNutritionLabelEligibility(imagePath: picked.path);
         if (!mounted) return;
@@ -92,18 +94,33 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
         }
         ocrLabel = labelGate.parsedLabel;
       } else {
-        final gate = await analyzer.checkFoodEligibility(imagePath: picked.path);
+        final foodFuture = analyzer.checkFoodEligibility(imagePath: picked.path);
+        final labelFuture = analyzer.checkNutritionLabelEligibility(imagePath: picked.path);
+        final foodGate = await foodFuture;
+        final labelGate = await labelFuture;
         if (!mounted) return;
-        detectedFoodLabels = gate.detectedLabels;
-        if (!gate.isFood) {
+
+        detectedFoodLabels = foodGate.detectedLabels;
+        final isLabelPhoto = !labelGate.skipped && labelGate.isValidLabel;
+        final isFoodPhoto = foodGate.isFood;
+
+        if (!isFoodPhoto && !isLabelPhoto) {
           setState(() => _isPicking = false);
           await showScanGateRejectionDialog(
             context,
             kind: ScanGateRejectionKind.notFood,
-            detectedLabels: gate.detectedLabels,
-            customMessage: gate.errorMessage,
+            detectedLabels: foodGate.detectedLabels,
+            customMessage:
+                foodGate.errorMessage ??
+                'Foto tidak terdeteksi sebagai makanan/minuman maupun tabel Informasi Nilai Gizi. '
+                    'Demi keamanan dan akurasi analisis, silakan potret ulang hidangan atau label gizi.',
           );
           return;
+        }
+
+        if (isLabelPhoto && (!isFoodPhoto || foodGate.skipped)) {
+          ocrLabel = labelGate.parsedLabel;
+          targetRoute = AppRoutes.scanLabel;
         }
       }
 
@@ -120,7 +137,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
           );
       setState(() => _isPicking = false);
       if (!mounted) return;
-      unawaited(context.push(_nextRoute));
+      unawaited(context.push(targetRoute));
     } catch (_) {
       if (!mounted) return;
       setState(() => _isPicking = false);
