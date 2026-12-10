@@ -14,6 +14,7 @@
     "doctor": "node --env-file-if-exists=../.env src/jobs/doctor.ts",
     "db:setup": "node --env-file-if-exists=../.env src/postgres/setup.ts",
     "db:seed": "node --env-file-if-exists=../.env src/postgres/seed.ts",
+    "db:publish-baseline": "node --env-file-if-exists=../.env src/postgres/publish-baseline.ts",
     "migrate": "node --env-file-if-exists=../.env src/postgres/migrate.ts",
     "cleanup:registration": "node --env-file-if-exists=../.env src/jobs/cleanup-registration.ts",
     "cleanup:media": "node --env-file-if-exists=../.env src/jobs/cleanup-media.ts",

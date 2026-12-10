@@ -45,12 +45,19 @@ interface ProfileRow {
   readonly explanationStyle: (typeof explanationStyles)[number];
   readonly showHomeSummary: boolean;
   readonly onboardingStep: 1 | 2 | 3 | 4;
+  readonly hasPassword: boolean;
+  readonly googleLinked: boolean;
 }
 
 const selectedFields = `account.id AS "accountId", account.email, account.nickname,
   account.email_verified_at AS "emailVerifiedAt", account.focuses, account.allergies,
   account.explanation_style AS "explanationStyle", account.show_home_summary AS "showHomeSummary",
-  account.onboarding_step AS "onboardingStep"`;
+  account.onboarding_step AS "onboardingStep",
+  (account.password_hash IS NOT NULL) AS "hasPassword",
+  EXISTS (
+    SELECT 1 FROM seporsee.auth_provider_identities AS identity
+    WHERE identity.account_id = account.id AND identity.provider = 'google'
+  ) AS "googleLinked"`;
 
 const activeOwner = `session.account_id = account.id AND session.access_digest = $1
   AND session.revoked_at IS NULL AND session.access_expires_at > clock_timestamp()`;

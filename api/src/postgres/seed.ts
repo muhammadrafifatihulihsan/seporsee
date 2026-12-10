@@ -25,6 +25,10 @@ async function main() {
   const client = new pg.Client({ ...connection, connectionTimeoutMillis: 5_000 });
   await client.connect();
   try {
+    if (mode === 'production') {
+      console.info('Skipped synthetic SQL fixtures and demo accounts because NODE_ENV=production');
+      return;
+    }
     for (const relative of FIXTURES) {
       await client.query(readFileSync(new URL(relative, import.meta.url), 'utf8'));
     }

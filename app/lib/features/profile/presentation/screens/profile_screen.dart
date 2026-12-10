@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
@@ -31,18 +32,14 @@ final class ProfileScreen extends ConsumerWidget {
     switch (tab) {
       case SeporseeNavTab.home:
         context.go(AppRoutes.home);
+      case SeporseeNavTab.assistant:
+        context.go(AppRoutes.assistant);
+      case SeporseeNavTab.scan:
+        context.go(AppRoutes.scan);
       case SeporseeNavTab.history:
         context.go(AppRoutes.history);
       case SeporseeNavTab.profile:
         break;
-      // TODO(seporsee): Hubungkan rute Asisten (11) dan Pindai (12)
-      // setelah layar terkait diimplementasikan.
-      case SeporseeNavTab.assistant:
-      case SeporseeNavTab.scan:
-        _showFeedback(
-          context,
-          'Halaman ${tab.label} akan segera hadir pada tahap berikutnya.',
-        );
     }
   }
 
@@ -73,16 +70,53 @@ final class ProfileScreen extends ConsumerWidget {
                 onRetry: () => ref.invalidate(profileControllerProvider),
               ),
               data: (profile) {
-                if (profile.sessionStatus != ProfileSessionStatus.active) {
-                  return _SessionInactiveState(
-                    status: profile.sessionStatus,
-                    onRestoreSession: () async {
-                      await controller.restoreDemoSession();
-                    },
-                    onOpenLegal: () => showLegalDocumentsSheet(
+                void openLegal() {
+                  if (GoRouter.maybeOf(context) != null) {
+                    context.push(AppRoutes.legal);
+                  } else {
+                    showLegalDocumentsSheet(
                       context: context,
                       effectiveDate: profile.legalEffectiveDate,
-                    ),
+                    );
+                  }
+                }
+
+                if (profile.sessionStatus != ProfileSessionStatus.active) {
+                  final hasRouter = GoRouter.maybeOf(context) != null;
+                  return _SessionInactiveState(
+                    status: profile.sessionStatus,
+                    deletionReceipt: profile.deletionReceipt,
+                    primaryButtonLabel: hasRouter
+                        ? 'Masuk kembali'
+                        : (profile.sessionStatus == ProfileSessionStatus.deleted
+                              ? 'Pulihkan Sesi Demo'
+                              : 'Masuk Kembali ke Sesi Demo'),
+                    onRestoreSession: () async {
+                      if (hasRouter) {
+                        context.go(AppRoutes.login);
+                        return;
+                      }
+                      await controller.restoreDemoSession();
+                    },
+                    onCheckDeletionStatus: profile.deletionReceipt == null
+                        ? null
+                        : () async {
+                            final receipt = profile.deletionReceipt!;
+                            final res = await controller.checkDeletionStatus(receipt.receiptToken);
+                            if (!context.mounted) return;
+                            switch (res) {
+                              case Success<AccountDeletionReceipt>(:final value):
+                                _showFeedback(
+                                  context,
+                                  value.isCompleted
+                                      ? 'Penghapusan seluruh data & media telah selesai.'
+                                      : 'Status penghapusan: sedang diproses di latar belakang.',
+                                );
+                              case Failure<AccountDeletionReceipt>(:final exception):
+                                _showFeedback(context, exception.message);
+                            }
+                          },
+                    onOpenLegal: openLegal,
                   );
                 }
 
@@ -153,10 +187,8 @@ final class ProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     _ProfileMenuSection(
-                      onOpenLegal: () => showLegalDocumentsSheet(
-                        context: context,
-                        effectiveDate: profile.legalEffectiveDate,
-                      ),
+                      googleLinked: profile.googleLinked,
+                      onOpenLegal: openLegal,
                       onOpenStorage: () => showManageStorageSheet(
                         context: context,
                         profile: profile,
@@ -170,7 +202,27 @@ final class ProfileScreen extends ConsumerWidget {
                           }
                           return error;
                         },
+                        onDeleteServerMedia: () async {
+                          final error = await controller.deleteAllServerMedia();
+                          if (error == null && context.mounted) {
+                            _showFeedback(
+                              context,
+                              'Seluruh foto privat di server berhasil dihapus.',
+                            );
+                          }
+                          return error;
+                        },
                       ),
+                      onLinkGoogle: profile.googleLinked
+                          ? null
+                          : () async {
+                              final error = await controller.linkGoogleAccount();
+                              if (!context.mounted) return;
+                              _showFeedback(
+                                context,
+                                error?.message ?? 'Akun Google berhasil ditautkan.',
+                              );
+                            },
                       onSignOut: () async {
                         final signedOut = await showSignOutConfirmDialog(
                           context: context,
@@ -186,7 +238,9 @@ final class ProfileScreen extends ConsumerWidget {
                       onPressed: () async {
                         final deleted = await showDeleteAccountFlow(
                           context: context,
-                          onConfirmDelete: controller.deleteAccount,
+                          requiresPassword: profile.hasPassword,
+                          onConfirmDelete: (phrase, {password}) =>
+                              controller.deleteAccount(phrase, password: password),
                         );
                         if (deleted && context.mounted) {
                           _showFeedback(
@@ -620,13 +674,17 @@ final class _InlineCardAction extends StatelessWidget {
 
 final class _ProfileMenuSection extends StatelessWidget {
   const _ProfileMenuSection({
+    required this.googleLinked,
     required this.onOpenLegal,
     required this.onOpenStorage,
     required this.onSignOut,
+    this.onLinkGoogle,
   });
 
+  final bool googleLinked;
   final VoidCallback onOpenLegal;
   final VoidCallback onOpenStorage;
+  final VoidCallback? onLinkGoogle;
   final VoidCallback onSignOut;
 
   @override
@@ -643,6 +701,12 @@ final class _ProfileMenuSection extends StatelessWidget {
           icon: SeporseeIcons.shieldCheck(),
           title: 'Kelola foto & data tersimpan',
           onTap: onOpenStorage,
+        ),
+        const SizedBox(height: 10),
+        _ProfileMenuTile(
+          icon: const Icon(Icons.link_rounded, color: AppColors.actionGreen, size: 20),
+          title: googleLinked ? 'Akun Google sudah tertaut' : 'Tautkan akun Google',
+          onTap: onLinkGoogle ?? () {},
         ),
         const SizedBox(height: 10),
         _ProfileMenuTile(
@@ -785,18 +849,25 @@ final class _ProfileErrorState extends StatelessWidget {
 final class _SessionInactiveState extends StatelessWidget {
   const _SessionInactiveState({
     required this.status,
+    required this.primaryButtonLabel,
     required this.onRestoreSession,
     required this.onOpenLegal,
+    this.deletionReceipt,
+    this.onCheckDeletionStatus,
   });
 
   final ProfileSessionStatus status;
+  final String primaryButtonLabel;
+  final AccountDeletionReceipt? deletionReceipt;
   final VoidCallback onRestoreSession;
+  final VoidCallback? onCheckDeletionStatus;
   final VoidCallback onOpenLegal;
 
   @override
   Widget build(BuildContext context) {
     final isDeleted = status == ProfileSessionStatus.deleted;
     final textTheme = Theme.of(context).textTheme;
+    final receipt = deletionReceipt;
 
     return Padding(
       padding: const EdgeInsets.all(24),
@@ -819,10 +890,49 @@ final class _SessionInactiveState extends StatelessWidget {
             style: textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
+          if (isDeleted && receipt != null) ...<Widget>[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    receipt.isCompleted
+                        ? 'Status penghapusan: Selesai'
+                        : 'Status penghapusan: Sedang diproses',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: receipt.isCompleted ? AppColors.actionGreen : AppColors.warning,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    receipt.isCompleted
+                        ? 'Seluruh catatan gizi, percakapan, dan foto privat telah dibersihkan.'
+                        : 'Pekerja latar sedang membersihkan sisa foto privat Anda.',
+                    style: textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+                  ),
+                  if (!receipt.isCompleted && onCheckDeletionStatus != null) ...<Widget>[
+                    const SizedBox(height: 10),
+                    OutlinedButton(
+                      onPressed: onCheckDeletionStatus,
+                      child: const Text('Periksa status penghapusan'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           FilledButton(
             onPressed: onRestoreSession,
-            child: Text(isDeleted ? 'Pulihkan Sesi Demo' : 'Masuk Kembali ke Sesi Demo'),
+            child: Text(primaryButtonLabel),
           ),
           const SizedBox(height: 10),
           OutlinedButton(

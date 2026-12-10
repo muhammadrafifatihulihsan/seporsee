@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../domain/entities/onboarding_preferences.dart';
 import '../providers/onboarding_providers.dart';
 import '../widgets/onboarding_stepper.dart';
@@ -47,6 +49,18 @@ final class _OnboardingAllergyScreenState extends ConsumerState<OnboardingAllerg
   }
 
   void _continueToStyle() {
+    if (ref.read(authSessionProvider) != null) {
+      final draft = ref.read(onboardingDraftProvider);
+      unawaited(
+        ref
+            .read(profileRepositoryProvider)
+            .saveOnboardingProgress(
+              allergyStatus: draft.allergyStatus.toProfileStatus(),
+              allergies: draft.allAllergies,
+              onboardingStep: 3,
+            ),
+      );
+    }
     unawaited(context.push(AppRoutes.onboardingStyle));
   }
 
@@ -705,4 +719,3 @@ final class _RemovableAllergyBadge extends StatelessWidget {
     );
   }
 }
-

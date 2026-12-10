@@ -24,7 +24,7 @@ api/
       knowledge/           # PDF intake, page provenance, full-text RAG search and HTTP routes
     jobs/                  # Unified worker, doctor, cleanup, password-reset and PDF intake CLIs
   migrations/              # Versioned SQL owned by the application (001–019)
-  tests/                   # Unit, 50-op OpenAPI contract, security, Postgres, Mailpit and S3 suites
+  tests/                   # Unit, 51-op OpenAPI contract, security, Postgres, Mailpit and S3 suites
 ```
 
 ## Fastify and module boundaries
@@ -42,7 +42,7 @@ Register `@fastify/swagger` before business routes and expose `@fastify/swagger-
 
 ## PostgreSQL
 
-The [structured label module](../../../api/src/modules/scans/scan-routes.ts) implements draft, read and confirmation for the label kind. Confirmations append immutable revisions with their calculation version. The owning account and expected revision constrain each new confirmation. [API verification](api-testing.md#label-scan-verification)
+The [scan routes module](../../../api/src/modules/scans/scan-routes.ts) implements draft creation, active/historical revision reads (`?revision=N`), and deterministic confirmation for both `label` and `meal` scans (including optional `mediaId` attachment). Confirmations append immutable revisions with their calculation version. The owning account and expected revision constrain each new confirmation. [API verification](api-testing.md#label-scan-verification)
 
 - Use a standard parameterized driver and one pool per process. Size the total pool against the host limit and replica count. Run versioned migrations from a separate role. Limit runtime and backup roles to their duties.
 - Store instants as `timestamptz`. Group business days in `Asia/Jakarta` by default. Store nutrition units and source basis with numeric values. Use foreign keys and unique constraints for provider identity and journal save identifiers per account. Index owner/timeline and cursor reads and the expiry queue. Inspect representative query plans.

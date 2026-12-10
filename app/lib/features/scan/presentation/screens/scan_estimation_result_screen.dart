@@ -1,11 +1,18 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/result.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../history/domain/entities/journal_entry.dart';
+import '../../domain/entities/scan_models.dart';
+import '../providers/scan_providers.dart';
 
 /// Layar hasil estimasi gizi makanan (Desain 14: `14-scan-hasil-estimasi`).
 ///
@@ -17,8 +24,7 @@ class ScanEstimationResultScreen extends StatefulWidget {
   const ScanEstimationResultScreen({super.key});
 
   @override
-  State<ScanEstimationResultScreen> createState() =>
-      _ScanEstimationResultScreenState();
+  State<ScanEstimationResultScreen> createState() => _ScanEstimationResultScreenState();
 }
 
 enum _PortionSize {
@@ -31,19 +37,123 @@ enum _PortionSize {
   final double multiplier;
 }
 
-class _ScanEstimationResultScreenState
-    extends State<ScanEstimationResultScreen> {
+class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen> {
   _PortionSize _portion = _PortionSize.medium;
   String _cookingMethod = 'Digoreng';
+  bool _isSaving = false;
 
-  int get _calories => (540 * _portion.multiplier).round();
-  int get _minCalories => (490 * _portion.multiplier).round();
-  int get _maxCalories => (595 * _portion.multiplier).round();
-  int get _carbs => (52 * _portion.multiplier).round();
-  int get _fat => (22 * _portion.multiplier).round();
-  int get _protein => (28 * _portion.multiplier).round();
-  double get _fiber => 4.2 * _portion.multiplier;
-  int get _sodium => (410 * _portion.multiplier).round();
+  MealScanSnapshot? _readLiveMealScan() {
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      if (container.read(authSessionProvider) == null) return null;
+      return container.read(scanWorkflowProvider).activeMealScan;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  int _roundNum(String? raw, int fallback) =>
+      raw == null ? fallback : (double.tryParse(raw)?.round() ?? fallback);
+
+  double _parseDouble(String? raw, double fallback) =>
+      raw == null ? fallback : (double.tryParse(raw) ?? fallback);
+
+  int get _calories {
+    final live = _readLiveMealScan()?.result?.consumed['energyKcal'];
+    return _roundNum(live, (540 * _portion.multiplier).round());
+  }
+
+  int get _minCalories {
+    final live = _readLiveMealScan()?.result?.energyRangeMin;
+    return _roundNum(live, (490 * _portion.multiplier).round());
+  }
+
+  int get _maxCalories {
+    final live = _readLiveMealScan()?.result?.energyRangeMax;
+    return _roundNum(live, (595 * _portion.multiplier).round());
+  }
+
+  int get _carbs {
+    final live = _readLiveMealScan()?.result?.consumed['carbohydrateG'];
+    return _roundNum(live, (52 * _portion.multiplier).round());
+  }
+
+  int get _fat {
+    final live = _readLiveMealScan()?.result?.consumed['fatG'];
+    return _roundNum(live, (22 * _portion.multiplier).round());
+  }
+
+  int get _protein {
+    final live = _readLiveMealScan()?.result?.consumed['proteinG'];
+    return _roundNum(live, (28 * _portion.multiplier).round());
+  }
+
+  double get _fiber {
+    final live = _readLiveMealScan()?.result?.consumed['fibreG'];
+    return _parseDouble(live, 4.2 * _portion.multiplier);
+  }
+
+  int get _sodium {
+    final live = _readLiveMealScan()?.result?.consumed['sodiumMg'];
+    return _roundNum(live, (410 * _portion.multiplier).round());
+  }
+
+  Future<void> _handleAskAi() async {
+    final live = _readLiveMealScan();
+    if (live != null) {
+      context.go(
+        Uri(
+          path: AppRoutes.assistant,
+          queryParameters: <String, String>{
+            'scanId': live.scanId,
+            'scanRevision': live.revision.toString(),
+            'title': live.title,
+          },
+        ).toString(),
+      );
+      return;
+    }
+    _showFeedback('Membuka Asisten AI untuk Nasi Ayam Goreng & Tumis...');
+  }
+
+  Future<void> _handleSaveToJournal() async {
+    if (_isSaving) return;
+    final live = _readLiveMealScan();
+    if (live == null) {
+      _showFeedback('Nasi Ayam Goreng & Tumis ditambahkan ke Jurnal');
+      return;
+    }
+
+    final mealType = await showDialog<JournalMealType>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Pilih waktu makan'),
+        children: <Widget>[
+          for (final type in JournalMealType.values)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(dialogContext).pop(type),
+              child: Text(type.label),
+            ),
+        ],
+      ),
+    );
+    if (mealType == null || !mounted) return;
+
+    setState(() => _isSaving = true);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final result = await container
+        .read(scanWorkflowProvider.notifier)
+        .saveActiveMealToJournal(mealType: mealType);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+
+    switch (result) {
+      case Success<JournalEntry>(:final value):
+        _showFeedback('${value.title} ditambahkan ke Jurnal (${mealType.label}).');
+      case Failure<JournalEntry>(:final exception):
+        _showFeedback(exception.message);
+    }
+  }
 
   String _formatDecimal(double value) {
     return value.toStringAsFixed(1).replaceAll('.', ',');
@@ -64,6 +174,8 @@ class _ScanEstimationResultScreenState
   Future<void> _openEditPortionSheet() async {
     var tempPortion = _portion;
     var tempMethod = _cookingMethod;
+    var useCustomGrams = false;
+    final gramsController = TextEditingController(text: '250');
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -74,7 +186,12 @@ class _ScanEstimationResultScreenState
       ),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 24,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,27 +206,50 @@ class _ScanEstimationResultScreenState
                   contentPadding: EdgeInsets.zero,
                   title: Text(size.label),
                   trailing: Icon(
-                    tempPortion == size
+                    !useCustomGrams && tempPortion == size
                         ? Icons.radio_button_checked
                         : Icons.radio_button_off,
-                    color: tempPortion == size
+                    color: !useCustomGrams && tempPortion == size
                         ? AppColors.primaryGreen
                         : AppColors.textMuted,
                   ),
-                  onTap: () => setSheetState(() => tempPortion = size),
+                  onTap: () => setSheetState(() {
+                    useCustomGrams = false;
+                    tempPortion = size;
+                  }),
                 ),
               ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Berat kustom (Gram)'),
+                trailing: Icon(
+                  useCustomGrams ? Icons.radio_button_checked : Icons.radio_button_off,
+                  color: useCustomGrams ? AppColors.primaryGreen : AppColors.textMuted,
+                ),
+                onTap: () => setSheetState(() => useCustomGrams = true),
+              ),
+              if (useCustomGrams) ...<Widget>[
+                TextField(
+                  controller: gramsController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Berat porsi (gram)',
+                    suffixText: 'g',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
-                children: <String>['Digoreng', 'Dipanggang', 'Direbus']
+                children: <String>['Digoreng', 'Dipanggang', 'Direbus', 'Ditumis']
                     .map(
                       (method) => ChoiceChip(
                         label: Text(method),
                         selected: tempMethod == method,
                         selectedColor: AppColors.softMint,
-                        onSelected: (_) =>
-                            setSheetState(() => tempMethod = method),
+                        onSelected: (_) => setSheetState(() => tempMethod = method),
                       ),
                     )
                     .toList(),
@@ -129,7 +269,43 @@ class _ScanEstimationResultScreenState
       ),
     );
 
-    if (saved == true) {
+    final parsedGrams = double.tryParse(gramsController.text.trim().replaceAll(',', '.'));
+    gramsController.dispose();
+
+    if (saved == true && mounted) {
+      final live = _readLiveMealScan();
+      if (live != null) {
+        final apiPortion = useCustomGrams
+            ? ScanPortionSize.grams
+            : switch (tempPortion) {
+                _PortionSize.small => ScanPortionSize.small,
+                _PortionSize.medium => ScanPortionSize.medium,
+                _PortionSize.large => ScanPortionSize.large,
+              };
+        final container = ProviderScope.containerOf(context, listen: false);
+        final res = await container
+            .read(scanWorkflowProvider.notifier)
+            .updateMealPortion(
+              portionSize: apiPortion,
+              cookingMethod: ScanCookingMethod.fromValue(tempMethod),
+              portionGrams: useCustomGrams ? (parsedGrams ?? 250) : null,
+            );
+        if (!mounted) return;
+        switch (res) {
+          case Success<MealScanSnapshot>(:final value):
+            setState(() {
+              _portion = tempPortion;
+              _cookingMethod = tempMethod;
+            });
+            _showFeedback(
+              'Porsi diperbarui ke ${value.result?.portionSummary ?? value.portionSummary}',
+            );
+          case Failure<MealScanSnapshot>(:final exception):
+            _showFeedback(exception.message);
+        }
+        return;
+      }
+
       setState(() {
         _portion = tempPortion;
         _cookingMethod = tempMethod;
@@ -143,9 +319,9 @@ class _ScanEstimationResultScreenState
       case SeporseeNavTab.home:
         context.go(AppRoutes.home);
       case SeporseeNavTab.assistant:
-        _showFeedback('Membuka Asisten Gizi AI');
+        context.go(AppRoutes.assistant);
       case SeporseeNavTab.scan:
-        _showFeedback('Siap memindai makanan baru');
+        context.go(AppRoutes.scan);
       case SeporseeNavTab.history:
         context.go(AppRoutes.history);
       case SeporseeNavTab.profile:
@@ -153,8 +329,51 @@ class _ScanEstimationResultScreenState
     }
   }
 
+  String _fiberLabel(String? level) => switch (level) {
+    'low' => 'Rendah',
+    'adequate' => 'Cukup',
+    'high' => 'Tinggi',
+    _ => 'Cukup',
+  };
+
+  String _sodiumLabel(String? level) => switch (level) {
+    'low' => 'Rendah',
+    'moderate' => 'Moderat',
+    'high' => 'Tinggi',
+    _ => 'Moderat',
+  };
+
   @override
   Widget build(BuildContext context) {
+    var hasProviderScope = false;
+    try {
+      ProviderScope.containerOf(context, listen: false);
+      hasProviderScope = true;
+    } catch (_) {
+      hasProviderScope = false;
+    }
+    if (hasProviderScope) {
+      return Consumer(
+        builder: (context, ref, _) {
+          final live = ref.watch(authSessionProvider) != null
+              ? ref.watch(scanWorkflowProvider).activeMealScan
+              : null;
+          return _buildScaffold(context, live: live);
+        },
+      );
+    }
+    return _buildScaffold(context);
+  }
+
+  Widget _buildScaffold(BuildContext context, {MealScanSnapshot? live}) {
+    final liveResult = live?.result;
+    final displayTitle = live?.title ?? 'Nasi Ayam Goreng & Tumis';
+    final displaySubtitle = liveResult?.portionSummary.isNotEmpty == true
+        ? liveResult!.portionSummary
+        : live?.portionSummary.isNotEmpty == true
+        ? live!.portionSummary
+        : '${_portion.label} · $_cookingMethod';
+
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
@@ -177,9 +396,9 @@ class _ScanEstimationResultScreenState
         title: Text(
           'Hasil estimasi',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.textInk,
-                fontWeight: FontWeight.w700,
-              ),
+            color: AppColors.textInk,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         actions: <Widget>[
           Padding(
@@ -215,19 +434,19 @@ class _ScanEstimationResultScreenState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
-                    'Nasi Ayam Goreng & Tumis',
+                    displayTitle,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontSize: 22,
-                          color: AppColors.textInk,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      fontSize: 22,
+                      color: AppColors.textInk,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${_portion.label} · $_cookingMethod',
+                    displaySubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textMuted,
-                        ),
+                      color: AppColors.textMuted,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   _EnergyMacroCard(
@@ -246,9 +465,13 @@ class _ScanEstimationResultScreenState
                           label: 'Serat pangan',
                           value: '~${_formatDecimal(_fiber)}',
                           unit: 'g',
-                          statusText: 'Cukup',
+                          statusText: _fiberLabel(liveResult?.fiberLevel),
                           accentColor: AppColors.freshMint,
-                          fillRatio: 0.62,
+                          fillRatio: liveResult?.fiberLevel == 'high'
+                              ? 0.85
+                              : liveResult?.fiberLevel == 'low'
+                              ? 0.25
+                              : 0.62,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -257,39 +480,39 @@ class _ScanEstimationResultScreenState
                           label: 'Natrium',
                           value: '~$_sodium',
                           unit: 'mg',
-                          statusText: 'Moderat',
+                          statusText: _sodiumLabel(liveResult?.sodiumLevel),
                           accentColor: const Color(0xFF2874A6),
-                          fillRatio: 0.45,
+                          fillRatio: liveResult?.sodiumLevel == 'high'
+                              ? 0.85
+                              : liveResult?.sodiumLevel == 'low'
+                              ? 0.22
+                              : 0.45,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const _CalculationNoteCard(),
+                  _CalculationNoteCard(result: liveResult),
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: () => _showFeedback(
-                      'Membuka Asisten AI untuk Nasi Ayam Goreng & Tumis...',
-                    ),
+                    onPressed: () => unawaited(_handleAskAi()),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primaryGreen,
                       foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(52),
                       shape: const StadiumBorder(),
                       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     child: const Text('Tanya AI tentang makanan ini'),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
-                    onPressed: () => _showFeedback(
-                      'Nasi Ayam Goreng & Tumis ditambahkan ke Jurnal',
-                    ),
+                    onPressed: _isSaving ? null : () => unawaited(_handleSaveToJournal()),
                     icon: const Icon(Icons.add, size: 20),
-                    label: const Text('Tambahkan ke Jurnal'),
+                    label: Text(_isSaving ? 'Menyimpan...' : 'Tambahkan ke Jurnal'),
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppColors.mintControlFill,
                       foregroundColor: AppColors.primaryGreen,
@@ -297,9 +520,9 @@ class _ScanEstimationResultScreenState
                       minimumSize: const Size.fromHeight(52),
                       shape: const StadiumBorder(),
                       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -351,17 +574,17 @@ class _EnergyMacroCard extends StatelessWidget {
                 child: Text(
                   'Energi & makro',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.textInk,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: AppColors.textInk,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               Text(
                 '$minCalories–$maxCalories kkal',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.actionGreen,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  color: AppColors.actionGreen,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -384,20 +607,15 @@ class _EnergyMacroCard extends StatelessWidget {
                             children: <Widget>[
                               Text(
                                 '~$calories',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.copyWith(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textInk,
-                                    ),
+                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textInk,
+                                ),
                               ),
                               Text(
                                 'kkal',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: AppColors.textMuted),
                               ),
                             ],
@@ -410,10 +628,10 @@ class _EnergyMacroCard extends StatelessWidget {
                       'Perkiraan rentang\nVariasi olah sedang',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 11,
-                            height: 1.35,
-                          ),
+                        color: AppColors.textMuted,
+                        fontSize: 11,
+                        height: 1.35,
+                      ),
                     ),
                   ],
                 ),
@@ -485,9 +703,9 @@ class _MacroDotColumn extends StatelessWidget {
             Text(
               valueText,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),
@@ -518,8 +736,8 @@ class _MacroDotColumn extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textMuted,
-              ),
+            color: AppColors.textMuted,
+          ),
         ),
       ],
     );
@@ -554,9 +772,7 @@ class _RadialTickGaugePainter extends CustomPainter {
       );
 
       final paint = Paint()
-        ..color = i < activeTicks
-            ? AppColors.freshMint
-            : AppColors.borderSubtle
+        ..color = i < activeTicks ? AppColors.freshMint : AppColors.borderSubtle
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round;
 
@@ -605,25 +821,25 @@ class _MicroMetricCard extends StatelessWidget {
                 Text(
                   label,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                        fontSize: 13,
-                      ),
+                    color: AppColors.textMuted,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 RichText(
                   text: TextSpan(
                     text: value,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textInk,
-                        ),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textInk,
+                    ),
                     children: <TextSpan>[
                       TextSpan(
                         text: ' $unit',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.textMuted,
-                            ),
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ],
                   ),
@@ -643,9 +859,9 @@ class _MicroMetricCard extends StatelessWidget {
                     Text(
                       statusText,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: accentColor,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: accentColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -691,10 +907,21 @@ class _MicroMetricCard extends StatelessWidget {
 }
 
 class _CalculationNoteCard extends StatelessWidget {
-  const _CalculationNoteCard();
+  const _CalculationNoteCard({this.result});
+
+  final MealScanResult? result;
 
   @override
   Widget build(BuildContext context) {
+    final notesText = result != null && result!.calculationNotes.isNotEmpty
+        ? result!.calculationNotes.join(' ')
+        : 'Minyak goreng & bumbu memengaruhi estimasi lemak.';
+    final sourceText = result != null && result!.sourceTitles.isNotEmpty
+        ? 'Sumber: ${result!.sourceTitles.join(', ')} · Bukan uji lab'
+        : result != null && result!.source.isNotEmpty
+        ? 'Sumber: ${result!.source} · Bukan uji lab'
+        : 'Sumber: TKPI Kemenkes RI · Bukan uji lab';
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -707,25 +934,35 @@ class _CalculationNoteCard extends StatelessWidget {
           Text(
             'Catatan perhitungan',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textInk,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: AppColors.textInk,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
-            'Minyak goreng & bumbu memengaruhi estimasi lemak.',
+            notesText,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textMuted,
-                  fontSize: 13,
-                ),
+              color: AppColors.textMuted,
+              fontSize: 13,
+            ),
           ),
+          if (result != null && result!.allergens.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'Alergen terdeteksi: ${result!.allergens.join(', ')}',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: const Color(0xFF8A5A00),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 6),
           Text(
-            'Sumber: TKPI Kemenkes RI · Bukan uji lab',
+            sourceText,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.actionGreen,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: AppColors.actionGreen,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),

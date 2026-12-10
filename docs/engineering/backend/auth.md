@@ -60,7 +60,7 @@ Protect Android credentials with platform-backed private storage. Logout isolate
 
 ## Profile and preferences
 
-`GET /v1/me` returns identity, email verification time and current preferences to the active session. `PATCH /v1/me/profile` edits `nickname`. `PATCH /v1/me/preferences` accepts partial updates for `focuses`, `allergies`, `explanationStyle`, `showHomeSummary`, and `onboardingStep`. The access digest identifies the owner in each database operation. The patch does not accept a separate owner or email.
+`GET /v1/me` returns identity, email verification time, `hasPassword`, `googleLinked`, and current preferences to the active session. `PATCH /v1/me/profile` edits `nickname`. `PATCH /v1/me/preferences` accepts partial updates for `focuses`, `allergies`, `explanationStyle`, `showHomeSummary`, and `onboardingStep`. The access digest identifies the owner in each database operation. The patch does not accept a separate owner or email.
 
 Allergies use `unanswered`, `none`, or `reported`. A reported state has at least one known identifier or custom item. The server trims custom values and rejects duplicates after normalization and case folding. Omitted fields preserve prior values. Onboarding steps 1, 2 and 3 correspond to focus, allergies and explanation preferences. Step 4 means complete. Progress can advance through skipped steps and never regresses when later profile edits carry an earlier step. The home summary defaults to hidden until the account enables it.
 

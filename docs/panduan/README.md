@@ -4,6 +4,7 @@ Folder ini merangkum seluruh kebutuhan harian tim backend, frontend Flutter, dan
 
 | Topik | Berkas | Isi Utama |
 | --- | --- | --- |
+| **Audit Sinkronisasi & Panduan Konfigurasi** | [audit-sinkronisasi-dan-panduan-konfigurasi.md](audit-sinkronisasi-dan-panduan-konfigurasi.md) | Matriks sinkronisasi 4-arah (`00`–`17` Desain ↔ Flutter ↔ API ↔ Docs), status verifikasi, dan checklist lengkap konfigurasi lokal hingga produksi. |
 | **Konfigurasi `.env` & Deploy** | [env-dan-setup.md](env-dan-setup.md) | Daftar lengkap variabel `.env`, cara generate kunci, kredensial provider, Docker Compose, dan Cloudflare Tunnel (`8888`). |
 | **Daftar 51 Endpoint API** | [daftar-endpoint.md](daftar-endpoint.md) | Seluruh method, URL path, header/auth, SSE streaming chat, RAG PDF, dan pemetaan 18 layar (`00`–`17`). |
 | **Testing & Troubleshooting** | [testing-dan-troubleshooting.md](testing-dan-troubleshooting.md) | Cara jalanin semua tes, contoh `curl` cepat (login demo, SSE, Swagger), dan solusi kendala umum. |
@@ -18,7 +19,7 @@ Semua skrip ada di [scripts/](../../scripts/README.md):
 # Linux / macOS / WSL / Git Bash
 ./scripts/seporsee.sh setup       # install + .env + migrasi + seed + doctor
 ./scripts/seporsee.sh dev         # nyalakan API di http://127.0.0.1:8888
-./scripts/seporsee.sh test-all    # jalankan seluruh quality gate + 76 tes
+./scripts/seporsee.sh test-all    # jalankan seluruh quality gate + 74 tes backend
 ./scripts/seporsee.sh docker-up   # build & jalankan Docker produksi (port 8888)
 ```
 
@@ -37,7 +38,7 @@ Semua skrip ada di [scripts/](../../scripts/README.md):
 - **Swagger UI**: `http://127.0.0.1:8888/docs` (di produksi tertutup; buka dengan header `x-docs-token`)
 ## 5 Akun Seed Demo (Non-Produksi — dari `pnpm api:db:seed`)
 
-Semua akun demo memakai **password yang sama**: **`seporsee-demo-2026`** (otomatis dilewati saat `NODE_ENV=production`).
+Semua akun demo memakai **password yang sama**: **`seporsee-demo-2026`** (seluruh data seed sintetis otomatis dilewati saat `NODE_ENV=production`).
 
 | Email | Nama | Onboarding | Alergi | Ringkasan Beranda | Cocok Untuk Uji |
 | --- | --- | --- | --- | --- | --- |

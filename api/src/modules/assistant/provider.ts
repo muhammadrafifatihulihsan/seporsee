@@ -9,9 +9,12 @@ import type {
 } from './tools.ts';
 import type { RawProviderOutput } from './validator.ts';
 
+export type AssistantTurn = { readonly role: 'user' | 'assistant'; readonly content: string };
+
 export interface AssistantProviderInput {
   readonly mode: AssistantMode;
   readonly message: string;
+  readonly recentHistory?: readonly AssistantTurn[];
   readonly account: AccountAssistantContext;
   readonly reference: OwnedReferenceContext | null;
   readonly comparisonTable: ComparisonTable | null;
@@ -34,10 +37,7 @@ export type AssistantProvider = (
 
 const CHAT_TIMEOUT_MS = 15_000;
 
-/**
- * Orkestrator lokal deterministik berbasis data katalog, jurnal, dan potongan RAG terbit
- * untuk pengujian lokal/CI tanpa kunci DeepSeek.
- */
+/** Orkestrator lokal deterministik berbasis katalog, jurnal, dan RAG terbit saat kunci DeepSeek kosong. */
 export async function runGroundedLocalAssistant(
   input: AssistantProviderInput,
 ): Promise<{ readonly output: RawProviderOutput; readonly meta: AssistantProviderMeta }> {
@@ -59,20 +59,20 @@ export async function runGroundedLocalAssistant(
   }
 
   if (input.reference) {
-    const ref = input.reference;
+    const r = input.reference;
+    const exp = r.mediaExpired
+      ? ' Foto server sudah kedaluwarsa, namun data gizi tetap dapat dianalisis.'
+      : '';
     parts.push(
-      `Mengacu pada ${ref.title} (${ref.portionSummary || 'porsi tercatat'}): perkiraan energi ${ref.energyKcal ?? 'belum tersedia'} kkal, karbohidrat ${ref.carbohydrateG ?? '-'} g, protein ${ref.proteinG ?? '-'} g, lemak ${ref.fatG ?? '-'} g.${ref.mediaExpired ? ' Foto server sudah kedaluwarsa, namun data gizi tetap dapat dianalisis.' : ''}`,
+      `Mengacu pada ${r.title} (${r.portionSummary || 'porsi tercatat'}): perkiraan energi ${r.energyKcal ?? 'belum tersedia'} kkal, karbohidrat ${r.carbohydrateG ?? '-'} g, protein ${r.proteinG ?? '-'} g, lemak ${r.fatG ?? '-'} g.${exp}`,
     );
   }
-
-  const knowledgeCitations = input.citations.filter((c) => c.kind === 'knowledge');
-  if (knowledgeCitations.length > 0) {
-    const first = knowledgeCitations[0];
-    if (first) {
-      parts.push(`Berdasarkan ${first.title} (hlm. ${first.pageNumber ?? '-'}): ${first.excerpt}`);
-    }
+  const firstKnowledge = input.citations.find((c) => c.kind === 'knowledge');
+  if (firstKnowledge) {
+    parts.push(
+      `Berdasarkan ${firstKnowledge.title} (hlm. ${firstKnowledge.pageNumber ?? '-'}): ${firstKnowledge.excerpt}`,
+    );
   }
-
   if (input.journalPattern.hasSufficientEvidence && input.journalPattern.summary) {
     parts.push(input.journalPattern.summary);
   }
@@ -101,23 +101,21 @@ export async function runGroundedLocalAssistant(
   };
 }
 
-/** Adapter DeepSeek Chat dengan batas waktu ketat, metrik token/cache, dan keluaran JSON terstruktur. */
+const DEEPSEEK_SYSTEM_PROMPT =
+  'Anda adalah Asisten Gizi AI seporsee berbahasa Indonesia alami. Jawab hanya berdasarkan fakta konteks yang diberikan. Jangan mengarang angka gizi atau sitasi. Jangan pernah mengubah atau menghapus data jurnal pengguna. Kembalikan JSON: {"summary":"...","citedKeys":["..."]}.';
+
+/** Adapter DeepSeek Chat dengan batas waktu ketat, metrik token/cache, fallback aman, dan keluaran JSON terstruktur. */
 export function createDeepSeekAssistantProvider(
   config: DeepSeekConfig,
   fetchImpl: typeof fetch = fetch,
 ): AssistantProvider {
   return async (input) => {
     const started = Date.now();
-    const systemPrompt = [
-      'Anda adalah Asisten Gizi AI seporsee berbahasa Indonesia alami.',
-      'Jawab hanya berdasarkan fakta konteks yang diberikan. Jangan mengarang angka gizi atau sitasi.',
-      'Jangan pernah mengubah atau menghapus data jurnal pengguna.',
-      'Kembalikan JSON: {"summary":"...","citedKeys":["..."]}.',
-    ].join(' ');
     const contextBlock = JSON.stringify({
       mode: input.mode,
       explanationStyle: input.account.explanationStyle,
       allergens: input.account.reportedAllergens,
+      confirmedPreferences: input.account.confirmedPreferences,
       reference: input.reference,
       comparisonTable: input.comparisonTable,
       journalPattern: input.journalPattern.summary,
@@ -128,30 +126,40 @@ export function createDeepSeekAssistantProvider(
         excerpt: c.excerpt,
       })),
     });
+    const historyTurns = (input.recentHistory ?? []).map((turn) => ({
+      role: turn.role,
+      content: turn.content.slice(0, 600),
+    }));
 
-    const response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${config.apiKey}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: config.chatModel,
-        temperature: 0.2,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: systemPrompt },
-          {
-            role: 'user',
-            content: `Konteks terverifikasi:\n${contextBlock}\n\nPertanyaan pengguna:\n${input.message}`,
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
-    });
+    let response: Response;
+    try {
+      response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${config.apiKey}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: config.chatModel,
+          temperature: 0.2,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: DEEPSEEK_SYSTEM_PROMPT },
+            ...historyTurns,
+            {
+              role: 'user',
+              content: `Konteks terverifikasi:\n${contextBlock}\n\nPertanyaan pengguna:\n${input.message}`,
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
+      });
+    } catch {
+      return runGroundedLocalAssistant(input);
+    }
     if (!response.ok) {
       await response.arrayBuffer();
-      throw new Error(`DeepSeek assistant failed (${response.status})`);
+      return runGroundedLocalAssistant(input);
     }
     const payload = (await response.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
@@ -175,7 +183,6 @@ export function createDeepSeekAssistantProvider(
     const citedKeys = Array.isArray(parsed.citedKeys)
       ? parsed.citedKeys.filter((k): k is string => typeof k === 'string')
       : [];
-
     return {
       output: { summary, citedKeys },
       meta: {

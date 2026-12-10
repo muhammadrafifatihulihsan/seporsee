@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
@@ -10,6 +11,7 @@ import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../providers/auth_providers.dart';
 
 /// Bagian awal yang disorot ketika membuka halaman Ketentuan & Privasi (`06`).
 enum LegalDocumentSection {
@@ -28,7 +30,7 @@ enum LegalDocumentSection {
 }
 
 /// Layar lengkap Syarat & Ketentuan serta Kebijakan Privasi (`06-syarat-ketentuan-dan-privasi`).
-final class LegalTermsPrivacyScreen extends StatefulWidget {
+final class LegalTermsPrivacyScreen extends ConsumerStatefulWidget {
   /// Membuat widget [LegalTermsPrivacyScreen] dengan bagian tujuan [initialSection].
   const LegalTermsPrivacyScreen({
     super.key,
@@ -39,10 +41,10 @@ final class LegalTermsPrivacyScreen extends StatefulWidget {
   final LegalDocumentSection initialSection;
 
   @override
-  State<LegalTermsPrivacyScreen> createState() => _LegalTermsPrivacyScreenState();
+  ConsumerState<LegalTermsPrivacyScreen> createState() => _LegalTermsPrivacyScreenState();
 }
 
-final class _LegalTermsPrivacyScreenState extends State<LegalTermsPrivacyScreen> {
+final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivacyScreen> {
   final GlobalKey _privacySectionKey = GlobalKey();
   bool _didScrollToInitialSection = false;
 
@@ -84,6 +86,7 @@ final class _LegalTermsPrivacyScreenState extends State<LegalTermsPrivacyScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final liveLegal = ref.watch(currentLegalDocumentsProvider).asData?.value;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -171,7 +174,9 @@ final class _LegalTermsPrivacyScreenState extends State<LegalTermsPrivacyScreen>
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    l10n.legalEffectiveDate,
+                                    liveLegal != null
+                                        ? 'Versi ${liveLegal.terms.version} · Berlaku ${liveLegal.terms.effectiveDate}'
+                                        : l10n.legalEffectiveDate,
                                     style: const TextStyle(
                                       fontFamily: AppTypography.fontFamily,
                                       fontSize: 12.5,
@@ -217,27 +222,37 @@ final class _LegalTermsPrivacyScreenState extends State<LegalTermsPrivacyScreen>
                                     _LegalSectionHeader(
                                       icon: FlexDuoIconKind.document,
                                       badgeColor: AppColors.softMint,
-                                      title: l10n.legalTermsSectionTitle,
+                                      title: liveLegal?.terms.title ?? l10n.legalTermsSectionTitle,
                                     ),
                                     const SizedBox(height: 16),
-                                    _LegalClauseItem(
-                                      number: '01',
-                                      title: l10n.legalTermsClause1Title,
-                                      body: l10n.legalTermsClause1Body,
-                                      showDivider: true,
-                                    ),
-                                    _LegalClauseItem(
-                                      number: '02',
-                                      title: l10n.legalTermsClause2Title,
-                                      body: l10n.legalTermsClause2Body,
-                                      showDivider: true,
-                                    ),
-                                    _LegalClauseItem(
-                                      number: '03',
-                                      title: l10n.legalTermsClause3Title,
-                                      body: l10n.legalTermsClause3Body,
-                                      showDivider: false,
-                                    ),
+                                    if (liveLegal != null)
+                                      _LegalClauseItem(
+                                        number: '01',
+                                        title:
+                                            'Versi ${liveLegal.terms.version} (${liveLegal.terms.effectiveDate})',
+                                        body: liveLegal.terms.body,
+                                        showDivider: false,
+                                      )
+                                    else ...<Widget>[
+                                      _LegalClauseItem(
+                                        number: '01',
+                                        title: l10n.legalTermsClause1Title,
+                                        body: l10n.legalTermsClause1Body,
+                                        showDivider: true,
+                                      ),
+                                      _LegalClauseItem(
+                                        number: '02',
+                                        title: l10n.legalTermsClause2Title,
+                                        body: l10n.legalTermsClause2Body,
+                                        showDivider: true,
+                                      ),
+                                      _LegalClauseItem(
+                                        number: '03',
+                                        title: l10n.legalTermsClause3Title,
+                                        body: l10n.legalTermsClause3Body,
+                                        showDivider: false,
+                                      ),
+                                    ],
                                     const Padding(
                                       padding: EdgeInsets.symmetric(vertical: 20),
                                       child: Divider(
@@ -254,27 +269,39 @@ final class _LegalTermsPrivacyScreenState extends State<LegalTermsPrivacyScreen>
                                           _LegalSectionHeader(
                                             icon: FlexDuoIconKind.shieldCheck,
                                             badgeColor: AppColors.limeMist,
-                                            title: l10n.legalPrivacySectionTitle,
+                                            title:
+                                                liveLegal?.privacy.title ??
+                                                l10n.legalPrivacySectionTitle,
                                           ),
                                           const SizedBox(height: 16),
-                                          _LegalClauseItem(
-                                            number: '01',
-                                            title: l10n.legalPrivacyClause1Title,
-                                            body: l10n.legalPrivacyClause1Body,
-                                            showDivider: true,
-                                          ),
-                                          _LegalClauseItem(
-                                            number: '02',
-                                            title: l10n.legalPrivacyClause2Title,
-                                            body: l10n.legalPrivacyClause2Body,
-                                            showDivider: true,
-                                          ),
-                                          _LegalClauseItem(
-                                            number: '03',
-                                            title: l10n.legalPrivacyClause3Title,
-                                            body: l10n.legalPrivacyClause3Body,
-                                            showDivider: false,
-                                          ),
+                                          if (liveLegal != null)
+                                            _LegalClauseItem(
+                                              number: '01',
+                                              title:
+                                                  'Versi ${liveLegal.privacy.version} (${liveLegal.privacy.effectiveDate})',
+                                              body: liveLegal.privacy.body,
+                                              showDivider: false,
+                                            )
+                                          else ...<Widget>[
+                                            _LegalClauseItem(
+                                              number: '01',
+                                              title: l10n.legalPrivacyClause1Title,
+                                              body: l10n.legalPrivacyClause1Body,
+                                              showDivider: true,
+                                            ),
+                                            _LegalClauseItem(
+                                              number: '02',
+                                              title: l10n.legalPrivacyClause2Title,
+                                              body: l10n.legalPrivacyClause2Body,
+                                              showDivider: true,
+                                            ),
+                                            _LegalClauseItem(
+                                              number: '03',
+                                              title: l10n.legalPrivacyClause3Title,
+                                              body: l10n.legalPrivacyClause3Body,
+                                              showDivider: false,
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ),

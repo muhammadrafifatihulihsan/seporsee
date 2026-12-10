@@ -52,6 +52,36 @@ export async function listPublishedKnowledgeDocuments(
   return rows.map((row) => ({ ...row, publishedAt: row.publishedAt.toISOString() }));
 }
 
+const ID_STOPWORDS = new Set([
+  'yang',
+  'dan',
+  'atau',
+  'untuk',
+  'dari',
+  'dengan',
+  'pada',
+  'dalam',
+  'adalah',
+  'akan',
+  'bisa',
+  'dapat',
+  'cara',
+  'bagaimana',
+  'apa',
+  'berapa',
+  'saya',
+  'kita',
+  'tidak',
+  'lebih',
+  'agar',
+  'sebagai',
+  'oleh',
+  'tentang',
+  'juga',
+  'ini',
+  'itu',
+]);
+
 /** Hanya mencari potongan dari versi berstatus `published` agar sumber draf/dicabut tidak dikutip. */
 export async function searchPublishedKnowledge(
   pool: Pick<Pool, 'query'>,
@@ -61,12 +91,14 @@ export async function searchPublishedKnowledge(
   const cleaned = query.trim();
   if (!cleaned) return [];
   const bounded = Math.min(Math.max(limit, 1), 15);
-  const terms = cleaned
+  const rawTerms = cleaned
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
     .split(/\s+/u)
     .filter((word) => word.length >= 3);
-  const orQuery = terms.slice(0, 8).join(' | ');
+  const filtered = rawTerms.filter((word) => !ID_STOPWORDS.has(word));
+  const uniqueTerms = [...new Set(filtered.length > 0 ? filtered : rawTerms)];
+  const orQuery = uniqueTerms.slice(0, 8).join(' | ');
 
   const { rows } = await pool.query<KnowledgePassage>(
     `WITH q AS (

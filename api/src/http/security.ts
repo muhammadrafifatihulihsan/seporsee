@@ -23,7 +23,8 @@ export function installSecurityHeaders(server: FastifyInstance): void {
     reply.header('x-frame-options', 'DENY');
     reply.header('referrer-policy', 'no-referrer');
     reply.header('permissions-policy', 'camera=(), microphone=(), geolocation=()');
-    if (!request.url.startsWith('/docs')) {
+    const path = request.url.split('?', 1)[0] ?? '';
+    if (path !== '/docs' && !path.startsWith('/docs/')) {
       reply.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
     }
   });

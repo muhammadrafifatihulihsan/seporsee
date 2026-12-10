@@ -4,6 +4,9 @@
 !.env.example
 *.pem
 *.key
+*.jks
+*.keystore
+/app/android/key.properties
 node_modules/
 .dart_tool/
 .flutter-plugins-dependencies

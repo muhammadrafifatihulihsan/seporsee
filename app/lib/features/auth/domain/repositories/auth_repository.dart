@@ -42,4 +42,16 @@ abstract interface class AuthRepository {
   Future<Result<PasswordResetRequestResult>> requestPasswordReset({
     required String email,
   });
+
+  /// Mengonfirmasi token pemulihan kata sandi sekali pakai dan menetapkan kata sandi baru.
+  Future<Result<void>> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  });
+
+  /// Menautkan identitas Google ke akun aktif saat ini (`POST /v1/auth/google/link`).
+  Future<Result<String>> linkGoogleAccount();
+
+  /// Mencabut sesi perangkat saat ini di server dan membersihkan penyimpanan lokal.
+  Future<Result<void>> logout();
 }

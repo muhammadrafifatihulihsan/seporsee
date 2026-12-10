@@ -167,7 +167,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: AppRoutes.assistant,
         name: 'assistant',
-        builder: (context, state) => const AssistantScreen(),
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          return AssistantScreen(
+            initialScanId: query['scanId'],
+            initialScanRevision: int.tryParse(query['scanRevision'] ?? ''),
+            initialJournalEntryId: query['journalEntryId'],
+            initialContextTitle: query['title'],
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.history,

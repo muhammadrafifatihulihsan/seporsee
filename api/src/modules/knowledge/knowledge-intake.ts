@@ -56,26 +56,36 @@ export async function intakePdfDocument(pool: Pool, input: KnowledgeIntakeInput)
         extracted.readablePageCount,
       ],
     );
-    for (const page of extracted.pages) {
+    if (extracted.pages.length > 0) {
       await client.query(
         `INSERT INTO seporsee.knowledge_pages
            (version_id, page_number, readable, extracted_text, char_count)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [versionId, page.pageNumber, page.readable, page.text, page.charCount],
+         SELECT $1, page_number, readable, extracted_text, char_count
+         FROM unnest($2::int[], $3::boolean[], $4::text[], $5::int[])
+           AS t(page_number, readable, extracted_text, char_count)`,
+        [
+          versionId,
+          extracted.pages.map((p) => p.pageNumber),
+          extracted.pages.map((p) => p.readable),
+          extracted.pages.map((p) => p.text),
+          extracted.pages.map((p) => p.charCount),
+        ],
       );
     }
-    for (const chunk of extracted.chunks) {
+    if (extracted.chunks.length > 0) {
       await client.query(
         `INSERT INTO seporsee.knowledge_chunks
            (id, version_id, page_number, chunk_index, citation_key, content)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
+         SELECT id, $1, page_number, chunk_index, citation_key, content
+         FROM unnest($2::uuid[], $3::int[], $4::int[], $5::text[], $6::text[])
+           AS t(id, page_number, chunk_index, citation_key, content)`,
         [
-          randomUUID(),
           versionId,
-          chunk.pageNumber,
-          chunk.chunkIndex,
-          chunk.citationKey,
-          chunk.content,
+          extracted.chunks.map(() => randomUUID()),
+          extracted.chunks.map((c) => c.pageNumber),
+          extracted.chunks.map((c) => c.chunkIndex),
+          extracted.chunks.map((c) => c.citationKey),
+          extracted.chunks.map((c) => c.content),
         ],
       );
     }

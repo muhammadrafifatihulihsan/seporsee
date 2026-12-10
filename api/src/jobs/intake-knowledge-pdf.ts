@@ -25,6 +25,7 @@ try {
       publish: { type: 'string' },
       revoke: { type: 'string' },
       notes: { type: 'string' },
+      'allow-partial-pages': { type: 'boolean', default: false },
     },
   });
   const connection = loadDatabaseConnection('DATABASE_URL', process.env);
@@ -36,6 +37,7 @@ try {
         pool,
         values.publish,
         values.notes ?? 'Disetujui operator',
+        { allowPartialPages: Boolean(values['allow-partial-pages']) },
       );
       console.info('Knowledge publish outcome', outcome);
       if (!outcome.ok) process.exitCode = 1;
