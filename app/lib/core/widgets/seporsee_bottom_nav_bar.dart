@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -26,11 +28,13 @@ enum SeporseeNavTab {
   final String label;
 }
 
-/// Bilah navigasi bawah 5 tab bergaya dok melengkung (*organic contour dock*)
-/// dengan tombol tengah Pindai bertema gradien hijau muda Fresh Mint.
+/// Bilah navigasi bawah 5 tab bergaya dok mengambang (*organic contour dock*)
+/// dengan transisi gradien glow transparan di belakang dok dan tombol tengah
+/// Pindai bertema gradien hijau muda Fresh Mint.
 ///
-/// Seluruh tab samping memakai ukuran ikon (`21px`) dan teks (`10.5px`) yang
-/// konsisten baik saat aktif maupun tidak aktif agar tampilan stabil ketika berpindah tab.
+/// Tab samping yang tidak aktif hanya menampilkan ikon (`22px`), sedangkan tab
+/// samping aktif menampilkan pill lembut berisi ikon (`22px`) dan teks label
+/// (`11.5px`) dengan ukuran konsisten di seluruh tab tanpa menyusut.
 final class SeporseeBottomNavBar extends StatelessWidget {
   /// Membuat [SeporseeBottomNavBar] dengan [activeTab] dan callback [onTabSelected].
   const SeporseeBottomNavBar({
@@ -38,6 +42,18 @@ final class SeporseeBottomNavBar extends StatelessWidget {
     required this.activeTab,
     required this.onTabSelected,
   });
+
+  /// Tinggi total area dok navigasi mengambang termasuk padding atas-bawah (di luar inset sistem).
+  static const double dockHeight = 114.0;
+
+  /// Ruang bawah yang direkomendasikan untuk daftar gulir pada `Scaffold(extendBody: true)`
+  /// agar item terakhir tetap dapat digulir melewati dok navigasi mengambang.
+  /// Aman dipanggil baik dari dalam maupun dari luar `Scaffold.body`.
+  static double scrollBottomPadding(BuildContext context, {double extra = 20}) {
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final systemBottom = MediaQuery.viewPaddingOf(context).bottom;
+    return math.max(bottomPadding, dockHeight + systemBottom) + extra;
+  }
 
   /// Tab yang sedang aktif saat ini.
   final SeporseeNavTab activeTab;
@@ -47,8 +63,20 @@ final class SeporseeBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.canvas,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            AppColors.canvas.withValues(alpha: 0.0),
+            AppColors.canvas.withValues(alpha: 0.42),
+            AppColors.canvas.withValues(alpha: 0.84),
+            AppColors.canvas.withValues(alpha: 0.96),
+          ],
+          stops: const <double>[0.0, 0.28, 0.64, 1.0],
+        ),
+      ),
       child: SafeArea(
         top: false,
         child: Center(
@@ -56,17 +84,17 @@ final class SeporseeBottomNavBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 10),
               child: SizedBox(
                 height: 88,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final totalWidth = constraints.maxWidth;
                     final centerX = totalWidth / 2;
-                    // Ruang eksklusif tombol tengah (r=30 + margin 6px kiri & kanan)
-                    const centerHalfClearance = 36.0;
-                    final leftZoneWidth = (centerX - centerHalfClearance - 8).clamp(80.0, 200.0);
-                    final rightZoneWidth = (totalWidth - (centerX + centerHalfClearance) - 8).clamp(
+                    // Ruang eksklusif tombol tengah (r=28 + margin 5px kiri & kanan)
+                    const centerHalfClearance = 33.0;
+                    final leftZoneWidth = (centerX - centerHalfClearance - 6).clamp(80.0, 200.0);
+                    final rightZoneWidth = (totalWidth - (centerX + centerHalfClearance) - 6).clamp(
                       80.0,
                       200.0,
                     );
@@ -83,44 +111,44 @@ final class SeporseeBottomNavBar extends StatelessWidget {
                             ),
                           ),
                         ),
-                        // Zona kiri: Beranda & Asisten (ukuran ikon & teks identik)
+                        // Zona kiri: Beranda & Asisten (teks hanya tampil pada tab aktif)
                         Positioned(
-                          left: 8,
-                          bottom: 8,
+                          left: 6,
+                          bottom: 10,
                           width: leftZoneWidth,
-                          height: 48,
+                          height: 44,
                           child: _NavSideGroup(
                             firstTab: SeporseeNavTab.home,
                             secondTab: SeporseeNavTab.assistant,
                             activeTab: activeTab,
                             firstIcon: SeporseeIcons.navHome(
                               active: activeTab == SeporseeNavTab.home,
-                              size: 21,
+                              size: 22,
                             ),
                             secondIcon: SeporseeIcons.navAssistant(
                               active: activeTab == SeporseeNavTab.assistant,
-                              size: 21,
+                              size: 22,
                             ),
                             onTabSelected: onTabSelected,
                           ),
                         ),
-                        // Zona kanan: Riwayat & Profil (ukuran ikon & teks identik)
+                        // Zona kanan: Riwayat & Profil (teks hanya tampil pada tab aktif)
                         Positioned(
-                          right: 8,
-                          bottom: 8,
+                          right: 6,
+                          bottom: 10,
                           width: rightZoneWidth,
-                          height: 48,
+                          height: 44,
                           child: _NavSideGroup(
                             firstTab: SeporseeNavTab.history,
                             secondTab: SeporseeNavTab.profile,
                             activeTab: activeTab,
                             firstIcon: SeporseeIcons.navHistory(
                               active: activeTab == SeporseeNavTab.history,
-                              size: 21,
+                              size: 22,
                             ),
                             secondIcon: SeporseeIcons.navProfile(
                               active: activeTab == SeporseeNavTab.profile,
-                              size: 21,
+                              size: 22,
                             ),
                             onTabSelected: onTabSelected,
                           ),
@@ -166,21 +194,25 @@ final class _NavSideGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final firstActive = activeTab == firstTab;
+    final secondActive = activeTab == secondTab;
+
     return Row(
       children: <Widget>[
         Expanded(
+          flex: firstActive ? 73 : (secondActive ? 27 : 50),
           child: _SideNavItem(
             tab: firstTab,
-            active: activeTab == firstTab,
+            active: firstActive,
             onTap: () => onTabSelected(firstTab),
             icon: firstIcon,
           ),
         ),
-        const SizedBox(width: 4),
         Expanded(
+          flex: secondActive ? 73 : (firstActive ? 27 : 50),
           child: _SideNavItem(
             tab: secondTab,
-            active: activeTab == secondTab,
+            active: secondActive,
             onTap: () => onTabSelected(secondTab),
             icon: secondIcon,
           ),
@@ -214,12 +246,12 @@ final class _SideNavItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            height: 44,
+            padding: active ? const EdgeInsets.symmetric(horizontal: 7) : EdgeInsets.zero,
             decoration: active
                 ? BoxDecoration(
                     gradient: const LinearGradient(
@@ -230,41 +262,52 @@ final class _SideNavItem extends StatelessWidget {
                         AppColors.softCardEnd,
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(22),
                     border: Border.all(
                       color: AppColors.freshMint.withValues(alpha: 0.45),
                       width: 1.0,
                     ),
                   )
                 : const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(24)),
+                    borderRadius: BorderRadius.all(Radius.circular(22)),
                   ),
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.15,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  SizedBox(
-                    width: 21,
-                    height: 21,
-                    child: Center(child: icon),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tab.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                      color: active ? AppColors.textInk : AppColors.textMuted,
-                      height: 1.05,
+            child: active
+                ? MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.12,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: Center(child: icon),
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            tab.label,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textInk,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: Center(child: icon),
                     ),
                   ),
-                ],
-              ),
-            ),
           ),
         ),
       ),
@@ -400,13 +443,24 @@ final class _NavDockContourPainter extends CustomPainter {
       )
       ..close();
 
-    // Bayangan lembut mengikuti lekuk luar dok
-    canvas.drawShadow(
+    // Efek glow halus di belakang dok agar transisi konten yang menyentuh navbar terasa lembut
+    canvas.drawPath(
       path,
-      AppColors.primaryDark.withValues(alpha: 0.12),
-      8,
-      false,
+      Paint()
+        ..color = AppColors.freshMint.withValues(alpha: scanActive ? 0.24 : 0.16)
+        ..style = PaintingStyle.fill
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
     );
+    canvas.save();
+    canvas.translate(0, 4);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = AppColors.primaryDark.withValues(alpha: 0.09)
+        ..style = PaintingStyle.fill
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+    );
+    canvas.restore();
 
     // Latar dok putih bersih
     canvas.drawPath(

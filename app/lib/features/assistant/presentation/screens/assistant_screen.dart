@@ -304,6 +304,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final isLive = liveState != null && ref != null;
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      extendBody: true,
       appBar: const SeporseeTopAppBar(),
       body: SafeArea(
         top: false,

@@ -64,10 +64,20 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
-        // Pastikan seluruh label samping tampil dengan ukuran teks konsisten saat aktif maupun tidak.
-        for (final label in const <String>['Beranda', 'Asisten', 'Riwayat', 'Profil']) {
-          final textWidget = tester.widget<Text>(find.text(label));
-          expect(textWidget.style?.fontSize, equals(10.5));
+        // Tab samping non-aktif hanya menampilkan ikon, sedangkan tab aktif menampilkan teks
+        // dengan ukuran konsisten (`11.5px`) tanpa menyusut.
+        for (final sideTab in const <SeporseeNavTab>[
+          SeporseeNavTab.home,
+          SeporseeNavTab.assistant,
+          SeporseeNavTab.history,
+          SeporseeNavTab.profile,
+        ]) {
+          if (tab == sideTab) {
+            final textWidget = tester.widget<Text>(find.text(sideTab.label));
+            expect(textWidget.style?.fontSize, equals(11.5));
+          } else {
+            expect(find.text(sideTab.label), findsNothing);
+          }
         }
       }
     });

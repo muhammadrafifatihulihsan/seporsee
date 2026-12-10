@@ -378,6 +378,7 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      extendBody: true,
       appBar: AppBar(
         backgroundColor: AppColors.canvas,
         elevation: 0,
@@ -431,8 +432,14 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
         ],
       ),
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            4,
+            16,
+            SeporseeBottomNavBar.scrollBottomPadding(context),
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),

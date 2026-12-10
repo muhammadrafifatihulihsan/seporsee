@@ -183,6 +183,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      extendBody: true,
       appBar: const SeporseeTopAppBar(),
       body: SafeArea(
         top: false,

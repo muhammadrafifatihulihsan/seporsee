@@ -30,6 +30,7 @@ final class HistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      extendBody: true,
       appBar: const SeporseeTopAppBar(),
       body: Center(
         child: ConstrainedBox(
@@ -102,7 +103,12 @@ final class _HistoryTimelineBody extends ConsumerWidget {
       child: ListView(
         scrollCacheExtent: const ScrollCacheExtent.pixels(600),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          SeporseeBottomNavBar.scrollBottomPadding(context),
+        ),
         children: <Widget>[
           Text(
             'Riwayat Jurnal',

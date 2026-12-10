@@ -187,7 +187,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final scrollContent = SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        14,
+        16,
+        SeporseeBottomNavBar.scrollBottomPadding(context),
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
@@ -311,6 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      extendBody: true,
       appBar: const SeporseeTopAppBar(),
       body: onRefresh != null
           ? SeporseeRefreshWrapper(onRefresh: onRefresh, child: scrollContent)
@@ -425,6 +431,7 @@ class _HeroNutritionCard extends StatelessWidget {
                               gradient: AppGradients.warmLimeMintCta,
                               borderRadius: BorderRadius.circular(999),
                             ),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: <Widget>[
@@ -434,12 +441,16 @@ class _HeroNutritionCard extends StatelessWidget {
                                   fillColor: AppColors.surface,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  'Scan Makanan',
-                                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                    color: AppColors.textInk,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
+                                Flexible(
+                                  child: Text(
+                                    'Scan Makanan',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                      color: AppColors.textInk,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -455,6 +466,7 @@ class _HeroNutritionCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(999),
                           child: Container(
                             height: 44,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(999),
@@ -471,12 +483,16 @@ class _HeroNutritionCard extends StatelessWidget {
                                   duotoneFill: false,
                                 ),
                                 const SizedBox(width: 6),
-                                Text(
-                                  'Galeri',
-                                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
+                                Flexible(
+                                  child: Text(
+                                    'Galeri',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -638,6 +654,7 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
         : const <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
     var highlightIndex = liveTrend != null ? liveTrend.length - 1 : 4;
+    var hasEnergyData = liveTrend == null;
     String badgeText = '1.650 kkal';
     List<double?>? energyPoints;
 
@@ -651,7 +668,8 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
           highlightIndex = i;
         }
       }
-      badgeText = best >= 0 ? _formatKcal(best) : 'Belum ada data';
+      hasEnergyData = best >= 0;
+      badgeText = hasEnergyData ? _formatKcal(best) : 'Belum ada data';
     }
 
     return Container(
@@ -701,54 +719,48 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
           const SizedBox(height: 12),
           SizedBox(
             height: 112,
-            child: LayoutBuilder(
-              builder: (context, chartConstraints) {
-                final count = days.length;
-                final safeIdx = highlightIndex.clamp(0, count - 1);
-                final fracX = count <= 1 ? 0.5 : safeIdx / (count - 1);
-                const badgeApproxWidth = 94.0;
-                final desiredLeft = chartConstraints.maxWidth * fracX - badgeApproxWidth / 2;
-                final clampedLeft = desiredLeft
-                    .clamp(
-                      0.0,
-                      math.max(0.0, chartConstraints.maxWidth - badgeApproxWidth),
-                    )
-                    .toDouble();
-                return Stack(
-                  children: <Widget>[
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _WeeklyTrendChartPainter(
-                          energyValues: energyPoints,
-                          highlightIndex: safeIdx,
+            child: Stack(
+              children: <Widget>[
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _WeeklyTrendChartPainter(
+                      energyValues: energyPoints,
+                      highlightIndex: highlightIndex.clamp(0, days.length - 1),
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment(
+                    hasEnergyData && days.length > 1
+                        ? (highlightIndex.clamp(0, days.length - 1) / (days.length - 1)) * 2 - 1
+                        : 0.0,
+                    -1.0,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 4.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryDark,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        badgeText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                    Positioned(
-                      left: clampedLeft,
-                      top: 2,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 4.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryDark,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          badgeText,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 8),

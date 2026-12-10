@@ -56,6 +56,7 @@ final class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      extendBody: true,
       appBar: const SeporseeTopAppBar(maxContentWidth: 480),
       body: Center(
         child: ConstrainedBox(
@@ -123,7 +124,12 @@ final class ProfileScreen extends ConsumerWidget {
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    12,
+                    20,
+                    SeporseeBottomNavBar.scrollBottomPadding(context),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
