@@ -10,7 +10,7 @@ export interface ObjectStorage {
   delete(key: string): Promise<void>;
 }
 
-const REQUEST_TIMEOUT_MS = 5_000;
+const REQUEST_TIMEOUT_MS = 30_000;
 const sha256Hex = (value: Buffer | string) => createHash('sha256').update(value).digest('hex');
 const hmac = (key: Buffer | string, value: string) =>
   createHmac('sha256', key).update(value).digest();

@@ -1,10 +1,22 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
+import '../../../history/domain/entities/journal_entry.dart';
+import '../../../history/presentation/widgets/history_detail_sheets.dart';
+import '../../../scan/domain/entities/scan_models.dart';
+import '../../../scan/presentation/providers/scan_providers.dart';
+import '../../domain/entities/home_dashboard.dart';
+import '../providers/home_providers.dart';
 
 /// Layar Beranda utama seporsee (Desain 10: `10-beranda`).
 ///
@@ -22,6 +34,44 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isSevenDays = true;
+  final ImagePicker _imagePicker = ImagePicker();
+
+  Future<void> _openGalleryScan() async {
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      container = null;
+    }
+    if (container == null || container.read(authSessionProvider) == null) {
+      _showFeedback('Membuka galeri foto');
+      return;
+    }
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 85,
+      );
+      if (!mounted || picked == null) return;
+      final bytes = await picked.readAsBytes();
+      final lower = picked.name.toLowerCase();
+      container
+          .read(scanWorkflowProvider.notifier)
+          .setCapturedPhoto(
+            ScanCapturedPhoto(
+              bytes: bytes,
+              contentType: lower.endsWith('.png') ? 'image/png' : 'image/jpeg',
+              fileName: picked.name,
+            ),
+          );
+      if (!mounted) return;
+      unawaited(context.push(AppRoutes.scanConfirm));
+    } catch (_) {
+      if (mounted) _showFeedback('Gagal membuka galeri foto.');
+    }
+  }
 
   void _showFeedback(String message) {
     ScaffoldMessenger.of(context)
@@ -52,10 +102,44 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var hasProviderScope = false;
+    try {
+      ProviderScope.containerOf(context, listen: false);
+      hasProviderScope = true;
+    } catch (_) {
+      hasProviderScope = false;
+    }
+
+    if (hasProviderScope) {
+      return Consumer(
+        builder: (context, ref, _) {
+          final hasSession = ref.watch(authSessionProvider) != null;
+          if (!hasSession) {
+            return _buildScaffold(context);
+          }
+          final asyncHome = ref.watch(homeDashboardProvider);
+          return RefreshIndicator(
+            color: AppColors.primaryGreen,
+            onRefresh: () => ref.refresh(homeDashboardProvider.future),
+            child: _buildScaffold(context, liveDashboard: asyncHome.asData?.value),
+          );
+        },
+      );
+    }
+
+    return _buildScaffold(context);
+  }
+
+  Widget _buildScaffold(BuildContext context, {HomeDashboardData? liveDashboard}) {
+    final summary = liveDashboard?.summary;
+    final latestEntries = liveDashboard?.latestEntries ?? const <JournalEntry>[];
+    final hideSummaryCards = liveDashboard != null && summary == null;
+
     return Scaffold(
       backgroundColor: AppColors.canvas,
       body: SafeArea(
         child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Center(
             child: ConstrainedBox(
@@ -82,33 +166,29 @@ class _HomeScreenState extends State<HomeScreen> {
                         alignment: Alignment.center,
                         child: Text(
                           'S',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge
-                              ?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Text(
                         'seporsee',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(
-                              fontSize: 22,
-                              color: AppColors.textInk,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: 22,
+                          color: AppColors.textInk,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
                   _HeroNutritionCard(
+                    summary: summary,
+                    isSummaryHidden: hideSummaryCards,
                     onScanTap: () => context.push(AppRoutes.scan),
-                    onGalleryTap: () => _showFeedback('Membuka galeri foto'),
+                    onGalleryTap: () => unawaited(_openGalleryScan()),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -138,16 +218,42 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                  if (!hideSummaryCards) ...<Widget>[
+                    const SizedBox(height: 12),
+                    _WeeklyEnergyTrendCard(
+                      isSevenDays: _isSevenDays,
+                      trend: liveDashboard?.trend,
+                      onToggleRange: () => setState(() => _isSevenDays = !_isSevenDays),
+                    ),
+                  ],
                   const SizedBox(height: 12),
-                  _WeeklyEnergyTrendCard(
-                    isSevenDays: _isSevenDays,
-                    onToggleRange: () =>
-                        setState(() => _isSevenDays = !_isSevenDays),
-                  ),
-                  const SizedBox(height: 12),
-                  _RecentMealCard(
-                    onTap: () => context.push(AppRoutes.scanResult),
-                  ),
+                  if (liveDashboard != null && latestEntries.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.borderSubtle),
+                      ),
+                      child: const Text(
+                        'Belum ada catatan makan hari ini. Ketuk Scan Makanan untuk memulai.',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                      ),
+                    )
+                  else if (latestEntries.isNotEmpty)
+                    for (final entry in latestEntries.take(5))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _RecentMealCard(
+                          title: entry.title,
+                          subtitle: '${entry.timeLabel} · ${entry.portionSummary}',
+                          onTap: () => showJournalAnalysisSheet(context, entry: entry),
+                        ),
+                      )
+                  else
+                    _RecentMealCard(
+                      onTap: () => context.push(AppRoutes.scanResult),
+                    ),
                 ],
               ),
             ),
@@ -166,13 +272,33 @@ class _HeroNutritionCard extends StatelessWidget {
   const _HeroNutritionCard({
     required this.onScanTap,
     required this.onGalleryTap,
+    this.summary,
+    this.isSummaryHidden = false,
   });
 
   final VoidCallback onScanTap;
   final VoidCallback onGalleryTap;
+  final HomeDayTotals? summary;
+  final bool isSummaryHidden;
+
+  String _formatMacro(double? value) => value == null ? '—' : '~${value.round()} g';
 
   @override
   Widget build(BuildContext context) {
+    final energyText = isSummaryHidden
+        ? 'Tersembunyi'
+        : summary == null
+        ? '~735'
+        : summary!.energyKcal == null
+        ? '—'
+        : '~${summary!.energyKcal!.round()}';
+    final macroLine = isSummaryHidden
+        ? 'Ringkasan harian dimatikan di Profil. Riwayat jurnal tetap tersimpan.'
+        : summary == null
+        ? 'Karbo ~78 g · Lemak ~28 g · Protein ~39 g'
+        : 'Karbo ${_formatMacro(summary!.carbohydrateG)} · '
+              'Lemak ${_formatMacro(summary!.fatG)} · '
+              'Protein ${_formatMacro(summary!.proteinG)}';
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -195,8 +321,8 @@ class _HeroNutritionCard extends StatelessWidget {
                 child: Text(
                   'Ringkasan gizi hari ini',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
                 ),
               ),
               Container(
@@ -211,9 +337,9 @@ class _HeroNutritionCard extends StatelessWidget {
                 child: Text(
                   'TKPI Kemenkes',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -221,30 +347,31 @@ class _HeroNutritionCard extends StatelessWidget {
           const SizedBox(height: 10),
           RichText(
             text: TextSpan(
-              text: '~735',
+              text: energyText,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontSize: 34,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
+                fontSize: isSummaryHidden ? 24 : 34,
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
               children: <TextSpan>[
-                TextSpan(
-                  text: ' kkal',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontWeight: FontWeight.w500,
-                      ),
-                ),
+                if (!isSummaryHidden)
+                  TextSpan(
+                    text: ' kkal',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
               ],
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Karbo ~78 g · Lemak ~28 g · Protein ~39 g',
+            macroLine,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  fontSize: 13,
-                ),
+              color: Colors.white.withValues(alpha: 0.9),
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -276,11 +403,10 @@ class _HeroNutritionCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           'Scan Makanan',
-                          style:
-                              Theme.of(context).textTheme.labelLarge?.copyWith(
-                                    color: AppColors.textInk,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: AppColors.textInk,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
@@ -313,11 +439,10 @@ class _HeroNutritionCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           'Galeri',
-                          style:
-                              Theme.of(context).textTheme.labelLarge?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -377,9 +502,9 @@ class _FeatureShortcutCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.textInk,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: AppColors.textInk,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 4),
             Row(
@@ -390,8 +515,8 @@ class _FeatureShortcutCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textMuted,
-                        ),
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -421,14 +546,52 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
   const _WeeklyEnergyTrendCard({
     required this.isSevenDays,
     required this.onToggleRange,
+    this.trend,
   });
 
   final bool isSevenDays;
   final VoidCallback onToggleRange;
+  final List<HomeDayTotals>? trend;
+
+  String _weekdayShort(String isoDate) {
+    const names = <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    final dt = DateTime.tryParse(isoDate);
+    if (dt == null) return '-';
+    return names[(dt.weekday - 1).clamp(0, 6)];
+  }
+
+  String _formatKcal(double value) {
+    final rounded = value.round().toString();
+    final formatted = rounded.replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]}.',
+    );
+    return '$formatted kkal';
+  }
 
   @override
   Widget build(BuildContext context) {
-    const days = <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    final liveTrend = trend != null && trend!.isNotEmpty ? trend! : null;
+    final days = liveTrend != null
+        ? liveTrend.map((item) => _weekdayShort(item.date)).toList(growable: false)
+        : const <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+    var highlightIndex = liveTrend != null ? liveTrend.length - 1 : 4;
+    String badgeText = '1.650 kkal';
+    List<double?>? energyPoints;
+
+    if (liveTrend != null) {
+      energyPoints = liveTrend.map((item) => item.energyKcal).toList(growable: false);
+      double best = -1;
+      for (var i = 0; i < liveTrend.length; i++) {
+        final v = liveTrend[i].energyKcal;
+        if (v != null && v >= best) {
+          best = v;
+          highlightIndex = i;
+        }
+      }
+      badgeText = best >= 0 ? _formatKcal(best) : 'Belum ada data';
+    }
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -446,13 +609,13 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
                 child: Text(
                   'Tren energi mingguan',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.textInk,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: AppColors.textInk,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               InkWell(
-                onTap: onToggleRange,
+                onTap: liveTrend != null ? null : onToggleRange,
                 borderRadius: BorderRadius.circular(999),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -464,11 +627,11 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    isSevenDays ? '7 hari' : '14 hari',
+                    liveTrend != null ? '7 hari' : (isSevenDays ? '7 hari' : '14 hari'),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.actionGreen,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: AppColors.actionGreen,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -481,11 +644,14 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
               children: <Widget>[
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: _WeeklyTrendChartPainter(),
+                    painter: _WeeklyTrendChartPainter(
+                      energyValues: energyPoints,
+                      highlightIndex: highlightIndex,
+                    ),
                   ),
                 ),
                 Positioned(
-                  right: 48,
+                  right: 16,
                   top: 2,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -497,12 +663,12 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '1.650 kkal',
+                      badgeText,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -512,16 +678,16 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: days.map((day) {
-              final isJum = day == 'Jum';
-              return Text(
-                day,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isJum ? AppColors.textInk : AppColors.textMuted,
-                      fontWeight: isJum ? FontWeight.w700 : FontWeight.w500,
-                    ),
-              );
-            }).toList(),
+            children: <Widget>[
+              for (var i = 0; i < days.length; i++)
+                Text(
+                  days[i],
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: i == highlightIndex ? AppColors.textInk : AppColors.textMuted,
+                    fontWeight: i == highlightIndex ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -530,17 +696,39 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
 }
 
 class _WeeklyTrendChartPainter extends CustomPainter {
+  const _WeeklyTrendChartPainter({
+    this.energyValues,
+    this.highlightIndex = 5,
+  });
+
+  final List<double?>? energyValues;
+  final int highlightIndex;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final points = <Offset>[
-      Offset(0, size.height * 0.78),
-      Offset(size.width * 0.16, size.height * 0.65),
-      Offset(size.width * 0.32, size.height * 0.56),
-      Offset(size.width * 0.48, size.height * 0.42),
-      Offset(size.width * 0.65, size.height * 0.46),
-      Offset(size.width * 0.80, size.height * 0.34),
-      Offset(size.width, size.height * 0.30),
-    ];
+    final List<Offset> points;
+    if (energyValues != null && energyValues!.length >= 2) {
+      final nonNull = energyValues!.whereType<double>().toList(growable: false);
+      final maxVal = nonNull.isEmpty ? 2000.0 : math.max(500.0, nonNull.reduce(math.max));
+      final count = energyValues!.length;
+      points = List<Offset>.generate(count, (i) {
+        final x = count == 1 ? size.width / 2 : size.width * (i / (count - 1));
+        final val = energyValues![i];
+        final norm = val == null ? 0.08 : (val / maxVal).clamp(0.08, 1.0);
+        final y = size.height * (0.86 - norm * 0.62);
+        return Offset(x, y);
+      });
+    } else {
+      points = <Offset>[
+        Offset(0, size.height * 0.78),
+        Offset(size.width * 0.16, size.height * 0.65),
+        Offset(size.width * 0.32, size.height * 0.56),
+        Offset(size.width * 0.48, size.height * 0.42),
+        Offset(size.width * 0.65, size.height * 0.46),
+        Offset(size.width * 0.80, size.height * 0.34),
+        Offset(size.width, size.height * 0.30),
+      ];
+    }
 
     final linePath = Path()..moveTo(points.first.dx, points.first.dy);
     for (var i = 0; i < points.length - 1; i++) {
@@ -580,7 +768,8 @@ class _WeeklyTrendChartPainter extends CustomPainter {
 
     canvas.drawPath(linePath, linePaint);
 
-    final highlight = points[5];
+    final safeIdx = highlightIndex.clamp(0, points.length - 1);
+    final highlight = points[safeIdx];
     canvas.drawCircle(
       highlight,
       6,
@@ -594,13 +783,21 @@ class _WeeklyTrendChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _WeeklyTrendChartPainter oldDelegate) {
+    return oldDelegate.energyValues != energyValues || oldDelegate.highlightIndex != highlightIndex;
+  }
 }
 
 class _RecentMealCard extends StatelessWidget {
-  const _RecentMealCard({required this.onTap});
+  const _RecentMealCard({
+    required this.onTap,
+    this.title = 'Nasi Ayam Goreng & Tumis',
+    this.subtitle = '12:05 WIB · Estimasi ~540 kkal',
+  });
 
   final VoidCallback onTap;
+  final String title;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -635,18 +832,18 @@ class _RecentMealCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Nasi Ayam Goreng & Tumis',
+                    title,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: AppColors.textInk,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: AppColors.textInk,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '12:05 WIB · Estimasi ~540 kkal',
+                    subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textMuted,
-                        ),
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),

@@ -27,6 +27,13 @@ test('header keamanan HTTP selalu terpasang pada rute API dan tidak menimpa CSP 
     docsRes.headers['content-security-policy'],
     "default-src 'none'; frame-ancestors 'none'",
   );
+
+  const docsLikeRes = await server.inject('/docs-nonexistent');
+  assert.equal(docsLikeRes.statusCode, 404);
+  assert.equal(
+    docsLikeRes.headers['content-security-policy'],
+    "default-src 'none'; frame-ancestors 'none'",
+  );
 });
 
 test('DOCS_TOKEN membuka Swagger di produksi hanya bila token operator cocok', async (t) => {

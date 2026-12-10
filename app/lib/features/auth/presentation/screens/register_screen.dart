@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
@@ -49,6 +50,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   NicknameValidationError? _nicknameError;
   EmailValidationError? _emailError;
   PasswordValidationError? _passwordError;
+  String? _serverPasswordError;
   bool _showConsentError = false;
   String? _submissionError;
 
@@ -99,9 +101,10 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   AuthLegalConsent _buildConsentRecord() {
+    final liveLegal = ref.read(currentLegalDocumentsProvider).asData?.value;
     return AuthLegalConsent(
-      termsVersion: AuthLegalConsent.currentTermsVersion,
-      privacyVersion: AuthLegalConsent.currentPrivacyVersion,
+      termsVersion: liveLegal?.terms.version ?? AuthLegalConsent.currentTermsVersion,
+      privacyVersion: liveLegal?.privacy.version ?? AuthLegalConsent.currentPrivacyVersion,
       acceptedAt: DateTime.now().toUtc(),
     );
   }
@@ -131,6 +134,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _nicknameError = null;
       _emailError = null;
       _passwordError = null;
+      _serverPasswordError = null;
       _showConsentError = false;
       _submissionError = null;
       _isSubmitting = true;
@@ -162,9 +166,11 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         }
         context.go(AppRoutes.onboardingFocus);
       case Failure<AuthRegistrationResult>(:final exception):
+        final isWeakPassword = exception is ApiException && exception.isWeakPassword;
         setState(() {
           _isSubmitting = false;
-          _submissionError = exception.message;
+          _serverPasswordError = isWeakPassword ? exception.message : null;
+          _submissionError = isWeakPassword ? null : exception.message;
         });
     }
   }
@@ -203,9 +209,11 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         setState(() => _isSubmitting = false);
         context.go(AppRoutes.onboardingFocus);
       case Failure<AuthRegistrationResult>(:final exception):
+        final isWeakPassword = exception is ApiException && exception.isWeakPassword;
         setState(() {
           _isSubmitting = false;
-          _submissionError = exception.message;
+          _serverPasswordError = isWeakPassword ? exception.message : null;
+          _submissionError = isWeakPassword ? null : exception.message;
         });
     }
   }
@@ -228,6 +236,9 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   String? _resolvePasswordError(AppLocalizations l10n) {
+    if (_serverPasswordError != null) {
+      return _serverPasswordError;
+    }
     return switch (_passwordError) {
       PasswordValidationError.empty => l10n.registerPasswordRequired,
       PasswordValidationError.tooShort => l10n.registerPasswordTooShort,

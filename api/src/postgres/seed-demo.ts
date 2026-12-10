@@ -95,7 +95,10 @@ export async function seedDemoAccount(client: Client, mode: string): Promise<boo
        statement_timestamp(), statement_timestamp(), statement_timestamp() + INTERVAL '240 hours',
        nextval('seporsee.journal_change_seq')
      )
-     ON CONFLICT (account_id, save_id) DO NOTHING`,
+     ON CONFLICT (account_id, save_id) DO UPDATE SET
+       consumed_at = EXCLUDED.consumed_at,
+       removed_at = NULL,
+       updated_at = statement_timestamp()`,
     [DEMO_ENTRY_ID, primaryAccountId, DEMO_SAVE_ID, requestDigest, DEMO_SCAN_ID],
   );
   await client.query(

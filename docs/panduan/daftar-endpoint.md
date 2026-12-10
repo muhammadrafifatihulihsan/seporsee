@@ -45,7 +45,7 @@ Base URL lokal: `http://127.0.0.1:8888` · Produksi: `https://api.rafitesting.cl
 
 | Method | Path | Auth | Fungsi Singkat |
 | --- | --- | --- | --- |
-| `GET` | `/v1/me` | Bearer | Baca profil, fokus, alergi, gaya bahasa, dan `onboardingStep` (`1`–`4`). |
+| `GET` | `/v1/me` | Bearer | Baca profil, fokus, alergi, gaya bahasa, `onboardingStep` (`1`–`4`), `hasPassword`, dan `googleLinked`. |
 | `PATCH` | `/v1/me/profile` | Bearer | Ubah nama panggilan (`nickname`). |
 | `PATCH` | `/v1/me/preferences` | Bearer | Ubah fokus, alergi, gaya penjelasan, visibilitas beranda, atau tahap onboarding. |
 | `GET` | `/v1/me/data-summary` | Bearer | Ringkasan jumlah entri jurnal, foto aktif, tanggal kedaluwarsa terdekat, dan jumlah percakapan. |
@@ -102,19 +102,20 @@ Base URL lokal: `http://127.0.0.1:8888` · Produksi: `https://api.rafitesting.cl
 | `GET` | `/v1/conversations` | Bearer | Daftar percakapan milik akun (`?limit=1..50`). |
 | `GET` | `/v1/conversations/{id}` | Bearer | Detail percakapan, seluruh pesan, dan usulan preferensi. |
 | `DELETE` | `/v1/conversations/{id}` | Bearer | Hapus percakapan milik akun (`204`). |
-| `POST` | `/v1/conversations/{id}/messages` | Bearer | Kirim pesan & terima jawaban JSON tervalidasi lengkap (sitasi, tabel perbandingan, peringatan alergi). |
-| `POST` | `/v1/conversations/{id}/messages/stream` | Bearer | **Streaming real-time via SSE** (`text/event-stream`): event `status` → `delta` → `done` / `error`. |
+| `POST` | `/v1/conversations/{id}/messages` | Bearer | Kirim pesan (multi-turn 6 pesan terakhir + `confirmedPreferences`) & terima jawaban JSON tervalidasi (sitasi, tabel 4 baris, alergi). |
+| `POST` | `/v1/conversations/{id}/messages/stream` | Bearer | **Streaming real-time via SSE** (`text/event-stream`, timeout 30 dtk): event `status` → `delta` → `done` / `error`. |
 | `POST` | `/v1/conversations/{id}/preference-proposals/{proposalId}/resolve` | Bearer | Konfirmasi (`confirm`) atau tolak (`dismiss`) saran preferensi dari obrolan. |
 
 ---
 
 ## Pemetaan Cepat ke 18 Layar Desain (`00`–`17`)
 
-- **`00`–`01` Splash & Selamat Datang**: `/health`, `/v1/legal/current`
-- **`02`–`04` Masuk, Daftar, & OTP**: `/v1/auth/*` (login, register, verify, resend, address, google, password)
-- **`05`–`08` Onboarding**: `/v1/me`, `/v1/me/profile`, `/v1/me/preferences`
-- **`09` Beranda**: `/v1/home`, `/v1/journal-entries`
-- **`10`–`11` Asisten & Perbandingan**: `/v1/conversations*` (termasuk `/messages/stream` SSE), `/v1/knowledge/*`
-- **`12`–`15` Kamera, Analisis, & Label**: `/v1/media/uploads`, `/v1/catalog/foods`, `/v1/scans*`, `/v1/journal-entries`
-- **`16` Riwayat & Detail**: `/v1/journal-entries*`, `/v1/scans/{id}?revision=`, `/v1/journal-entries/{id}/media`
-- **`17` Profil & Pengaturan**: `/v1/me*` (termasuk `GET/DELETE /v1/me/media`, `data-summary`, `deletions`), `/v1/auth/google/link`, `/v1/auth/logout`
+- **`00` Component Sheet**: komponen UI bersama (bukan layar rute)
+- **`01`–`02` Splash & Mulai (`01-splash-screen`, `02-getting-started`)**: `/health`, `/v1/me` (restore sesi + `onboardingStep`)
+- **`03`–`06` Daftar, OTP, Masuk, & Ketentuan Privasi**: `/v1/legal/current`, `/v1/auth/*` (register, verify, resend, address, login, google/challenges, google, password)
+- **`07`–`09` Onboarding 1–3 (Fokus, Alergi, Gaya Belajar)**: `/v1/me`, `/v1/me/preferences` (`onboardingStep` 1 → 4)
+- **`10` Beranda**: `/v1/home`, `/v1/me`
+- **`11` Asisten Gizi AI & Perbandingan**: `/v1/conversations*` (termasuk `/messages/stream` SSE), `/v1/knowledge/*`
+- **`12`–`15` Kamera, Konfirmasi Porsi, Hasil Estimasi, & Label Gizi**: `/v1/media/uploads`, `/v1/catalog/foods`, `/v1/scans*`, `/v1/journal-entries`
+- **`16` Riwayat & Detail**: `/v1/journal-entries*`, `/v1/media/{id}/content`, `/v1/journal-entries/{id}/media`
+- **`17` Profil Saya**: `/v1/me*` (termasuk `GET/DELETE /v1/me/media`, `data-summary`, `deletions`), `/v1/auth/google/link`, `/v1/auth/logout`, `/v1/legal/current`

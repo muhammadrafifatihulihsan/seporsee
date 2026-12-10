@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:seporsee/features/scan/data/on_device_scan_analyzer.dart';
+
+void main() {
+  group('matchesFoodLabels (ML Kit food gate)', () {
+    test('menerima label makanan, minuman, buah, dan hidangan', () {
+      expect(matchesFoodLabels(const <String>['Food', 'Rice']), isTrue);
+      expect(matchesFoodLabels(const <String>['Beverage', 'Drink']), isTrue);
+      expect(matchesFoodLabels(const <String>['Baked goods']), isTrue);
+    });
+
+    test('menolak objek non-makanan seperti kendaraan atau furnitur', () {
+      expect(matchesFoodLabels(const <String>['Laptop', 'Desk', 'Chair']), isFalse);
+      expect(matchesFoodLabels(const <String>['Car', 'Road']), isFalse);
+      expect(matchesFoodLabels(const <String>[]), isFalse);
+    });
+  });
+
+  group('parseNutritionLabelText (OCR Latin lokal)', () {
+    test('mengurai tabel Informasi Nilai Gizi berbahasa Indonesia dengan koma desimal', () {
+      const sample = '''
+        INFORMASI NILAI GIZI
+        Takaran Saji 30 g
+        4 Sajian per Kemasan
+        Energi Total 140 kkal
+        Lemak Total 5 g
+        Lemak Jenuh 2,5 g
+        Protein 3 g
+        Karbohidrat Total 20 g
+        Serat Pangan 2,5 g
+        Gula 6 g
+        Garam (Natrium) 110 mg
+      ''';
+      final parsed = parseNutritionLabelText(sample);
+      expect(parsed.hasReliableEvidence, isTrue);
+      expect(parsed.servingAmountGrams, 30);
+      expect(parsed.servingsPerPack, 4);
+      expect(parsed.energyKcal, 140);
+      expect(parsed.fatGrams, 5);
+      expect(parsed.saturatedFatGrams, 2.5);
+      expect(parsed.proteinGrams, 3);
+      expect(parsed.carbohydrateGrams, 20);
+      expect(parsed.fiberGrams, 2.5);
+      expect(parsed.sugarGrams, 6);
+      expect(parsed.sodiumMg, 110);
+    });
+
+    test('menolak teks tanpa bukti penanda nilai gizi yang memadai', () {
+      final parsed = parseNutritionLabelText('Halo dunia ini bukan tabel kemasan');
+      expect(parsed.hasReliableEvidence, isFalse);
+      expect(parsed.markerCount, 0);
+    });
+  });
+}

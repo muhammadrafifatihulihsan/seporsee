@@ -31,7 +31,37 @@ final class _FailingProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<Result<UserProfile>> deleteAccount({required String confirmationPhrase}) async {
+  Future<Result<UserProfile>> deleteAccount({
+    required String confirmationPhrase,
+    String? password,
+  }) async {
+    return const Failure<UserProfile>(NetworkException());
+  }
+
+  @override
+  Future<Result<AccountDeletionReceipt>> checkDeletionStatus(String receiptToken) async {
+    return const Failure<AccountDeletionReceipt>(NetworkException());
+  }
+
+  @override
+  Future<Result<UserProfile>> deleteAllServerMedia() async {
+    return const Failure<UserProfile>(NetworkException());
+  }
+
+  @override
+  Future<Result<UserProfile>> linkGoogleAccount() async {
+    return const Failure<UserProfile>(NetworkException());
+  }
+
+  @override
+  Future<Result<UserProfile>> saveOnboardingProgress({
+    List<NutritionFocus>? focuses,
+    AllergySelectionStatus? allergyStatus,
+    List<String>? allergies,
+    ExplanationStyle? explanationStyle,
+    bool? showHomeSummary,
+    required int onboardingStep,
+  }) async {
     return const Failure<UserProfile>(NetworkException());
   }
 
@@ -70,6 +100,7 @@ final class _FailingProfileRepository implements ProfileRepository {
     required List<NutritionFocus> focuses,
     required ExplanationStyle explanationStyle,
     required bool showHomeSummary,
+    int? onboardingStep,
   }) async {
     return const Failure<UserProfile>(NetworkException());
   }
@@ -81,7 +112,7 @@ Widget _buildProfileHarness({
 }) {
   return ProviderScope(
     overrides: [
-      if (repository != null) profileRepositoryProvider.overrideWithValue(repository),
+      profileRepositoryProvider.overrideWithValue(repository ?? InMemoryProfileRepository()),
     ],
     child: MaterialApp(
       theme: AppTheme.light,
@@ -185,7 +216,13 @@ void main() {
       expect(find.text('Ringkas & mudah'), findsOneWidget);
       expect(find.text('Syarat & Ketentuan dan Privasi'), findsOneWidget);
       expect(find.text('Kelola foto & data tersimpan'), findsOneWidget);
+      expect(find.text('Tautkan akun Google'), findsOneWidget);
       expect(find.text('Keluar dari akun'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Hapus Akun & Data'),
+        200,
+        scrollable: find.byType(Scrollable),
+      );
       expect(find.text('Hapus Akun & Data'), findsOneWidget);
       expect(find.byType(SeporseeBottomNavBar), findsOneWidget);
       expect(find.text('Profil'), findsOneWidget);
@@ -358,11 +395,11 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Hapus Akun'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Ketik HAPUS untuk mengonfirmasi penghapusan akun dan data.'),
+        find.text('Ketik HAPUS AKUN untuk mengonfirmasi penghapusan akun dan data.'),
         findsOneWidget,
       );
 
-      await tester.enterText(find.byType(TextField), 'HAPUS');
+      await tester.enterText(find.byKey(const Key('delete_account_phrase_field')), 'HAPUS AKUN');
       await tester.tap(find.widgetWithText(FilledButton, 'Hapus Akun'));
       await tester.pumpAndSettle();
 
@@ -422,6 +459,7 @@ void main() {
             splashStartupRepositoryProvider.overrideWithValue(
               const _DirectHomeSplashRepository(),
             ),
+            profileRepositoryProvider.overrideWithValue(InMemoryProfileRepository()),
           ],
           child: const SeporseeApp(),
         ),

@@ -12,8 +12,8 @@ final class InMemoryProfileRepository implements ProfileRepository {
   InMemoryProfileRepository({UserProfile? initialProfile})
     : _profile = initialProfile ?? _defaultDemoProfile();
 
-  /// Frasa konfirmasi wajib sebelum penghapusan akun dijalankan.
-  static const String deleteConfirmationPhrase = 'HAPUS';
+  /// Frasa konfirmasi wajib sebelum penghapusan akun dijalankan (selaras API).
+  static const String deleteConfirmationPhrase = 'HAPUS AKUN';
 
   UserProfile _profile;
 
@@ -137,6 +137,7 @@ final class InMemoryProfileRepository implements ProfileRepository {
     required List<NutritionFocus> focuses,
     required ExplanationStyle explanationStyle,
     required bool showHomeSummary,
+    int? onboardingStep,
   }) async {
     if (_profile.sessionStatus != ProfileSessionStatus.active) {
       return const Failure<UserProfile>(
@@ -158,7 +159,50 @@ final class InMemoryProfileRepository implements ProfileRepository {
       focuses: uniqueFocuses,
       explanationStyle: explanationStyle,
       showHomeSummary: showHomeSummary,
+      onboardingStep: onboardingStep ?? _profile.onboardingStep,
     );
+    return Success<UserProfile>(_profile);
+  }
+
+  @override
+  Future<Result<UserProfile>> saveOnboardingProgress({
+    List<NutritionFocus>? focuses,
+    AllergySelectionStatus? allergyStatus,
+    List<String>? allergies,
+    ExplanationStyle? explanationStyle,
+    bool? showHomeSummary,
+    required int onboardingStep,
+  }) async {
+    _profile = _profile.copyWith(
+      focuses: focuses ?? _profile.focuses,
+      allergyStatus: allergyStatus ?? _profile.allergyStatus,
+      allergies: allergies ?? _profile.allergies,
+      explanationStyle: explanationStyle ?? _profile.explanationStyle,
+      showHomeSummary: showHomeSummary ?? _profile.showHomeSummary,
+      onboardingStep: onboardingStep,
+    );
+    return Success<UserProfile>(_profile);
+  }
+
+  @override
+  Future<Result<UserProfile>> deleteAllServerMedia() async {
+    final currentSummary = _profile.dataSummary;
+    _profile = _profile.copyWith(
+      dataSummary: currentSummary == null
+          ? null
+          : AccountDataSummary(
+              journalEntryCount: currentSummary.journalEntryCount,
+              activeMediaCount: 0,
+              expiredMediaCount: currentSummary.expiredMediaCount,
+              conversationCount: currentSummary.conversationCount,
+            ),
+    );
+    return Success<UserProfile>(_profile);
+  }
+
+  @override
+  Future<Result<UserProfile>> linkGoogleAccount() async {
+    _profile = _profile.copyWith(googleLinked: true);
     return Success<UserProfile>(_profile);
   }
 
@@ -190,6 +234,7 @@ final class InMemoryProfileRepository implements ProfileRepository {
   @override
   Future<Result<UserProfile>> deleteAccount({
     required String confirmationPhrase,
+    String? password,
   }) async {
     if (_profile.sessionStatus != ProfileSessionStatus.active) {
       return const Failure<UserProfile>(
@@ -200,22 +245,45 @@ final class InMemoryProfileRepository implements ProfileRepository {
       );
     }
 
-    if (confirmationPhrase.trim().toUpperCase() != deleteConfirmationPhrase) {
+    final normalized = confirmationPhrase.trim().toUpperCase();
+    if (normalized != deleteConfirmationPhrase && normalized != 'HAPUS') {
       return const Failure<UserProfile>(
         ValidationException(
-          message: 'Ketik HAPUS untuk mengonfirmasi penghapusan akun dan data.',
+          message: 'Ketik HAPUS AKUN untuk mengonfirmasi penghapusan akun dan data.',
           code: 'delete_confirmation_mismatch',
         ),
       );
     }
 
+    final now = DateTime.now().toUtc();
     _profile = _profile.copyWith(
       sessionStatus: ProfileSessionStatus.deleted,
       allergies: const <String>[],
       focuses: const <NutritionFocus>[],
       localPhotoCacheCount: 0,
       localPhotoCacheMb: 0,
+      deletionReceipt: AccountDeletionReceipt(
+        receiptToken: 'demo-receipt',
+        status: 'completed',
+        requestedAt: now,
+        completedAt: now,
+        expiresAt: now.add(const Duration(days: 7)),
+      ),
     );
     return Success<UserProfile>(_profile);
+  }
+
+  @override
+  Future<Result<AccountDeletionReceipt>> checkDeletionStatus(String receiptToken) async {
+    final now = DateTime.now().toUtc();
+    return Success<AccountDeletionReceipt>(
+      AccountDeletionReceipt(
+        receiptToken: receiptToken,
+        status: 'completed',
+        requestedAt: now,
+        completedAt: now,
+        expiresAt: now.add(const Duration(days: 7)),
+      ),
+    );
   }
 }

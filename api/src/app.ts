@@ -66,7 +66,7 @@ export function createApiServer(
     trustProxy,
     requestIdHeader: false,
     genReqId: () => randomUUID(),
-    requestTimeout: 10_000,
+    requestTimeout: 30_000,
     exposeHeadRoutes: false,
     ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
     frameworkErrors: (error, _request, reply) => {
@@ -97,6 +97,13 @@ export function createApiServer(
         description:
           'Backend API aplikasi Android seporsee (auth, pemindaian, jurnal, media privat, RAG, asisten gizi).',
       },
+      servers: [
+        { url: 'http://127.0.0.1:8888', description: 'Pengembangan lokal' },
+        {
+          url: 'https://api.rafitesting.cloud',
+          description: 'Staging / produksi (Cloudflare Tunnel)',
+        },
+      ],
       components: {
         securitySchemes: {
           bearerAuth: { type: 'http', scheme: 'bearer' },

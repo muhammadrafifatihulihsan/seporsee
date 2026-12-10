@@ -142,6 +142,9 @@ final class _SplashScreenState extends ConsumerState<SplashScreen>
     return switch (destination) {
       SplashDestination.gettingStarted => AppRoutes.gettingStarted,
       SplashDestination.login => AppRoutes.login,
+      SplashDestination.onboardingFocus => AppRoutes.onboardingFocus,
+      SplashDestination.onboardingAllergies => AppRoutes.onboardingAllergies,
+      SplashDestination.onboardingStyle => AppRoutes.onboardingStyle,
       SplashDestination.home => AppRoutes.home,
     };
   }

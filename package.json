@@ -18,6 +18,7 @@
     "api:test:mailpit": "pnpm --filter @seporsee/api test:mailpit",
     "api:db:setup": "pnpm --filter @seporsee/api db:setup",
     "api:db:seed": "pnpm --filter @seporsee/api db:seed",
+    "api:db:publish-baseline": "pnpm --filter @seporsee/api db:publish-baseline",
     "api:doctor": "pnpm --filter @seporsee/api run doctor",
     "api:worker": "pnpm --filter @seporsee/api worker",
     "api:worker:start": "pnpm --filter @seporsee/api worker:start",

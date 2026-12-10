@@ -12,7 +12,7 @@ Seluruh skrip runner terpusat rapi di [scripts/](../scripts/README.md) agar tida
 # Linux / macOS / WSL / Git Bash
 ./scripts/seporsee.sh setup       # install + siapkan .env + migrasi + seed (akun demo) + doctor
 ./scripts/seporsee.sh dev         # cek doctor lalu jalankan server dev pada port 8888
-./scripts/seporsee.sh test-all    # jalankan skills, lint, typecheck, build, audit + 76 tes
+./scripts/seporsee.sh test-all    # jalankan skills, lint, typecheck, build, audit + 74 tes backend
 ./scripts/seporsee.sh docker-up   # build Docker produksi + migrasi + jalankan API & worker
 ```
 
@@ -44,7 +44,7 @@ pnpm api:dev
 
 ### 5 Akun Seed Demo (Langsung Bisa Login)
 
-`pnpm api:db:seed` menanam data legal, katalog pangan TKPI, dokumen RAG dasar, serta **5 akun demo terverifikasi** dengan **password yang sama: `seporsee-demo-2026`** (otomatis dilewati saat `NODE_ENV=production`):
+`pnpm api:db:seed` menanam data legal sintetis, katalog pangan TKPI, dokumen RAG dasar, serta **5 akun demo terverifikasi** dengan **password yang sama: `seporsee-demo-2026`** (seluruh seed sintetis otomatis dilewati saat `NODE_ENV=production`):
 
 | Email | Nama | Kondisi Profil |
 | --- | --- | --- |
@@ -117,12 +117,11 @@ pnpm api:worker:start  # worker latar belakang (reset sandi, cleanup sesi & foto
 
 | Layar | Fungsi Utama | Endpoint Backend |
 | --- | --- | --- |
-| `00`–`01` Splash & Selamat Datang | Cek layanan & versi legal | `GET /health`, `GET /v1/legal/current` |
-| `02`–`03` Masuk & Daftar Akun | Login sandi, Google, daftar + OTP | `POST /v1/auth/login`, `/register`, `/google/challenges`, `/google`, `/password/*` |
-| `04` Verifikasi Email | Verifikasi OTP, kirim ulang, ubah alamat | `POST /v1/auth/email/verify`, `/email/resend`, `PATCH /v1/auth/email/address` |
-| `05`–`08` Onboarding | Simpan profil, fokus, alergi, gaya bahasa | `GET /v1/me`, `PATCH /v1/me/profile`, `PATCH /v1/me/preferences` |
-| `09` Beranda | Ringkasan harian `Asia/Jakarta` & tren 7 hari | `GET /v1/home`, `GET /v1/journal-entries` |
-| `10`–`11` Asisten Gizi & Perbandingan | Chat real-time SSE / JSON, tabel per 100 g, sitasi RAG, hapus chat | `POST/GET /v1/conversations`, `GET/DELETE /v1/conversations/{id}`, `POST .../messages/stream`, `POST .../messages`, `POST .../resolve`, `GET /v1/knowledge/*` |
+| `01`–`02` Splash & Mulai | Cek sesi, `onboardingStep` & legal | `GET /health`, `GET /v1/me`, `GET /v1/legal/current` |
+| `03`–`06` Daftar, OTP, Masuk & Legal | Daftar + OTP, verifikasi, kirim ulang, ubah email, login sandi, Google, reset sandi, legal | `GET /v1/legal/current`, `POST /v1/auth/register`, `/email/verify`, `/email/resend`, `PATCH /email/address`, `POST /login`, `/google/challenges`, `/google`, `/password/*` |
+| `07`–`09` Onboarding 1–3 | Simpan fokus, alergi, gaya bahasa & toggle beranda | `GET /v1/me`, `PATCH /v1/me/preferences` |
+| `10` Beranda | Ringkasan harian `Asia/Jakarta`, tren 7 hari & 5 entri terbaru | `GET /v1/home`, `GET /v1/me` |
+| `11` Asisten Gizi & Perbandingan | Chat real-time SSE / JSON, tabel 4 baris, sitasi RAG, hapus chat | `POST/GET /v1/conversations`, `GET/DELETE /v1/conversations/{id}`, `POST .../messages/stream`, `POST .../messages`, `POST .../resolve`, `GET /v1/knowledge/*` |
 | `12`–`13` Kamera & Analisis Hidangan | Unggah foto (EXIF dibersihkan) & kandidat hidangan | `POST /v1/media/uploads`, `POST /v1/scans` (`kind: meal`), `GET /v1/catalog/foods` |
 | `14`–`15` Hasil Analisis & Label Gizi | Konfirmasi revisi, hitung ulang porsi, simpan ke jurnal | `POST /v1/scans`, `GET /v1/scans/{id}?revision=`, `POST /v1/scans/{id}/confirmations`, `POST /v1/journal-entries` |
 | `16` Riwayat & Detail Entri | Daftar, sinkronisasi, edit, hapus+undo, hapus permanen, hapus foto | `GET /v1/journal-entries`, `/sync`, `GET/PATCH/DELETE /v1/journal-entries/{id}`, `/removals`, `/restorations`, `DELETE .../media` |

@@ -83,3 +83,28 @@ test('ekstraktor PDF membaca seluruh 8 halaman dokumen lokal Peraturan BGN Nomor
   assert.ok(extracted.pages[2]?.text.includes('ANGKA KECUKUPAN GIZI'));
   assert.ok(extracted.pages[4]?.text.includes('terfortifikasi'));
 });
+
+test('ekstraktor PDF membaca dokumen lokal Permenkes Nomor 41 Tahun 2014 tentang Pedoman Gizi Seimbang', async (t) => {
+  const localPath = new URL(
+    '../.local/knowledge/incoming/Permenkes Nomor 41 Tahun 2014.pdf',
+    import.meta.url,
+  );
+  if (!existsSync(localPath)) {
+    t.skip('Fixture PDF lokal Permenkes 41/2014 tidak hadir di lingkungan ini');
+    return;
+  }
+  const extracted = await extractPdfDocument(
+    readFileSync(localPath),
+    'permenkes-41-2014-pgs',
+    '2014.1',
+  );
+  assert.equal(
+    extracted.sha256Hex,
+    '6b030d76043cb8aacdfacfc406f22c7e1a55270a994f5e356c4672dbeef71b90',
+  );
+  assert.equal(extracted.pageCount, 96);
+  assert.equal(extracted.readablePageCount, 93);
+  assert.ok(extracted.chunks.length >= 250);
+  assert.ok(extracted.pages[0]?.text.includes('PEDOMAN GIZI SEIMBANG'));
+  assert.ok(extracted.pages[49]?.text.includes('Berat badan normal'));
+});

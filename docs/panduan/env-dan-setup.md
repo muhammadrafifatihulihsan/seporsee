@@ -10,7 +10,7 @@ Salin [.env.example](../../.env.example) menjadi `.env` di root repo (jangan per
 
 | Variabel | Lokal | Produksi | Keterangan |
 | --- | --- | --- | --- |
-| `NODE_ENV` | `development` | `production` | Di produksi: wajib `DATABASE_URL` + `AUTH_RATE_LIMIT_KEY`, Swagger tertutup default, akun seed demo otomatis dilewati. |
+| `NODE_ENV` | `development` | `production` | Di produksi: wajib `DATABASE_URL` + `AUTH_RATE_LIMIT_KEY`, Swagger tertutup default, dan `db:seed` otomatis melewati seluruh data sintetis & akun demo. |
 | `PORT` | `8888` | `8888` | Selaras dengan Cloudflare Tunnel `api.rafitesting.cloud` → `http://localhost:8888`. |
 | `HOST` | `127.0.0.1` | `0.0.0.0` (Docker) | Loopback untuk native lokal; di `compose.yaml` dipetakan ke `127.0.0.1:8888:8888`. |
 | `APP_TIMEZONE` | `Asia/Jakarta` | `Asia/Jakarta` | Batas hari bisnis untuk ringkasan Beranda & tren 7 hari. |
@@ -25,6 +25,8 @@ Salin [.env.example](../../.env.example) menjadi `.env` di root repo (jangan per
 | `DATABASE_URL` | Koneksi role runtime aplikasi (`seporsee_runtime`) | **Wajib** di staging/produksi. Wajib `?sslmode=verify-full` untuk host non-loopback (mis. Supabase). |
 | `MIGRATION_DATABASE_URL` | Koneksi role migrator (`seporsee_migrator`) | Hanya dipakai `db:setup`, `migrate`, dan `db:seed`. |
 | `TEST_DATABASE_URL` | Database terisolasi (`seporsee_test`) | Opsional lokal saja untuk `api:test:postgres` & `api:test:mailpit`. |
+
+> **Catatan Supabase TLS & Session Pooler:** Unduh sertifikat Root CA (`prod-ca-2021.crt`) dari Supabase (*Project Settings → Database → SSL Configuration*), simpan di luar Git (mis. `api/.local/prod-ca-2021.crt`), lalu set `NODE_EXTRA_CA_CERTS=<path-ke-prod-ca-2021.crt>` sebelum menjalankan Node. Saat menggunakan Session Pooler (user `<role>.<project-ref>`), set `RUNTIME_DB_ROLE=<role>` ketika menjalankan `pnpm api:db:setup`.
 
 ### Kunci Keamanan & Token Operator
 
@@ -83,7 +85,8 @@ cp .env.example .env
 
 # 2. Build image, jalankan migrasi + grant minimum, lalu nyalakan API (port 8888) + worker
 ./scripts/seporsee.sh docker-up
-# Jika ingin PostgreSQL 18 ikut berjalan dalam Docker:
+# Opsional (khusus pengembangan/uji lokal, bukan produksi TLS verify-full):
+# pakai PostgreSQL 18 di Docker (set POSTGRES_PASSWORD jika perlu, default seporsee_local_pg):
 ./scripts/seporsee.sh docker-up --with-db
 
 # 3. Cek kesiapan lokal & publik lewat Cloudflare Tunnel
@@ -91,12 +94,20 @@ curl -sS http://127.0.0.1:8888/ready
 curl -sS https://api.rafitesting.cloud/ready
 ```
 
-## 3. Memasukkan & Menerbitkan PDF Pengetahuan RAG
+## 3. Memasukkan, Mengompresi, & Menerbitkan PDF Pengetahuan RAG & Data Baseline
 
 ```bash
-# 1. Ekstrak PDF ke status in_review (simpan nomor halaman & potongan teks)
-./scripts/seporsee.sh intake-pdf --file path/ke/dokumen.pdf --slug bgn-2026 --title "Standar Gizi BGN" --publisher "Badan Gizi Nasional RI" --version 2026.1
+# 0. Terbitkan dokumen legal resmi (UU PDP) + 34 katalog pangan TKPI ke database produksi
+pnpm api:db:publish-baseline
 
-# 2. Terbitkan versi setelah ditinjau (pakai versionId hasil langkah 1)
+# 1. Kompres PDF sebelum diunggah ke R2 (lapisan teks tetap utuh)
+python -B scripts/compress-knowledge-pdf.py path/ke/asli.pdf path/ke/kompres.pdf
+
+# 2. Ekstrak PDF ke status in_review (simpan nomor halaman & potongan teks)
+./scripts/seporsee.sh intake-pdf --file path/ke/kompres.pdf --slug bgn-2026 --title "Standar Gizi BGN" --publisher "Badan Gizi Nasional RI" --version 2026.1
+
+# 3. Terbitkan versi setelah ditinjau (pakai versionId hasil langkah 2)
 ./scripts/seporsee.sh intake-pdf --publish <versionId> --notes "Terverifikasi"
+# Bila PDF resmi memiliki halaman ilustrasi tanpa teks (mis. Permenkes 41/2014):
+pnpm api:intake:pdf -- --publish <versionId> --allow-partial-pages --notes "Halaman teks terverifikasi"
 ```

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seporsee/app/app.dart';
 import 'package:seporsee/core/theme/app_gradients.dart';
@@ -13,6 +14,7 @@ import 'package:seporsee/features/splash/domain/entities/splash_startup_outcome.
 import 'package:seporsee/features/splash/domain/repositories/splash_startup_repository.dart';
 import 'package:seporsee/features/splash/presentation/providers/splash_providers.dart';
 import 'package:seporsee/features/splash/presentation/screens/splash_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final class _CompleterSplashRepository implements SplashStartupRepository {
   _CompleterSplashRepository(this.completer);
@@ -38,6 +40,11 @@ final class _QueuedSplashRepository implements SplashStartupRepository {
 }
 
 void main() {
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues(<String, String>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   group('SplashScreen (01-splash-screen)', () {
     testWidgets(
       'menampilkan ikon resmi, wordmark, slogan, gradien latar, dan indikator 140x6 saat memuat',

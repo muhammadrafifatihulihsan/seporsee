@@ -1,3 +1,5 @@
+import '../../../profile/domain/entities/user_profile.dart';
+
 /// Pilihan fokus gizi awal yang dapat dipilih lebih dari satu pada langkah 1 onboarding (`07`).
 enum OnboardingFocusOption {
   /// Fokus memahami kandungan energi, protein, karbo, dan serat harian.
@@ -10,7 +12,17 @@ enum OnboardingFocusOption {
   localIndonesianFood,
 
   /// Fokus mencatat kebiasaan makan harian secara ringan.
-  dailyMealJournal,
+  dailyMealJournal;
+
+  /// Memetakan [OnboardingFocusOption] ke [NutritionFocus] yang selaras dengan API.
+  NutritionFocus toNutritionFocus() {
+    return switch (this) {
+      OnboardingFocusOption.dailyNutrition => NutritionFocus.dailyNutrition,
+      OnboardingFocusOption.packagedLabels => NutritionFocus.compareLabels,
+      OnboardingFocusOption.localIndonesianFood => NutritionFocus.localFood,
+      OnboardingFocusOption.dailyMealJournal => NutritionFocus.dailyJournal,
+    };
+  }
 }
 
 /// Status pengisian alergi makanan pada langkah 2 onboarding (`08`).
@@ -22,7 +34,16 @@ enum OnboardingAllergyStatus {
   noneReported,
 
   /// Pengguna memilih atau menambahkan satu atau lebih bahan pemicu alergi.
-  hasAllergies,
+  hasAllergies;
+
+  /// Memetakan [OnboardingAllergyStatus] ke [AllergySelectionStatus] profil.
+  AllergySelectionStatus toProfileStatus() {
+    return switch (this) {
+      OnboardingAllergyStatus.unanswered => AllergySelectionStatus.unanswered,
+      OnboardingAllergyStatus.noneReported => AllergySelectionStatus.noneReported,
+      OnboardingAllergyStatus.hasAllergies => AllergySelectionStatus.hasAllergies,
+    };
+  }
 }
 
 /// Jenis galat masukan saat menambahkan alergi kustom di langkah 2 onboarding.

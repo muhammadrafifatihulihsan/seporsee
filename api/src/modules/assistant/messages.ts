@@ -51,19 +51,25 @@ export async function sendAssistantMessage(
   });
   if (!ref.ok) return { status: 404 } as const;
 
-  const [account, journalPattern, comparison, knowledge] = await Promise.all([
+  const [account, journalPattern, comparison, knowledge, historyRes] = await Promise.all([
     readAssistantAccountContext(pool, accountId),
     readJournalPatterns(pool, accountId),
     input.mode === 'comparison'
       ? buildCatalogComparison(pool, input.message)
       : Promise.resolve({ table: null, allergens: [] as readonly string[], citations: [] }),
     searchAuthorizedKnowledge(pool, input.message),
+    pool.query<{ role: 'user' | 'assistant'; content: string }>(
+      `SELECT role, content FROM seporsee.assistant_messages
+       WHERE conversation_id = $1 ORDER BY created_at DESC LIMIT 6`,
+      [conversationId],
+    ),
   ]);
 
   const authorizedCitations = [...comparison.citations, ...knowledge.citations];
   const { output: raw, meta } = await provider({
     mode: input.mode,
     message: input.message.trim(),
+    recentHistory: historyRes.rows.reverse(),
     account,
     reference: ref.context,
     comparisonTable: comparison.table,

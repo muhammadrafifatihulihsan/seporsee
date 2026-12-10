@@ -90,6 +90,15 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
     context.go(AppRoutes.register);
   }
 
+  String _routeForOnboardingStep(int step) {
+    return switch (step) {
+      1 => AppRoutes.onboardingFocus,
+      2 => AppRoutes.onboardingAllergies,
+      3 => AppRoutes.onboardingStyle,
+      _ => AppRoutes.home,
+    };
+  }
+
   Future<void> _submitEmailLogin() async {
     if (_isSubmitting) {
       return;
@@ -138,8 +147,7 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
           );
           return;
         }
-        // TODO(auth): arahkan ke onboarding atau beranda 10-beranda sesuai status akun.
-        context.go(AppRoutes.home);
+        context.go(_routeForOnboardingStep(value.onboardingStep));
       case Failure<AuthLoginResult>(:final exception):
         setState(() {
           _isSubmitting = false;
@@ -165,10 +173,9 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     switch (result) {
-      case Success<AuthLoginResult>():
+      case Success<AuthLoginResult>(:final value):
         setState(() => _isSubmitting = false);
-        // TODO(auth): arahkan ke onboarding atau beranda 10-beranda sesuai status akun.
-        context.go(AppRoutes.home);
+        context.go(_routeForOnboardingStep(value.onboardingStep));
       case Failure<AuthLoginResult>(:final exception):
         setState(() {
           _isSubmitting = false;
@@ -179,7 +186,7 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _showForgotPasswordDialog() async {
     final l10n = AppLocalizations.of(context);
-    final submitted = await showDialog<bool>(
+    final outcome = await showDialog<_ForgotPasswordOutcome>(
       context: context,
       builder: (dialogContext) {
         return _ForgotPasswordDialog(
@@ -191,15 +198,54 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
       },
     );
 
-    if (submitted != true || !mounted) {
+    if (!mounted || outcome == null) {
+      return;
+    }
+
+    if (outcome == _ForgotPasswordOutcome.openTokenConfirm) {
+      await _showConfirmPasswordResetDialog();
+      return;
+    }
+
+    if (outcome == _ForgotPasswordOutcome.requested) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.forgotPasswordNeutralFeedback),
+            behavior: SnackBarBehavior.floating,
+            action: SnackBarAction(
+              label: 'Masukkan kode',
+              onPressed: () => unawaited(_showConfirmPasswordResetDialog()),
+            ),
+          ),
+        );
+    }
+  }
+
+  Future<void> _showConfirmPasswordResetDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return _ConfirmPasswordResetDialog(
+          onSubmit: (token, newPassword) {
+            return ref
+                .read(authRepositoryProvider)
+                .confirmPasswordReset(token: token, newPassword: newPassword);
+          },
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) {
       return;
     }
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.forgotPasswordNeutralFeedback),
+        const SnackBar(
+          content: Text('Kata sandi berhasil diperbarui. Silakan masuk dengan sandi baru Anda.'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -635,6 +681,11 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
+enum _ForgotPasswordOutcome {
+  requested,
+  openTokenConfirm,
+}
+
 final class _ForgotPasswordDialog extends StatefulWidget {
   const _ForgotPasswordDialog({
     required this.initialEmail,
@@ -691,7 +742,7 @@ final class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
 
     switch (result) {
       case Success<PasswordResetRequestResult>():
-        Navigator.of(context).pop(true);
+        Navigator.of(context).pop(_ForgotPasswordOutcome.requested);
       case Failure<PasswordResetRequestResult>(:final exception):
         setState(() {
           _isSending = false;
@@ -739,18 +790,142 @@ final class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
               },
               onSubmitted: (_) => unawaited(_submit()),
             ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('forgot_password_has_token_button'),
+                onPressed: _isSending
+                    ? null
+                    : () => Navigator.of(context).pop(_ForgotPasswordOutcome.openTokenConfirm),
+                child: const Text('Sudah punya kode pemulihan?'),
+              ),
+            ),
           ],
         ),
       ),
       actions: <Widget>[
         TextButton(
-          onPressed: _isSending ? null : () => Navigator.of(context).pop(false),
+          onPressed: _isSending ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.forgotPasswordCancel),
         ),
         FilledButton(
           key: const Key('forgot_password_submit_button'),
           onPressed: _isSending ? null : _submit,
           child: Text(l10n.forgotPasswordSubmit),
+        ),
+      ],
+    );
+  }
+}
+
+final class _ConfirmPasswordResetDialog extends StatefulWidget {
+  const _ConfirmPasswordResetDialog({required this.onSubmit});
+
+  final Future<Result<void>> Function(String token, String newPassword) onSubmit;
+
+  @override
+  State<_ConfirmPasswordResetDialog> createState() => _ConfirmPasswordResetDialogState();
+}
+
+final class _ConfirmPasswordResetDialogState extends State<_ConfirmPasswordResetDialog> {
+  final TextEditingController _tokenController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+  bool _isSubmitting = false;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _tokenController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
+    final token = _tokenController.text.trim();
+    final password = _passwordController.text;
+    if (token.length < 20) {
+      setState(() => _errorMessage = 'Tempel kode pemulihan lengkap dari email Anda.');
+      return;
+    }
+    if (AuthFormValidator.validatePassword(password) != null) {
+      setState(() => _errorMessage = 'Kata sandi baru minimal 15 karakter (maksimal 128).');
+      return;
+    }
+
+    setState(() {
+      _errorMessage = null;
+      _isSubmitting = true;
+    });
+
+    final result = await widget.onSubmit(token, password);
+    if (!mounted) return;
+    switch (result) {
+      case Success<void>():
+        Navigator.of(context).pop(true);
+      case Failure<void>(:final exception):
+        setState(() {
+          _isSubmitting = false;
+          _errorMessage = exception.message;
+        });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Atur Ulang Kata Sandi'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const Text('Tempel kode pemulihan dari email dan masukkan kata sandi baru Anda.'),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('confirm_reset_token_field'),
+              controller: _tokenController,
+              enabled: !_isSubmitting,
+              decoration: const InputDecoration(
+                labelText: 'Kode pemulihan',
+                hintText: 'Tempel kode 43 karakter dari email',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('confirm_reset_password_field'),
+              controller: _passwordController,
+              enabled: !_isSubmitting,
+              obscureText: _obscurePassword,
+              decoration: InputDecoration(
+                labelText: 'Kata sandi baru (min. 15 karakter)',
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                  icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+                ),
+              ),
+            ),
+            if (_errorMessage != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Text(
+                _errorMessage!,
+                style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          key: const Key('confirm_reset_submit_button'),
+          onPressed: _isSubmitting ? null : _submit,
+          child: const Text('Simpan sandi baru'),
         ),
       ],
     );

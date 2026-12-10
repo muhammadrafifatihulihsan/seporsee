@@ -171,4 +171,3 @@ final class _StepperNode extends StatelessWidget {
     );
   }
 }
-

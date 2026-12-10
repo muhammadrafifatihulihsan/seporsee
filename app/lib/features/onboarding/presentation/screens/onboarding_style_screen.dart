@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../home/presentation/providers/home_providers.dart';
+import '../../../profile/domain/entities/user_profile.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 
 /// Layar Onboarding Langkah 3: Gaya Belajar & Jurnal (Desain 09:
 /// `09-onboarding-3-gaya-belajar`).
@@ -21,6 +28,33 @@ class OnboardingStyleScreen extends StatefulWidget {
 class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
   bool _isConciseStyle = true;
   bool _enableHomeSummary = true;
+  bool _isSubmitting = false;
+
+  Future<void> _completeOnboarding({required bool skipped}) async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      if (container.read(authSessionProvider) != null) {
+        final repo = container.read(profileRepositoryProvider);
+        await repo.saveOnboardingProgress(
+          explanationStyle: skipped
+              ? null
+              : (_isConciseStyle ? ExplanationStyle.concise : ExplanationStyle.detailed),
+          showHomeSummary: skipped ? null : _enableHomeSummary,
+          onboardingStep: 4,
+        );
+        container
+          ..invalidate(profileControllerProvider)
+          ..invalidate(homeDashboardProvider);
+      }
+    } catch (_) {
+      // Aman bila widget diuji terisolasi tanpa ProviderScope atau saat offline.
+    }
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+    context.go(AppRoutes.home);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +105,9 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () => context.go(AppRoutes.home),
+                          onPressed: _isSubmitting
+                              ? null
+                              : () => unawaited(_completeOnboarding(skipped: true)),
                           child: Text(
                             'Lewati',
                             style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -198,7 +234,9 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                               ),
                               const SizedBox(height: 28),
                               FilledButton(
-                                onPressed: () => context.go(AppRoutes.home),
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : () => unawaited(_completeOnboarding(skipped: false)),
                                 style: FilledButton.styleFrom(
                                   backgroundColor: AppColors.primaryGreen,
                                   foregroundColor: Colors.white,

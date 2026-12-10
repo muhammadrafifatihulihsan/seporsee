@@ -124,6 +124,7 @@ export function registerKnowledgeRoutes(
       schema: {
         operationId: 'publishKnowledgeVersionOp',
         summary: 'Terbitkan versi dokumen RAG setelah peninjauan operator',
+        security: [{ operatorToken: [] }],
         params: knowledgeParamsSchema,
         body: {
           type: 'object',
@@ -167,6 +168,7 @@ export function registerKnowledgeRoutes(
       schema: {
         operationId: 'revokeKnowledgeVersionOp',
         summary: 'Cabut versi dokumen RAG agar tidak lagi dikutip asisten',
+        security: [{ operatorToken: [] }],
         params: knowledgeParamsSchema,
         body: {
           type: 'object',
