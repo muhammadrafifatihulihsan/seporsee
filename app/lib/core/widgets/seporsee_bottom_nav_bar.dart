@@ -29,8 +29,10 @@ enum SeporseeNavTab {
 /// Bilah navigasi bawah 5 tab bergaya dok mengambang dengan tombol tengah Scan.
 ///
 /// Mengikuti spesifikasi `Component/Navbar-Odd-5Tab` pada sistem desain SVG:
-/// tombol Scan berada di tengah tanpa badge teks, sedangkan tab aktif non-tengah
-/// menampilkan ikon dan label di dalam pill lembut bergradien lime-mint.
+/// tombol Scan berada di tengah tanpa badge teks (dengan cincin fokus emerald
+/// pada halo luar saat aktif), sedangkan tab aktif non-tengah menampilkan ikon
+/// dan label di dalam pill lembut bergradien lime-mint tanpa pernah menempel
+/// ke tombol Scan tengah.
 final class SeporseeBottomNavBar extends StatelessWidget {
   /// Membuat [SeporseeBottomNavBar] dengan [activeTab] dan callback [onTabSelected].
   const SeporseeBottomNavBar({
@@ -47,99 +49,146 @@ final class SeporseeBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Center(
-        heightFactor: 1.0,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: SizedBox(
-              height: 88,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final centerX = constraints.maxWidth / 2;
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.bottomCenter,
-                    children: <Widget>[
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _NavDockBackgroundPainter(centerX: centerX),
+    return ColoredBox(
+      color: AppColors.canvas,
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1.0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: SizedBox(
+                height: 88,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final totalWidth = constraints.maxWidth;
+                    final centerX = totalWidth / 2;
+                    // Ruang eksklusif tombol tengah (r=28 + margin 4px kiri & kanan)
+                    const centerHalfClearance = 32.0;
+                    final leftZoneWidth = (centerX - centerHalfClearance - 8).clamp(80.0, 200.0);
+                    final rightZoneWidth = (totalWidth - (centerX + centerHalfClearance) - 8).clamp(
+                      80.0,
+                      200.0,
+                    );
+
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.bottomCenter,
+                      children: <Widget>[
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _NavDockBackgroundPainter(centerX: centerX),
+                          ),
                         ),
-                      ),
-                      Positioned(
-                        left: 10,
-                        right: 10,
-                        bottom: 10,
-                        height: 44,
-                        child: Row(
-                          children: <Widget>[
-                            Expanded(
-                              flex: activeTab == SeporseeNavTab.home ? 4 : 3,
-                              child: _SideNavItem(
-                                tab: SeporseeNavTab.home,
-                                active: activeTab == SeporseeNavTab.home,
-                                onTap: () => onTabSelected(SeporseeNavTab.home),
-                                icon: SeporseeIcons.navHome(
-                                  active: activeTab == SeporseeNavTab.home,
-                                ),
-                              ),
+                        // Zona kiri: Beranda & Asisten
+                        Positioned(
+                          left: 8,
+                          bottom: 10,
+                          width: leftZoneWidth,
+                          height: 44,
+                          child: _NavSideGroup(
+                            firstTab: SeporseeNavTab.home,
+                            secondTab: SeporseeNavTab.assistant,
+                            activeTab: activeTab,
+                            firstIcon: SeporseeIcons.navHome(
+                              active: activeTab == SeporseeNavTab.home,
+                              size: 24,
                             ),
-                            Expanded(
-                              flex: activeTab == SeporseeNavTab.assistant ? 4 : 3,
-                              child: _SideNavItem(
-                                tab: SeporseeNavTab.assistant,
-                                active: activeTab == SeporseeNavTab.assistant,
-                                onTap: () => onTabSelected(SeporseeNavTab.assistant),
-                                icon: SeporseeIcons.navAssistant(
-                                  active: activeTab == SeporseeNavTab.assistant,
-                                ),
-                              ),
+                            secondIcon: SeporseeIcons.navAssistant(
+                              active: activeTab == SeporseeNavTab.assistant,
+                              size: 24,
                             ),
-                            const SizedBox(width: 60),
-                            Expanded(
-                              flex: activeTab == SeporseeNavTab.history ? 4 : 3,
-                              child: _SideNavItem(
-                                tab: SeporseeNavTab.history,
-                                active: activeTab == SeporseeNavTab.history,
-                                onTap: () => onTabSelected(SeporseeNavTab.history),
-                                icon: SeporseeIcons.navHistory(
-                                  active: activeTab == SeporseeNavTab.history,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: activeTab == SeporseeNavTab.profile ? 4 : 3,
-                              child: _SideNavItem(
-                                tab: SeporseeNavTab.profile,
-                                active: activeTab == SeporseeNavTab.profile,
-                                onTap: () => onTabSelected(SeporseeNavTab.profile),
-                                icon: SeporseeIcons.navProfile(
-                                  active: activeTab == SeporseeNavTab.profile,
-                                ),
-                              ),
-                            ),
-                          ],
+                            onTabSelected: onTabSelected,
+                          ),
                         ),
-                      ),
-                      Positioned(
-                        top: 6,
-                        left: centerX - 28,
-                        child: _CenterScanButton(
-                          active: activeTab == SeporseeNavTab.scan,
-                          onTap: () => onTabSelected(SeporseeNavTab.scan),
+                        // Zona kanan: Riwayat & Profil
+                        Positioned(
+                          right: 8,
+                          bottom: 10,
+                          width: rightZoneWidth,
+                          height: 44,
+                          child: _NavSideGroup(
+                            firstTab: SeporseeNavTab.history,
+                            secondTab: SeporseeNavTab.profile,
+                            activeTab: activeTab,
+                            firstIcon: SeporseeIcons.navHistory(
+                              active: activeTab == SeporseeNavTab.history,
+                              size: 24,
+                            ),
+                            secondIcon: SeporseeIcons.navProfile(
+                              active: activeTab == SeporseeNavTab.profile,
+                              size: 24,
+                            ),
+                            onTabSelected: onTabSelected,
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        // Tombol tengah Scan menonjol
+                        Positioned(
+                          top: 6,
+                          left: centerX - 28,
+                          child: _CenterScanButton(
+                            active: activeTab == SeporseeNavTab.scan,
+                            onTap: () => onTabSelected(SeporseeNavTab.scan),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+final class _NavSideGroup extends StatelessWidget {
+  const _NavSideGroup({
+    required this.firstTab,
+    required this.secondTab,
+    required this.activeTab,
+    required this.firstIcon,
+    required this.secondIcon,
+    required this.onTabSelected,
+  });
+
+  final SeporseeNavTab firstTab;
+  final SeporseeNavTab secondTab;
+  final SeporseeNavTab activeTab;
+  final Widget firstIcon;
+  final Widget secondIcon;
+  final ValueChanged<SeporseeNavTab> onTabSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final firstActive = activeTab == firstTab;
+    final secondActive = activeTab == secondTab;
+
+    return Row(
+      children: <Widget>[
+        Expanded(
+          flex: firstActive ? 7 : (secondActive ? 3 : 5),
+          child: _SideNavItem(
+            tab: firstTab,
+            active: firstActive,
+            onTap: () => onTabSelected(firstTab),
+            icon: firstIcon,
+          ),
+        ),
+        Expanded(
+          flex: secondActive ? 7 : (firstActive ? 3 : 5),
+          child: _SideNavItem(
+            tab: secondTab,
+            active: secondActive,
+            onTap: () => onTabSelected(secondTab),
+            icon: secondIcon,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -168,8 +217,8 @@ final class _SideNavItem extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(22),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 44),
+          child: SizedBox(
+            height: 44,
             child: active
                 ? Container(
                     height: 44,
@@ -186,7 +235,7 @@ final class _SideNavItem extends StatelessWidget {
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(
                         color: AppColors.softCardDivider,
-                        width: 0.8,
+                        width: 0.9,
                       ),
                     ),
                     child: FittedBox(
@@ -201,7 +250,7 @@ final class _SideNavItem extends StatelessWidget {
                             tab.label,
                             maxLines: 1,
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textInk,
                               height: 1.1,
@@ -239,9 +288,10 @@ final class _CenterScanButton extends StatelessWidget {
         child: Container(
           width: 56,
           height: 56,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.canvas,
             shape: BoxShape.circle,
+            border: active ? Border.all(color: AppColors.freshMint, width: 1.6) : null,
           ),
           alignment: Alignment.center,
           child: Material(
@@ -253,9 +303,9 @@ final class _CenterScanButton extends StatelessWidget {
               child: Ink(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: <Color>[
@@ -263,10 +313,9 @@ final class _CenterScanButton extends StatelessWidget {
                       AppColors.primaryDark,
                     ],
                   ),
-                  border: active ? Border.all(color: AppColors.freshMint, width: 2) : null,
                 ),
                 child: Center(
-                  child: SeporseeIcons.navScan(size: 28),
+                  child: SeporseeIcons.navScan(size: 26),
                 ),
               ),
             ),

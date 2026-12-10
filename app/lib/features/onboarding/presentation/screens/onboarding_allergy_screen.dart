@@ -249,10 +249,10 @@ final class _OnboardingAllergyScreenState extends ConsumerState<OnboardingAllerg
                                       l10n.onboardingAllergySubtitle,
                                       style: const TextStyle(
                                         fontFamily: AppTypography.fontFamily,
-                                        fontSize: 13.5,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w500,
                                         color: AppColors.textMuted,
-                                        height: 1.4,
+                                        height: 1.45,
                                       ),
                                     ),
                                     const SizedBox(height: 20),
@@ -260,7 +260,7 @@ final class _OnboardingAllergyScreenState extends ConsumerState<OnboardingAllerg
                                       l10n.onboardingAllergyChipsHeading,
                                       style: const TextStyle(
                                         fontFamily: AppTypography.fontFamily,
-                                        fontSize: 13,
+                                        fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.textInk,
                                       ),
@@ -492,7 +492,7 @@ final class _OnboardingAllergyScreenState extends ConsumerState<OnboardingAllerg
                                                     l10n.onboardingAllergySafetyTitle,
                                                     style: const TextStyle(
                                                       fontFamily: AppTypography.fontFamily,
-                                                      fontSize: 12,
+                                                      fontSize: 13,
                                                       fontWeight: FontWeight.w700,
                                                       color: AppColors.textInk,
                                                     ),
@@ -502,7 +502,7 @@ final class _OnboardingAllergyScreenState extends ConsumerState<OnboardingAllerg
                                                     l10n.onboardingAllergySafetyBody,
                                                     style: const TextStyle(
                                                       fontFamily: AppTypography.fontFamily,
-                                                      fontSize: 11.5,
+                                                      fontSize: 12.5,
                                                       fontWeight: FontWeight.w500,
                                                       color: AppColors.textMuted,
                                                       height: 1.4,
@@ -649,7 +649,7 @@ final class _AllergyChoiceChip extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontFamily: AppTypography.fontFamily,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: textColor,
                 ),

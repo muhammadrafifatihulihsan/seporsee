@@ -665,36 +665,29 @@ final class _ConsentSection extends StatelessWidget {
               child: InkResponse(
                 onTap: onToggle,
                 radius: 24,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: accepted ? AppColors.deepForest : AppColors.canvas,
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(
-                            color: accepted
-                                ? AppColors.deepForest
-                                : (showError ? AppColors.danger : AppColors.borderStrong),
-                            width: 1.4,
-                          ),
-                        ),
-                        child: SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: accepted
-                              ? const Icon(
-                                  Icons.check,
-                                  size: 15,
-                                  color: AppColors.surface,
-                                )
-                              : null,
-                        ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 2, 12, 14),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: accepted ? AppColors.deepForest : AppColors.canvas,
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(
+                        color: accepted
+                            ? AppColors.deepForest
+                            : (showError ? AppColors.danger : AppColors.borderStrong),
+                        width: 1.4,
                       ),
+                    ),
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: accepted
+                          ? const Icon(
+                              Icons.check,
+                              size: 15,
+                              color: AppColors.surface,
+                            )
+                          : null,
                     ),
                   ),
                 ),
@@ -702,12 +695,12 @@ final class _ConsentSection extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: 1),
                 child: Text.rich(
                   TextSpan(
                     style: const TextStyle(
                       fontFamily: AppTypography.fontFamily,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textInk,
                       height: 1.5,

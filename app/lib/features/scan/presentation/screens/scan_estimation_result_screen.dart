@@ -9,6 +9,8 @@ import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../history/domain/entities/journal_entry.dart';
 import '../../domain/entities/scan_models.dart';
@@ -381,8 +383,11 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left, size: 28),
-          color: AppColors.textInk,
+          icon: const FlexDuoIcon(
+            kind: FlexDuoIconKind.chevronLeft,
+            size: 24,
+            strokeColor: AppColors.textInk,
+          ),
           tooltip: 'Kembali',
           onPressed: () {
             if (context.canPop()) {
@@ -396,8 +401,9 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
         title: Text(
           'Hasil estimasi',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontSize: 20,
             color: AppColors.textInk,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
         actions: <Widget>[
@@ -494,34 +500,48 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
                   const SizedBox(height: 12),
                   _CalculationNoteCard(result: liveResult),
                   const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => unawaited(_handleAskAi()),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryGreen,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(52),
-                      shape: const StadiumBorder(),
-                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: AppGradients.forestCta,
+                      borderRadius: BorderRadius.circular(26),
                     ),
-                    child: const Text('Tanya AI tentang makanan ini'),
+                    child: FilledButton(
+                      onPressed: () => unawaited(_handleAskAi()),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                        shape: const StadiumBorder(),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: const Text('Tanya AI tentang makanan ini'),
+                    ),
                   ),
                   const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: _isSaving ? null : () => unawaited(_handleSaveToJournal()),
-                    icon: const Icon(Icons.add, size: 20),
-                    label: Text(_isSaving ? 'Menyimpan...' : 'Tambahkan ke Jurnal'),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.mintControlFill,
-                      foregroundColor: AppColors.primaryGreen,
-                      side: const BorderSide(color: AppColors.primaryGreen),
-                      minimumSize: const Size.fromHeight(52),
-                      shape: const StadiumBorder(),
-                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: AppGradients.softLimeMintCard,
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: AppColors.freshMint, width: 1.3),
+                    ),
+                    child: OutlinedButton.icon(
+                      onPressed: _isSaving ? null : () => unawaited(_handleSaveToJournal()),
+                      icon: const Icon(Icons.add, size: 20),
+                      label: Text(_isSaving ? 'Menyimpan...' : 'Tambahkan ke Jurnal'),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: AppColors.textInk,
+                        side: BorderSide.none,
+                        minimumSize: const Size.fromHeight(52),
+                        shape: const StadiumBorder(),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),

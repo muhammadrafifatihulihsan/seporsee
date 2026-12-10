@@ -28,9 +28,10 @@ final class SplashScreen extends ConsumerStatefulWidget {
 
 final class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const Duration _totalProgressDuration = Duration(milliseconds: 900);
-  static const Duration _initialFillDuration = Duration(milliseconds: 700);
-  static const Duration _completionFillDuration = Duration(milliseconds: 220);
+  static const Duration _totalProgressDuration = Duration(milliseconds: 1100);
+  static const Duration _initialFillDuration = Duration(milliseconds: 850);
+  static const Duration _completionFillDuration = Duration(milliseconds: 280);
+  static const Duration _minVisibleFillDuration = Duration(milliseconds: 820);
 
   late final AnimationController _progressController;
   late final Animation<double> _brandOpacity;
@@ -124,10 +125,13 @@ final class _SplashScreenState extends ConsumerState<SplashScreen>
     if (disableAnimations) {
       _progressController.value = 1.0;
     } else {
+      final remainingDuration = _progressController.value < 0.72
+          ? _minVisibleFillDuration
+          : _completionFillDuration;
       await _progressController.animateTo(
         1.0,
-        duration: _completionFillDuration,
-        curve: Curves.easeOut,
+        duration: remainingDuration,
+        curve: Curves.easeInOutCubic,
       );
     }
 

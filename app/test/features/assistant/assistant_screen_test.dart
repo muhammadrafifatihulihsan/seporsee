@@ -34,13 +34,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Jawaban disalin ke papan klip'), findsOneWidget);
 
+    // Tutup snackbar agar tidak menutupi tombol kirim saat uji ketuk.
+    ScaffoldMessenger.of(tester.element(find.byType(AssistantScreen))).clearSnackBars();
+    await tester.pumpAndSettle();
+
     // Ketuk mode Konsultasi tanya biasa.
     await tester.tap(find.text('Konsultasi tanya biasa'));
     await tester.pump();
 
     // Ketik dan kirim pesan baru.
     await tester.enterText(find.byType(TextField), 'Bagaimana dengan tahu?');
-    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.tap(find.byKey(const Key('assistant_send_button')));
     await tester.pumpAndSettle();
     expect(find.text('Bagaimana dengan tahu?'), findsOneWidget);
   });

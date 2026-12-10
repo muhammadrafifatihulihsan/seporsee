@@ -40,8 +40,8 @@ void main() {
     expect(find.text('Membuka kamera untuk foto ulang'), findsOneWidget);
 
     // Ketuk tombol mikrofon.
-    await tester.ensureVisible(find.byIcon(Icons.mic_none_rounded));
-    await tester.tap(find.byIcon(Icons.mic_none_rounded));
+    await tester.ensureVisible(find.byKey(const Key('scan_portion_mic_button')));
+    await tester.tap(find.byKey(const Key('scan_portion_mic_button')));
     await tester.pumpAndSettle();
     expect(find.text('Sedang mendengarkan...'), findsOneWidget);
   });

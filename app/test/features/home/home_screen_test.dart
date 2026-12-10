@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seporsee/core/theme/app_theme.dart';
+import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
 import 'package:seporsee/features/home/presentation/screens/home_screen.dart';
 
 void main() {
@@ -16,7 +17,8 @@ void main() {
   ) async {
     await tester.pumpWidget(buildTestApp());
 
-    expect(find.text('seporsee'), findsOneWidget);
+    expect(find.byType(SeporseeHorizontalLockup), findsOneWidget);
+    expect(find.bySemanticsLabel('seporsee'), findsOneWidget);
     expect(find.text('Ringkasan gizi hari ini'), findsOneWidget);
     expect(find.text('TKPI Kemenkes'), findsOneWidget);
     expect(find.text('Scan Makanan'), findsOneWidget);

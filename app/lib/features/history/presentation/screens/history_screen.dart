@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -100,6 +101,7 @@ final class _HistoryTimelineBody extends ConsumerWidget {
       color: AppColors.primaryGreen,
       onRefresh: () => ref.read(historyControllerProvider.notifier).refresh(),
       child: ListView(
+        scrollCacheExtent: const ScrollCacheExtent.pixels(480),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: <Widget>[
@@ -116,7 +118,7 @@ final class _HistoryTimelineBody extends ConsumerWidget {
             'Ketuk foto untuk memperbesar atau buka hasil analisis',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: AppColors.textMuted,
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -388,33 +390,37 @@ final class _TimelineEntryRow extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
-                                  Container(
-                                    height: 21,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: entry.mealType == JournalMealType.snack
-                                          ? AppColors.softMint
-                                          : AppColors.limeMist,
-                                      borderRadius: BorderRadius.circular(10.5),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      entry.mealType.label,
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.actionGreen,
+                                  Flexible(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: entry.mealType == JournalMealType.snack
+                                            ? AppColors.softMint
+                                            : AppColors.limeMist,
+                                        borderRadius: BorderRadius.circular(11),
+                                      ),
+                                      child: Text(
+                                        entry.mealType.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.actionGreen,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                  const Spacer(),
+                                  const SizedBox(width: 6),
                                   Text(
                                     entry.timeLabel,
                                     style: const TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 11.5,
                                       fontWeight: FontWeight.w500,
                                       color: AppColors.textMuted,
                                     ),
@@ -430,7 +436,7 @@ final class _TimelineEntryRow extends ConsumerWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.textInk,
                                       ),
@@ -478,7 +484,7 @@ final class _TimelineEntryRow extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.textMuted,
                                 ),

@@ -9,7 +9,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_brand_mark.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../history/domain/entities/journal_entry.dart';
 import '../../../history/presentation/widgets/history_detail_sheets.dart';
@@ -147,41 +149,14 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: <Color>[
-                              AppColors.freshLime,
-                              AppColors.freshMint,
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'S',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        'seporsee',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontSize: 22,
-                          color: AppColors.textInk,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: SeporseeHorizontalLockup(
+                      semanticLabel: 'seporsee',
+                      iconSize: 36,
+                      wordmarkWidth: 114,
+                      spacing: 10,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _HeroNutritionCard(
@@ -195,10 +170,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: <Widget>[
                       Expanded(
                         child: _FeatureShortcutCard(
-                          icon: const Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            color: AppColors.primaryGreen,
-                            size: 20,
+                          icon: SeporseeIcons.assistant(
+                            size: 22,
+                            strokeColor: AppColors.actionGreen,
                           ),
                           iconBackground: AppColors.limeMist,
                           title: 'Asisten Gizi AI',
@@ -209,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _FeatureShortcutCard(
-                          icon: SeporseeIcons.document(size: 20),
+                          icon: SeporseeIcons.document(size: 22),
                           iconBackground: AppColors.softMint,
                           title: 'Label Gizi Kemasan',
                           subtitle: 'Baca nilai gizi foto',
@@ -299,162 +273,189 @@ class _HeroNutritionCard extends StatelessWidget {
         : 'Karbo ${_formatMacro(summary!.carbohydrateG)} · '
               'Lemak ${_formatMacro(summary!.fatG)} · '
               'Protein ${_formatMacro(summary!.proteinG)}';
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            AppColors.primaryGreen,
-            AppColors.primaryDark,
-          ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: AppGradients.botanicalHeroCard,
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'Ringkasan gizi hari ini',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
-                  ),
-                ),
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _HeroBotanicalRingsPainter(),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  'TKPI Kemenkes',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          RichText(
-            text: TextSpan(
-              text: energyText,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontSize: isSummaryHidden ? 24 : 34,
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-              children: <TextSpan>[
-                if (!isSummaryHidden)
-                  TextSpan(
-                    text: ' kkal',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-              ],
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            macroLine,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Colors.white.withValues(alpha: 0.9),
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: <Widget>[
-              Expanded(
-                flex: 3,
-                child: InkWell(
-                  onTap: onScanTap,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    height: 46,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: <Color>[
-                          AppColors.freshLime,
-                          AppColors.lightMintCta,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        const Icon(
-                          Icons.camera_alt_outlined,
-                          color: AppColors.textInk,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Scan Makanan',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: AppColors.textInk,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: InkWell(
-                  onTap: onGalleryTap,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        const Icon(
-                          Icons.photo_library_outlined,
-                          color: Colors.white,
-                          size: 19,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Galeri',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: Colors.white,
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          'Ringkasan gizi hari ini',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppColors.freshLime,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'TKPI Kemenkes',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  RichText(
+                    text: TextSpan(
+                      text: energyText,
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        fontSize: isSummaryHidden ? 24 : 34,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      children: <TextSpan>[
+                        if (!isSummaryHidden)
+                          TextSpan(
+                            text: ' kkal',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontSize: 15.5,
+                              color: const Color(0xFFE3F4EA),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                ),
+                  const SizedBox(height: 6),
+                  Text(
+                    macroLine,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFFE3F4EA),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        flex: 3,
+                        child: InkWell(
+                          onTap: onScanTap,
+                          borderRadius: BorderRadius.circular(999),
+                          child: Container(
+                            height: 44,
+                            decoration: BoxDecoration(
+                              gradient: AppGradients.warmLimeMintCta,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                SeporseeIcons.camera(
+                                  size: 20,
+                                  strokeColor: AppColors.textInk,
+                                  fillColor: AppColors.surface,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Scan Makanan',
+                                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: AppColors.textInk,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: InkWell(
+                          onTap: onGalleryTap,
+                          borderRadius: BorderRadius.circular(999),
+                          child: Container(
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.32),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                SeporseeIcons.gallery(
+                                  size: 20,
+                                  strokeColor: Colors.white,
+                                  duotoneFill: false,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Galeri',
+                                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+final class _HeroBotanicalRingsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ringPaint = Paint()
+      ..color = AppColors.freshLime.withValues(alpha: 0.14)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 16;
+    canvas.drawCircle(Offset(size.width * 0.87, size.height * 0.69), 82, ringPaint);
+
+    final orbPaint = Paint()
+      ..color = AppColors.freshLime.withValues(alpha: 0.10)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(size.width * 0.93, size.height * 0.21), 54, orbPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _FeatureShortcutCard extends StatelessWidget {
@@ -503,6 +504,7 @@ class _FeatureShortcutCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: AppColors.textInk,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -516,6 +518,7 @@ class _FeatureShortcutCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textMuted,
+                      fontSize: 12.5,
                     ),
                   ),
                 ),
@@ -524,13 +527,14 @@ class _FeatureShortcutCard extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: const BoxDecoration(
-                    color: AppColors.softMint,
+                    color: AppColors.mintControlFill,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.chevron_right,
-                    size: 16,
-                    color: AppColors.primaryGreen,
+                  child: Center(
+                    child: SeporseeIcons.chevronRight(
+                      size: 16,
+                      color: AppColors.textInk,
+                    ),
                   ),
                 ),
               ],
@@ -639,40 +643,55 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 106,
-            child: Stack(
-              children: <Widget>[
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _WeeklyTrendChartPainter(
-                      energyValues: energyPoints,
-                      highlightIndex: highlightIndex,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 16,
-                  top: 2,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryDark,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+            height: 112,
+            child: LayoutBuilder(
+              builder: (context, chartConstraints) {
+                final count = days.length;
+                final safeIdx = highlightIndex.clamp(0, count - 1);
+                final fracX = count <= 1 ? 0.5 : safeIdx / (count - 1);
+                const badgeApproxWidth = 94.0;
+                final desiredLeft = chartConstraints.maxWidth * fracX - badgeApproxWidth / 2;
+                final clampedLeft = desiredLeft
+                    .clamp(
+                      0.0,
+                      math.max(0.0, chartConstraints.maxWidth - badgeApproxWidth),
+                    )
+                    .toDouble();
+                return Stack(
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _WeeklyTrendChartPainter(
+                          energyValues: energyPoints,
+                          highlightIndex: safeIdx,
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ],
+                    Positioned(
+                      left: clampedLeft,
+                      top: 2,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 4.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryDark,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badgeText,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           const SizedBox(height: 8),
@@ -683,6 +702,7 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
                 Text(
                   days[i],
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
                     color: i == highlightIndex ? AppColors.textInk : AppColors.textMuted,
                     fontWeight: i == highlightIndex ? FontWeight.w700 : FontWeight.w500,
                   ),
@@ -753,8 +773,8 @@ class _WeeklyTrendChartPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: <Color>[
-          AppColors.freshMint.withValues(alpha: 0.22),
-          AppColors.freshMint.withValues(alpha: 0.0),
+          AppColors.freshLime.withValues(alpha: 0.50),
+          AppColors.softMint.withValues(alpha: 0.02),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
@@ -817,13 +837,14 @@ class _RecentMealCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.softMint,
+                color: AppColors.mintControlFill,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(
-                Icons.qr_code_scanner_rounded,
-                color: AppColors.primaryGreen,
-                size: 22,
+              child: Center(
+                child: SeporseeIcons.scanReticle(
+                  size: 22,
+                  strokeColor: AppColors.actionGreen,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -835,6 +856,7 @@ class _RecentMealCard extends StatelessWidget {
                     title,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: AppColors.textInk,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -843,13 +865,14 @@ class _RecentMealCard extends StatelessWidget {
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textMuted,
+                      fontSize: 12.5,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
+            SeporseeIcons.chevronRight(
+              size: 20,
               color: AppColors.textMuted,
             ),
           ],

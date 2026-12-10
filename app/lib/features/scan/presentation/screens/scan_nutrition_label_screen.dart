@@ -8,6 +8,8 @@ import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../history/domain/entities/journal_entry.dart';
@@ -670,8 +672,11 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left, size: 28),
-          color: AppColors.textInk,
+          icon: const FlexDuoIcon(
+            kind: FlexDuoIconKind.chevronLeft,
+            size: 24,
+            strokeColor: AppColors.textInk,
+          ),
           tooltip: 'Kembali',
           onPressed: () {
             if (context.canPop()) {
@@ -685,8 +690,9 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
         title: Text(
           'Label gizi kemasan',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontSize: 20,
             color: AppColors.textInk,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -744,34 +750,49 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
                   const SizedBox(height: 12),
                   _FullPackageSummaryCard(summaryText: fullPackageSummary),
                   const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: _isSubmitting ? null : () => unawaited(_confirmAndAskAi()),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryGreen,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(52),
-                      shape: const StadiumBorder(),
-                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: _isSubmitting ? null : AppGradients.forestCta,
+                      color: _isSubmitting ? AppColors.borderStrong : null,
+                      borderRadius: BorderRadius.circular(26),
                     ),
-                    child: const Text('Konfirmasi dan Tanya AI'),
+                    child: FilledButton(
+                      onPressed: _isSubmitting ? null : () => unawaited(_confirmAndAskAi()),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                        shape: const StadiumBorder(),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: const Text('Konfirmasi dan Tanya AI'),
+                    ),
                   ),
                   const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: _isSubmitting ? null : () => unawaited(_saveLabelToJournal()),
-                    icon: const Icon(Icons.add, size: 20),
-                    label: Text(_isSubmitting ? 'Menyimpan...' : 'Tambahkan ke Jurnal'),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.mintControlFill,
-                      foregroundColor: AppColors.primaryGreen,
-                      side: const BorderSide(color: AppColors.primaryGreen),
-                      minimumSize: const Size.fromHeight(52),
-                      shape: const StadiumBorder(),
-                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: AppGradients.softLimeMintCard,
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: AppColors.freshMint, width: 1.3),
+                    ),
+                    child: OutlinedButton.icon(
+                      onPressed: _isSubmitting ? null : () => unawaited(_saveLabelToJournal()),
+                      icon: const Icon(Icons.add, size: 20),
+                      label: Text(_isSubmitting ? 'Menyimpan...' : 'Tambahkan ke Jurnal'),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: AppColors.textInk,
+                        side: BorderSide.none,
+                        minimumSize: const Size.fromHeight(52),
+                        shape: const StadiumBorder(),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -1083,9 +1104,9 @@ class _FullPackageSummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.softMint,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderSubtle),
+        gradient: AppGradients.softLimeMintCard,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.softCardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

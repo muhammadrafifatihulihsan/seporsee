@@ -8,6 +8,9 @@ import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flex_duo_icons.dart';
+import '../../../../core/widgets/seporsee_icons.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
 
@@ -261,8 +264,11 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left, size: 28),
-          color: AppColors.textInk,
+          icon: const FlexDuoIcon(
+            kind: FlexDuoIconKind.chevronLeft,
+            size: 24,
+            strokeColor: AppColors.textInk,
+          ),
           tooltip: 'Kembali',
           onPressed: () {
             if (context.canPop()) {
@@ -276,8 +282,9 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
         title: Text(
           'Detail makanan',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontSize: 20,
             color: AppColors.textInk,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
         actions: <Widget>[
@@ -536,24 +543,28 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   InkWell(
+                                    key: const Key('scan_portion_mic_button'),
                                     onTap: _toggleMic,
                                     customBorder: const CircleBorder(),
                                     child: Container(
-                                      width: 42,
-                                      height: 42,
+                                      width: 44,
+                                      height: 44,
                                       decoration: BoxDecoration(
-                                        color: _isListening
-                                            ? AppColors.primaryGreen
-                                            : AppColors.lightMintCta.withValues(alpha: 0.45),
+                                        gradient: _isListening
+                                            ? AppGradients.forestCta
+                                            : AppGradients.lightMintCta,
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                           color: AppColors.freshMint,
                                         ),
                                       ),
-                                      child: Icon(
-                                        Icons.mic_none_rounded,
-                                        color: _isListening ? Colors.white : AppColors.textInk,
-                                        size: 22,
+                                      child: Center(
+                                        child: SeporseeIcons.mic(
+                                          size: 22,
+                                          strokeColor: _isListening
+                                              ? Colors.white
+                                              : AppColors.textInk,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -579,28 +590,36 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: FilledButton(
-                    onPressed: _isAnalyzing ? null : () => unawaited(_submitAnalysis()),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryGreen,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(52),
-                      shape: const StadiumBorder(),
-                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: _isAnalyzing ? null : AppGradients.forestCta,
+                      color: _isAnalyzing ? AppColors.borderStrong : null,
+                      borderRadius: BorderRadius.circular(26),
                     ),
-                    child: _isAnalyzing
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text('Analisis dengan AI'),
+                    child: FilledButton(
+                      onPressed: _isAnalyzing ? null : () => unawaited(_submitAnalysis()),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                        shape: const StadiumBorder(),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: _isAnalyzing
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text('Analisis dengan AI'),
+                    ),
                   ),
                 ),
               ),
@@ -756,10 +775,16 @@ class _DetectedFoodCard extends StatelessWidget {
                     height: 64,
                     fit: BoxFit.cover,
                   )
-                : const Icon(
-                    Icons.restaurant_rounded,
-                    color: AppColors.primaryGreen,
-                    size: 30,
+                : Image.asset(
+                    'assets/images/riwayat/nasi_ayam_goreng.png',
+                    width: 64,
+                    height: 64,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.restaurant_rounded,
+                      color: AppColors.primaryGreen,
+                      size: 30,
+                    ),
                   ),
           ),
           const SizedBox(width: 14),

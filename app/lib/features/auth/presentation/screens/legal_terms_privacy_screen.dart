@@ -75,6 +75,60 @@ final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivac
     }
   }
 
+  List<Widget> _buildLiveClauses(String rawBody) {
+    final blocks = rawBody
+        .split(RegExp(r'\r?\n\s*\r?\n'))
+        .map((block) => block.trim())
+        .where((block) => block.isNotEmpty)
+        .toList(growable: false);
+    final numberedPattern = RegExp(r'^(\d+)\.\s*(.+)$');
+    final parsed = <({String number, String title, String body})>[];
+
+    for (final block in blocks) {
+      final lines = block.split(RegExp(r'\r?\n')).map((l) => l.trim()).where((l) => l.isNotEmpty);
+      if (lines.isEmpty) continue;
+      final firstLine = lines.first;
+      final match = numberedPattern.firstMatch(firstLine);
+      if (match != null) {
+        final numStr = match.group(1)!.padLeft(2, '0');
+        final title = match.group(2)!.trim();
+        final body = lines.skip(1).join('\n');
+        parsed.add((number: numStr, title: title, body: body));
+      } else if (parsed.isEmpty) {
+        // Paragraf pembuka sebelum pasal bernomor
+        continue;
+      } else {
+        final last = parsed.removeLast();
+        parsed.add((
+          number: last.number,
+          title: last.title,
+          body: last.body.isEmpty ? block : '${last.body}\n$block',
+        ));
+      }
+    }
+
+    if (parsed.isEmpty) {
+      return <Widget>[
+        _LegalClauseItem(
+          number: '01',
+          title: 'Ketentuan Berlaku',
+          body: rawBody.trim(),
+          showDivider: false,
+        ),
+      ];
+    }
+
+    return <Widget>[
+      for (var i = 0; i < parsed.length; i++)
+        _LegalClauseItem(
+          number: parsed[i].number,
+          title: parsed[i].title,
+          body: parsed[i].body,
+          showDivider: i < parsed.length - 1,
+        ),
+    ];
+  }
+
   void _handleBack(BuildContext context) {
     if (context.canPop()) {
       context.pop();
@@ -222,17 +276,11 @@ final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivac
                                     _LegalSectionHeader(
                                       icon: FlexDuoIconKind.document,
                                       badgeColor: AppColors.softMint,
-                                      title: liveLegal?.terms.title ?? l10n.legalTermsSectionTitle,
+                                      title: l10n.legalTermsSectionTitle,
                                     ),
                                     const SizedBox(height: 16),
                                     if (liveLegal != null)
-                                      _LegalClauseItem(
-                                        number: '01',
-                                        title:
-                                            'Versi ${liveLegal.terms.version} (${liveLegal.terms.effectiveDate})',
-                                        body: liveLegal.terms.body,
-                                        showDivider: false,
-                                      )
+                                      ..._buildLiveClauses(liveLegal.terms.body)
                                     else ...<Widget>[
                                       _LegalClauseItem(
                                         number: '01',
@@ -269,19 +317,11 @@ final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivac
                                           _LegalSectionHeader(
                                             icon: FlexDuoIconKind.shieldCheck,
                                             badgeColor: AppColors.limeMist,
-                                            title:
-                                                liveLegal?.privacy.title ??
-                                                l10n.legalPrivacySectionTitle,
+                                            title: l10n.legalPrivacySectionTitle,
                                           ),
                                           const SizedBox(height: 16),
                                           if (liveLegal != null)
-                                            _LegalClauseItem(
-                                              number: '01',
-                                              title:
-                                                  'Versi ${liveLegal.privacy.version} (${liveLegal.privacy.effectiveDate})',
-                                              body: liveLegal.privacy.body,
-                                              showDivider: false,
-                                            )
+                                            ..._buildLiveClauses(liveLegal.privacy.body)
                                           else ...<Widget>[
                                             _LegalClauseItem(
                                               number: '01',
@@ -315,11 +355,11 @@ final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivac
                                         ),
                                       ),
                                       child: ConstrainedBox(
-                                        constraints: const BoxConstraints(minHeight: 40),
+                                        constraints: const BoxConstraints(minHeight: 42),
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 16,
-                                            vertical: 10,
+                                            vertical: 11,
                                           ),
                                           child: Center(
                                             child: Text(
@@ -327,7 +367,7 @@ final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivac
                                               textAlign: TextAlign.center,
                                               style: const TextStyle(
                                                 fontFamily: AppTypography.fontFamily,
-                                                fontSize: 11.5,
+                                                fontSize: 12.5,
                                                 fontWeight: FontWeight.w500,
                                                 color: AppColors.textMuted,
                                               ),
@@ -450,7 +490,7 @@ final class _LegalClauseItem extends StatelessWidget {
                     title,
                     style: const TextStyle(
                       fontFamily: AppTypography.fontFamily,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textInk,
                       height: 1.35,
@@ -461,10 +501,10 @@ final class _LegalClauseItem extends StatelessWidget {
                     body,
                     style: const TextStyle(
                       fontFamily: AppTypography.fontFamily,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w400,
                       color: AppColors.textMuted,
-                      height: 1.45,
+                      height: 1.5,
                     ),
                   ),
                 ],

@@ -8,7 +8,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_icons.dart';
 import '../../domain/entities/assistant_models.dart';
 import '../providers/assistant_providers.dart';
 
@@ -306,7 +308,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             child: Column(
               children: <Widget>[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                   child: Row(
                     children: <Widget>[
                       Container(
@@ -317,10 +319,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.borderStrong),
                         ),
-                        child: const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          color: AppColors.primaryGreen,
-                          size: 22,
+                        child: Center(
+                          child: SeporseeIcons.assistant(
+                            size: 24,
+                            strokeColor: AppColors.actionGreen,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -331,8 +334,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
                             Text(
                               'Asisten Gizi AI',
                               style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontSize: 20,
                                 color: AppColors.textInk,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -353,8 +357,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
                                         'Siap konsultasi gizi & perbandingan',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(color: AppColors.textMuted),
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontSize: 13,
+                                      color: AppColors.textMuted,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -383,6 +389,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     ],
                   ),
                 ),
+                const Divider(height: 1, thickness: 1, color: AppColors.borderSubtle),
+                const SizedBox(height: 8),
                 if (_effectiveContextTitle != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -564,29 +572,49 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     ),
                     child: Row(
                       children: <Widget>[
-                        IconButton(
-                          icon: const Icon(Icons.camera_alt_outlined),
-                          color: AppColors.primaryGreen,
-                          tooltip: 'Pindai makanan',
-                          onPressed: () => context.push(AppRoutes.scan),
-                        ),
-                        InkWell(
-                          onTap: () => setState(
-                            () => _showModeSelector = !_showModeSelector,
-                          ),
-                          customBorder: const CircleBorder(),
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: AppColors.softMint,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.freshMint),
+                        Tooltip(
+                          message: 'Pindai makanan',
+                          child: InkWell(
+                            onTap: () => context.push(AppRoutes.scan),
+                            customBorder: const CircleBorder(),
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: const BoxDecoration(
+                                color: AppColors.mintControlFill,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: SeporseeIcons.camera(
+                                  size: 20,
+                                  strokeColor: AppColors.actionGreen,
+                                ),
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.view_column_outlined,
-                              color: AppColors.primaryGreen,
-                              size: 18,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Tooltip(
+                          message: 'Pilih mode asisten',
+                          child: InkWell(
+                            onTap: () => setState(
+                              () => _showModeSelector = !_showModeSelector,
+                            ),
+                            customBorder: const CircleBorder(),
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: AppColors.softMint,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: AppColors.freshMint, width: 1.4),
+                              ),
+                              child: Center(
+                                child: SeporseeIcons.compare(
+                                  size: 19,
+                                  strokeColor: AppColors.actionGreen,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -596,8 +624,16 @@ class _AssistantScreenState extends State<AssistantScreen> {
                             controller: _messageController,
                             focusNode: _inputFocusNode,
                             onSubmitted: (_) => _sendMessage(),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textInk,
+                            ),
                             decoration: const InputDecoration(
                               hintText: 'Ketik makanan atau pesan...',
+                              hintStyle: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textMuted,
+                              ),
                               border: InputBorder.none,
                               isDense: true,
                               contentPadding: EdgeInsets.zero,
@@ -605,20 +641,25 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        InkWell(
-                          onTap: _sendMessage,
-                          customBorder: const CircleBorder(),
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryGreen,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.send_rounded,
-                              color: Colors.white,
-                              size: 19,
+                        Tooltip(
+                          message: 'Kirim pesan',
+                          child: InkWell(
+                            key: const Key('assistant_send_button'),
+                            onTap: _sendMessage,
+                            customBorder: const CircleBorder(),
+                            child: Container(
+                              width: 42,
+                              height: 42,
+                              decoration: const BoxDecoration(
+                                gradient: AppGradients.forestCta,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: SeporseeIcons.send(
+                                  size: 20,
+                                  strokeColor: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -653,15 +694,17 @@ class _UserBubble extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.softMint,
+            gradient: AppGradients.softLimeMintCard,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.borderSubtle),
+            border: Border.all(color: AppColors.softCardDivider),
           ),
           child: Text(
             text,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontSize: 14.5,
               color: AppColors.textInk,
               fontWeight: FontWeight.w500,
+              height: 1.4,
             ),
           ),
         ),
@@ -799,40 +842,9 @@ class _ComparisonResponseCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onCopy,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textInk,
-                    side: const BorderSide(color: AppColors.borderStrong),
-                    shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: const Text(
-                    'Salin jawaban',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  onPressed: onFollowUp,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.softMint,
-                    foregroundColor: AppColors.textInk,
-                    shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: const Text(
-                    'Lanjut tanya',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ],
+          _AssistantReplyActionsRow(
+            onCopy: onCopy,
+            onFollowUp: onFollowUp,
           ),
         ],
       ),
@@ -1156,24 +1168,71 @@ class _LiveAssistantReplyCard extends StatelessWidget {
               style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
           ],
-          const SizedBox(height: 10),
-          Row(
-            children: <Widget>[
-              TextButton.icon(
-                onPressed: onCopy,
-                icon: const Icon(Icons.copy_rounded, size: 16),
-                label: const Text('Salin jawaban'),
-              ),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                onPressed: onFollowUp,
-                icon: const Icon(Icons.reply_rounded, size: 16),
-                label: const Text('Lanjut tanya'),
-              ),
-            ],
+          const SizedBox(height: 12),
+          _AssistantReplyActionsRow(
+            onCopy: onCopy,
+            onFollowUp: onFollowUp,
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AssistantReplyActionsRow extends StatelessWidget {
+  const _AssistantReplyActionsRow({
+    required this.onCopy,
+    required this.onFollowUp,
+  });
+
+  final VoidCallback onCopy;
+  final VoidCallback onFollowUp;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: OutlinedButton(
+            onPressed: onCopy,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: AppColors.surface,
+              foregroundColor: AppColors.textInk,
+              side: const BorderSide(color: AppColors.borderStrong),
+              shape: const StadiumBorder(),
+              minimumSize: const Size.fromHeight(44),
+            ),
+            child: const Text(
+              'Salin jawaban',
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: AppGradients.softLimeMintCard,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: AppColors.avatarRing),
+            ),
+            child: FilledButton(
+              onPressed: onFollowUp,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                foregroundColor: AppColors.textInk,
+                shape: const StadiumBorder(),
+                minimumSize: const Size.fromHeight(44),
+              ),
+              child: const Text(
+                'Lanjut tanya',
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

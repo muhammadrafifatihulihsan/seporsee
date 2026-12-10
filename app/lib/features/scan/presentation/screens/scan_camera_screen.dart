@@ -8,7 +8,10 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_icons.dart';
 import '../../data/on_device_scan_analyzer.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
@@ -165,7 +168,11 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                   Row(
                     children: <Widget>[
                       _CircleTopButton(
-                        icon: Icons.chevron_left,
+                        iconWidget: const FlexDuoIcon(
+                          kind: FlexDuoIconKind.chevronLeft,
+                          size: 22,
+                          strokeColor: AppColors.textInk,
+                        ),
                         tooltip: 'Kembali',
                         onTap: () {
                           if (context.canPop()) {
@@ -191,16 +198,19 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontSize: 14,
                               color: AppColors.textInk,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       _CircleTopButton(
-                        icon: _flashEnabled ? Icons.flash_on_rounded : Icons.bolt_rounded,
-                        iconColor: _flashEnabled ? AppColors.warning : AppColors.primaryGreen,
+                        iconWidget: SeporseeIcons.flash(
+                          size: 22,
+                          strokeColor: _flashEnabled ? AppColors.warning : AppColors.actionGreen,
+                        ),
                         tooltip: 'Lampu kilat',
                         onTap: _toggleFlash,
                       ),
@@ -208,141 +218,164 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                   ),
                   const SizedBox(height: 16),
                   Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: <Color>[
-                            Color(0xFFE7E2D8),
-                            Color(0xFFD8D0C2),
-                          ],
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE7E2D8),
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: AppColors.borderSubtle),
                         ),
-                        border: Border.all(color: AppColors.borderSubtle),
-                      ),
-                      child: Stack(
-                        children: <Widget>[
-                          Center(
-                            child: Container(
-                              width: 190,
-                              height: 190,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.45),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  width: 2,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: <Widget>[
+                            Image.asset(
+                              'assets/illustrations/scan-camera-live.png',
+                              fit: BoxFit.cover,
+                              filterQuality: FilterQuality.medium,
+                              excludeFromSemantics: true,
+                              errorBuilder: (_, _, _) => const DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: <Color>[
+                                      Color(0xFFE7E2D8),
+                                      Color(0xFFD8D0C2),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              child: Icon(
-                                Icons.restaurant_rounded,
-                                size: 64,
-                                color: AppColors.primaryGreen.withValues(alpha: 0.55),
+                            ),
+                            Positioned.fill(
+                              child: Padding(
+                                padding: const EdgeInsets.all(18),
+                                child: CustomPaint(
+                                  painter: _ViewfinderBracketsPainter(),
+                                ),
                               ),
                             ),
-                          ),
-                          Positioned.fill(
-                            child: Padding(
-                              padding: const EdgeInsets.all(18),
-                              child: CustomPaint(
-                                painter: _ViewfinderBracketsPainter(),
+                            Center(
+                              child: Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.28),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.freshLime.withValues(alpha: 0.9),
+                                    width: 1.8,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.freshLime,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                          Positioned(
-                            top: 18,
-                            left: 0,
-                            right: 0,
-                            child: Center(
+                            Positioned(
+                              top: 18,
+                              left: 0,
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 7,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.textInk.withValues(alpha: 0.86),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.lightMintCta,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'Objek terdeteksi',
+                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                          color: Colors.white,
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: 16,
+                              right: 16,
+                              bottom: 18,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
-                                  vertical: 7,
+                                  vertical: 12,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.textInk.withValues(alpha: 0.85),
-                                  borderRadius: BorderRadius.circular(999),
+                                  color: AppColors.surface.withValues(alpha: 0.94),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: AppColors.borderSubtle,
+                                  ),
                                 ),
                                 child: Row(
-                                  mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
                                     Container(
-                                      width: 8,
-                                      height: 8,
+                                      width: 10,
+                                      height: 10,
                                       decoration: const BoxDecoration(
-                                        color: AppColors.lightMintCta,
+                                        color: AppColors.freshMint,
                                         shape: BoxShape.circle,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'Objek terdeteksi',
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Text(
+                                            'Deteksi otomatis aktif',
+                                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                              color: AppColors.textInk,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Kenali hidangan atau baca label gizi kemasan',
+                                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                              color: AppColors.textMuted,
+                                              fontSize: 12.5,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
                             ),
-                          ),
-                          Positioned(
-                            left: 16,
-                            right: 16,
-                            bottom: 18,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface.withValues(alpha: 0.94),
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: AppColors.borderSubtle,
-                                ),
-                              ),
-                              child: Row(
-                                children: <Widget>[
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.freshMint,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: <Widget>[
-                                        Text(
-                                          'Deteksi otomatis aktif',
-                                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                            color: AppColors.textInk,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          'Kenali hidangan atau baca label gizi kemasan',
-                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                            color: AppColors.textMuted,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -354,24 +387,26 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           InkWell(
+                            key: const Key('scan_camera_gallery_button'),
                             onTap: _isPicking
                                 ? null
                                 : () => unawaited(_pickPhoto(ImageSource.gallery)),
                             customBorder: const CircleBorder(),
                             child: Container(
-                              width: 52,
-                              height: 52,
+                              width: 54,
+                              height: 54,
                               decoration: BoxDecoration(
                                 color: AppColors.surface,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: AppColors.borderSubtle,
+                                  color: AppColors.borderStrong,
                                 ),
                               ),
-                              child: const Icon(
-                                Icons.photo_library_outlined,
-                                color: AppColors.primaryGreen,
-                                size: 24,
+                              child: Center(
+                                child: SeporseeIcons.gallery(
+                                  size: 24,
+                                  strokeColor: AppColors.actionGreen,
+                                ),
                               ),
                             ),
                           ),
@@ -379,13 +414,14 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                           Text(
                             'Galeri',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 12.5,
                               color: AppColors.textInk,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(width: 44),
+                      const SizedBox(width: 40),
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
@@ -408,13 +444,15 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                               ),
                               child: Container(
                                 decoration: const BoxDecoration(
-                                  color: AppColors.primaryGreen,
+                                  gradient: AppGradients.forestCta,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
-                                  Icons.camera_alt_outlined,
-                                  color: Colors.white,
-                                  size: 28,
+                                child: Center(
+                                  child: SeporseeIcons.camera(
+                                    size: 28,
+                                    strokeColor: Colors.white,
+                                    fillColor: null,
+                                  ),
                                 ),
                               ),
                             ),
@@ -423,13 +461,14 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                           Text(
                             'Jepret',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 13,
                               color: AppColors.textInk,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(width: 24),
+                      const SizedBox(width: 32),
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
@@ -438,21 +477,26 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                             onTap: () => setState(() => _labelMode = !_labelMode),
                             customBorder: const CircleBorder(),
                             child: Container(
-                              width: 52,
-                              height: 52,
+                              width: 54,
+                              height: 54,
                               decoration: BoxDecoration(
-                                color: _labelMode ? AppColors.primaryGreen : AppColors.surface,
+                                gradient: _labelMode ? AppGradients.forestCta : null,
+                                color: _labelMode ? null : AppColors.surface,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: _labelMode
                                       ? AppColors.primaryGreen
-                                      : AppColors.borderSubtle,
+                                      : AppColors.borderStrong,
                                 ),
                               ),
-                              child: Icon(
-                                Icons.fact_check_outlined,
-                                color: _labelMode ? Colors.white : AppColors.primaryGreen,
-                                size: 22,
+                              child: Center(
+                                child: _labelMode
+                                    ? const Icon(
+                                        Icons.fact_check_outlined,
+                                        color: Colors.white,
+                                        size: 22,
+                                      )
+                                    : SeporseeIcons.document(size: 23),
                               ),
                             ),
                           ),
@@ -460,8 +504,9 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                           Text(
                             _labelMode ? 'Label' : 'Hidangan',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 12.5,
                               color: AppColors.textInk,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -484,16 +529,14 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
 
 class _CircleTopButton extends StatelessWidget {
   const _CircleTopButton({
-    required this.icon,
+    required this.iconWidget,
     required this.tooltip,
     required this.onTap,
-    this.iconColor,
   });
 
-  final IconData icon;
+  final Widget iconWidget;
   final String tooltip;
   final VoidCallback onTap;
-  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -510,11 +553,7 @@ class _CircleTopButton extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.borderSubtle),
           ),
-          child: Icon(
-            icon,
-            color: iconColor ?? AppColors.textInk,
-            size: 24,
-          ),
+          child: Center(child: iconWidget),
         ),
       ),
     );

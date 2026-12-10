@@ -37,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Ketuk tombol Galeri.
-    await tester.tap(find.byIcon(Icons.photo_library_outlined));
+    await tester.tap(find.byKey(const Key('scan_camera_gallery_button')));
     await tester.pumpAndSettle();
     expect(find.text('Membuka galeri foto'), findsOneWidget);
   });

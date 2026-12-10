@@ -81,4 +81,28 @@ abstract final class AppGradients {
       AppColors.softLimeCardEnd,
     ],
   );
+
+  /// Gradien kartu hero Beranda (`#458062 -> #336B50 -> #24543D`).
+  static const LinearGradient botanicalHeroCard = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    stops: <double>[0.0, 0.55, 1.0],
+    colors: <Color>[
+      AppColors.botanicalHeroStart,
+      AppColors.botanicalHeroMid,
+      AppColors.botanicalDepth,
+    ],
+  );
+
+  /// Gradien tombol aksen hangat lime-mint (`#D9EC9E -> #9BE0B0 -> #6DD09E`).
+  static const LinearGradient warmLimeMintCta = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    stops: <double>[0.0, 0.52, 1.0],
+    colors: <Color>[
+      AppColors.warmLimeCtaStart,
+      AppColors.warmLimeCtaMid,
+      AppColors.warmLimeCtaEnd,
+    ],
+  );
 }
