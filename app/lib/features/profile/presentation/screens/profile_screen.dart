@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/flat_character_avatar.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../../core/widgets/seporsee_refresh_indicator.dart';
 import '../../../../core/widgets/seporsee_skeleton.dart';
@@ -23,14 +24,7 @@ final class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   void _showFeedback(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    showSeporseeToast(context, message);
   }
 
   void _handleNavSelection(BuildContext context, SeporseeNavTab tab) {

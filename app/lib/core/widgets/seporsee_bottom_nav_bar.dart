@@ -123,11 +123,11 @@ final class SeporseeBottomNavBar extends StatelessWidget {
                             activeTab: activeTab,
                             firstIcon: SeporseeIcons.navHome(
                               active: activeTab == SeporseeNavTab.home,
-                              size: 22,
+                              size: 25,
                             ),
                             secondIcon: SeporseeIcons.navAssistant(
                               active: activeTab == SeporseeNavTab.assistant,
-                              size: 22,
+                              size: 25,
                             ),
                             onTabSelected: onTabSelected,
                           ),
@@ -144,11 +144,11 @@ final class SeporseeBottomNavBar extends StatelessWidget {
                             activeTab: activeTab,
                             firstIcon: SeporseeIcons.navHistory(
                               active: activeTab == SeporseeNavTab.history,
-                              size: 22,
+                              size: 25,
                             ),
                             secondIcon: SeporseeIcons.navProfile(
                               active: activeTab == SeporseeNavTab.profile,
-                              size: 22,
+                              size: 25,
                             ),
                             onTabSelected: onTabSelected,
                           ),
@@ -200,7 +200,7 @@ final class _NavSideGroup extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(
-          flex: firstActive ? 73 : (secondActive ? 27 : 50),
+          flex: firstActive ? 74 : (secondActive ? 26 : 50),
           child: _SideNavItem(
             tab: firstTab,
             active: firstActive,
@@ -209,7 +209,7 @@ final class _NavSideGroup extends StatelessWidget {
           ),
         ),
         Expanded(
-          flex: secondActive ? 73 : (firstActive ? 27 : 50),
+          flex: secondActive ? 74 : (firstActive ? 26 : 50),
           child: _SideNavItem(
             tab: secondTab,
             active: secondActive,
@@ -251,7 +251,7 @@ final class _SideNavItem extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             height: 44,
-            padding: active ? const EdgeInsets.symmetric(horizontal: 7) : EdgeInsets.zero,
+            padding: active ? const EdgeInsets.symmetric(horizontal: 6) : EdgeInsets.zero,
             decoration: active
                 ? BoxDecoration(
                     gradient: const LinearGradient(
@@ -279,8 +279,8 @@ final class _SideNavItem extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         SizedBox(
-                          width: 22,
-                          height: 22,
+                          width: 25,
+                          height: 25,
                           child: Center(child: icon),
                         ),
                         const SizedBox(width: 4),
@@ -303,8 +303,8 @@ final class _SideNavItem extends StatelessWidget {
                   )
                 : Center(
                     child: SizedBox(
-                      width: 22,
-                      height: 22,
+                      width: 25,
+                      height: 25,
                       child: Center(child: icon),
                     ),
                   ),

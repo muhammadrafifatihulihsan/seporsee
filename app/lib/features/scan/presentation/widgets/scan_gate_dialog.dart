@@ -112,8 +112,11 @@ Future<void> showScanGateRejectionDialog(
               width: double.infinity,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: AppGradients.forestCta,
+                  gradient: AppGradients.warmLimeMintCta,
                   borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: AppColors.freshMint.withValues(alpha: 0.45),
+                  ),
                 ),
                 child: FilledButton(
                   key: const Key('scan_gate_retake_button'),
@@ -121,13 +124,17 @@ Future<void> showScanGateRejectionDialog(
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(46),
+                    foregroundColor: AppColors.textInk,
+                    minimumSize: const Size.fromHeight(48),
                     shape: const StadiumBorder(),
                   ),
                   child: const Text(
                     'Potret Ulang',
-                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textInk,
+                    ),
                   ),
                 ),
               ),

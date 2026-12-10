@@ -53,6 +53,80 @@ abstract final class AppTheme {
         thickness: 1,
         space: 1,
       ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.surface,
+        elevation: 4,
+        contentTextStyle: const TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textInk,
+        ),
+        actionTextColor: AppColors.legalLinkGreen,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.borderStrong, width: 1.1),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        verticalOffset: 14,
+        waitDuration: const Duration(milliseconds: 450),
+        textStyle: const TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textInk,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: AppColors.freshMint.withValues(alpha: 0.45),
+            width: 1.1,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: AppColors.primaryDark.withValues(alpha: 0.10),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.borderSubtle),
+        ),
+        titleTextStyle: const TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          color: AppColors.textInk,
+          height: 1.25,
+        ),
+        contentTextStyle: const TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textMuted,
+          height: 1.45,
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: AppColors.borderStrong,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
     );
   }
 }

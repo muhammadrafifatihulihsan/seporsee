@@ -5,6 +5,7 @@ import 'package:seporsee/core/auth/auth_session.dart';
 import 'package:seporsee/core/network/network_providers.dart';
 import 'package:seporsee/core/theme/app_theme.dart';
 import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
+import 'package:seporsee/features/history/domain/entities/journal_entry.dart';
 import 'package:seporsee/features/home/domain/entities/home_dashboard.dart';
 import 'package:seporsee/features/home/presentation/providers/home_providers.dart';
 import 'package:seporsee/features/home/presentation/screens/home_screen.dart';
@@ -109,4 +110,86 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('beranda menampilkan maksimal 4 catatan terbaru dan tautan ke Riwayat', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final fiveEntries = List<JournalEntry>.generate(
+      5,
+      (i) => JournalEntry(
+        id: 'entry-$i',
+        title: 'Menu Sampel ${i + 1}',
+        mealType: JournalMealType.lunch,
+        dateGroupLabel: 'Hari ini',
+        isToday: true,
+        timeLabel: '12:0$i WIB',
+        portionSummary: 'Sedang · ~400 kkal',
+        caloriesKcal: 400,
+        carbsGrams: 45,
+        fatGrams: 12,
+        proteinGrams: 24,
+        aiNote: 'Catatan gizi sampel.',
+        photoAssetPath: '',
+        consumedAt: DateTime.utc(2026, 12, 11, 5, i),
+      ),
+    );
+    final dashboard = HomeDashboardData(
+      date: '2026-12-11',
+      summary: const HomeDayTotals(
+        date: '2026-12-11',
+        entryCount: 5,
+        energyEntryCount: 5,
+        proteinEntryCount: 5,
+        carbohydrateEntryCount: 5,
+        fatEntryCount: 5,
+        energyKcal: 1600,
+        carbohydrateG: 180,
+        fatG: 50,
+        proteinG: 90,
+      ),
+      trend: const [],
+      latestEntries: fiveEntries,
+    );
+    final container = ProviderContainer(
+      overrides: [
+        homeDashboardProvider.overrideWith((ref) async => dashboard),
+      ],
+    );
+    addTearDown(container.dispose);
+    container
+        .read(authSessionProvider.notifier)
+        .syncFromStorage(
+          AuthSession(
+            accountId: 'acc-test',
+            accessToken: 'token',
+            refreshToken: 'refresh',
+            accessExpiresAt: DateTime.utc(2027),
+            refreshExpiresAt: DateTime.utc(2027),
+          ),
+        );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const HomeScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Catatan terbaru'), findsOneWidget);
+    expect(find.text('Lihat semua'), findsOneWidget);
+    expect(find.text('Menu Sampel 1'), findsOneWidget);
+    expect(find.text('Menu Sampel 4'), findsOneWidget);
+    expect(find.text('Menu Sampel 5'), findsNothing);
+    expect(find.text('Lihat selengkapnya di Riwayat'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -10,6 +10,7 @@ import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../../core/widgets/seporsee_refresh_indicator.dart';
 import '../../../../core/widgets/seporsee_skeleton.dart';
@@ -204,15 +205,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primaryDark,
-        ),
-      );
+    showSeporseeToast(context, message);
   }
 
   Future<void> _copyAnswer() async {

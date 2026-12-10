@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../data/on_device_scan_analyzer.dart';
@@ -146,15 +147,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
   }
 
   void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primaryDark,
-        ),
-      );
+    showSeporseeToast(context, message);
   }
 
   void _toggleFlash() {

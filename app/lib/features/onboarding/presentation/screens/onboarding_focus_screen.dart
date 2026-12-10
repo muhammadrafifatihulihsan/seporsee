@@ -92,14 +92,14 @@ final class OnboardingFocusScreen extends ConsumerWidget {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 480),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 12, 10),
+                        padding: const EdgeInsets.fromLTRB(20, 10, 12, 12),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
                             Expanded(
                               child: Row(
                                 children: <Widget>[
-                                  const SeporseeAppIcon(size: 30),
+                                  const SeporseeAppIcon(size: 32),
                                   const SizedBox(width: 10),
                                   Flexible(
                                     child: Text(
@@ -108,7 +108,7 @@ final class OnboardingFocusScreen extends ConsumerWidget {
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontFamily: AppTypography.fontFamily,
-                                        fontSize: 13,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.textMuted,
                                       ),
@@ -132,8 +132,8 @@ final class OnboardingFocusScreen extends ConsumerWidget {
                                 l10n.onboardingSkipAction,
                                 style: const TextStyle(
                                   fontFamily: AppTypography.fontFamily,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
                                   color: AppColors.legalLinkGreen,
                                 ),
                               ),
@@ -159,120 +159,92 @@ final class OnboardingFocusScreen extends ConsumerWidget {
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(32),
                       ),
-                      child: SingleChildScrollView(
-                        child: SafeArea(
-                          top: false,
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 480),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    OnboardingStepper(
-                                      currentStep: 1,
-                                      focusLabel: l10n.onboardingStepFocus,
-                                      allergyLabel: l10n.onboardingStepAllergy,
-                                      styleLabel: l10n.onboardingStepStyle,
-                                    ),
-                                    const SizedBox(height: 24),
-                                    Semantics(
-                                      header: true,
-                                      child: Text(
-                                        l10n.onboardingFocusTitle,
-                                        style: const TextStyle(
-                                          fontFamily: AppTypography.fontFamily,
-                                          fontSize: 23.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.textInk,
-                                          height: 1.24,
-                                          letterSpacing: -0.3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 480),
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: <Widget>[
+                                        OnboardingStepper(
+                                          currentStep: 1,
+                                          focusLabel: l10n.onboardingStepFocus,
+                                          allergyLabel: l10n.onboardingStepAllergy,
+                                          styleLabel: l10n.onboardingStepStyle,
                                         ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      l10n.onboardingFocusSubtitle,
-                                      style: const TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.textMuted,
-                                        height: 1.45,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 22),
-                                    for (var i = 0; i < options.length; i++) ...<Widget>[
-                                      _FocusOptionCard(
-                                        cardKey: Key(
-                                          'onboarding_focus_option_${options[i].option.name}',
-                                        ),
-                                        title: options[i].title,
-                                        subtitle: options[i].subtitle,
-                                        isSelected: draft.selectedFocuses.contains(
-                                          options[i].option,
-                                        ),
-                                        onTap: () => ref
-                                            .read(onboardingDraftProvider.notifier)
-                                            .toggleFocus(options[i].option),
-                                      ),
-                                      if (i < options.length - 1) const SizedBox(height: 14),
-                                    ],
-                                    const SizedBox(height: 28),
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: AppGradients.forestCta,
-                                        borderRadius: BorderRadius.circular(26),
-                                        border: Border.all(
-                                          color: AppColors.forestCtaBorder,
-                                        ),
-                                      ),
-                                      child: FilledButton(
-                                        key: const Key('onboarding_focus_next_button'),
-                                        onPressed: () =>
-                                            unawaited(_continueToAllergies(context, ref)),
-                                        style: const ButtonStyle(
-                                          backgroundColor: WidgetStatePropertyAll<Color>(
-                                            Colors.transparent,
-                                          ),
-                                          shadowColor: WidgetStatePropertyAll<Color>(
-                                            Colors.transparent,
-                                          ),
-                                          foregroundColor: WidgetStatePropertyAll<Color>(
-                                            AppColors.surface,
-                                          ),
-                                          minimumSize: WidgetStatePropertyAll<Size>(
-                                            Size.fromHeight(52),
-                                          ),
-                                          shape: WidgetStatePropertyAll<OutlinedBorder>(
-                                            StadiumBorder(),
-                                          ),
-                                          padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                                            EdgeInsets.symmetric(
-                                              horizontal: 24,
-                                              vertical: 14,
+                                        const SizedBox(height: 24),
+                                        Semantics(
+                                          header: true,
+                                          child: Text(
+                                            l10n.onboardingFocusTitle,
+                                            style: const TextStyle(
+                                              fontFamily: AppTypography.fontFamily,
+                                              fontSize: 25,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.textInk,
+                                              height: 1.2,
+                                              letterSpacing: -0.4,
                                             ),
                                           ),
                                         ),
-                                        child: Text(
-                                          l10n.onboardingNextAction,
-                                          textAlign: TextAlign.center,
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          l10n.onboardingFocusSubtitle,
                                           style: const TextStyle(
                                             fontFamily: AppTypography.fontFamily,
-                                            fontSize: 15.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.surface,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.textMuted,
+                                            height: 1.45,
                                           ),
                                         ),
-                                      ),
+                                        const SizedBox(height: 22),
+                                        for (var i = 0; i < options.length; i++) ...<Widget>[
+                                          _FocusOptionCard(
+                                            cardKey: Key(
+                                              'onboarding_focus_option_${options[i].option.name}',
+                                            ),
+                                            title: options[i].title,
+                                            subtitle: options[i].subtitle,
+                                            isSelected: draft.selectedFocuses.contains(
+                                              options[i].option,
+                                            ),
+                                            onTap: () => ref
+                                                .read(onboardingDraftProvider.notifier)
+                                                .toggleFocus(options[i].option),
+                                          ),
+                                          if (i < options.length - 1) const SizedBox(height: 12),
+                                        ],
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
+                          SafeArea(
+                            top: false,
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 480),
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
+                                  child: OnboardingPrimaryButton(
+                                    buttonKey: const Key('onboarding_focus_next_button'),
+                                    label: l10n.onboardingNextAction,
+                                    onPressed: () => unawaited(_continueToAllergies(context, ref)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -366,21 +338,21 @@ final class _FocusOptionCard extends StatelessWidget {
                     const SizedBox(width: 14),
                     DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: isSelected ? AppGradients.lightMintCta : null,
+                        gradient: isSelected ? AppGradients.warmLimeMintCta : null,
                         color: isSelected ? null : AppColors.authSegmentTrack,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isSelected ? AppColors.freshMint : AppColors.stepperInactiveBorder,
-                          width: isSelected ? 1 : 1.2,
+                          width: isSelected ? 1.2 : 1.2,
                         ),
                       ),
                       child: SizedBox(
-                        width: 24,
-                        height: 24,
+                        width: 26,
+                        height: 26,
                         child: isSelected
                             ? const Icon(
-                                Icons.check,
-                                size: 15,
+                                Icons.check_rounded,
+                                size: 16,
                                 color: AppColors.textInk,
                               )
                             : null,

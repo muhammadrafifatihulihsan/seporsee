@@ -30,6 +30,7 @@ void main() {
     expect(find.text('Mulai Gunakan seporsee'), findsOneWidget);
 
     // Ketuk opsi Detail & lengkap.
+    await tester.ensureVisible(find.text('Detail & lengkap'));
     await tester.tap(find.text('Detail & lengkap'));
     await tester.pump();
 

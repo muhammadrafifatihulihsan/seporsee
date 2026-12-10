@@ -212,362 +212,349 @@ final class _OnboardingAllergyScreenState extends ConsumerState<OnboardingAllerg
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(32),
                       ),
-                      child: SingleChildScrollView(
-                        child: SafeArea(
-                          top: false,
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 480),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    OnboardingStepper(
-                                      currentStep: 2,
-                                      focusLabel: l10n.onboardingStepFocus,
-                                      allergyLabel: l10n.onboardingStepAllergy,
-                                      styleLabel: l10n.onboardingStepStyle,
-                                    ),
-                                    const SizedBox(height: 24),
-                                    Semantics(
-                                      header: true,
-                                      child: Text(
-                                        l10n.onboardingAllergyTitle,
-                                        style: const TextStyle(
-                                          fontFamily: AppTypography.fontFamily,
-                                          fontSize: 23.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.textInk,
-                                          height: 1.24,
-                                          letterSpacing: -0.3,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      l10n.onboardingAllergySubtitle,
-                                      style: const TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.textMuted,
-                                        height: 1.45,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 20),
-                                    Text(
-                                      l10n.onboardingAllergyChipsHeading,
-                                      style: const TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textInk,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Wrap(
-                                      spacing: 8,
-                                      runSpacing: 10,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 480),
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: <Widget>[
-                                        _AllergyChoiceChip(
-                                          chipKey: const Key('allergy_chip_none'),
-                                          label: l10n.onboardingAllergyNone,
-                                          isSelected:
-                                              draft.allergyStatus ==
-                                              OnboardingAllergyStatus.noneReported,
-                                          variant: _AllergyChipVariant.neutralPositive,
-                                          onTap: () {
-                                            ref
-                                                .read(onboardingDraftProvider.notifier)
-                                                .selectNoAllergies();
-                                            setState(() => _customError = null);
-                                          },
+                                        OnboardingStepper(
+                                          currentStep: 2,
+                                          focusLabel: l10n.onboardingStepFocus,
+                                          allergyLabel: l10n.onboardingStepAllergy,
+                                          styleLabel: l10n.onboardingStepStyle,
                                         ),
-                                        for (final preset in OnboardingPresetAllergens.presets)
-                                          _AllergyChoiceChip(
-                                            label: preset,
-                                            isSelected: draft.selectedPresetAllergies.contains(
-                                              preset,
+                                        const SizedBox(height: 24),
+                                        Semantics(
+                                          header: true,
+                                          child: Text(
+                                            l10n.onboardingAllergyTitle,
+                                            style: const TextStyle(
+                                              fontFamily: AppTypography.fontFamily,
+                                              fontSize: 25,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.textInk,
+                                              height: 1.2,
+                                              letterSpacing: -0.4,
                                             ),
-                                            variant: _AllergyChipVariant.allergen,
-                                            onTap: () {
-                                              ref
-                                                  .read(onboardingDraftProvider.notifier)
-                                                  .togglePresetAllergy(preset);
-                                              setState(() => _customError = null);
-                                            },
-                                          ),
-                                        _AllergyChoiceChip(
-                                          chipKey: const Key('allergy_chip_other'),
-                                          label: l10n.onboardingAllergyOther,
-                                          isSelected: showCustomSection,
-                                          variant: _AllergyChipVariant.neutralPositive,
-                                          onTap: () {
-                                            setState(() {
-                                              _showCustomInput = !_showCustomInput;
-                                              _customError = null;
-                                            });
-                                            if (_showCustomInput) {
-                                              _customFocusNode.requestFocus();
-                                            }
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                    if (showCustomSection) ...<Widget>[
-                                      const SizedBox(height: 20),
-                                      Text(
-                                        l10n.onboardingAllergyCustomLabel,
-                                        style: const TextStyle(
-                                          fontFamily: AppTypography.fontFamily,
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.legalLinkGreen,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: AppColors.canvas,
-                                          borderRadius: BorderRadius.circular(24),
-                                          border: Border.all(
-                                            color: customErrorText != null
-                                                ? AppColors.danger
-                                                : AppColors.freshMint,
-                                            width: 1.4,
                                           ),
                                         ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            16,
-                                            4,
-                                            6,
-                                            4,
-                                          ),
-                                          child: Row(
-                                            children: <Widget>[
-                                              Expanded(
-                                                child: TextField(
-                                                  key: const Key('allergy_custom_input_field'),
-                                                  controller: _customController,
-                                                  focusNode: _customFocusNode,
-                                                  textInputAction: TextInputAction.done,
-                                                  textCapitalization: TextCapitalization.sentences,
-                                                  style: const TextStyle(
-                                                    fontFamily: AppTypography.fontFamily,
-                                                    fontSize: 13,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: AppColors.textInk,
-                                                  ),
-                                                  decoration: InputDecoration(
-                                                    hintText: l10n.onboardingAllergyCustomHint,
-                                                    hintStyle: const TextStyle(
-                                                      fontFamily: AppTypography.fontFamily,
-                                                      fontSize: 13,
-                                                      fontWeight: FontWeight.w500,
-                                                      color: AppColors.textMuted,
-                                                    ),
-                                                    border: InputBorder.none,
-                                                    enabledBorder: InputBorder.none,
-                                                    focusedBorder: InputBorder.none,
-                                                    isDense: true,
-                                                    contentPadding: const EdgeInsets.symmetric(
-                                                      vertical: 10,
-                                                    ),
-                                                  ),
-                                                  onChanged: (_) {
-                                                    if (_customError != null) {
-                                                      setState(() => _customError = null);
-                                                    }
-                                                  },
-                                                  onSubmitted: (_) => _submitCustomAllergy(),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              DecoratedBox(
-                                                decoration: BoxDecoration(
-                                                  gradient: AppGradients.forestCta,
-                                                  borderRadius: BorderRadius.circular(20),
-                                                ),
-                                                child: FilledButton(
-                                                  key: const Key('allergy_custom_add_button'),
-                                                  onPressed: _submitCustomAllergy,
-                                                  style: const ButtonStyle(
-                                                    backgroundColor: WidgetStatePropertyAll<Color>(
-                                                      Colors.transparent,
-                                                    ),
-                                                    shadowColor: WidgetStatePropertyAll<Color>(
-                                                      Colors.transparent,
-                                                    ),
-                                                    foregroundColor: WidgetStatePropertyAll<Color>(
-                                                      AppColors.surface,
-                                                    ),
-                                                    minimumSize: WidgetStatePropertyAll<Size>(
-                                                      Size(48, 36),
-                                                    ),
-                                                    padding:
-                                                        WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                                                          EdgeInsets.symmetric(
-                                                            horizontal: 14,
-                                                            vertical: 8,
-                                                          ),
-                                                        ),
-                                                    shape: WidgetStatePropertyAll<OutlinedBorder>(
-                                                      StadiumBorder(),
-                                                    ),
-                                                  ),
-                                                  child: Text(
-                                                    l10n.onboardingAllergyCustomAdd,
-                                                    style: const TextStyle(
-                                                      fontFamily: AppTypography.fontFamily,
-                                                      fontSize: 12,
-                                                      fontWeight: FontWeight.w700,
-                                                      color: AppColors.surface,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      if (customErrorText != null) ...<Widget>[
-                                        const SizedBox(height: 6),
+                                        const SizedBox(height: 8),
                                         Text(
-                                          customErrorText,
+                                          l10n.onboardingAllergySubtitle,
                                           style: const TextStyle(
                                             fontFamily: AppTypography.fontFamily,
-                                            fontSize: 12,
+                                            fontSize: 14,
                                             fontWeight: FontWeight.w500,
-                                            color: AppColors.danger,
+                                            color: AppColors.textMuted,
+                                            height: 1.45,
                                           ),
                                         ),
-                                      ],
-                                      if (draft.customAllergies.isNotEmpty) ...<Widget>[
+                                        const SizedBox(height: 20),
+                                        Text(
+                                          l10n.onboardingAllergyChipsHeading,
+                                          style: const TextStyle(
+                                            fontFamily: AppTypography.fontFamily,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textInk,
+                                          ),
+                                        ),
                                         const SizedBox(height: 12),
                                         Wrap(
                                           spacing: 8,
-                                          runSpacing: 8,
+                                          runSpacing: 10,
                                           children: <Widget>[
-                                            for (final allergen in draft.customAllergies)
-                                              _RemovableAllergyBadge(
-                                                label: allergen,
-                                                removeTooltip: l10n.onboardingAllergyRemoveTooltip(
-                                                  allergen,
-                                                ),
-                                                onRemove: () => ref
+                                            _AllergyChoiceChip(
+                                              chipKey: const Key('allergy_chip_none'),
+                                              label: l10n.onboardingAllergyNone,
+                                              isSelected:
+                                                  draft.allergyStatus ==
+                                                  OnboardingAllergyStatus.noneReported,
+                                              variant: _AllergyChipVariant.neutralPositive,
+                                              onTap: () {
+                                                ref
                                                     .read(onboardingDraftProvider.notifier)
-                                                    .removeCustomAllergy(allergen),
+                                                    .selectNoAllergies();
+                                                setState(() => _customError = null);
+                                              },
+                                            ),
+                                            for (final preset in OnboardingPresetAllergens.presets)
+                                              _AllergyChoiceChip(
+                                                label: preset,
+                                                isSelected: draft.selectedPresetAllergies.contains(
+                                                  preset,
+                                                ),
+                                                variant: _AllergyChipVariant.allergen,
+                                                onTap: () {
+                                                  ref
+                                                      .read(onboardingDraftProvider.notifier)
+                                                      .togglePresetAllergy(preset);
+                                                  setState(() => _customError = null);
+                                                },
                                               ),
+                                            _AllergyChoiceChip(
+                                              chipKey: const Key('allergy_chip_other'),
+                                              label: l10n.onboardingAllergyOther,
+                                              isSelected: showCustomSection,
+                                              variant: _AllergyChipVariant.neutralPositive,
+                                              onTap: () {
+                                                setState(() {
+                                                  _showCustomInput = !_showCustomInput;
+                                                  _customError = null;
+                                                });
+                                                if (_showCustomInput) {
+                                                  _customFocusNode.requestFocus();
+                                                }
+                                              },
+                                            ),
                                           ],
                                         ),
-                                      ],
-                                    ],
-                                    const SizedBox(height: 22),
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: AppColors.limeMist,
-                                        borderRadius: BorderRadius.circular(16),
-                                        border: Border.all(
-                                          color: AppColors.otpNoteBorder,
-                                        ),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(14),
-                                        child: Row(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: <Widget>[
-                                            const FlexDuoIcon(
-                                              kind: FlexDuoIconKind.info,
-                                              size: 22,
-                                              strokeColor: AppColors.legalLinkGreen,
+                                        if (showCustomSection) ...<Widget>[
+                                          const SizedBox(height: 20),
+                                          Text(
+                                            l10n.onboardingAllergyCustomLabel,
+                                            style: const TextStyle(
+                                              fontFamily: AppTypography.fontFamily,
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.legalLinkGreen,
                                             ),
-                                            const SizedBox(width: 10),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                          ),
+                                          const SizedBox(height: 10),
+                                          DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              color: AppColors.canvas,
+                                              borderRadius: BorderRadius.circular(24),
+                                              border: Border.all(
+                                                color: customErrorText != null
+                                                    ? AppColors.danger
+                                                    : AppColors.freshMint,
+                                                width: 1.4,
+                                              ),
+                                            ),
+                                            child: Padding(
+                                              padding: const EdgeInsets.fromLTRB(
+                                                16,
+                                                4,
+                                                6,
+                                                4,
+                                              ),
+                                              child: Row(
                                                 children: <Widget>[
-                                                  Text(
-                                                    l10n.onboardingAllergySafetyTitle,
-                                                    style: const TextStyle(
-                                                      fontFamily: AppTypography.fontFamily,
-                                                      fontSize: 13,
-                                                      fontWeight: FontWeight.w700,
-                                                      color: AppColors.textInk,
+                                                  Expanded(
+                                                    child: TextField(
+                                                      key: const Key(
+                                                        'allergy_custom_input_field',
+                                                      ),
+                                                      controller: _customController,
+                                                      focusNode: _customFocusNode,
+                                                      textInputAction: TextInputAction.done,
+                                                      textCapitalization:
+                                                          TextCapitalization.sentences,
+                                                      style: const TextStyle(
+                                                        fontFamily: AppTypography.fontFamily,
+                                                        fontSize: 13,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: AppColors.textInk,
+                                                      ),
+                                                      decoration: InputDecoration(
+                                                        hintText: l10n.onboardingAllergyCustomHint,
+                                                        hintStyle: const TextStyle(
+                                                          fontFamily: AppTypography.fontFamily,
+                                                          fontSize: 13,
+                                                          fontWeight: FontWeight.w500,
+                                                          color: AppColors.textMuted,
+                                                        ),
+                                                        border: InputBorder.none,
+                                                        enabledBorder: InputBorder.none,
+                                                        focusedBorder: InputBorder.none,
+                                                        isDense: true,
+                                                        contentPadding: const EdgeInsets.symmetric(
+                                                          vertical: 10,
+                                                        ),
+                                                      ),
+                                                      onChanged: (_) {
+                                                        if (_customError != null) {
+                                                          setState(() => _customError = null);
+                                                        }
+                                                      },
+                                                      onSubmitted: (_) => _submitCustomAllergy(),
                                                     ),
                                                   ),
-                                                  const SizedBox(height: 4),
-                                                  Text(
-                                                    l10n.onboardingAllergySafetyBody,
-                                                    style: const TextStyle(
-                                                      fontFamily: AppTypography.fontFamily,
-                                                      fontSize: 12.5,
-                                                      fontWeight: FontWeight.w500,
-                                                      color: AppColors.textMuted,
-                                                      height: 1.4,
+                                                  const SizedBox(width: 8),
+                                                  DecoratedBox(
+                                                    decoration: BoxDecoration(
+                                                      gradient: AppGradients.warmLimeMintCta,
+                                                      borderRadius: BorderRadius.circular(20),
+                                                      border: Border.all(
+                                                        color: AppColors.freshMint.withValues(
+                                                          alpha: 0.45,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    child: FilledButton(
+                                                      key: const Key(
+                                                        'allergy_custom_add_button',
+                                                      ),
+                                                      onPressed: _submitCustomAllergy,
+                                                      style: const ButtonStyle(
+                                                        backgroundColor:
+                                                            WidgetStatePropertyAll<Color>(
+                                                              Colors.transparent,
+                                                            ),
+                                                        shadowColor: WidgetStatePropertyAll<Color>(
+                                                          Colors.transparent,
+                                                        ),
+                                                        foregroundColor:
+                                                            WidgetStatePropertyAll<Color>(
+                                                              AppColors.textInk,
+                                                            ),
+                                                        minimumSize: WidgetStatePropertyAll<Size>(
+                                                          Size(48, 36),
+                                                        ),
+                                                        padding:
+                                                            WidgetStatePropertyAll<
+                                                              EdgeInsetsGeometry
+                                                            >(
+                                                              EdgeInsets.symmetric(
+                                                                horizontal: 14,
+                                                                vertical: 8,
+                                                              ),
+                                                            ),
+                                                        shape:
+                                                            WidgetStatePropertyAll<OutlinedBorder>(
+                                                              StadiumBorder(),
+                                                            ),
+                                                      ),
+                                                      child: Text(
+                                                        l10n.onboardingAllergyCustomAdd,
+                                                        style: const TextStyle(
+                                                          fontFamily: AppTypography.fontFamily,
+                                                          fontSize: 12.5,
+                                                          fontWeight: FontWeight.w800,
+                                                          color: AppColors.textInk,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
+                                          ),
+                                          if (customErrorText != null) ...<Widget>[
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              customErrorText,
+                                              style: const TextStyle(
+                                                fontFamily: AppTypography.fontFamily,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.danger,
+                                              ),
+                                            ),
                                           ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: AppGradients.forestCta,
-                                        borderRadius: BorderRadius.circular(26),
-                                        border: Border.all(
-                                          color: AppColors.forestCtaBorder,
-                                        ),
-                                      ),
-                                      child: FilledButton(
-                                        key: const Key('onboarding_allergy_next_button'),
-                                        onPressed: _continueToStyle,
-                                        style: const ButtonStyle(
-                                          backgroundColor: WidgetStatePropertyAll<Color>(
-                                            Colors.transparent,
+                                          if (draft.customAllergies.isNotEmpty) ...<Widget>[
+                                            const SizedBox(height: 12),
+                                            Wrap(
+                                              spacing: 8,
+                                              runSpacing: 8,
+                                              children: <Widget>[
+                                                for (final allergen in draft.customAllergies)
+                                                  _RemovableAllergyBadge(
+                                                    label: allergen,
+                                                    removeTooltip: l10n
+                                                        .onboardingAllergyRemoveTooltip(allergen),
+                                                    onRemove: () => ref
+                                                        .read(onboardingDraftProvider.notifier)
+                                                        .removeCustomAllergy(allergen),
+                                                  ),
+                                              ],
+                                            ),
+                                          ],
+                                        ],
+                                        const SizedBox(height: 22),
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color: AppColors.limeMist,
+                                            borderRadius: BorderRadius.circular(16),
+                                            border: Border.all(
+                                              color: AppColors.otpNoteBorder,
+                                            ),
                                           ),
-                                          shadowColor: WidgetStatePropertyAll<Color>(
-                                            Colors.transparent,
-                                          ),
-                                          foregroundColor: WidgetStatePropertyAll<Color>(
-                                            AppColors.surface,
-                                          ),
-                                          minimumSize: WidgetStatePropertyAll<Size>(
-                                            Size.fromHeight(52),
-                                          ),
-                                          shape: WidgetStatePropertyAll<OutlinedBorder>(
-                                            StadiumBorder(),
-                                          ),
-                                          padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                                            EdgeInsets.symmetric(
-                                              horizontal: 24,
-                                              vertical: 14,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(14),
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                const FlexDuoIcon(
+                                                  kind: FlexDuoIconKind.info,
+                                                  size: 22,
+                                                  strokeColor: AppColors.legalLinkGreen,
+                                                ),
+                                                const SizedBox(width: 10),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: <Widget>[
+                                                      Text(
+                                                        l10n.onboardingAllergySafetyTitle,
+                                                        style: const TextStyle(
+                                                          fontFamily: AppTypography.fontFamily,
+                                                          fontSize: 13,
+                                                          fontWeight: FontWeight.w700,
+                                                          color: AppColors.textInk,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 4),
+                                                      Text(
+                                                        l10n.onboardingAllergySafetyBody,
+                                                        style: const TextStyle(
+                                                          fontFamily: AppTypography.fontFamily,
+                                                          fontSize: 12.5,
+                                                          fontWeight: FontWeight.w500,
+                                                          color: AppColors.textMuted,
+                                                          height: 1.4,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ),
-                                        child: Text(
-                                          l10n.onboardingNextAction,
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            fontFamily: AppTypography.fontFamily,
-                                            fontSize: 15.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.surface,
-                                          ),
-                                        ),
-                                      ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
+                          SafeArea(
+                            top: false,
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 480),
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
+                                  child: OnboardingPrimaryButton(
+                                    buttonKey: const Key('onboarding_allergy_next_button'),
+                                    label: l10n.onboardingNextAction,
+                                    onPressed: _continueToStyle,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

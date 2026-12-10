@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
@@ -238,15 +239,7 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
   }
 
   void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primaryDark,
-        ),
-      );
+    showSeporseeToast(context, message);
   }
 
   void _toggleMic() {

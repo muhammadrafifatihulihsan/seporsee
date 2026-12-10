@@ -10,6 +10,7 @@ import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../../core/widgets/seporsee_refresh_indicator.dart';
 import '../../../../core/widgets/seporsee_skeleton.dart';
 import '../../../../core/widgets/seporsee_top_app_bar.dart';
@@ -245,44 +246,37 @@ final class _TimelineEntryRow extends ConsumerWidget {
         if (selected == null || !context.mounted) return;
         final err = await controller.updateMealType(entry: entry, mealType: selected);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(err?.message ?? 'Waktu makan diubah ke ${selected.label}.'),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showSeporseeToast(
+          context,
+          err?.message ?? 'Waktu makan diubah ke ${selected.label}.',
+          tone: err != null ? SeporseeToastTone.error : SeporseeToastTone.success,
         );
       case _EntryMenuAction.removeTemp:
         final result = await controller.removeTemporarily(entry);
         if (!context.mounted) return;
         switch (result) {
           case Success<JournalEntry>(:final value):
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text('${entry.title} dihapus dari riwayat.'),
-                  behavior: SnackBarBehavior.floating,
-                  action: SnackBarAction(
-                    label: 'Urungkan',
-                    onPressed: () {
-                      unawaited(controller.restoreEntry(value));
-                    },
-                  ),
-                ),
-              );
-          case Failure<JournalEntry>(:final exception):
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(exception.message), behavior: SnackBarBehavior.floating),
+            showSeporseeToast(
+              context,
+              '${entry.title} dihapus dari riwayat.',
+              tone: SeporseeToastTone.info,
+              action: SnackBarAction(
+                label: 'Urungkan',
+                onPressed: () {
+                  unawaited(controller.restoreEntry(value));
+                },
+              ),
             );
+          case Failure<JournalEntry>(:final exception):
+            showSeporseeToast(context, exception.message, tone: SeporseeToastTone.error);
         }
       case _EntryMenuAction.deletePhoto:
         final err = await controller.deleteEntryMedia(entry);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(err?.message ?? 'Foto server dihapus. Data gizi tetap tersimpan.'),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showSeporseeToast(
+          context,
+          err?.message ?? 'Foto server dihapus. Data gizi tetap tersimpan.',
+          tone: err != null ? SeporseeToastTone.error : SeporseeToastTone.success,
         );
       case _EntryMenuAction.deletePermanent:
         final confirmed = await showDialog<bool>(
@@ -308,11 +302,10 @@ final class _TimelineEntryRow extends ConsumerWidget {
         if (confirmed != true || !context.mounted) return;
         final err = await controller.deletePermanently(entry);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(err?.message ?? 'Catatan jurnal dihapus permanen.'),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showSeporseeToast(
+          context,
+          err?.message ?? 'Catatan jurnal dihapus permanen.',
+          tone: err != null ? SeporseeToastTone.error : SeporseeToastTone.success,
         );
     }
   }

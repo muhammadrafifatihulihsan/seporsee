@@ -168,191 +168,164 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(32),
                       ),
-                      child: SingleChildScrollView(
-                        child: SafeArea(
-                          top: false,
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 480),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    const OnboardingStepper(
-                                      currentStep: 3,
-                                      focusLabel: 'Fokus',
-                                      allergyLabel: 'Alergi',
-                                      styleLabel: 'Gaya',
-                                    ),
-                                    const SizedBox(height: 24),
-                                    const Text(
-                                      'Sesuaikan gaya asisten & jurnalmu',
-                                      style: TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.textInk,
-                                        height: 1.24,
-                                        letterSpacing: -0.3,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      'Pilih cara paling nyaman untuk membaca penjelasan gizi dan ringkasan harianmu.',
-                                      style: TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.textMuted,
-                                        height: 1.45,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 22),
-                                    const Text(
-                                      'Gaya penjelasan Asisten AI',
-                                      style: TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textInk,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _StyleOptionCard(
-                                      title: 'Ringkas & mudah dipahami',
-                                      subtitle: 'Poin praktis sehari-hari dalam bahasa santai.',
-                                      isSelected: _isConciseStyle,
-                                      onTap: () => setState(() => _isConciseStyle = true),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    _StyleOptionCard(
-                                      title: 'Detail & lengkap',
-                                      subtitle: 'Rincian zat gizi dan penjelasan lebih lengkap.',
-                                      isSelected: !_isConciseStyle,
-                                      onTap: () => setState(() => _isConciseStyle = false),
-                                    ),
-                                    const SizedBox(height: 22),
-                                    const Text(
-                                      'Jurnal makan harian',
-                                      style: TextStyle(
-                                        fontFamily: AppTypography.fontFamily,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textInk,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 18,
-                                        vertical: 16,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.limeMist,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: AppColors.softCardBorder,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 480),
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: <Widget>[
+                                        const OnboardingStepper(
+                                          currentStep: 3,
+                                          focusLabel: 'Fokus',
+                                          allergyLabel: 'Alergi',
+                                          styleLabel: 'Gaya',
                                         ),
-                                      ),
-                                      child: Row(
-                                        children: <Widget>[
-                                          const Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: <Widget>[
-                                                Text(
-                                                  'Aktifkan ringkasan di Beranda',
-                                                  style: TextStyle(
-                                                    fontFamily: AppTypography.fontFamily,
-                                                    fontSize: 14.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: AppColors.textInk,
-                                                  ),
-                                                ),
-                                                SizedBox(height: 4),
-                                                Text(
-                                                  'Tampilkan perkiraan kalori harian tanpa target ketat. Bisa dimatikan kapan saja.',
-                                                  style: TextStyle(
-                                                    fontFamily: AppTypography.fontFamily,
-                                                    fontSize: 12.5,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: AppColors.textMuted,
-                                                    height: 1.4,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Switch(
-                                            value: _enableHomeSummary,
-                                            activeThumbColor: Colors.white,
-                                            activeTrackColor: AppColors.primaryGreen,
-                                            onChanged: (value) => setState(
-                                              () => _enableHomeSummary = value,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: 28),
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: _isSubmitting ? null : AppGradients.forestCta,
-                                        color: _isSubmitting ? AppColors.borderStrong : null,
-                                        borderRadius: BorderRadius.circular(26),
-                                        border: Border.all(
-                                          color: _isSubmitting
-                                              ? AppColors.borderStrong
-                                              : AppColors.forestCtaBorder,
-                                        ),
-                                      ),
-                                      child: FilledButton(
-                                        onPressed: _isSubmitting
-                                            ? null
-                                            : () => unawaited(_completeOnboarding(skipped: false)),
-                                        style: const ButtonStyle(
-                                          backgroundColor: WidgetStatePropertyAll<Color>(
-                                            Colors.transparent,
-                                          ),
-                                          shadowColor: WidgetStatePropertyAll<Color>(
-                                            Colors.transparent,
-                                          ),
-                                          foregroundColor: WidgetStatePropertyAll<Color>(
-                                            AppColors.surface,
-                                          ),
-                                          minimumSize: WidgetStatePropertyAll<Size>(
-                                            Size.fromHeight(52),
-                                          ),
-                                          shape: WidgetStatePropertyAll<OutlinedBorder>(
-                                            StadiumBorder(),
-                                          ),
-                                          padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                                            EdgeInsets.symmetric(
-                                              horizontal: 24,
-                                              vertical: 14,
-                                            ),
-                                          ),
-                                        ),
-                                        child: const Text(
-                                          'Mulai Gunakan seporsee',
-                                          textAlign: TextAlign.center,
+                                        const SizedBox(height: 24),
+                                        const Text(
+                                          'Sesuaikan gaya asisten & jurnalmu',
                                           style: TextStyle(
                                             fontFamily: AppTypography.fontFamily,
-                                            fontSize: 15.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.surface,
+                                            fontSize: 25,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.textInk,
+                                            height: 1.2,
+                                            letterSpacing: -0.4,
                                           ),
                                         ),
-                                      ),
+                                        const SizedBox(height: 8),
+                                        const Text(
+                                          'Pilih cara paling nyaman untuk membaca penjelasan gizi dan ringkasan harianmu.',
+                                          style: TextStyle(
+                                            fontFamily: AppTypography.fontFamily,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.textMuted,
+                                            height: 1.45,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 22),
+                                        const Text(
+                                          'Gaya penjelasan Asisten AI',
+                                          style: TextStyle(
+                                            fontFamily: AppTypography.fontFamily,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textInk,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        _StyleOptionCard(
+                                          title: 'Ringkas & mudah dipahami',
+                                          subtitle: 'Poin praktis sehari-hari dalam bahasa santai.',
+                                          isSelected: _isConciseStyle,
+                                          onTap: () => setState(() => _isConciseStyle = true),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        _StyleOptionCard(
+                                          title: 'Detail & lengkap',
+                                          subtitle:
+                                              'Rincian zat gizi dan penjelasan lebih lengkap.',
+                                          isSelected: !_isConciseStyle,
+                                          onTap: () => setState(() => _isConciseStyle = false),
+                                        ),
+                                        const SizedBox(height: 22),
+                                        const Text(
+                                          'Jurnal makan harian',
+                                          style: TextStyle(
+                                            fontFamily: AppTypography.fontFamily,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textInk,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 18,
+                                            vertical: 16,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.limeMist,
+                                            borderRadius: BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: AppColors.softCardBorder,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: <Widget>[
+                                              const Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: <Widget>[
+                                                    Text(
+                                                      'Aktifkan ringkasan di Beranda',
+                                                      style: TextStyle(
+                                                        fontFamily: AppTypography.fontFamily,
+                                                        fontSize: 14.5,
+                                                        fontWeight: FontWeight.w700,
+                                                        color: AppColors.textInk,
+                                                      ),
+                                                    ),
+                                                    SizedBox(height: 4),
+                                                    Text(
+                                                      'Tampilkan perkiraan kalori harian tanpa target ketat. Bisa dimatikan kapan saja.',
+                                                      style: TextStyle(
+                                                        fontFamily: AppTypography.fontFamily,
+                                                        fontSize: 12.5,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: AppColors.textMuted,
+                                                        height: 1.4,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Switch(
+                                                value: _enableHomeSummary,
+                                                activeThumbColor: Colors.white,
+                                                activeTrackColor: AppColors.freshMint,
+                                                onChanged: (value) => setState(
+                                                  () => _enableHomeSummary = value,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
+                          SafeArea(
+                            top: false,
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 480),
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
+                                  child: OnboardingPrimaryButton(
+                                    label: 'Mulai Gunakan seporsee',
+                                    onPressed: _isSubmitting
+                                        ? null
+                                        : () => unawaited(
+                                            _completeOnboarding(skipped: false),
+                                          ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -434,21 +407,21 @@ class _StyleOptionCard extends StatelessWidget {
                   const SizedBox(width: 14),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: isSelected ? AppGradients.lightMintCta : null,
+                      gradient: isSelected ? AppGradients.warmLimeMintCta : null,
                       color: isSelected ? null : AppColors.authSegmentTrack,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isSelected ? AppColors.freshMint : AppColors.stepperInactiveBorder,
-                        width: isSelected ? 1 : 1.2,
+                        width: 1.2,
                       ),
                     ),
                     child: SizedBox(
-                      width: 24,
-                      height: 24,
+                      width: 26,
+                      height: 26,
                       child: isSelected
                           ? const Icon(
-                              Icons.check,
-                              size: 15,
+                              Icons.check_rounded,
+                              size: 16,
                               color: AppColors.textInk,
                             )
                           : null,

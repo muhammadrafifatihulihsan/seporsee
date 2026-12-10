@@ -12,6 +12,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../../core/widgets/seporsee_refresh_indicator.dart';
 import '../../../../core/widgets/seporsee_skeleton.dart';
@@ -107,15 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primaryDark,
-        ),
-      );
+    showSeporseeToast(context, message);
   }
 
   void _handleNavTab(SeporseeNavTab tab) {
@@ -279,7 +272,48 @@ class _HomeScreenState extends State<HomeScreen> {
                         onToggleRange: () => setState(() => _isSevenDays = !_isSevenDays),
                       ),
                     ],
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            'Catatan terbaru',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.textInk,
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        InkWell(
+                          key: const Key('home_see_all_history_button'),
+                          onTap: () => context.go(AppRoutes.history),
+                          borderRadius: BorderRadius.circular(999),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Text(
+                                  'Lihat semua',
+                                  style: TextStyle(
+                                    color: AppColors.legalLinkGreen,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                SeporseeIcons.chevronRight(
+                                  size: 16,
+                                  color: AppColors.legalLinkGreen,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     if (liveDashboard != null && latestEntries.isEmpty)
                       Container(
                         padding: const EdgeInsets.all(14),
@@ -293,8 +327,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                         ),
                       )
-                    else if (latestEntries.isNotEmpty)
-                      for (final entry in latestEntries.take(5))
+                    else if (latestEntries.isNotEmpty) ...<Widget>[
+                      for (final entry in latestEntries.take(4))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: _RecentMealCard(
@@ -303,8 +337,45 @@ class _HomeScreenState extends State<HomeScreen> {
                             subtitle: '${entry.timeLabel} · ${entry.portionSummary}',
                             onTap: () => showJournalAnalysisSheet(context, entry: entry),
                           ),
-                        )
-                    else
+                        ),
+                      if (latestEntries.length > 4)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: OutlinedButton(
+                            key: const Key('home_more_history_button'),
+                            onPressed: () => context.go(AppRoutes.history),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: AppColors.softMint.withValues(alpha: 0.6),
+                              foregroundColor: AppColors.legalLinkGreen,
+                              side: const BorderSide(color: AppColors.borderStrong),
+                              minimumSize: const Size.fromHeight(44),
+                              shape: const StadiumBorder(),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Flexible(
+                                  child: Text(
+                                    'Lihat selengkapnya di Riwayat',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                SeporseeIcons.chevronRight(
+                                  size: 16,
+                                  color: AppColors.legalLinkGreen,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ] else
                       _RecentMealCard(
                         onTap: () => context.push(AppRoutes.scanResult),
                       ),
