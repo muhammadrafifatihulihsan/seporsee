@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
@@ -139,9 +140,17 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
       case Failure<EmailOtpVerificationResult>(:final exception):
         setState(() {
           _isSubmitting = false;
-          _submissionError = exception.message;
+          _submissionError = _formatOtpServerError(exception);
         });
     }
+  }
+
+  String _formatOtpServerError(AppException exception) {
+    if (exception is ApiException && exception.statusCode == 400) {
+      return 'Kode tidak cocok atau sesi verifikasi tidak ditemukan. '
+          'Periksa folder Spam, atau jika email ini sudah terdaftar silakan kembali dan pilih Masuk.';
+    }
+    return exception.message;
   }
 
   Future<void> _handleResendOtp() async {
@@ -183,7 +192,7 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
       case Failure<EmailOtpDispatchResult>(:final exception):
         setState(() {
           _isResending = false;
-          _submissionError = exception.message;
+          _submissionError = _formatOtpServerError(exception);
         });
     }
   }

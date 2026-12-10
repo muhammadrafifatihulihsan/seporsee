@@ -276,6 +276,29 @@ void main() {
         // Kolom masukan harus kosong di awal (bukan data palsu seperti Rafi Pradipta).
         expect(find.text('Rafi Pradipta'), findsNothing);
         expect(find.text('rafi@seporsee.id'), findsNothing);
+
+        // Pastikan seluruh halaman Buat Akun muat tanpa gulir pada 390x844 dan ikon kolom proporsional 1:1.
+        final scrollable = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(scrollable.position.maxScrollExtent, equals(0.0));
+        for (final fieldKey in const <Key>[
+          Key('register_nickname_field'),
+          Key('register_email_field'),
+          Key('register_password_field'),
+        ]) {
+          final iconFinder = find.descendant(
+            of: find.byKey(fieldKey),
+            matching: find.byType(CustomPaint),
+          );
+          final iconSize = tester.getSize(iconFinder.first);
+          expect(iconSize.width, closeTo(iconSize.height, 0.5));
+        }
       },
     );
 

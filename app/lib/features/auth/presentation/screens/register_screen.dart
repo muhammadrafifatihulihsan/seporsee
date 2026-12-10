@@ -258,368 +258,387 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ),
       child: Scaffold(
         backgroundColor: AppColors.surface,
-        body: SingleChildScrollView(
-          child: Stack(
-            children: <Widget>[
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: AppGradients.authHeaderAir,
-                  ),
-                  child: AuthHeaderBackdropCircles(),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: constraints.maxWidth,
+                  minHeight: constraints.maxHeight,
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  AuthHeader(
-                    appName: l10n.appName,
-                    backTooltip: l10n.backButtonTooltip,
-                    title: l10n.registerTitle,
-                    subtitle: l10n.registerSubtitle,
-                    onBackPressed: _handleBack,
-                  ),
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(32),
-                      ),
-                      border: Border(
-                        top: BorderSide(color: AppColors.borderSubtle),
+                child: Stack(
+                  children: <Widget>[
+                    const Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: AppGradients.authHeaderAir,
+                        ),
+                        child: AuthHeaderBackdropCircles(),
                       ),
                     ),
-                    child: SafeArea(
-                      top: false,
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 480),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                AuthModeSwitcher(
-                                  activeMode: AuthMode.register,
-                                  registerLabel: l10n.authTabRegister,
-                                  loginLabel: l10n.authTabLogin,
-                                  onModeSelected: _handleModeChange,
-                                ),
-                                const SizedBox(height: 20),
-                                AuthTextField(
-                                  fieldKey: const Key('register_nickname_field'),
-                                  controller: _nicknameController,
-                                  focusNode: _nicknameFocusNode,
-                                  label: l10n.registerNicknameLabel,
-                                  hintText: l10n.registerNicknameHint,
-                                  leadingIcon: FlexDuoIconKind.profile,
-                                  textCapitalization: TextCapitalization.words,
-                                  autofillHints: const <String>[
-                                    AutofillHints.name,
-                                  ],
-                                  errorText: _resolveNicknameError(l10n),
-                                  onChanged: (_) {
-                                    if (_nicknameError != null || _submissionError != null) {
-                                      setState(() {
-                                        _nicknameError = null;
-                                        _submissionError = null;
-                                      });
-                                    }
-                                  },
-                                  onSubmitted: (_) => _emailFocusNode.requestFocus(),
-                                ),
-                                const SizedBox(height: 16),
-                                AuthTextField(
-                                  fieldKey: const Key('register_email_field'),
-                                  controller: _emailController,
-                                  focusNode: _emailFocusNode,
-                                  label: l10n.registerEmailLabel,
-                                  hintText: l10n.registerEmailHint,
-                                  leadingIcon: FlexDuoIconKind.email,
-                                  keyboardType: TextInputType.emailAddress,
-                                  autofillHints: const <String>[
-                                    AutofillHints.email,
-                                  ],
-                                  errorText: _resolveEmailError(l10n),
-                                  onChanged: (_) {
-                                    if (_emailError != null || _submissionError != null) {
-                                      setState(() {
-                                        _emailError = null;
-                                        _submissionError = null;
-                                      });
-                                    }
-                                  },
-                                  onSubmitted: (_) => _passwordFocusNode.requestFocus(),
-                                ),
-                                const SizedBox(height: 16),
-                                AuthTextField(
-                                  fieldKey: const Key('register_password_field'),
-                                  controller: _passwordController,
-                                  focusNode: _passwordFocusNode,
-                                  label: l10n.registerPasswordLabel,
-                                  hintText: l10n.registerPasswordHint,
-                                  leadingIcon: FlexDuoIconKind.lock,
-                                  obscureText: _obscurePassword,
-                                  textInputAction: TextInputAction.done,
-                                  autofillHints: const <String>[
-                                    AutofillHints.newPassword,
-                                  ],
-                                  helperText: l10n.registerPasswordHelper,
-                                  errorText: _resolvePasswordError(l10n),
-                                  suffixIcon: IconButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        _obscurePassword = !_obscurePassword;
-                                      });
-                                    },
-                                    tooltip: _obscurePassword
-                                        ? l10n.registerShowPassword
-                                        : l10n.registerHidePassword,
-                                    icon: FlexDuoIcon(
-                                      kind: _obscurePassword
-                                          ? FlexDuoIconKind.eye
-                                          : FlexDuoIconKind.eyeOff,
-                                      size: 24,
-                                    ),
-                                  ),
-                                  onChanged: (_) {
-                                    if (_passwordError != null || _submissionError != null) {
-                                      setState(() {
-                                        _passwordError = null;
-                                        _submissionError = null;
-                                      });
-                                    }
-                                  },
-                                  onSubmitted: (_) => unawaited(_submitEmailRegistration()),
-                                ),
-                                const SizedBox(height: 16),
-                                _ConsentSection(
-                                  accepted: _acceptedTerms,
-                                  showError: _showConsentError,
-                                  errorText: l10n.registerConsentRequired,
-                                  prefixText: l10n.registerConsentPrefix,
-                                  termsText: l10n.registerTermsLink,
-                                  middleText: l10n.registerConsentMiddle,
-                                  privacyText: l10n.registerPrivacyLink,
-                                  termsRecognizer: _termsRecognizer,
-                                  privacyRecognizer: _privacyRecognizer,
-                                  onToggle: () {
-                                    setState(() {
-                                      _acceptedTerms = !_acceptedTerms;
-                                      _showConsentError = false;
-                                      _submissionError = null;
-                                    });
-                                  },
-                                ),
-                                if (_submissionError != null) ...<Widget>[
-                                  const SizedBox(height: 14),
-                                  Semantics(
-                                    liveRegion: true,
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: AppColors.danger.withValues(
-                                          alpha: 0.08,
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: AppColors.danger.withValues(
-                                            alpha: 0.3,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        AuthHeader(
+                          appName: l10n.appName,
+                          backTooltip: l10n.backButtonTooltip,
+                          title: l10n.registerTitle,
+                          subtitle: l10n.registerSubtitle,
+                          compact: true,
+                          onBackPressed: _handleBack,
+                        ),
+                        DecoratedBox(
+                          decoration: const BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(32),
+                            ),
+                            border: Border(
+                              top: BorderSide(color: AppColors.borderSubtle),
+                            ),
+                          ),
+                          child: SafeArea(
+                            top: false,
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 480),
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      AuthModeSwitcher(
+                                        activeMode: AuthMode.register,
+                                        registerLabel: l10n.authTabRegister,
+                                        loginLabel: l10n.authTabLogin,
+                                        onModeSelected: _handleModeChange,
+                                      ),
+                                      const SizedBox(height: 14),
+                                      AuthTextField(
+                                        fieldKey: const Key('register_nickname_field'),
+                                        controller: _nicknameController,
+                                        focusNode: _nicknameFocusNode,
+                                        label: l10n.registerNicknameLabel,
+                                        hintText: l10n.registerNicknameHint,
+                                        leadingIcon: FlexDuoIconKind.profile,
+                                        compact: true,
+                                        textCapitalization: TextCapitalization.words,
+                                        autofillHints: const <String>[
+                                          AutofillHints.name,
+                                        ],
+                                        errorText: _resolveNicknameError(l10n),
+                                        onChanged: (_) {
+                                          if (_nicknameError != null || _submissionError != null) {
+                                            setState(() {
+                                              _nicknameError = null;
+                                              _submissionError = null;
+                                            });
+                                          }
+                                        },
+                                        onSubmitted: (_) => _emailFocusNode.requestFocus(),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      AuthTextField(
+                                        fieldKey: const Key('register_email_field'),
+                                        controller: _emailController,
+                                        focusNode: _emailFocusNode,
+                                        label: l10n.registerEmailLabel,
+                                        hintText: l10n.registerEmailHint,
+                                        leadingIcon: FlexDuoIconKind.email,
+                                        compact: true,
+                                        keyboardType: TextInputType.emailAddress,
+                                        autofillHints: const <String>[
+                                          AutofillHints.email,
+                                        ],
+                                        errorText: _resolveEmailError(l10n),
+                                        onChanged: (_) {
+                                          if (_emailError != null || _submissionError != null) {
+                                            setState(() {
+                                              _emailError = null;
+                                              _submissionError = null;
+                                            });
+                                          }
+                                        },
+                                        onSubmitted: (_) => _passwordFocusNode.requestFocus(),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      AuthTextField(
+                                        fieldKey: const Key('register_password_field'),
+                                        controller: _passwordController,
+                                        focusNode: _passwordFocusNode,
+                                        label: l10n.registerPasswordLabel,
+                                        hintText: l10n.registerPasswordHint,
+                                        leadingIcon: FlexDuoIconKind.lock,
+                                        compact: true,
+                                        obscureText: _obscurePassword,
+                                        textInputAction: TextInputAction.done,
+                                        autofillHints: const <String>[
+                                          AutofillHints.newPassword,
+                                        ],
+                                        helperText: l10n.registerPasswordHelper,
+                                        errorText: _resolvePasswordError(l10n),
+                                        suffixIcon: IconButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              _obscurePassword = !_obscurePassword;
+                                            });
+                                          },
+                                          tooltip: _obscurePassword
+                                              ? l10n.registerShowPassword
+                                              : l10n.registerHidePassword,
+                                          icon: FlexDuoIcon(
+                                            kind: _obscurePassword
+                                                ? FlexDuoIconKind.eye
+                                                : FlexDuoIconKind.eyeOff,
+                                            size: 22,
                                           ),
                                         ),
+                                        onChanged: (_) {
+                                          if (_passwordError != null || _submissionError != null) {
+                                            setState(() {
+                                              _passwordError = null;
+                                              _submissionError = null;
+                                            });
+                                          }
+                                        },
+                                        onSubmitted: (_) => unawaited(_submitEmailRegistration()),
                                       ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 10,
-                                        ),
-                                        child: Text(
-                                          _submissionError!,
-                                          style: const TextStyle(
-                                            fontFamily: AppTypography.fontFamily,
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.danger,
-                                          ),
-                                        ),
+                                      const SizedBox(height: 10),
+                                      _ConsentSection(
+                                        accepted: _acceptedTerms,
+                                        showError: _showConsentError,
+                                        errorText: l10n.registerConsentRequired,
+                                        prefixText: l10n.registerConsentPrefix,
+                                        termsText: l10n.registerTermsLink,
+                                        middleText: l10n.registerConsentMiddle,
+                                        privacyText: l10n.registerPrivacyLink,
+                                        termsRecognizer: _termsRecognizer,
+                                        privacyRecognizer: _privacyRecognizer,
+                                        onToggle: () {
+                                          setState(() {
+                                            _acceptedTerms = !_acceptedTerms;
+                                            _showConsentError = false;
+                                            _submissionError = null;
+                                          });
+                                        },
                                       ),
-                                    ),
-                                  ),
-                                ],
-                                const SizedBox(height: 20),
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: _isSubmitting ? null : AppGradients.forestCta,
-                                    color: _isSubmitting ? AppColors.borderStrong : null,
-                                    borderRadius: BorderRadius.circular(26),
-                                    border: Border.all(
-                                      color: _isSubmitting
-                                          ? AppColors.borderStrong
-                                          : AppColors.forestCtaBorder,
-                                    ),
-                                  ),
-                                  child: FilledButton(
-                                    onPressed: _isSubmitting ? null : _submitEmailRegistration,
-                                    style: const ButtonStyle(
-                                      backgroundColor: WidgetStatePropertyAll<Color>(
-                                        Colors.transparent,
-                                      ),
-                                      shadowColor: WidgetStatePropertyAll<Color>(
-                                        Colors.transparent,
-                                      ),
-                                      foregroundColor: WidgetStatePropertyAll<Color>(
-                                        AppColors.surface,
-                                      ),
-                                      minimumSize: WidgetStatePropertyAll<Size>(
-                                        Size.fromHeight(52),
-                                      ),
-                                      shape: WidgetStatePropertyAll<OutlinedBorder>(
-                                        StadiumBorder(),
-                                      ),
-                                      padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                                        EdgeInsets.symmetric(
-                                          horizontal: 24,
-                                          vertical: 14,
-                                        ),
-                                      ),
-                                    ),
-                                    child: _isSubmitting
-                                        ? Semantics(
-                                            label: l10n.registerSubmittingStatus,
-                                            child: const SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2.2,
-                                                color: AppColors.surface,
+                                      if (_submissionError != null) ...<Widget>[
+                                        const SizedBox(height: 10),
+                                        Semantics(
+                                          liveRegion: true,
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              color: AppColors.danger.withValues(
+                                                alpha: 0.08,
+                                              ),
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: AppColors.danger.withValues(
+                                                  alpha: 0.3,
+                                                ),
                                               ),
                                             ),
-                                          )
-                                        : Text(
-                                            l10n.registerPrimaryCta,
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              fontFamily: AppTypography.fontFamily,
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.surface,
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 14,
+                                                vertical: 10,
+                                              ),
+                                              child: Text(
+                                                _submissionError!,
+                                                style: const TextStyle(
+                                                  fontFamily: AppTypography.fontFamily,
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.danger,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                Row(
-                                  children: <Widget>[
-                                    const Expanded(
-                                      child: Divider(
-                                        color: AppColors.dividerSoft,
-                                        thickness: 1,
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                      ),
-                                      child: Text(
-                                        l10n.registerDividerOr,
-                                        style: const TextStyle(
-                                          fontFamily: AppTypography.fontFamily,
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.textMuted,
+                                        ),
+                                      ],
+                                      const SizedBox(height: 12),
+                                      DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: _isSubmitting ? null : AppGradients.forestCta,
+                                          color: _isSubmitting ? AppColors.borderStrong : null,
+                                          borderRadius: BorderRadius.circular(24),
+                                          border: Border.all(
+                                            color: _isSubmitting
+                                                ? AppColors.borderStrong
+                                                : AppColors.forestCtaBorder,
+                                          ),
+                                        ),
+                                        child: FilledButton(
+                                          onPressed: _isSubmitting
+                                              ? null
+                                              : _submitEmailRegistration,
+                                          style: const ButtonStyle(
+                                            backgroundColor: WidgetStatePropertyAll<Color>(
+                                              Colors.transparent,
+                                            ),
+                                            shadowColor: WidgetStatePropertyAll<Color>(
+                                              Colors.transparent,
+                                            ),
+                                            foregroundColor: WidgetStatePropertyAll<Color>(
+                                              AppColors.surface,
+                                            ),
+                                            minimumSize: WidgetStatePropertyAll<Size>(
+                                              Size.fromHeight(48),
+                                            ),
+                                            shape: WidgetStatePropertyAll<OutlinedBorder>(
+                                              StadiumBorder(),
+                                            ),
+                                            padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                                              EdgeInsets.symmetric(
+                                                horizontal: 24,
+                                                vertical: 12,
+                                              ),
+                                            ),
+                                          ),
+                                          child: _isSubmitting
+                                              ? Semantics(
+                                                  label: l10n.registerSubmittingStatus,
+                                                  child: const SizedBox(
+                                                    width: 20,
+                                                    height: 20,
+                                                    child: CircularProgressIndicator(
+                                                      strokeWidth: 2.2,
+                                                      color: AppColors.surface,
+                                                    ),
+                                                  ),
+                                                )
+                                              : Text(
+                                                  l10n.registerPrimaryCta,
+                                                  textAlign: TextAlign.center,
+                                                  style: const TextStyle(
+                                                    fontFamily: AppTypography.fontFamily,
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.surface,
+                                                  ),
+                                                ),
                                         ),
                                       ),
-                                    ),
-                                    const Expanded(
-                                      child: Divider(
-                                        color: AppColors.dividerSoft,
-                                        thickness: 1,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 20),
-                                OutlinedButton(
-                                  onPressed: _isSubmitting ? null : _submitGoogleRegistration,
-                                  style: ButtonStyle(
-                                    backgroundColor: const WidgetStatePropertyAll<Color>(
-                                      AppColors.surface,
-                                    ),
-                                    foregroundColor: const WidgetStatePropertyAll<Color>(
-                                      AppColors.textInk,
-                                    ),
-                                    overlayColor: WidgetStateProperty.resolveWith<Color?>(
-                                      (states) {
-                                        if (states.contains(WidgetState.pressed)) {
-                                          return AppColors.softMint;
-                                        }
-                                        if (states.contains(WidgetState.hovered) ||
-                                            states.contains(
-                                              WidgetState.focused,
-                                            )) {
-                                          return AppColors.primaryGreen.withValues(alpha: 0.08);
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    side: WidgetStateProperty.resolveWith<BorderSide>(
-                                      (states) {
-                                        if (states.contains(WidgetState.focused)) {
-                                          return const BorderSide(
-                                            color: AppColors.primaryGreen,
-                                            width: 2,
-                                          );
-                                        }
-                                        return const BorderSide(
-                                          color: AppColors.borderStrong,
-                                          width: 1,
-                                        );
-                                      },
-                                    ),
-                                    minimumSize: const WidgetStatePropertyAll<Size>(
-                                      Size.fromHeight(52),
-                                    ),
-                                    shape: const WidgetStatePropertyAll<OutlinedBorder>(
-                                      StadiumBorder(),
-                                    ),
-                                    padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                                      EdgeInsets.symmetric(
-                                        horizontal: 20,
-                                        vertical: 14,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      const GoogleBrandIcon(size: 22),
-                                      const SizedBox(width: 12),
-                                      Flexible(
-                                        child: Text(
-                                          l10n.registerGoogleCta,
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            fontFamily: AppTypography.fontFamily,
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.textInk,
+                                      const SizedBox(height: 12),
+                                      Row(
+                                        children: <Widget>[
+                                          const Expanded(
+                                            child: Divider(
+                                              color: AppColors.dividerSoft,
+                                              thickness: 1,
+                                            ),
                                           ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                            ),
+                                            child: Text(
+                                              l10n.registerDividerOr,
+                                              style: const TextStyle(
+                                                fontFamily: AppTypography.fontFamily,
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.textMuted,
+                                              ),
+                                            ),
+                                          ),
+                                          const Expanded(
+                                            child: Divider(
+                                              color: AppColors.dividerSoft,
+                                              thickness: 1,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 12),
+                                      OutlinedButton(
+                                        onPressed: _isSubmitting ? null : _submitGoogleRegistration,
+                                        style: ButtonStyle(
+                                          backgroundColor: const WidgetStatePropertyAll<Color>(
+                                            AppColors.surface,
+                                          ),
+                                          foregroundColor: const WidgetStatePropertyAll<Color>(
+                                            AppColors.textInk,
+                                          ),
+                                          overlayColor: WidgetStateProperty.resolveWith<Color?>(
+                                            (states) {
+                                              if (states.contains(WidgetState.pressed)) {
+                                                return AppColors.softMint;
+                                              }
+                                              if (states.contains(WidgetState.hovered) ||
+                                                  states.contains(
+                                                    WidgetState.focused,
+                                                  )) {
+                                                return AppColors.primaryGreen.withValues(
+                                                  alpha: 0.08,
+                                                );
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                          side: WidgetStateProperty.resolveWith<BorderSide>(
+                                            (states) {
+                                              if (states.contains(WidgetState.focused)) {
+                                                return const BorderSide(
+                                                  color: AppColors.primaryGreen,
+                                                  width: 2,
+                                                );
+                                              }
+                                              return const BorderSide(
+                                                color: AppColors.borderStrong,
+                                                width: 1,
+                                              );
+                                            },
+                                          ),
+                                          minimumSize: const WidgetStatePropertyAll<Size>(
+                                            Size.fromHeight(48),
+                                          ),
+                                          shape: const WidgetStatePropertyAll<OutlinedBorder>(
+                                            StadiumBorder(),
+                                          ),
+                                          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                                            EdgeInsets.symmetric(
+                                              horizontal: 20,
+                                              vertical: 12,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            const GoogleBrandIcon(size: 21),
+                                            const SizedBox(width: 12),
+                                            Flexible(
+                                              child: Text(
+                                                l10n.registerGoogleCta,
+                                                textAlign: TextAlign.center,
+                                                style: const TextStyle(
+                                                  fontFamily: AppTypography.fontFamily,
+                                                  fontSize: 14.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppColors.textInk,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

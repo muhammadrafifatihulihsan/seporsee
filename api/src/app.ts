@@ -152,6 +152,7 @@ export function createApiServer(
     registerLegalRoutes(routes, pool, config.timeZone);
     const key = config.registrationOtpKey;
     const otpSender = createAuthEmailSender(config.email, 'registration');
+    const passwordResetSender = createAuthEmailSender(config.email, 'password-reset');
     const emailAuth =
       pool && key
         ? {
@@ -170,7 +171,7 @@ export function createApiServer(
     );
     registerSessionRoutes(routes, pool);
     registerPasswordLoginRoute(routes, pool, config.authRateLimitKey);
-    registerPasswordRecoveryRoutes(routes, pool, key);
+    registerPasswordRecoveryRoutes(routes, pool, key, passwordResetSender);
     registerProfileRoutes(routes, pool);
     registerCatalogRoutes(routes, pool);
     registerScanRoutes(routes, pool, visionProvider, storage);

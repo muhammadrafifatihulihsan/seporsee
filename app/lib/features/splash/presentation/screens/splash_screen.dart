@@ -197,10 +197,12 @@ final class _SplashScreenState extends ConsumerState<SplashScreen>
                 return SingleChildScrollView(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
+                      minWidth: constraints.maxWidth,
                       minHeight: constraints.maxHeight,
                     ),
                     child: IntrinsicHeight(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
                           const Spacer(flex: 5),
                           const SizedBox(height: 24),

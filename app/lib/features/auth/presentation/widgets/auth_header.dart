@@ -18,6 +18,7 @@ final class AuthHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onBackPressed,
+    this.compact = false,
   });
 
   /// Nama produk resmi untuk label semantik lockup merek.
@@ -35,6 +36,9 @@ final class AuthHeader extends StatelessWidget {
   /// Aksi ketika tombol kembali ditekan.
   final VoidCallback onBackPressed;
 
+  /// Mode padat agar seluruh formulir daftar muat tanpa gulir pada layar ponsel standar.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -43,7 +47,7 @@ final class AuthHeader extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 24, 22),
+            padding: EdgeInsets.fromLTRB(20, compact ? 4 : 8, 24, compact ? 14 : 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -94,7 +98,7 @@ final class AuthHeader extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: compact ? 6 : 12),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
                   child: Column(
@@ -102,16 +106,16 @@ final class AuthHeader extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: AppTypography.fontFamily,
-                          fontSize: 31,
+                          fontSize: compact ? 27 : 31,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textInk,
                           height: 1.15,
                           letterSpacing: -0.5,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: compact ? 3 : 6),
                       Text(
                         subtitle,
                         style: const TextStyle(
@@ -119,7 +123,7 @@ final class AuthHeader extends StatelessWidget {
                           fontSize: 13.5,
                           fontWeight: FontWeight.w500,
                           color: AppColors.textMuted,
-                          height: 1.4,
+                          height: 1.35,
                         ),
                       ),
                     ],

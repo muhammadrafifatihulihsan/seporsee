@@ -475,10 +475,18 @@ final class RemoteAuthRepository implements AuthRepository {
   Future<String?> _requestGoogleIdToken(String nonce) async {
     try {
       return await googleIdTokenProvider.requestIdToken(nonce: nonce);
+    } on AppException {
+      rethrow;
     } on UnsupportedError catch (error) {
       throw ValidationException(
         message: error.message ?? 'Masuk dengan Google belum tersedia pada perangkat ini.',
         code: 'google_not_configured',
+        cause: error,
+      );
+    } on StateError catch (error) {
+      throw ValidationException(
+        message: error.message,
+        code: 'google_sign_in_failed',
         cause: error,
       );
     }
