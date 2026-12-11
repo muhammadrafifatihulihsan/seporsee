@@ -97,8 +97,17 @@ void main() {
     final path = '${dir.path}/label.jpg';
     await File(path).writeAsBytes(image.encodeJpg(image.Image(width: 300, height: 400)));
 
-    final inspected = await inspectScanPhoto(XFile(path), _FakeLabelOnlyAnalyzer());
+    final inspected = await inspectScanPhoto(XFile(path), _FakeScanAnalyzer());
     expect(inspected.attachment, isNotNull);
+    expect(inspected.attachment?.kind, ScanPhotoKind.product);
+  });
+
+  test('pindai otomatis memilih produk saat kedua sinyal cocok', () async {
+    final png = image.encodePng(image.Image(width: 100, height: 150));
+
+    final inspected = await inspectScanPhoto(XFile.fromData(png), _FakeScanAnalyzer(isFood: true));
+
+    expect(inspected.food.isFood, isTrue);
     expect(inspected.attachment?.kind, ScanPhotoKind.product);
   });
 
@@ -107,7 +116,7 @@ void main() {
     addTearDown(() => dir.delete(recursive: true));
     final path = '${dir.path}/original.png';
     await File(path).writeAsBytes(image.encodePng(image.Image(width: 120, height: 150)));
-    final analyzer = _FakeLabelOnlyAnalyzer(failFood: true);
+    final analyzer = _FakeScanAnalyzer(failFood: true);
 
     final inspected = await inspectScanPhoto(XFile(path), analyzer);
 
@@ -123,7 +132,7 @@ void main() {
     addTearDown(() => dir.delete(recursive: true));
     final path = '${dir.path}/broken.jpg';
     await File(path).writeAsString('not a photo');
-    final analyzer = _FakeLabelOnlyAnalyzer();
+    final analyzer = _FakeScanAnalyzer();
 
     await expectLater(inspectScanPhoto(XFile(path), analyzer), throwsFormatException);
     expect(analyzer.checkedPath, isNull);
@@ -151,7 +160,7 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    final inspected = await inspectScanPhoto(XFile(file.path), _FakeLabelOnlyAnalyzer());
+    final inspected = await inspectScanPhoto(XFile(file.path), _FakeScanAnalyzer());
 
     expect(inspected.attachment?.kind, ScanPhotoKind.product);
   });
@@ -228,17 +237,18 @@ void main() {
   });
 }
 
-final class _FakeLabelOnlyAnalyzer implements OnDeviceScanAnalyzer {
-  _FakeLabelOnlyAnalyzer({this.failFood = false});
+final class _FakeScanAnalyzer implements OnDeviceScanAnalyzer {
+  _FakeScanAnalyzer({this.failFood = false, this.isFood = false});
 
   final bool failFood;
+  final bool isFood;
   String? checkedPath;
   bool? checkedJpeg;
 
   @override
   Future<FoodGateResult> checkFoodEligibility({required String imagePath}) async {
     if (failFood) throw PlatformException(code: 'object_detection_failed');
-    return const FoodGateResult(isFood: false);
+    return FoodGateResult(isFood: isFood);
   }
 
   @override

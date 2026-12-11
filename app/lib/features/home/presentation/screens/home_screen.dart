@@ -26,8 +26,8 @@ import '../providers/home_providers.dart';
 /// Layar Beranda utama seporsee (Desain 10: `10-beranda`).
 ///
 /// Menampilkan logo `seporsee`, kartu ringkasan gizi hari ini dengan tombol
-/// `Scan Makanan` & `Galeri`, kartu pintasan `Asisten Gizi AI` dan
-/// `Label Gizi Kemasan`, grafik `Tren energi mingguan`, kartu riwayat pindai
+/// `Pindai Foto` & `Galeri`, kartu pintasan `Asisten Gizi AI`,
+/// grafik `Tren energi mingguan`, kartu riwayat pindai
 /// terbaru, serta bilah navigasi bawah.
 class HomeScreen extends StatefulWidget {
   /// Membuat [HomeScreen].
@@ -205,31 +205,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       onGalleryTap: () => context.push(AppRoutes.scanGallery),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: _FeatureShortcutCard(
-                            icon: SeporseeIcons.assistant(
-                              size: 22,
-                              strokeColor: AppColors.actionGreen,
-                            ),
-                            iconBackground: AppColors.limeMist,
-                            title: 'Asisten Gizi AI',
-                            subtitle: 'Tanya & bandingkan',
-                            onTap: () => context.go(AppRoutes.assistant),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _FeatureShortcutCard(
-                            icon: SeporseeIcons.document(size: 22),
-                            iconBackground: AppColors.softMint,
-                            title: 'Label Gizi Kemasan',
-                            subtitle: 'Baca nilai gizi foto',
-                            onTap: () => context.push(AppRoutes.scanLabelCamera),
-                          ),
-                        ),
-                      ],
+                    _FeatureShortcutCard(
+                      icon: SeporseeIcons.assistant(size: 22, strokeColor: AppColors.actionGreen),
+                      iconBackground: AppColors.limeMist,
+                      title: 'Asisten Gizi AI',
+                      subtitle: 'Tanya & bandingkan',
+                      onTap: () => context.go(AppRoutes.assistant),
                     ),
                     if (!hideSummaryCards) ...<Widget>[
                       const SizedBox(height: 12),
@@ -290,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           border: Border.all(color: AppColors.borderSubtle),
                         ),
                         child: const Text(
-                          'Belum ada catatan makan hari ini. Ketuk Scan Makanan untuk memulai.',
+                          'Belum ada catatan makan hari ini. Ketuk Pindai Foto untuk memulai.',
                           style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                         ),
                       )
@@ -481,7 +462,7 @@ class _HeroNutritionCard extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
-                                    'Scan Makanan',
+                                    'Pindai Foto',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context).textTheme.labelLarge?.copyWith(

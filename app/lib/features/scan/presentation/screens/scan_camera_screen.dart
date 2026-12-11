@@ -53,15 +53,11 @@ class ScanCameraScreen extends StatefulWidget {
   const ScanCameraScreen({
     super.key,
     this.openGallery = false,
-    this.labelOnly = false,
     this.returnAttachment = false,
   });
 
   /// Membuka pemilih foto sebelum meminta izin kamera.
   final bool openGallery;
-
-  /// Hanya menerima foto produk dengan tabel gizi atau komposisi yang terbaca.
-  final bool labelOnly;
 
   /// Mengembalikan foto terverifikasi ke pemanggil Asisten.
   final bool returnAttachment;
@@ -401,7 +397,6 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
       result = await inspectScanPhoto(
         file,
         container.read(onDeviceScanAnalyzerProvider),
-        labelOnly: widget.labelOnly,
       );
     } on FormatException {
       if (!mounted) return;
@@ -417,8 +412,6 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
         context,
         kind: result.checkUnavailable
             ? ScanGateRejectionKind.checkUnavailable
-            : widget.labelOnly
-            ? ScanGateRejectionKind.notNutritionLabel
             : ScanGateRejectionKind.notFood,
       );
       return;

@@ -42,10 +42,10 @@ void main() {
     expect(find.bySemanticsLabel('seporsee'), findsOneWidget);
     expect(find.text('Ringkasan gizi hari ini'), findsOneWidget);
     expect(find.text('TKPI Kemenkes'), findsNothing);
-    expect(find.text('Scan Makanan'), findsOneWidget);
+    expect(find.text('Pindai Foto'), findsOneWidget);
     expect(find.text('Galeri'), findsOneWidget);
     expect(find.text('Asisten Gizi AI'), findsOneWidget);
-    expect(find.text('Label Gizi Kemasan'), findsOneWidget);
+    expect(find.text('Label Gizi Kemasan'), findsNothing);
     expect(find.text('Tren energi mingguan'), findsOneWidget);
     expect(find.text('7 hari'), findsOneWidget);
     expect(find.text('1.650 kkal'), findsOneWidget);
@@ -58,16 +58,9 @@ void main() {
     router.pop();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Scan Makanan'));
+    await tester.tap(find.text('Pindai Foto'));
     await tester.pumpAndSettle();
     expect(find.text(AppRoutes.scan), findsOneWidget);
-    router.pop();
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(find.text('Label Gizi Kemasan'));
-    await tester.tap(find.text('Label Gizi Kemasan'));
-    await tester.pumpAndSettle();
-    expect(find.text(AppRoutes.scanLabelCamera), findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
 

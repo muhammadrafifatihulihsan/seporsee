@@ -69,9 +69,6 @@ abstract final class AppRoutes {
   /// Membuka pemilih foto pada alur pindai yang sama dengan kamera.
   static const String scanGallery = '/scan?source=gallery';
 
-  /// Membuka kamera dengan instruksi memotret tabel Informasi Nilai Gizi.
-  static const String scanLabelCamera = '/scan?kind=label';
-
   /// Mengambil satu lampiran yang telah melewati pemeriksaan lokal untuk Asisten.
   static const String scanAttachment = '/assistant/photo';
 
@@ -213,7 +210,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         name: 'scan',
         builder: (context, state) => ScanCameraScreen(
           openGallery: state.uri.queryParameters['source'] == 'gallery',
-          labelOnly: state.uri.queryParameters['kind'] == 'label',
         ),
       ),
       GoRoute(

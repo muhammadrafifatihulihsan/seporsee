@@ -115,7 +115,6 @@ void main() {
     ) async {
       const cases = {
         ScanGateRejectionKind.notFood: 'Makanan atau label belum terdeteksi',
-        ScanGateRejectionKind.notNutritionLabel: 'Tulisan kemasan belum terbaca',
         ScanGateRejectionKind.unreadablePhoto: 'Berkas foto tidak bisa dibuka',
         ScanGateRejectionKind.checkUnavailable: 'Pemeriksaan foto belum berhasil',
       };

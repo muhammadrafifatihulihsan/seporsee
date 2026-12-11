@@ -5,11 +5,8 @@ import '../../../../core/theme/app_gradients.dart';
 
 /// Jenis penolakan saringan keamanan on-device ML Kit sebelum foto dikirim ke AI.
 enum ScanGateRejectionKind {
-  /// Mode hidangan: objek pada foto tidak terdeteksi sebagai makanan/minuman.
+  /// Objek pangan dan bukti teks kemasan tidak ditemukan di foto.
   notFood,
-
-  /// Mode label gizi: kata kunci Informasi Nilai Gizi tidak ditemukan oleh OCR lokal.
-  notNutritionLabel,
 
   /// Berkas hilang, rusak, atau formatnya tidak bisa didekode.
   unreadablePhoto,
@@ -30,10 +27,6 @@ Future<void> showScanGateRejectionDialog(
     ScanGateRejectionKind.notFood => (
       'Makanan atau label belum terdeteksi',
       'Coba foto hidangannya lebih dekat, atau pilih foto yang tulisan kemasannya terlihat jelas.',
-    ),
-    ScanGateRejectionKind.notNutritionLabel => (
-      'Tulisan kemasan belum terbaca',
-      'Dekatkan kamera ke tabel nilai gizi atau daftar komposisi, lalu coba lagi.',
     ),
     ScanGateRejectionKind.unreadablePhoto => (
       'Berkas foto tidak bisa dibuka',

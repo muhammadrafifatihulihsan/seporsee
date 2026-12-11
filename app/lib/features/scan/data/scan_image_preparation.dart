@@ -33,9 +33,8 @@ const int _maxUploadSide = 1280;
 /// Memeriksa JPEG lokal yang ukurannya dibatasi sebelum menyiapkan unggahan.
 Future<InspectedScanPhoto> inspectScanPhoto(
   XFile file,
-  OnDeviceScanAnalyzer analyzer, {
-  bool labelOnly = false,
-}) async {
+  OnDeviceScanAnalyzer analyzer,
+) async {
   if (kIsWeb) {
     return (
       attachment: null,
@@ -56,16 +55,14 @@ Future<InspectedScanPhoto> inspectScanPhoto(
   final directory = await Directory.systemTemp.createTemp('seporsee-scan-');
   try {
     final normalized = await File('${directory.path}/scan.jpg').writeAsBytes(prepared.bytes);
-    final food = labelOnly
-        ? const FoodGateResult(isFood: false)
-        : await analyzer
-              .checkFoodEligibility(imagePath: normalized.path)
-              .onError<PlatformException>(
-                (_, _) => const FoodGateResult(
-                  isFood: false,
-                  errorMessage: 'Pemeriksaan makanan belum tersedia.',
-                ),
-              );
+    final food = await analyzer
+        .checkFoodEligibility(imagePath: normalized.path)
+        .onError<PlatformException>(
+          (_, _) => const FoodGateResult(
+            isFood: false,
+            errorMessage: 'Pemeriksaan makanan belum tersedia.',
+          ),
+        );
     final label = await analyzer
         .checkNutritionLabelEligibility(imagePath: normalized.path)
         .onError<PlatformException>(
@@ -75,7 +72,7 @@ Future<InspectedScanPhoto> inspectScanPhoto(
           ),
         );
     final isProduct = !label.skipped && (label.isValidLabel || label.hasIngredients);
-    if (!isProduct && (labelOnly || food.skipped || !food.isFood)) {
+    if (!isProduct && (food.skipped || !food.isFood)) {
       return (attachment: null, food: food, label: label);
     }
 
