@@ -178,7 +178,7 @@ export function createApiServer(
     registerJournalRoutes(routes, pool, config.timeZone, storage);
     registerMediaRoutes(routes, pool, storage);
     registerKnowledgeRoutes(routes, pool, config.operatorApiKey);
-    registerAssistantRoutes(routes, pool, assistantProvider);
+    registerAssistantRoutes(routes, pool, assistantProvider, storage);
   });
 
   return server;

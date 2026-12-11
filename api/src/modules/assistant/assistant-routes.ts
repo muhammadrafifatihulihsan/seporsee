@@ -3,6 +3,7 @@ import type { Pool } from 'pg';
 
 import { bearerSecurity, withAuthenticatedAccount } from '../../http/auth-guard.ts';
 import { sendApiError } from '../../http/errors.ts';
+import type { ObjectStorage } from '../../plugins/s3-storage.ts';
 import {
   createConversation,
   deleteConversation,
@@ -29,6 +30,7 @@ export function registerAssistantRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,
   provider: AssistantProvider = runGroundedLocalAssistant,
+  storage?: ObjectStorage,
 ): void {
   server.post<{
     Body: {
@@ -169,5 +171,5 @@ export function registerAssistantRoutes(
       ),
   );
 
-  registerAssistantMessageRoutes(server, pool, provider);
+  registerAssistantMessageRoutes(server, pool, provider, storage);
 }

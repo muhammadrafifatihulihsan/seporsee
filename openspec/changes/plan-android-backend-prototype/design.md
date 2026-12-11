@@ -40,6 +40,8 @@ Store multiple focus selections. The profile summary shows a primary focus when 
 
 ### 3. Input, recognition, and nutrition
 
+The Android viewfinder uses a 3:4 portrait frame. Home, Scan, and Assistant share the capture and gallery screen. Every selected image runs local single-image ML Kit object detection with food classification and Latin OCR. OCR orders words left to right and recognizes either a readable nutrition table or a composition heading with multiple food ingredient markers. Reject images without relevant evidence and show retake guidance. Prepare accepted uploads as JPEG at quality 82, with a maximum dimension of 1,280 pixels and EXIF removed.
+
 ```text
 Camera / Gallery / Assistant camera
   → local gate after capture or selection
@@ -68,6 +70,10 @@ Show one timeline with date, meal type, portion, **Lihat hasil analisis** and **
 Classify intent, authorize requested result/journal references and retrieve the minimum relevant context. Use explicit preferences, relevant confirmed journal aggregates and active messages. Apply recorded allergy constraints and explain unknown ingredients. Sweet taste and numeric sugar are separate facts. Infer patterns only with a measured window and sufficient evidence, using comparable periods for relative trends. Address a current request such as “hari ini ingin yang manis” in the session. Ask before saving a durable preference inferred from chat. Entry edits, deletion and allergy or profile changes affect subsequent retrieval.
 
 Start with DeepSeek Flash on suitable vision and chat benchmarks. Internal tools read catalog, calculation/comparison, journal summaries and reviewed sources. Validate documented provider endpoints and model capabilities before real staging use. Bound tool loops and validate owner, schema, values and citations before presenting paragraph, table, warning or citation blocks. **Tanya AI** from history references the result version. Accessible structured data remains usable after server photo expiry. Benchmark Pro for difficult text, Tool Search once the real tool catalog warrants it, and DeepSeek ASR for Indonesian if local dictation underperforms. Store user-approved transcript text and process audio temporarily.
+
+The chat composer uses consultation for ordinary text and comparison for explicit comparison requests. It accepts two same-kind photos, either prepared meals or packaged products. The first attachment stays local. Sending uploads both approved photos as private scan drafts and supplies their IDs to the existing SSE operation. The server verifies ownership and expiry and passes the two images to Flash vision for a qualitative comparison. Nutrition figures still require structured evidence.
+
+SSE sends a processing status and then a validated answer. The client displays pending messages immediately and builds visible messages lazily. Public recipe or menu queries can use the [DeepSeek Search API](https://api-docs.deepseek.com/api/search/). Queries use allowlisted food terms. Web sources are identified separately from curated nutrition sources and the search request contains no journal entries, profile or images.
 
 ### 6. PDFs, catalog versions, and evaluation
 

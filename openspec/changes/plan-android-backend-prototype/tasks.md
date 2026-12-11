@@ -25,6 +25,7 @@ Read the [proposal](proposal.md), [design and screen map](design.md), applicable
 - [ ] 2.6 Add optional description dictation. Test microphone controls, stopping, transcript edits and fallback to text. Benchmark ASR if device dictation is inadequate.
 - [ ] 2.7 Add Latin OCR and the nutrition-table parser. Test clear labels, decimal comma, g/mg, advertising with nutrition words, cropped or blurred label retake, and the different photo versus design fixture values.
 - [ ] 2.8 Connect single-row and bulk OCR correction with per-serving and per-package calculation. Test 140 kcal for one serving and 560 kcal for four, unknown serving count and separate sodium/salt fields.
+- [ ] 2.9 Verify the shared portrait camera and gallery on Android hardware, including Home and Assistant entry points, rejected photos, product ingredients and compressed uploads.
 
 **Checkpoint.** Screens 12–15 work from camera and gallery. Only an eligible meal photo reaches DeepSeek after **Analisis dengan AI**.
 
@@ -46,6 +47,7 @@ Read the [proposal](proposal.md), [design and screen map](design.md), applicable
 - [ ] 4.3 Connect consultation and comparison modes, attachments, structured response, copy, and follow-up from scan and journal. Verify comparable units, citations, expired photos, invalid output and safe retry.
 - [ ] 4.4 Add evidence-based journal patterns, allergen filtering and confirmation of long-term preferences from conversation. Test sparse or conflicting data, entry edits or deletion, changed allergy and general questions that need no journal.
 - [ ] 4.5 Record approved quality signals and benchmark fixtures. Report correction counts, OCR success, candidate accuracy, appropriate abstention, citation quality, p50/p95 latency, retries, tokens/cache hits, and Flash/Pro comparison for selected text cases.
+- [ ] 4.6 Verify the chat composer with text, matching photo pairs, mixed pairs, expired or foreign media, and conditional public recipe search. Measure time to first status and final validated answer on Android using the configured DeepSeek provider.
 
 **Checkpoint.** Screen 11 and **Tanya AI** from results/history have the correct context. Validate intake with fixtures while awaiting team PDFs.
 

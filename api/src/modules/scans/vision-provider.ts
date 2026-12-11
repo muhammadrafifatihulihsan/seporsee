@@ -122,10 +122,13 @@ export function createDeepSeekVisionProvider(
         body: JSON.stringify({
           model: config.visionModel,
           temperature: 0.1,
+          thinking: { type: 'disabled' },
+          max_tokens: 900,
           response_format: { type: 'json_object' },
           messages: [{ role: 'user', content }],
         }),
         signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
+        redirect: 'error',
       });
     } catch {
       return proposeLocalMealCandidates(pool, input);
@@ -134,10 +137,10 @@ export function createDeepSeekVisionProvider(
       await response.arrayBuffer();
       return proposeLocalMealCandidates(pool, input);
     }
-    const payload = (await response.json()) as {
+    const payload = (await response.json().catch(() => null)) as null | {
       choices?: Array<{ message?: { content?: string } }>;
     };
-    const raw = payload.choices?.[0]?.message?.content;
+    const raw = payload?.choices?.[0]?.message?.content;
     if (!raw) return proposeLocalMealCandidates(pool, input);
     let parsed: { candidates?: unknown[] };
     try {

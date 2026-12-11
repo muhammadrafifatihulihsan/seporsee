@@ -18,6 +18,20 @@ The assistant SHALL offer consultation and comparison modes, accept messages and
 - **WHEN** the user requests a comparison
 - **THEN** the response shows a table of comparable units and bases or explains why they cannot be aligned
 
+#### Scenario: Compare two photos of the same kind
+- **WHEN** the user selects two locally accepted meal photos or two locally accepted packaged-product photos and taps Kirim
+- **THEN** the app uses comparison mode and the server checks both temporary media references against the current account before vision inference
+- **AND** the app keeps the first photo local until the user sends a matching pair
+
+#### Scenario: Attach different kinds of photos
+- **WHEN** the second selection is a different kind from the first
+- **THEN** the app keeps the first photo, asks for another photo of the same kind, and withholds upload
+
+#### Scenario: Ask for a public recipe or menu idea
+- **WHEN** a consultation needs public food information
+- **THEN** the assistant may search using generic food terms and tailor the answer to relevant preferences and supported journal patterns
+- **AND** the search excludes personal profile, journal data and images, and appears as a separate source from curated nutrition guidance
+
 #### Scenario: Provider failure
 - **WHEN** the provider fails or its response is unusable
 - **THEN** the app preserves the message, offers a safe retry, and withholds unvalidated content from the final result

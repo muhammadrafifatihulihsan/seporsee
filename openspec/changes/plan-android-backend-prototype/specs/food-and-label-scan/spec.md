@@ -8,7 +8,17 @@ Accept ready-to-eat meals or nutrition labels and produce correctable, traceable
 
 ### Requirement: Pre-upload gate
 
-The app SHALL check camera, gallery and assistant-camera photos before uploading. The meal path SHALL require a food signal and no applicable selected or detected label path. Sufficient table evidence SHALL route a photo to label OCR. The app SHALL hold the upload when neither path passes its gate.
+The app SHALL check camera, gallery and assistant-camera photos before uploading. The meal path SHALL require a food signal and no applicable selected or detected label path. Sufficient table evidence SHALL route a photo to label OCR. The app SHALL hold the upload when it finds neither food classification nor sufficient packaged-food evidence.
+
+#### Scenario: Open camera or gallery from Home
+- **WHEN** the user opens Scan, the gallery or the label shortcut from Home
+- **THEN** the app opens the shared capture flow with a portrait 3:4 preview or the native gallery picker
+- **AND** local object detection and Latin OCR both run before an image can be uploaded
+
+#### Scenario: Read packaged-food ingredients
+- **WHEN** food classification does not detect a meal but OCR detects an ingredients heading with multiple food markers
+- **THEN** the image is classified as a product for photo comparison
+- **AND** a readable nutrition table is required to open the numeric label workflow
 
 #### Scenario: Eligible meal image
 - **WHEN** the device detects food and the user chooses Analisis dengan AI after reviewing details

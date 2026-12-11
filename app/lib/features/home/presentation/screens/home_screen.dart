@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
@@ -14,7 +13,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
-import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../../core/widgets/seporsee_refresh_indicator.dart';
 import '../../../../core/widgets/seporsee_skeleton.dart';
@@ -22,9 +20,6 @@ import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../../history/domain/entities/journal_entry.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../../history/presentation/widgets/history_detail_sheets.dart';
-import '../../../scan/domain/entities/scan_models.dart';
-import '../../../scan/presentation/providers/scan_providers.dart';
-import '../../../scan/presentation/widgets/scan_gate_dialog.dart';
 import '../../domain/entities/home_dashboard.dart';
 import '../providers/home_providers.dart';
 
@@ -44,7 +39,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isSevenDays = true;
-  final ImagePicker _imagePicker = ImagePicker();
 
   @override
   void initState() {
@@ -82,86 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
       service: service,
       initialItems: items,
     );
-  }
-
-  Future<void> _openGalleryScan() async {
-    ProviderContainer? container;
-    try {
-      container = ProviderScope.containerOf(context, listen: false);
-    } catch (_) {
-      container = null;
-    }
-    if (container == null || container.read(authSessionProvider) == null) {
-      _showFeedback('Membuka galeri foto');
-      return;
-    }
-    final permService = container.read(appPermissionsServiceProvider);
-    try {
-      final picked = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1600,
-        maxHeight: 1600,
-        imageQuality: 85,
-      );
-      if (!mounted || picked == null) return;
-      final bytes = await picked.readAsBytes();
-      final lower = picked.name.toLowerCase();
-      final analyzer = container.read(onDeviceScanAnalyzerProvider);
-      final foodFuture = analyzer.checkFoodEligibility(imagePath: picked.path);
-      final labelFuture = analyzer.checkNutritionLabelEligibility(imagePath: picked.path);
-      final foodGate = await foodFuture;
-      final labelGate = await labelFuture;
-      if (!mounted) return;
-
-      final isLabelPhoto = !labelGate.skipped && labelGate.isValidLabel;
-      final isFoodPhoto = foodGate.isFood;
-
-      if (!isFoodPhoto && !isLabelPhoto) {
-        await showScanGateRejectionDialog(
-          context,
-          kind: ScanGateRejectionKind.notFood,
-          detectedLabels: foodGate.detectedLabels,
-          customMessage:
-              foodGate.errorMessage ??
-              'Foto tidak terdeteksi sebagai makanan/minuman maupun tabel Informasi Nilai Gizi. '
-                  'Silakan pilih foto hidangan atau label kemasan yang jelas.',
-        );
-        return;
-      }
-
-      final routeToLabel =
-          isLabelPhoto &&
-          ((labelGate.parsedLabel?.hasReliableEvidence ?? false) ||
-              !isFoodPhoto ||
-              foodGate.skipped);
-      container
-          .read(scanWorkflowProvider.notifier)
-          .setCapturedPhoto(
-            ScanCapturedPhoto(
-              bytes: bytes,
-              contentType: lower.endsWith('.png') ? 'image/png' : 'image/jpeg',
-              fileName: picked.name,
-            ),
-            detectedFoodLabels: foodGate.detectedLabels,
-            prefilledLabelFromOcr: labelGate.parsedLabel,
-          );
-      if (!mounted) return;
-      unawaited(context.push(routeToLabel ? AppRoutes.scanLabel : AppRoutes.scanConfirm));
-    } catch (error) {
-      debugPrint('Home gallery scan error: $error');
-      if (!mounted) return;
-      final allowed = await permService.hasGalleryAccess();
-      if (!mounted) return;
-      if (!allowed && permService.supportsRuntimePermissions) {
-        await showAppPermissionsSheet(context: context, service: permService);
-      } else {
-        _showFeedback('Gagal memuat foto dari galeri. Coba pilih foto lain.');
-      }
-    }
-  }
-
-  void _showFeedback(String message) {
-    showSeporseeToast(context, message);
   }
 
   void _handleNavTab(SeporseeNavTab tab) {
@@ -288,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       summary: summary,
                       isSummaryHidden: hideSummaryCards,
                       onScanTap: () => context.push(AppRoutes.scan),
-                      onGalleryTap: () => unawaited(_openGalleryScan()),
+                      onGalleryTap: () => context.push(AppRoutes.scanGallery),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -312,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             iconBackground: AppColors.softMint,
                             title: 'Label Gizi Kemasan',
                             subtitle: 'Baca nilai gizi foto',
-                            onTap: () => context.push(AppRoutes.scanLabel),
+                            onTap: () => context.push(AppRoutes.scanLabelCamera),
                           ),
                         ),
                       ],

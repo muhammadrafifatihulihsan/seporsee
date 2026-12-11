@@ -2084,3 +2084,82 @@ test('streaming SSE asisten gizi mengirim event status, delta, done dan akun see
   assert.equal(combinedDelta, doneEvent.data.assistantMessage.content);
   assert.ok(doneEvent.data.assistantMessage.structured.comparisonTable);
 });
+
+test('SSE perbandingan hanya mengirim dua foto draf sejenis milik pemanggil ke penyedia', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const { storage } = createMemoryStorage();
+  let providerCalls = 0;
+  const app = createApiServer(config, undefined, {
+    storage,
+    async assistantProvider(input) {
+      providerCalls += 1;
+      assert.equal(input.photoComparison?.kind, 'product');
+      assert.equal(input.photoComparison?.imageUrls.length, 2);
+      assert.ok(
+        input.photoComparison.imageUrls.every((url) => url.startsWith('data:image/jpeg;base64,')),
+      );
+      return {
+        output: { summary: 'Dua produk bisa dibandingkan dari komposisinya.', citedKeys: [] },
+        meta: {
+          provider: 'deepseek-chat',
+          model: 'fixture',
+          latencyMs: 1,
+          promptTokens: null,
+          completionTokens: null,
+          cacheHitTokens: null,
+        },
+      };
+    },
+  });
+  t.after(() => app.close());
+  const owner = await issueSession(pool, await accountFixture(pool, 'Pemilik perbandingan foto'));
+  const foreign = await issueSession(pool, await accountFixture(pool, 'Pemilik foto lain'));
+  const headers = { authorization: `Bearer ${owner.accessToken}` };
+  const upload = async (accessToken: string, tag: string): Promise<string> => {
+    const result = await app.inject({
+      method: 'POST',
+      url: '/v1/media/uploads?purpose=scan_draft',
+      headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'image/jpeg' },
+      payload: sampleJpeg(tag),
+    });
+    assert.equal(result.statusCode, 201);
+    return result.json().mediaId;
+  };
+  const [first, second, foreignId] = await Promise.all([
+    upload(owner.accessToken, 'A'),
+    upload(owner.accessToken, 'B'),
+    upload(foreign.accessToken, 'C'),
+  ]);
+  const created = await app.inject({
+    method: 'POST',
+    url: '/v1/conversations',
+    headers,
+    payload: { mode: 'comparison' },
+  });
+  assert.equal(created.statusCode, 201);
+  const { conversationId } = created.json();
+  const compare = (mediaId: string, kind = 'product') =>
+    app.inject({
+      method: 'POST',
+      url: `/v1/conversations/${conversationId}/messages/stream`,
+      headers,
+      payload: {
+        mode: 'comparison',
+        message: 'Bandingkan dua foto ini.',
+        photos: [
+          { mediaId: first, kind: 'product' },
+          { mediaId, kind },
+        ],
+      },
+    });
+
+  assert.match((await compare(second, 'meal')).body, /event: error/u);
+  assert.match((await compare(foreignId)).body, /event: error/u);
+  assert.match((await compare(first)).body, /event: error/u);
+  assert.equal(providerCalls, 0);
+  assert.match((await compare(second)).body, /event: done/u);
+  assert.equal(providerCalls, 1);
+});

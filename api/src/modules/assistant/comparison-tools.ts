@@ -22,12 +22,13 @@ export interface ComparisonTable {
 
 export interface AuthorizedCitation {
   readonly citationKey: string;
-  readonly kind: 'catalog' | 'knowledge';
+  readonly kind: 'catalog' | 'knowledge' | 'web';
   readonly title: string;
   readonly publisher: string;
   readonly version: string;
   readonly pageNumber: number | null;
   readonly excerpt: string;
+  readonly url?: string;
 }
 
 function formatMetric(value: number | null): string {

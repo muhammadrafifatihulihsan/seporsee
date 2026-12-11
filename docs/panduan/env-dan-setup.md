@@ -73,7 +73,7 @@ node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"
 | `GOOGLE_SERVER_CLIENT_ID` | **Web OAuth 2.0 Client ID** dari Google Cloud Console (dipakai memverifikasi `aud` token ID Android Credential Manager). |
 | `DEEPSEEK_API_KEY` | Kunci API DeepSeek sisi server. Jika kosong, API otomatis berjalan dalam mode lokal deterministik (katalog + RAG tetap aktif). |
 | `DEEPSEEK_BASE_URL` | Default `https://api.deepseek.com` (wajib `https:` di luar loopback, anti-SSRF). |
-| `DEEPSEEK_VISION_MODEL` / `DEEPSEEK_CHAT_MODEL` | Default `deepseek-chat`. |
+| `DEEPSEEK_VISION_MODEL` / `DEEPSEEK_CHAT_MODEL` | Default `deepseek-flash`. Model visi harus mendukung input gambar. |
 
 ---
 

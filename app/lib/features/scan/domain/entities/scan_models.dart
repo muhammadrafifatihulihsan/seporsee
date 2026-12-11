@@ -87,6 +87,18 @@ final class ScanCapturedPhoto {
   final String fileName;
 }
 
+/// Jenis foto yang diterima pemeriksaan lokal untuk perbandingan.
+enum ScanPhotoKind {
+  /// Hidangan siap santap.
+  meal,
+
+  /// Produk kemasan dengan komposisi atau informasi nilai gizi yang terbaca.
+  product,
+}
+
+/// Lampiran yang telah lolos pemeriksaan dan siap dikirim setelah pengguna memilih dua foto.
+typedef ScanComparisonPhoto = ({ScanCapturedPhoto photo, ScanPhotoKind kind});
+
 /// Respons unggah media privat (`POST /v1/media/uploads`).
 final class UploadedMediaResult {
   /// Membuat [UploadedMediaResult].

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
+import 'package:google_mlkit_object_detection/google_mlkit_object_detection.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
-/// Hasil penyaringan awal on-device (ML Kit Image Labeling) untuk foto makanan.
+/// Hasil penyaringan awal ML Kit Object Detection untuk foto makanan.
 final class FoodGateResult {
   /// Membuat [FoodGateResult].
   const FoodGateResult({
@@ -12,7 +12,7 @@ final class FoodGateResult {
     this.errorMessage,
   });
 
-  /// Bernilai `true` bila foto terindikasi makanan/minuman atau pengecekan dilewati di platform non-mobile.
+  /// Bernilai `true` bila detektor lokal mengklasifikasikan foto sebagai makanan atau minuman.
   final bool isFood;
 
   /// Label mentah yang terdeteksi ML Kit di perangkat.
@@ -31,6 +31,7 @@ final class NutritionLabelGateResult {
   const NutritionLabelGateResult({
     required this.isValidLabel,
     this.parsedLabel,
+    this.hasIngredients = false,
     this.matchedKeywords = const <String>[],
     this.skipped = false,
     this.errorMessage,
@@ -41,6 +42,9 @@ final class NutritionLabelGateResult {
 
   /// Data angka gizi hasil pra-isi OCR bila terurai cukup lengkap.
   final ParsedNutritionLabel? parsedLabel;
+
+  /// Teks komposisi yang memuat penanda bahan pangan.
+  final bool hasIngredients;
 
   /// Daftar kata kunci nilai gizi yang ditemukan oleh OCR lokal.
   final List<String> matchedKeywords;
@@ -224,12 +228,27 @@ bool matchesFoodLabels(Iterable<String> labels) {
     final normalized = raw.trim().toLowerCase();
     if (normalized.isEmpty) continue;
     for (final keyword in _foodKeywords) {
-      if (normalized == keyword || normalized.contains(keyword)) {
+      if (RegExp(r'\b' + keyword + r'\b').hasMatch(normalized)) {
         return true;
       }
     }
   }
   return false;
+}
+
+/// Membutuhkan judul komposisi dan lebih dari satu penanda bahan pangan.
+bool hasPackagedFoodIngredients(String text) {
+  final ingredients = RegExp(
+    r'\b(?:komposisi|daftar bahan|ingredients)\s*:?\s*(.{12,450})',
+    caseSensitive: false,
+    dotAll: true,
+  ).firstMatch(text)?.group(1);
+  if (ingredients == null) return false;
+  return RegExp(
+        r'\b(?:gula|garam|tepung|minyak|susu|kedelai|gandum|kakao|air|beras|jagung|kopi|teh|sugar|salt|flour|milk|soy|water|oil|rice)\b',
+        caseSensitive: false,
+      ).allMatches(ingredients).map((match) => match[0]!.toLowerCase()).toSet().length >=
+      2;
 }
 
 /// Mengekstrak daftar kata kunci tabel Informasi Nilai Gizi dari teks OCR mentah.
@@ -374,8 +393,7 @@ ParsedNutritionLabel parseNutritionLabelText(String rawText) {
   );
 }
 
-/// Implementasi ML Kit on-device untuk Android & iOS (fail-closed pada mobile,
-/// dilewati aman hanya pada Web / lingkungan uji tanpa runtime ML Kit).
+/// Implementasi ML Kit di Android dan iOS. Platform tanpa detektor tidak meloloskan foto.
 final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
   /// Membuat [MlKitOnDeviceScanAnalyzer].
   const MlKitOnDeviceScanAnalyzer();
@@ -388,7 +406,7 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
   @override
   Future<FoodGateResult> checkFoodEligibility({required String imagePath}) async {
     if (!_isSupportedMobile) {
-      return const FoodGateResult(isFood: true, skipped: true);
+      return const FoodGateResult(isFood: false, skipped: true);
     }
     if (imagePath.trim().isEmpty) {
       return const FoodGateResult(
@@ -396,10 +414,20 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
         errorMessage: 'Berkas foto tidak valid. Silakan potret ulang makanan Anda.',
       );
     }
-    final labeler = ImageLabeler(options: ImageLabelerOptions(confidenceThreshold: 0.50));
+    final detector = ObjectDetector(
+      options: ObjectDetectorOptions(
+        mode: DetectionMode.single,
+        classifyObjects: true,
+        multipleObjects: true,
+      ),
+    );
     try {
-      final labels = await labeler.processImage(InputImage.fromFilePath(imagePath));
-      final texts = labels.map((item) => item.label).toList(growable: false);
+      final objects = await detector.processImage(InputImage.fromFilePath(imagePath));
+      final texts = objects
+          .expand((object) => object.labels)
+          .where((label) => label.confidence >= 0.50)
+          .map((label) => label.text)
+          .toList(growable: false);
       // Fail-closed: wajib ada minimal satu label kategori makanan/minuman terdeteksi.
       final eligible = texts.isNotEmpty && matchesFoodLabels(texts);
       return FoodGateResult(
@@ -407,13 +435,12 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
         detectedLabels: texts,
       );
     } catch (error) {
-      debugPrint('ML Kit ImageLabeler error: $error');
       return const FoodGateResult(
         isFood: false,
         errorMessage: 'Gagal memeriksa objek foto secara lokal. Silakan potret ulang dengan jelas.',
       );
     } finally {
-      await labeler.close();
+      await detector.close();
     }
   }
 
@@ -422,7 +449,7 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
     required String imagePath,
   }) async {
     if (!_isSupportedMobile) {
-      return const NutritionLabelGateResult(isValidLabel: true, skipped: true);
+      return const NutritionLabelGateResult(isValidLabel: false, skipped: true);
     }
     if (imagePath.trim().isEmpty) {
       return const NutritionLabelGateResult(
@@ -433,14 +460,24 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
     try {
       final recognized = await recognizer.processImage(InputImage.fromFilePath(imagePath));
-      final parsed = parseNutritionLabelText(recognized.text);
+      final blocks = [...recognized.blocks]
+        ..sort((a, b) => a.boundingBox.top.compareTo(b.boundingBox.top));
+      final text = blocks
+          .expand((block) => block.lines)
+          .map((line) {
+            final words = [...line.elements]
+              ..sort((a, b) => a.boundingBox.left.compareTo(b.boundingBox.left));
+            return words.map((word) => word.text).join(' ');
+          })
+          .join('\n');
+      final parsed = parseNutritionLabelText(text);
       return NutritionLabelGateResult(
         isValidLabel: parsed.passesKeywordSecurityGate,
         parsedLabel: parsed.hasReliableEvidence ? parsed : null,
+        hasIngredients: hasPackagedFoodIngredients(text),
         matchedKeywords: parsed.matchedKeywords,
       );
     } catch (error) {
-      debugPrint('ML Kit TextRecognizer error: $error');
       return const NutritionLabelGateResult(
         isValidLabel: false,
         errorMessage: 'Gagal membaca teks label secara lokal. Silakan potret ulang dengan jelas.',

@@ -184,8 +184,8 @@ Pastikan variabel inti produksi pada `.env` server terisi:
    ```env
    DEEPSEEK_API_KEY=sk-...
    DEEPSEEK_BASE_URL=https://api.deepseek.com
-   DEEPSEEK_CHAT_MODEL=deepseek-chat
-   DEEPSEEK_VISION_MODEL=deepseek-chat
+   DEEPSEEK_CHAT_MODEL=deepseek-flash
+   DEEPSEEK_VISION_MODEL=deepseek-flash
    ```
 2. **Verifikasi penting model vision**: `api/src/modules/scans/vision-provider.ts` mengirim gambar dalam format OpenAI-compatible `image_url` (`data:image/jpeg;base64,...`). Pastikan model yang diisi pada `DEEPSEEK_VISION_MODEL` mendukung input multimodal `image_url` pada akun/endpoint DeepSeek Anda (atau arahkan `DEEPSEEK_BASE_URL` ke gateway OpenAI-compatible yang mendukung vision). Bila API vision menolak atau timeout, backend kini otomatis jatuh aman ke pencocok katalog lokal (`proposeLocalMealCandidates`) sehingga alur scan tetap tidak crash.
 

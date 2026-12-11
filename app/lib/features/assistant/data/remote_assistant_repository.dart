@@ -130,6 +130,7 @@ final class RemoteAssistantRepository implements AssistantRepository {
     String? scanId,
     int? scanRevision,
     String? journalEntryId,
+    List<({String mediaId, String kind})> photos = const [],
   }) async* {
     final body = <String, dynamic>{
       'mode': mode.apiValue,
@@ -137,6 +138,10 @@ final class RemoteAssistantRepository implements AssistantRepository {
       'scanId': ?scanId,
       'scanRevision': ?scanRevision,
       'journalEntryId': ?journalEntryId,
+      if (photos.isNotEmpty)
+        'photos': [
+          for (final photo in photos) {'mediaId': photo.mediaId, 'kind': photo.kind},
+        ],
     };
 
     try {

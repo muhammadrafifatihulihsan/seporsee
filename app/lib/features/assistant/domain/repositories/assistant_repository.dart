@@ -40,6 +40,7 @@ abstract interface class AssistantRepository {
     String? scanId,
     int? scanRevision,
     String? journalEntryId,
+    List<({String mediaId, String kind})> photos = const [],
   });
 
   /// Mengonfirmasi (`confirm`) atau menolak (`dismiss`) usulan preferensi.

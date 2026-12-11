@@ -15,6 +15,7 @@ import '../../features/onboarding/presentation/screens/onboarding_allergy_screen
 import '../../features/onboarding/presentation/screens/onboarding_focus_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_style_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/scan/domain/entities/scan_models.dart';
 import '../../features/scan/presentation/screens/scan_camera_screen.dart';
 import '../../features/scan/presentation/screens/scan_estimation_result_screen.dart';
 import '../../features/scan/presentation/screens/scan_nutrition_label_screen.dart';
@@ -64,6 +65,15 @@ abstract final class AppRoutes {
 
   /// Jalur layar Kamera Pindai (Desain 12).
   static const String scan = '/scan';
+
+  /// Membuka pemilih foto pada alur pindai yang sama dengan kamera.
+  static const String scanGallery = '/scan?source=gallery';
+
+  /// Membuka kamera dengan instruksi memotret tabel Informasi Nilai Gizi.
+  static const String scanLabelCamera = '/scan?kind=label';
+
+  /// Mengambil satu lampiran yang telah melewati pemeriksaan lokal untuk Asisten.
+  static const String scanAttachment = '/scan?attachment=1';
 
   /// Jalur layar Konfirmasi Porsi (Desain 13).
   static const String scanConfirm = '/scan/confirm';
@@ -174,6 +184,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
             initialScanRevision: int.tryParse(query['scanRevision'] ?? ''),
             initialJournalEntryId: query['journalEntryId'],
             initialContextTitle: query['title'],
+            initialPhoto: state.extra is ScanComparisonPhoto
+                ? state.extra as ScanComparisonPhoto
+                : null,
           );
         },
       ),
@@ -190,7 +203,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: AppRoutes.scan,
         name: 'scan',
-        builder: (context, state) => const ScanCameraScreen(),
+        builder: (context, state) => ScanCameraScreen(
+          openGallery: state.uri.queryParameters['source'] == 'gallery',
+          labelOnly: state.uri.queryParameters['kind'] == 'label',
+          returnAttachment: state.uri.queryParameters['attachment'] == '1',
+        ),
       ),
       GoRoute(
         path: AppRoutes.scanConfirm,

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
+import '../../../scan/domain/entities/scan_models.dart';
+import '../../../scan/presentation/providers/scan_providers.dart';
 import '../../data/remote_assistant_repository.dart';
 import '../../domain/entities/assistant_models.dart';
 import '../../domain/repositories/assistant_repository.dart';
@@ -22,7 +24,6 @@ final class AssistantChatState {
     this.isLoading = false,
     this.isStreaming = false,
     this.streamStatusMessage,
-    this.streamingPreviewText = '',
     this.errorMessage,
   });
 
@@ -47,9 +48,6 @@ final class AssistantChatState {
   /// Pesan tahap SSE (`retrieving` / `streaming`).
   final String? streamStatusMessage;
 
-  /// Teks akumulasi `delta` SSE sebelum pesan final diterima.
-  final String streamingPreviewText;
-
   /// Pesan galat terakhir bila pengiriman gagal.
   final String? errorMessage;
 
@@ -65,7 +63,6 @@ final class AssistantChatState {
     bool? isStreaming,
     String? streamStatusMessage,
     bool clearStreamStatus = false,
-    String? streamingPreviewText,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -83,7 +80,6 @@ final class AssistantChatState {
       streamStatusMessage: clearStreamStatus
           ? null
           : (streamStatusMessage ?? this.streamStatusMessage),
-      streamingPreviewText: streamingPreviewText ?? this.streamingPreviewText,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -111,6 +107,7 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
 
   /// Membuka percakapan tertentu dan memuat seluruh pesannya.
   Future<void> selectConversation(String conversationId) async {
+    if (state.isStreaming) return;
     state = state.copyWith(isLoading: true, clearError: true);
     final result = await ref.read(assistantRepositoryProvider).getConversation(conversationId);
     switch (result) {
@@ -127,12 +124,12 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
 
   /// Memulai ruang percakapan kosong baru (akan dibuat di server saat pesan pertama dikirim).
   void startNewConversation() {
+    if (state.isStreaming) return;
     state = state.copyWith(
       clearActiveConversation: true,
       messages: const <AssistantChatMessage>[],
       clearPendingUserMessage: true,
       clearStreamStatus: true,
-      streamingPreviewText: '',
       clearError: true,
     );
   }
@@ -162,9 +159,12 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
     int? scanRevision,
     String? journalEntryId,
     String? initialTitle,
+    List<ScanComparisonPhoto> photos = const [],
   }) async {
     final trimmed = message.trim();
-    if (trimmed.isEmpty || state.isStreaming) return false;
+    final accountId = ref.read(authSessionProvider)?.accountId;
+    if (trimmed.isEmpty || state.isStreaming || accountId == null) return false;
+    bool isSameAccount() => ref.mounted && ref.read(authSessionProvider)?.accountId == accountId;
 
     final repo = ref.read(assistantRepositoryProvider);
     var conversation = state.activeConversation;
@@ -173,9 +173,37 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
       pendingUserMessage: trimmed,
       isStreaming: true,
       streamStatusMessage: 'Menghubungkan ke Asisten Gizi...',
-      streamingPreviewText: '',
       clearError: true,
     );
+
+    final uploadedPhotos = <({String mediaId, String kind})>[];
+    if (photos.isNotEmpty) {
+      final scanRepo = ref.read(scanRepositoryProvider);
+      final uploads = await Future.wait([
+        for (final attachment in photos)
+          scanRepo.uploadScanDraftMedia(
+            bytes: attachment.photo.bytes,
+            contentType: attachment.photo.contentType,
+          ),
+      ]);
+      if (!isSameAccount()) return false;
+      for (var index = 0; index < uploads.length; index++) {
+        final upload = uploads[index];
+        if (upload case Failure<UploadedMediaResult>(:final exception)) {
+          state = state.copyWith(
+            clearPendingUserMessage: true,
+            isStreaming: false,
+            clearStreamStatus: true,
+            errorMessage: exception.message,
+          );
+          return false;
+        }
+        uploadedPhotos.add((
+          mediaId: upload.valueOrNull!.mediaId,
+          kind: photos[index].kind.name,
+        ));
+      }
+    }
 
     if (conversation == null) {
       final created = await repo.createConversation(
@@ -185,6 +213,7 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
         scanRevision: scanRevision,
         journalEntryId: journalEntryId,
       );
+      if (!isSameAccount()) return false;
       switch (created) {
         case Success<AssistantConversationSummary>(:final value):
           conversation = value;
@@ -204,7 +233,6 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
     }
 
     var completed = false;
-    final buffer = StringBuffer();
 
     await for (final update in repo.streamMessage(
       conversationId: conversation.conversationId,
@@ -213,13 +241,14 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
       scanId: scanId,
       scanRevision: scanRevision,
       journalEntryId: journalEntryId,
+      photos: uploadedPhotos,
     )) {
+      if (!isSameAccount()) return false;
       switch (update) {
         case AssistantStreamStatus(:final message):
           state = state.copyWith(streamStatusMessage: message);
-        case AssistantStreamDelta(:final text):
-          buffer.write(text);
-          state = state.copyWith(streamingPreviewText: buffer.toString());
+        case AssistantStreamDelta():
+          break;
         case AssistantStreamDone(:final userMessage, :final assistantMessage):
           completed = true;
           state = state.copyWith(
@@ -231,25 +260,24 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
             clearPendingUserMessage: true,
             isStreaming: false,
             clearStreamStatus: true,
-            streamingPreviewText: '',
           );
         case AssistantStreamError(:final message):
           state = state.copyWith(
             clearPendingUserMessage: true,
             isStreaming: false,
             clearStreamStatus: true,
-            streamingPreviewText: '',
             errorMessage: message,
           );
       }
     }
 
+    if (!isSameAccount()) return false;
     if (!completed && state.isStreaming) {
       state = state.copyWith(
         clearPendingUserMessage: true,
         isStreaming: false,
         clearStreamStatus: true,
-        streamingPreviewText: '',
+        errorMessage: 'Koneksi terputus. Periksa riwayat sebelum mengirim ulang.',
       );
     }
     return completed;

@@ -31,6 +31,7 @@ final class AssistantCitation {
     required this.version,
     required this.excerpt,
     this.pageNumber,
+    this.url,
   });
 
   /// Menguraikan objek sitasi dari respons pesan asisten.
@@ -43,13 +44,14 @@ final class AssistantCitation {
       version: json['version'] as String? ?? '',
       pageNumber: (json['pageNumber'] as num?)?.toInt(),
       excerpt: json['excerpt'] as String? ?? '',
+      url: json['url'] as String?,
     );
   }
 
   /// Kunci unik sitasi.
   final String citationKey;
 
-  /// Jenis sumber (`catalog` atau `knowledge`).
+  /// Jenis sumber (`catalog`, `knowledge`, atau `web`).
   final String kind;
 
   /// Judul sumber resmi.
@@ -66,6 +68,9 @@ final class AssistantCitation {
 
   /// Kutipan singkat bukti sumber.
   final String excerpt;
+
+  /// URL publik yang dikembalikan layanan pencarian.
+  final String? url;
 }
 
 /// Satu baris zat gizi pada tabel perbandingan sejajar.

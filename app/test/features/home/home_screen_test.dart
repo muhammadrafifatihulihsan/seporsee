@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:seporsee/app/router/app_router.dart';
 import 'package:seporsee/core/auth/auth_session.dart';
 import 'package:seporsee/core/network/network_providers.dart';
 import 'package:seporsee/core/theme/app_theme.dart';
@@ -11,17 +13,30 @@ import 'package:seporsee/features/home/presentation/providers/home_providers.dar
 import 'package:seporsee/features/home/presentation/screens/home_screen.dart';
 
 void main() {
-  Widget buildTestApp() {
-    return MaterialApp(
+  Widget buildTestApp(GoRouter router) {
+    return MaterialApp.router(
       theme: AppTheme.light,
-      home: const HomeScreen(),
+      routerConfig: router,
     );
   }
 
   testWidgets('menampilkan seluruh elemen Desain 10 dan menu dapat ditekan', (
     tester,
   ) async {
-    await tester.pumpWidget(buildTestApp());
+    final router = GoRouter(
+      initialLocation: AppRoutes.home,
+      routes: [
+        GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+        GoRoute(
+          path: AppRoutes.scan,
+          builder: (_, state) => Scaffold(
+            body: Text(state.uri.toString()),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(buildTestApp(router));
 
     expect(find.byType(SeporseeHorizontalLockup), findsOneWidget);
     expect(find.bySemanticsLabel('seporsee'), findsOneWidget);
@@ -39,7 +54,22 @@ void main() {
     // Ketuk tombol Galeri.
     await tester.tap(find.text('Galeri'));
     await tester.pumpAndSettle();
-    expect(find.text('Membuka galeri foto'), findsOneWidget);
+    expect(find.text(AppRoutes.scanGallery), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Scan Makanan'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppRoutes.scan), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Label Gizi Kemasan'));
+    await tester.tap(find.text('Label Gizi Kemasan'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppRoutes.scanLabelCamera), findsOneWidget);
+    router.pop();
+    await tester.pumpAndSettle();
 
     // Ketuk pill 7 hari untuk toggle ke 14 hari.
     await tester.ensureVisible(find.text('7 hari'));

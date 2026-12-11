@@ -1,7 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as image;
 import 'package:seporsee/features/scan/data/on_device_scan_analyzer.dart';
+import 'package:seporsee/features/scan/data/scan_image_preparation.dart';
 
 void main() {
+  test('foto unggahan dinormalisasi menjadi JPEG dengan rasio asli dan batas 1280 px', () async {
+    final original = image.encodePng(image.Image(width: 900, height: 1800));
+    final jpeg = await prepareScanImage(original);
+    final decoded = image.decodeJpg(jpeg)!;
+    expect(decoded.width, 640);
+    expect(decoded.height, 1280);
+  });
+
+  test('komposisi pangan memerlukan judul dan dua bahan yang berbeda', () {
+    expect(hasPackagedFoodIngredients('Komposisi: tepung gandum, gula, garam.'), isTrue);
+    expect(hasPackagedFoodIngredients('Komposisi: warna biru, ukuran sedang.'), isFalse);
+    expect(hasPackagedFoodIngredients('Iklan: tinggi protein dan rendah gula.'), isFalse);
+    expect(matchesFoodLabels(['nonfood', 'foodware']), isFalse);
+  });
+
   group('matchesFoodLabels (ML Kit food gate)', () {
     test('menerima label makanan, minuman, buah, dan hidangan', () {
       expect(matchesFoodLabels(const <String>['Food', 'Rice']), isTrue);
