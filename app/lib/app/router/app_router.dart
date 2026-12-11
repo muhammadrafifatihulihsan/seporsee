@@ -73,7 +73,7 @@ abstract final class AppRoutes {
   static const String scanLabelCamera = '/scan?kind=label';
 
   /// Mengambil satu lampiran yang telah melewati pemeriksaan lokal untuk Asisten.
-  static const String scanAttachment = '/scan?attachment=1';
+  static const String scanAttachment = '/assistant/photo';
 
   /// Jalur layar Konfirmasi Porsi (Desain 13).
   static const String scanConfirm = '/scan/confirm';
@@ -191,6 +191,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         },
       ),
       GoRoute(
+        path: AppRoutes.scanAttachment,
+        pageBuilder: (context, state) => MaterialPage<ScanComparisonPhoto>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: const ScanCameraScreen(returnAttachment: true),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.history,
         name: 'history',
         builder: (context, state) => const HistoryScreen(),
@@ -206,7 +214,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
         builder: (context, state) => ScanCameraScreen(
           openGallery: state.uri.queryParameters['source'] == 'gallery',
           labelOnly: state.uri.queryParameters['kind'] == 'label',
-          returnAttachment: state.uri.queryParameters['attachment'] == '1',
         ),
       ),
       GoRoute(

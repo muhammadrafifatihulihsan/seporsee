@@ -4,6 +4,24 @@ import 'package:seporsee/features/scan/data/on_device_scan_analyzer.dart';
 import 'package:seporsee/features/scan/data/scan_image_preparation.dart';
 
 void main() {
+  test('OCR menyusun kolom nama dan angka dalam baris yang sama', () {
+    final ordered = readLatinOcrRows([
+      (text: '110 mg', left: 50, top: 34, bottom: 44),
+      (text: 'ENERGI TOTAL', left: 10, top: 19, bottom: 29),
+      (text: '140 kkal', left: 50, top: 21, bottom: 31),
+      (text: 'NATRIUM', left: 10, top: 35, bottom: 45),
+    ]);
+    final label = parseNutritionLabelText(ordered);
+    expect(label.energyKcal, 140);
+    expect(label.sodiumMg, 110);
+    expect(parseNutritionLabelText('Energi 2026').energyKcal, isNull);
+  });
+
+  test('Image Labeling menerima pangan dan menolak aksesori yang namanya mirip', () {
+    expect(matchesWholeImageFoodLabels(['Staple food', 'Plate']), isTrue);
+    expect(matchesWholeImageFoodLabels(['Coffee cup', 'Tableware']), isFalse);
+  });
+
   test('foto unggahan dinormalisasi menjadi JPEG dengan rasio asli dan batas 1280 px', () async {
     final original = image.encodePng(image.Image(width: 900, height: 1800));
     final jpeg = await prepareScanImage(original);

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as image;
+import 'package:image_picker/image_picker.dart';
 import 'package:seporsee/app/router/app_router.dart';
 import 'package:seporsee/core/auth/auth_session.dart';
 import 'package:seporsee/core/error/result.dart';
@@ -23,10 +24,12 @@ void main() {
   ) async {
     final chat = _ChatRepository();
     final uploads = _ScanRepository();
+    final gallery = _CanceledGallery();
     final container = ProviderContainer(
       overrides: [
         assistantRepositoryProvider.overrideWithValue(chat),
         scanRepositoryProvider.overrideWithValue(uploads),
+        scanImagePickerProvider.overrideWithValue(gallery),
       ],
     );
     addTearDown(container.dispose);
@@ -48,7 +51,7 @@ void main() {
       routes: [
         GoRoute(path: AppRoutes.assistant, builder: (_, _) => const AssistantScreen()),
         GoRoute(
-          path: AppRoutes.scan,
+          path: '${AppRoutes.assistant}/photo',
           builder: (context, _) => Scaffold(
             body: TextButton(
               onPressed: () => context.pop<ScanComparisonPhoto>((
@@ -81,6 +84,16 @@ void main() {
     expect(find.text('Ada ide makan siang?'), findsOneWidget);
     expect(chat.lastMode, AssistantMode.consultation);
 
+    await tester.enterText(find.byType(TextField), 'Ini draf chat.');
+    await tester.tap(find.byTooltip('Lampirkan foto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pilih dari galeri'));
+    await tester.pumpAndSettle();
+    expect(gallery.opens, 1);
+    expect(router.routeInformationProvider.value.uri.path, AppRoutes.assistant);
+    expect(find.text('Ini draf chat.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '');
+
     Future<void> attach() async {
       await tester.tap(find.byTooltip('Lampirkan foto'));
       await tester.pumpAndSettle();
@@ -112,6 +125,25 @@ void main() {
     expect(chat.lastPhotos, [(mediaId: '1', kind: 'meal'), (mediaId: '2', kind: 'meal')]);
     expect(find.text('Bandingkan dua foto ini.'), findsOneWidget);
   });
+}
+
+final class _CanceledGallery extends Fake implements ImagePicker {
+  int opens = 0;
+
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    expect(source, ImageSource.gallery);
+    expect(requestFullMetadata, isFalse);
+    opens++;
+    return null;
+  }
 }
 
 final class _ChatRepository extends Fake implements AssistantRepository {

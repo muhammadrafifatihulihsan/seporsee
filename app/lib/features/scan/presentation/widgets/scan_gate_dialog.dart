@@ -21,7 +21,7 @@ Future<void> showScanGateRejectionDialog(
   String? customMessage,
 }) async {
   final isFood = kind == ScanGateRejectionKind.notFood;
-  final title = isFood ? 'Objek bukan makanan' : 'Label gizi tidak terdeteksi';
+  final title = isFood ? 'Foto belum terbaca' : 'Tulisan kemasan belum terbaca';
   final description =
       customMessage ??
       (isFood

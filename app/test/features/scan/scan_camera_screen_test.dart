@@ -22,13 +22,9 @@ void main() {
 
     final viewfinder = tester.getSize(find.byKey(const Key('scan_camera_viewfinder')));
     expect(viewfinder.aspectRatio, closeTo(3 / 4, 0.01));
-    expect(find.text('Foto makanan atau label gizi'), findsOneWidget);
-    expect(find.text('Pratinjau kamera'), findsOneWidget);
-    expect(find.text('Deteksi otomatis aktif'), findsOneWidget);
-    expect(
-      find.text('Kenali hidangan atau baca label gizi kemasan'),
-      findsOneWidget,
-    );
+    expect(find.text('Foto makanan atau label gizi'), findsNothing);
+    expect(find.text('Pratinjau kamera'), findsNothing);
+    expect(find.text('Deteksi otomatis aktif'), findsNothing);
     expect(find.text('Galeri'), findsOneWidget);
     expect(find.text('Jepret'), findsOneWidget);
 

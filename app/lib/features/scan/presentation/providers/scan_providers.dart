@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
@@ -15,6 +16,9 @@ import '../../domain/repositories/scan_repository.dart';
 final Provider<OnDeviceScanAnalyzer> onDeviceScanAnalyzerProvider = Provider<OnDeviceScanAnalyzer>(
   (ref) => const MlKitOnDeviceScanAnalyzer(),
 );
+
+/// Pemilih foto sistem yang dipakai dari Scan dan ruang Asisten.
+final scanImagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
 
 /// Provider [ScanRepository] aktif yang terhubung ke `/v1/scans*`, `/v1/catalog/foods`,
 /// `/v1/media/uploads`, dan `/v1/journal-entries`.

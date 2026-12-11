@@ -71,8 +71,6 @@ class ScanCameraScreen extends StatefulWidget {
 }
 
 class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBindingObserver {
-  final ImagePicker _imagePicker = ImagePicker();
-
   CameraController? _cameraController;
   List<CameraDescription> _cameras = const <CameraDescription>[];
   int _cameraIndex = 0;
@@ -350,10 +348,12 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
     });
 
     try {
-      final picked = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        requestFullMetadata: false,
-      );
+      final picked = await container
+          .read(scanImagePickerProvider)
+          .pickImage(
+            source: ImageSource.gallery,
+            requestFullMetadata: false,
+          );
       if (!mounted) return;
       if (picked == null) {
         if (popOnCancel && context.canPop()) context.pop();
@@ -408,20 +408,14 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
   Future<void> _analyzeAndRoutePhoto(ProviderContainer container, XFile file) async {
     setState(() => _busyMessage = 'Memeriksa foto...');
 
-    final originalSize = await file.length();
-    if (originalSize <= 0 || originalSize > 20 * 1024 * 1024) {
-      throw const FormatException('Ukuran foto tidak didukung.');
-    }
-    final analyzer = container.read(onDeviceScanAnalyzerProvider);
-    final foodFuture = analyzer.checkFoodEligibility(imagePath: file.path);
-    final labelFuture = analyzer.checkNutritionLabelEligibility(imagePath: file.path);
-    final (foodGate, labelGate) = await (foodFuture, labelFuture).wait;
+    final result = await inspectScanPhoto(
+      file,
+      container.read(onDeviceScanAnalyzerProvider),
+      labelOnly: widget.labelOnly,
+    );
     if (!mounted) return;
-
-    final isLabel = !labelGate.skipped && (labelGate.parsedLabel?.hasReliableEvidence ?? false);
-    final isProduct = isLabel || (!labelGate.skipped && labelGate.hasIngredients);
-    final isMeal = !foodGate.skipped && foodGate.isFood;
-    if (!isProduct && (widget.labelOnly || !isMeal)) {
+    final attachment = result.attachment;
+    if (attachment == null) {
       _clearBusy();
       await showScanGateRejectionDialog(
         context,
@@ -429,29 +423,27 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
             ? ScanGateRejectionKind.notNutritionLabel
             : ScanGateRejectionKind.notFood,
         customMessage: widget.labelOnly
-            ? 'Potret ulang tabel Informasi Nilai Gizi atau daftar komposisi kemasan.'
-            : 'Foto makanan atau kemasan belum terbaca. Potret hidangan atau tulisan komposisi dengan jelas.',
+            ? result.label.errorMessage ??
+                  'Coba dekatkan kamera ke tabel nilai gizi atau daftar komposisi.'
+            : result.food.errorMessage ?? 'Aku belum bisa mengenali isi foto ini. Coba ambil lebih dekat dengan cahaya yang cukup.',
       );
       return;
     }
 
-    final bytes = await prepareScanImage(await file.readAsBytes());
-    if (!mounted) return;
     await _suspendCamera();
     if (!mounted) return;
-    final photo = ScanCapturedPhoto(bytes: bytes, contentType: 'image/jpeg', fileName: 'scan.jpg');
-    final attachment = (photo: photo, kind: isProduct ? ScanPhotoKind.product : ScanPhotoKind.meal);
+    final isLabel = result.label.parsedLabel != null;
     if (widget.returnAttachment) {
       if (context.canPop()) context.pop<ScanComparisonPhoto>(attachment);
-    } else if (isProduct && !isLabel) {
+    } else if (attachment.kind == ScanPhotoKind.product && !isLabel) {
       await context.push(AppRoutes.assistant, extra: attachment);
     } else {
       container
           .read(scanWorkflowProvider.notifier)
           .setCapturedPhoto(
-            photo,
-            detectedFoodLabels: foodGate.detectedLabels,
-            prefilledLabelFromOcr: labelGate.parsedLabel,
+            attachment.photo,
+            detectedFoodLabels: result.food.detectedLabels,
+            prefilledLabelFromOcr: result.label.parsedLabel,
           );
       await context.push(isLabel ? AppRoutes.scanLabel : AppRoutes.scanConfirm);
     }
@@ -524,9 +516,9 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      appBar: const SeporseeTopAppBar(),
+      appBar: widget.returnAttachment ? null : const SeporseeTopAppBar(),
       body: SafeArea(
-        top: false,
+        top: widget.returnAttachment,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
@@ -551,32 +543,7 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
                           }
                         },
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Container(
-                          height: 44,
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: AppColors.borderSubtle),
-                          ),
-                          child: Text(
-                            widget.labelOnly
-                                ? 'Foto tabel Informasi Nilai Gizi'
-                                : 'Foto makanan atau label gizi',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontSize: 14,
-                              color: AppColors.textInk,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
+                      const Spacer(),
                       _CircleTopButton(
                         iconWidget: SeporseeIcons.flash(
                           size: 22,
@@ -611,115 +578,13 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
                                   fit: StackFit.expand,
                                   children: <Widget>[
                                     _buildViewfinderSurface(context),
-                                    if (_cameraState == _CameraViewState.ready ||
-                                        _cameraState ==
-                                            _CameraViewState.fallbackPreview) ...<Widget>[
-                                      Positioned.fill(
+                                    if (_cameraState == _CameraViewState.ready)
+                                      const Positioned.fill(
                                         child: Padding(
-                                          padding: const EdgeInsets.all(18),
-                                          child: CustomPaint(
-                                            painter: _ViewfinderBracketsPainter(),
-                                          ),
+                                          padding: EdgeInsets.all(18),
+                                          child: CustomPaint(painter: _ViewfinderBracketsPainter()),
                                         ),
                                       ),
-                                      Positioned(
-                                        top: 16,
-                                        left: 0,
-                                        right: 0,
-                                        child: Center(
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 14,
-                                              vertical: 7,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.textInk.withValues(alpha: 0.78),
-                                              borderRadius: BorderRadius.circular(999),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: <Widget>[
-                                                Container(
-                                                  width: 8,
-                                                  height: 8,
-                                                  decoration: const BoxDecoration(
-                                                    color: AppColors.lightMintCta,
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Text(
-                                                  _cameraState == _CameraViewState.ready
-                                                      ? 'Kamera siap · Deteksi otomatis'
-                                                      : 'Pratinjau kamera',
-                                                  style: Theme.of(context).textTheme.bodySmall
-                                                      ?.copyWith(
-                                                        color: Colors.white,
-                                                        fontSize: 12.5,
-                                                        fontWeight: FontWeight.w600,
-                                                      ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        left: 14,
-                                        right: 14,
-                                        bottom: 14,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 14,
-                                            vertical: 11,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.surface.withValues(alpha: 0.92),
-                                            borderRadius: BorderRadius.circular(18),
-                                            border: Border.all(color: AppColors.borderSubtle),
-                                          ),
-                                          child: Row(
-                                            children: <Widget>[
-                                              Container(
-                                                width: 10,
-                                                height: 10,
-                                                decoration: const BoxDecoration(
-                                                  color: AppColors.freshMint,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 11),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: <Widget>[
-                                                    Text(
-                                                      'Deteksi otomatis aktif',
-                                                      style: Theme.of(context).textTheme.labelLarge
-                                                          ?.copyWith(
-                                                            color: AppColors.textInk,
-                                                            fontSize: 13.5,
-                                                            fontWeight: FontWeight.w700,
-                                                          ),
-                                                    ),
-                                                    const SizedBox(height: 1),
-                                                    Text(
-                                                      'Kenali hidangan atau baca label gizi kemasan',
-                                                      style: Theme.of(context).textTheme.bodySmall
-                                                          ?.copyWith(
-                                                            color: AppColors.textMuted,
-                                                            fontSize: 12,
-                                                          ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
                                     if (_isBusy)
                                       ColoredBox(
                                         color: Colors.black.withValues(alpha: 0.58),
@@ -844,10 +709,12 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
           ),
         ),
       ),
-      bottomNavigationBar: SeporseeBottomNavBar(
-        activeTab: SeporseeNavTab.scan,
-        onTabSelected: _handleNavTab,
-      ),
+      bottomNavigationBar: widget.returnAttachment
+          ? null
+          : SeporseeBottomNavBar(
+              activeTab: SeporseeNavTab.scan,
+              onTabSelected: _handleNavTab,
+            ),
     );
   }
 
@@ -1083,6 +950,7 @@ class _CircleTopButton extends StatelessWidget {
 }
 
 class _ViewfinderBracketsPainter extends CustomPainter {
+  const _ViewfinderBracketsPainter();
   @override
   void paint(Canvas canvas, Size size) {
     const cornerLength = 28.0;

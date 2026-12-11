@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 import 'package:google_mlkit_object_detection/google_mlkit_object_detection.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
@@ -236,6 +237,38 @@ bool matchesFoodLabels(Iterable<String> labels) {
   return false;
 }
 
+/// Mengizinkan label pangan utuh. Aksesori seperti "Coffee cup" tidak lolos.
+bool matchesWholeImageFoodLabels(Iterable<String> labels) => labels.any((label) {
+  final normalized = label.trim().toLowerCase();
+  return _foodKeywords.contains(normalized) || normalized == 'staple food';
+});
+
+/// Menggabungkan potongan OCR yang sejajar agar nilai tetap bersama nama zat gizi.
+String readLatinOcrRows(
+  Iterable<({String text, double left, double top, double bottom})> fragments,
+) {
+  final lines = fragments.toList()..sort((a, b) => a.top.compareTo(b.top));
+  final rows = <List<({String text, double left, double top, double bottom})>>[];
+  for (final line in lines) {
+    final row = rows.lastOrNull;
+    if (row != null) {
+      final anchor = row.first;
+      final margin = (anchor.bottom - anchor.top) / 2;
+      if ((line.top - anchor.top).abs() < margin) {
+        row.add(line);
+        continue;
+      }
+    }
+    rows.add([line]);
+  }
+  return rows
+      .map((row) {
+        row.sort((a, b) => a.left.compareTo(b.left));
+        return row.map((line) => line.text).join(' ');
+      })
+      .join('\n');
+}
+
 /// Membutuhkan judul komposisi dan lebih dari satu penanda bahan pangan.
 bool hasPackagedFoodIngredients(String text) {
   final ingredients = RegExp(
@@ -306,7 +339,7 @@ ParsedNutritionLabel parseNutritionLabelText(String rawText) {
   final energy = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:energi\s*total|energi|energy|calories|kalori)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:kkal|kcal)?',
+      r'(?:energi\s*total|energi|energy|calories|kalori)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:kkal|kcal)\b',
       caseSensitive: false,
     ),
   );
@@ -414,6 +447,7 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
         errorMessage: 'Berkas foto tidak valid. Silakan potret ulang makanan Anda.',
       );
     }
+    final input = InputImage.fromFilePath(imagePath);
     final detector = ObjectDetector(
       options: ObjectDetectorOptions(
         mode: DetectionMode.single,
@@ -421,26 +455,42 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
         multipleObjects: true,
       ),
     );
+    List<String> detected = const [];
+    var detectorAvailable = true;
     try {
-      final objects = await detector.processImage(InputImage.fromFilePath(imagePath));
-      final texts = objects
+      final objects = await detector.processImage(input);
+      detected = objects
           .expand((object) => object.labels)
           .where((label) => label.confidence >= 0.50)
           .map((label) => label.text)
           .toList(growable: false);
-      // Fail-closed: wajib ada minimal satu label kategori makanan/minuman terdeteksi.
-      final eligible = texts.isNotEmpty && matchesFoodLabels(texts);
-      return FoodGateResult(
-        isFood: eligible,
-        detectedLabels: texts,
-      );
-    } catch (error) {
-      return const FoodGateResult(
-        isFood: false,
-        errorMessage: 'Gagal memeriksa objek foto secara lokal. Silakan potret ulang dengan jelas.',
-      );
+      if (matchesFoodLabels(detected)) {
+        return FoodGateResult(isFood: true, detectedLabels: detected);
+      }
+    } catch (_) {
+      detectorAvailable = false;
     } finally {
       await detector.close();
+    }
+
+    // Label foto utuh membantu ketika detektor gagal memberi kategori pada piring campuran.
+    final labeler = ImageLabeler(options: ImageLabelerOptions(confidenceThreshold: 0.65));
+    try {
+      final labels = (await labeler.processImage(input)).map((item) => item.label).toList();
+      return FoodGateResult(
+        isFood: matchesWholeImageFoodLabels(labels),
+        detectedLabels: [...detected, ...labels],
+      );
+    } catch (_) {
+      return FoodGateResult(
+        isFood: false,
+        detectedLabels: detected,
+        errorMessage: detectorAvailable
+            ? null
+            : 'Pemeriksaan foto lagi bermasalah. Coba ambil ulang atau pilih foto lain.',
+      );
+    } finally {
+      await labeler.close();
     }
   }
 
@@ -460,16 +510,18 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
     try {
       final recognized = await recognizer.processImage(InputImage.fromFilePath(imagePath));
-      final blocks = [...recognized.blocks]
-        ..sort((a, b) => a.boundingBox.top.compareTo(b.boundingBox.top));
-      final text = blocks
-          .expand((block) => block.lines)
-          .map((line) {
-            final words = [...line.elements]
-              ..sort((a, b) => a.boundingBox.left.compareTo(b.boundingBox.left));
-            return words.map((word) => word.text).join(' ');
-          })
-          .join('\n');
+      final text = readLatinOcrRows(
+        recognized.blocks.expand((block) => block.lines).map((line) {
+          final words = [...line.elements]
+            ..sort((a, b) => a.boundingBox.left.compareTo(b.boundingBox.left));
+          return (
+            text: words.isEmpty ? line.text : words.map((word) => word.text).join(' '),
+            left: line.boundingBox.left,
+            top: line.boundingBox.top,
+            bottom: line.boundingBox.bottom,
+          );
+        }),
+      );
       final parsed = parseNutritionLabelText(text);
       return NutritionLabelGateResult(
         isValidLabel: parsed.passesKeywordSecurityGate,

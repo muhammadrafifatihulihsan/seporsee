@@ -73,6 +73,8 @@ Start with DeepSeek Flash on suitable vision and chat benchmarks. Internal tools
 
 The chat composer uses consultation for ordinary text and comparison for explicit comparison requests. It accepts two same-kind photos, either prepared meals or packaged products. The first attachment stays local. Sending uploads both approved photos as private scan drafts and supplies their IDs to the existing SSE operation. The server verifies ownership and expiry and passes the two images to Flash vision for a qualitative comparison. Nutrition figures still require structured evidence.
 
+The chat room fills the space between the shared branded header and bottom navigation. Opening the system gallery leaves the chat route and draft in place. Taking a photo uses the shared camera in a dedicated attachment route without the main tab bar. The main Scan viewfinder keeps framing guides and includes instructions when permissions or processing need attention. ML Kit Image Labeling checks the full image when object detection yields no food classification. Latin OCR groups neighboring fragments on each row before reading them left to right.
+
 SSE sends a processing status and then a validated answer. The client displays pending messages immediately and builds visible messages lazily. Public recipe or menu queries can use the [DeepSeek Search API](https://api-docs.deepseek.com/api/search/). Queries use allowlisted food terms. Web sources are identified separately from curated nutrition sources and the search request contains no journal entries, profile or images.
 
 ### 6. PDFs, catalog versions, and evaluation

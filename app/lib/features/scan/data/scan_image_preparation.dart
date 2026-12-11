@@ -1,5 +1,46 @@
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as image;
+import 'package:image_picker/image_picker.dart';
+
+import '../domain/entities/scan_models.dart';
+import 'on_device_scan_analyzer.dart';
+
+/// Bukti pemeriksaan lokal dan lampiran yang telah dinormalisasi, bila diterima.
+typedef InspectedScanPhoto = ({
+  ScanComparisonPhoto? attachment,
+  FoodGateResult food,
+  NutritionLabelGateResult label,
+});
+
+/// Memeriksa foto asli sebelum mengompresi untuk unggahan.
+Future<InspectedScanPhoto> inspectScanPhoto(
+  XFile file,
+  OnDeviceScanAnalyzer analyzer, {
+  bool labelOnly = false,
+}) async {
+  final length = await file.length();
+  if (length <= 0 || length > 20 * 1024 * 1024) {
+    throw const FormatException('Ukuran foto tidak didukung.');
+  }
+  final (food, label) = await (
+    analyzer.checkFoodEligibility(imagePath: file.path),
+    analyzer.checkNutritionLabelEligibility(imagePath: file.path),
+  ).wait;
+  final isProduct =
+      !label.skipped && (label.parsedLabel?.hasReliableEvidence == true || label.hasIngredients);
+  if (!isProduct && (labelOnly || food.skipped || !food.isFood)) {
+    return (attachment: null, food: food, label: label);
+  }
+  final bytes = await prepareScanImage(await file.readAsBytes());
+  return (
+    attachment: (
+      photo: ScanCapturedPhoto(bytes: bytes, contentType: 'image/jpeg', fileName: 'scan.jpg'),
+      kind: isProduct ? ScanPhotoKind.product : ScanPhotoKind.meal,
+    ),
+    food: food,
+    label: label,
+  );
+}
 
 /// Normalisasi foto setelah ML Kit, sebelum unggah. Enkode ulang membuang EXIF.
 Future<Uint8List> prepareScanImage(Uint8List bytes) => compute(_encodeScanJpeg, bytes);

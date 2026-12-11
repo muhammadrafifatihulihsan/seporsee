@@ -144,7 +144,7 @@ void main() {
 
       await tester.tap(find.text('Uji Non-Makanan'));
       await tester.pumpAndSettle();
-      expect(find.text('Objek bukan makanan'), findsOneWidget);
+      expect(find.text('Foto belum terbaca'), findsOneWidget);
       expect(find.text('Terdeteksi di foto: Laptop, Desk'), findsOneWidget);
       await tester.tap(find.byKey(const Key('scan_gate_retake_button')));
       await tester.pumpAndSettle();
@@ -152,7 +152,7 @@ void main() {
 
       await tester.tap(find.text('Uji Non-Label'));
       await tester.pumpAndSettle();
-      expect(find.text('Label gizi tidak terdeteksi'), findsOneWidget);
+      expect(find.text('Tulisan kemasan belum terbaca'), findsOneWidget);
       await tester.tap(find.byKey(const Key('scan_gate_retake_button')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('scan_gate_rejection_dialog')), findsNothing);

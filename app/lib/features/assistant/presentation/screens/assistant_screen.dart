@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
@@ -12,7 +13,11 @@ import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_feedback.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
+import '../../../scan/data/scan_image_preparation.dart';
 import '../../../scan/domain/entities/scan_models.dart';
+import '../../../scan/presentation/providers/scan_providers.dart';
+import '../../../scan/presentation/widgets/scan_gate_dialog.dart';
 import '../../domain/entities/assistant_models.dart';
 import '../providers/assistant_providers.dart';
 
@@ -54,6 +59,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final List<ScanComparisonPhoto> _photos = [];
   bool _preparedInitialContext = false;
   bool _detachedFromInitialContext = false;
+  bool _pickingPhoto = false;
 
   String? get _effectiveScanId => _detachedFromInitialContext ? null : widget.initialScanId;
   int? get _effectiveScanRevision =>
@@ -282,18 +288,58 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   Future<void> _pickAttachment({required bool gallery}) async {
+    if (_pickingPhoto) return;
     _inputFocusNode.unfocus();
-    final attachment = await context.push<ScanComparisonPhoto>(
-      gallery ? '${AppRoutes.scanAttachment}&source=gallery' : AppRoutes.scanAttachment,
-    );
-    if (!mounted || attachment == null || _photos.length >= 2) return;
-    if (_photos.isNotEmpty && _photos.first.kind != attachment.kind) {
+    final container = _tryContainer();
+    final accountId = container?.read(authSessionProvider)?.accountId;
+    if (container == null || accountId == null) return;
+    setState(() => _pickingPhoto = true);
+    ScanComparisonPhoto? attachment;
+    try {
+      if (gallery) {
+        final photo = await container
+            .read(scanImagePickerProvider)
+            .pickImage(
+              source: ImageSource.gallery,
+              requestFullMetadata: false,
+            );
+        if (!mounted ||
+            photo == null ||
+            container.read(authSessionProvider)?.accountId != accountId) {
+          return;
+        }
+        final result = await inspectScanPhoto(photo, container.read(onDeviceScanAnalyzerProvider));
+        if (!mounted) return;
+        attachment = result.attachment;
+        if (attachment == null) {
+          await showScanGateRejectionDialog(
+            context,
+            kind: ScanGateRejectionKind.notFood,
+            customMessage: result.food.errorMessage ?? 'Aku belum bisa mengenali isi foto ini. Coba pilih foto hidangan yang lebih jelas atau dekatkan ke tulisan kemasan.',
+          );
+        }
+      } else {
+        attachment = await context.push<ScanComparisonPhoto>(AppRoutes.scanAttachment);
+      }
+    } on FormatException {
+      if (mounted) _showFeedback('Foto ini tidak bisa dibuka. Coba pilih foto yang lebih kecil.');
+    } on PlatformException {
+      if (mounted) _showFeedback('Galeri belum bisa dibuka. Coba lagi, ya.');
+    } catch (_) {
+      if (mounted) _showFeedback('Foto belum bisa diperiksa. Coba foto lain, ya.');
+    } finally {
+      if (mounted) setState(() => _pickingPhoto = false);
+    }
+    final selected = attachment;
+    if (!mounted || selected == null || _photos.length >= 2) return;
+    if (container.read(authSessionProvider)?.accountId != accountId) return;
+    if (_photos.isNotEmpty && _photos.first.kind != selected.kind) {
       final expected = _photos.first.kind == ScanPhotoKind.product ? 'produk' : 'hidangan';
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Pilih dua foto sejenis'),
-          content: Text('Foto pertama adalah $expected. Ambil atau pilih foto $expected lain.'),
+          content: Text('Foto pertama berisi $expected. Pilih satu foto $expected lagi, ya.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
@@ -304,12 +350,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
       );
       return;
     }
-    setState(() => _photos.add(attachment));
+    setState(() => _photos.add(selected));
   }
 
   Future<void> _sendMessage() async {
     final container = _tryContainer();
-    if (container == null || !_hasLiveSession() || _photos.length == 1) return;
+    if (container == null || !_hasLiveSession() || _photos.length == 1 || _pickingPhoto) return;
     if (container.read(assistantChatProvider).isStreaming) return;
 
     final draft = _messageController.text;
@@ -375,34 +421,37 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Widget _buildRoom(BuildContext context, {AssistantChatState? state, WidgetRef? ref}) {
     final busy = state?.isStreaming ?? false;
     final showNavigation = MediaQuery.viewInsetsOf(context).bottom == 0;
-    final canSend = state != null && !busy && _photos.length != 1;
+    final canSend = state != null && !busy && !_pickingPhoto && _photos.length != 1;
     return Scaffold(
-      backgroundColor: AppColors.canvas,
-      appBar: AppBar(
-        title: const Text('Asisten'),
-        actions: [
-          if (ref != null) ...[
-            IconButton(
-              tooltip: 'Riwayat percakapan',
-              icon: const Icon(Icons.history),
-              onPressed: busy ? null : () => unawaited(_openConversationsSheet(ref)),
-            ),
-            IconButton(
-              tooltip: 'Percakapan baru',
-              icon: const Icon(Icons.edit_square),
-              onPressed: busy
-                  ? null
-                  : () {
-                      setState(() {
-                        _detachedFromInitialContext = true;
-                        _photos.clear();
-                      });
-                      _messageController.clear();
-                      ref.read(assistantChatProvider.notifier).startNewConversation();
-                    },
-            ),
+      backgroundColor: AppColors.splashAirMid,
+      appBar: SeporseeTopAppBar(
+        maxContentWidth: 640,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (ref != null) ...[
+              IconButton(
+                tooltip: 'Riwayat percakapan',
+                icon: const Icon(Icons.history),
+                onPressed: busy ? null : () => unawaited(_openConversationsSheet(ref)),
+              ),
+              IconButton(
+                tooltip: 'Percakapan baru',
+                icon: const Icon(Icons.edit_square),
+                onPressed: busy
+                    ? null
+                    : () {
+                        setState(() {
+                          _detachedFromInitialContext = true;
+                          _photos.clear();
+                        });
+                        _messageController.clear();
+                        ref.read(assistantChatProvider.notifier).startNewConversation();
+                      },
+              ),
+            ],
           ],
-        ],
+        ),
       ),
       body: SafeArea(
         top: false,
@@ -436,6 +485,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                     child: Text(error, style: const TextStyle(color: AppColors.dangerInk)),
+                  ),
+                if (_pickingPhoto)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: Text('Sebentar, aku cek fotonya dulu.'),
                   ),
                 if (_photos.isNotEmpty)
                   Padding(
@@ -484,7 +538,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       children: [
                         PopupMenuButton<bool>(
                           tooltip: 'Lampirkan foto',
-                          enabled: state != null && !busy && _photos.length < 2,
+                          enabled: state != null && !busy && !_pickingPhoto && _photos.length < 2,
                           icon: const Icon(
                             Icons.add_photo_alternate_outlined,
                             color: AppColors.actionGreen,
@@ -503,10 +557,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
                             minLines: 1,
                             maxLines: 4,
                             maxLength: 1500,
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 16),
                             textInputAction: TextInputAction.send,
                             onSubmitted: canSend ? (_) => unawaited(_sendMessage()) : null,
                             decoration: InputDecoration(
-                              hintText: _photos.isEmpty ? 'Tulis pesan' : 'Tambahkan pertanyaan',
+                              hintText: _photos.isEmpty ? 'Mau tanya apa?' : 'Tambahkan pertanyaan',
                               counterText: '',
                               border: InputBorder.none,
                             ),
@@ -544,11 +599,16 @@ class _AssistantScreenState extends State<AssistantScreen> {
       return Center(
         child: state.isLoading
             ? const CircularProgressIndicator()
-            : const Padding(
-                padding: EdgeInsets.all(24),
+            : Padding(
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Tanya soal makananmu atau lampirkan dua foto untuk membandingkan.',
+                  'Hai! 👋\nMau cari ide makan, cek gizi, atau bandingkan dua foto?',
                   textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontSize: 17,
+                    color: AppColors.textInk,
+                    height: 1.5,
+                  ),
                 ),
               ),
       );
@@ -613,7 +673,7 @@ final class _FormattedAssistantText extends StatelessWidget {
   Widget build(BuildContext context) {
     final baseStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
       fontFamily: AppTypography.fontFamily,
-      fontSize: 14,
+      fontSize: 16,
       color: AppColors.textInk,
       height: 1.5,
     );
@@ -655,7 +715,7 @@ class _UserBubble extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            gradient: AppGradients.forestCta,
+            color: AppColors.softMint,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
@@ -674,8 +734,8 @@ class _UserBubble extends StatelessWidget {
             text,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               fontFamily: AppTypography.fontFamily,
-              fontSize: 14,
-              color: Colors.white,
+              fontSize: 16,
+              color: AppColors.textInk,
               fontWeight: FontWeight.w500,
               height: 1.4,
             ),
@@ -708,7 +768,7 @@ class _LiveAssistantReplyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.limeMist,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(6),
           topRight: Radius.circular(22),
