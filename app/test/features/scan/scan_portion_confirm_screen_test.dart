@@ -26,6 +26,7 @@ void main() {
     expect(find.text('Hasil'), findsOneWidget);
     expect(find.text('Makanan terdeteksi'), findsOneWidget);
     expect(find.text('Foto siap dianalisis AI'), findsOneWidget);
+    expect(find.text('Cari di katalog pangan'), findsNothing);
     expect(find.text('Ukuran porsi'), findsOneWidget);
     expect(find.text('Cara pengolahan'), findsOneWidget);
     expect(find.text('Deskripsi tambahan'), findsOneWidget);

@@ -51,10 +51,10 @@ void main() {
     expect(find.text('Belum ada data'), findsOneWidget);
     expect(find.text('Nasi Ayam Goreng & Tumis'), findsOneWidget);
 
-    // Ketuk tombol Galeri.
+    // Ketuk tombol Galeri dan Pindai Foto mengarah ke fitur pindai navbar tengah.
     await tester.tap(find.text('Galeri'));
     await tester.pumpAndSettle();
-    expect(find.text(AppRoutes.scanGallery), findsOneWidget);
+    expect(find.text(AppRoutes.scan), findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
 
@@ -154,6 +154,22 @@ void main() {
         expect(find.bySemanticsLabel('2026-12-04: 450 kkal'), findsOneWidget);
         expect(find.bySemanticsLabel('2026-12-05: 620 kkal'), findsOneWidget);
         expect(find.bySemanticsLabel('2026-12-06: belum ada data energi'), findsOneWidget);
+
+        // Ketuk titik hari bernilai non-nol dan hari bernilai nol untuk menampilkan detail total.
+        await tester.ensureVisible(find.byKey(const Key('home_trend_day_3')));
+        await tester.tap(find.byKey(const Key('home_trend_day_3')));
+        await tester.pump();
+        expect(find.byKey(const Key('home_weekly_trend_detail')), findsOneWidget);
+        expect(find.text('450 kkal'), findsOneWidget);
+
+        // Ketuk langsung titik hari ke-6 (bernilai 0) pada area grafik.
+        final chartRect = tester.getRect(find.byKey(const Key('home_weekly_trend_chart')));
+        await tester.tapAt(
+          Offset(chartRect.left + chartRect.width * (5.5 / 7), chartRect.center.dy),
+        );
+        await tester.pump();
+        expect(find.text('0 kkal'), findsOneWidget);
+        expect(find.text('Belum ada catatan makan'), findsOneWidget);
       } finally {
         semantics.dispose();
       }

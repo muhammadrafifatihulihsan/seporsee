@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import Fastify from 'fastify';
+
 import {
   type CatalogFoodRecord,
   calculateMealNutrition,
 } from '../src/modules/food-catalog/meal-nutrition.ts';
+import { formatMealScan } from '../src/modules/scans/meal-scan-types.ts';
+import { scanSchema } from '../src/modules/scans/scan-schemas.ts';
 
 const nasi: CatalogFoodRecord = {
   id: '20000000-0000-4000-8000-000000000001',
@@ -109,4 +113,68 @@ test('kalkulasi hidangan membedakan nilai kosong parsial dari nol sebenarnya', (
   assert.equal(result.consumed.fibreG, undefined);
   assert.equal(result.fiberLevel, null);
   assert.equal(result.sodiumLevel, null);
+});
+
+test('skema respons scan menyerialisasi hasil hidangan parsial dengan fiberLevel/sodiumLevel null', async () => {
+  const result = calculateMealNutrition({
+    portionSize: 'large',
+    cookingMethod: 'fried',
+    components: [
+      { grams: 150, catalog: nasi },
+      { grams: 15, customName: 'Kerupuk' },
+    ],
+  });
+  assert.equal(result.fiberLevel, null);
+  assert.equal(result.sodiumLevel, null);
+  assert.equal(result.energyRangeKcal, null);
+
+  const server = Fastify({ logger: false });
+  server.post(
+    '/v1/scans/test/confirmations',
+    { schema: { response: { 201: scanSchema } } },
+    (_req, reply) =>
+      reply.code(201).send(
+        formatMealScan({
+          scanId: 'ef634f63-8449-47aa-964f-ef7f74a89fb0',
+          revision: 2,
+          mediaId: null,
+          meal: {
+            title: 'Nasi Putih & Kerupuk',
+            portionSize: 'large',
+            portionSummary: result.portionSummary,
+            cookingMethod: 'fried',
+            components: [
+              { catalogItemId: nasi.id, preparation: 'steamed', grams: 150 },
+              { customName: 'Kerupuk', preparation: 'fried', grams: 15 },
+            ],
+          },
+          candidates: [
+            {
+              catalogItemId: nasi.id,
+              name: nasi.name,
+              preparation: 'steamed',
+              estimatedGrams: 150,
+              confidence: 'high',
+              origin: 'deepseek-vision',
+            },
+            {
+              catalogItemId: null,
+              name: 'Kerupuk',
+              preparation: 'fried',
+              estimatedGrams: 15,
+              confidence: 'high',
+              origin: 'deepseek-vision',
+            },
+          ],
+          result,
+        }),
+      ),
+  );
+  const res = await server.inject({ method: 'POST', url: '/v1/scans/test/confirmations' });
+  await server.close();
+  assert.equal(res.statusCode, 201);
+  const body = res.json() as { status: string; result: { fiberLevel: null; sodiumLevel: null } };
+  assert.equal(body.status, 'confirmed');
+  assert.equal(body.result.fiberLevel, null);
+  assert.equal(body.result.sodiumLevel, null);
 });

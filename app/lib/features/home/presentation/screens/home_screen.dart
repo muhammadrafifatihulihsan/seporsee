@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -198,8 +199,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     _HeroNutritionCard(
                       summary: summary,
                       isSummaryHidden: hideSummaryCards,
-                      onScanTap: () => context.push(AppRoutes.scan),
-                      onGalleryTap: () => context.push(AppRoutes.scanGallery),
+                      onScanTap: () => _handleNavTab(SeporseeNavTab.scan),
+                      onGalleryTap: () => _handleNavTab(SeporseeNavTab.scan),
                     ),
                     const SizedBox(height: 12),
                     _FeatureShortcutCard(
@@ -631,15 +632,60 @@ class _FeatureShortcutCard extends StatelessWidget {
   }
 }
 
-class _WeeklyEnergyTrendCard extends StatelessWidget {
+class _WeeklyEnergyTrendCard extends StatefulWidget {
   const _WeeklyEnergyTrendCard({required this.trend});
 
   final List<HomeDayTotals> trend;
 
+  @override
+  State<_WeeklyEnergyTrendCard> createState() => _WeeklyEnergyTrendCardState();
+}
+
+class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
+  static const List<String> _weekdayNames = <String>[
+    'Sen',
+    'Sel',
+    'Rab',
+    'Kam',
+    'Jum',
+    'Sab',
+    'Min',
+  ];
+  static const List<String> _monthNames = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+
+  int? _selectedIndex;
+
+  @override
+  void didUpdateWidget(covariant _WeeklyEnergyTrendCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final selected = _selectedIndex;
+    if (selected != null && selected >= widget.trend.length) {
+      _selectedIndex = null;
+    }
+  }
+
   String _weekdayShort(String isoDate) {
-    const names = <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
     final date = DateTime.tryParse(isoDate);
-    return date == null ? '-' : names[date.weekday - 1];
+    return date == null ? '-' : _weekdayNames[date.weekday - 1];
+  }
+
+  String _formatDateLabel(String isoDate) {
+    final date = DateTime.tryParse(isoDate);
+    if (date == null) return isoDate;
+    return '${_weekdayNames[date.weekday - 1]}, ${date.day} ${_monthNames[date.month - 1]}';
   }
 
   String _formatKcal(double value) => value.round().toString().replaceAllMapped(
@@ -647,14 +693,37 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
     (match) => '${match[1]}.',
   );
 
+  void _selectDay(int index) {
+    if (index < 0 || index >= widget.trend.length) return;
+    setState(() => _selectedIndex = index);
+  }
+
+  String _selectedMacroCaption(HomeDayTotals day) {
+    if (day.entryCount == 0) return 'Belum ada catatan makan';
+    final parts = <String>['${day.entryCount} catatan'];
+    if (day.carbohydrateG != null) parts.add('Karbo ${day.carbohydrateG!.round()} g');
+    if (day.proteinG != null) parts.add('Protein ${day.proteinG!.round()} g');
+    if (day.fatG != null) parts.add('Lemak ${day.fatG!.round()} g');
+    return parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final values = [
-      for (final day in trend)
-        if (day.energyEntryCount > 0) day.energyKcal else null,
+    final trend = widget.trend;
+    final plottedValues = <double>[
+      for (final day in trend) day.energyEntryCount > 0 ? (day.energyKcal ?? 0.0) : 0.0,
     ];
-    final hasEnergyData = values.any((value) => value != null);
+    final hasDayEnergy = <bool>[
+      for (final day in trend) day.energyEntryCount > 0 && day.energyKcal != null,
+    ];
+    final hasEnergyData = hasDayEnergy.any((flag) => flag);
+    final selectedIndex = _selectedIndex != null && _selectedIndex! < trend.length
+        ? _selectedIndex
+        : null;
+    final selectedDay = selectedIndex == null ? null : trend[selectedIndex];
+    final selectedKcal = selectedIndex == null ? null : plottedValues[selectedIndex];
     final textTheme = Theme.of(context).textTheme;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -664,9 +733,9 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
+            children: <Widget>[
               Expanded(
                 child: Text(
                   'Tren energi mingguan',
@@ -679,41 +748,157 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
               Text('7 hari \u00B7 kkal', style: textTheme.bodySmall),
             ],
           ),
-          const SizedBox(height: 12),
-          if (hasEnergyData)
+          if (selectedDay != null && selectedKcal != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Container(
+              key: const Key('home_weekly_trend_detail'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.softMint.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          _formatDateLabel(selectedDay.date),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.actionGreen,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _selectedMacroCaption(selectedDay),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.textMuted,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${_formatKcal(selectedKcal)} kkal',
+                    style: textTheme.titleSmall?.copyWith(
+                      color: AppColors.textInk,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (trend.isNotEmpty && !hasEnergyData) ...<Widget>[
+            const SizedBox(height: 8),
+            const Center(
+              child: Text(
+                'Belum ada data',
+                style: TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          if (trend.isNotEmpty)
             SizedBox(
-              height: 84,
-              child: CustomPaint(painter: _WeeklyTrendChartPainter(values)),
+              height: 92,
+              child: LayoutBuilder(
+                builder: (context, constraints) => GestureDetector(
+                  key: const Key('home_weekly_trend_chart'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (details) {
+                    if (constraints.maxWidth <= 0) return;
+                    final idx = (details.localPosition.dx / constraints.maxWidth * trend.length)
+                        .floor()
+                        .clamp(0, trend.length - 1);
+                    _selectDay(idx);
+                  },
+                  child: CustomPaint(
+                    size: Size(constraints.maxWidth, 92),
+                    painter: _WeeklyTrendChartPainter(
+                      values: plottedValues,
+                      hasDayEnergy: hasDayEnergy,
+                      selectedIndex: selectedIndex,
+                    ),
+                  ),
+                ),
+              ),
             )
           else
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Text('Belum ada data', textAlign: TextAlign.center),
             ),
-          if (trend.isNotEmpty)
+          if (trend.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 6),
             Row(
-              children: [
+              children: <Widget>[
                 for (var index = 0; index < trend.length; index++)
                   Expanded(
                     child: Semantics(
-                      label: values[index] == null
-                          ? '${trend[index].date}: belum ada data energi'
-                          : '${trend[index].date}: ${_formatKcal(values[index]!)} kkal',
+                      button: true,
+                      selected: selectedIndex == index,
+                      label: hasDayEnergy[index]
+                          ? '${trend[index].date}: ${_formatKcal(plottedValues[index])} kkal'
+                          : '${trend[index].date}: belum ada data energi',
                       excludeSemantics: true,
-                      child: Column(
-                        children: [
-                          Text(_weekdayShort(trend[index].date), style: textTheme.bodySmall),
-                          Text(
-                            values[index] == null ? '-' : _formatKcal(values[index]!),
-                            style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-                            textAlign: TextAlign.center,
+                      child: InkWell(
+                        key: Key('home_trend_day_$index'),
+                        onTap: () => _selectDay(index),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          decoration: selectedIndex == index
+                              ? BoxDecoration(
+                                  color: AppColors.softMint.withValues(alpha: 0.75),
+                                  borderRadius: BorderRadius.circular(10),
+                                )
+                              : null,
+                          child: Column(
+                            children: <Widget>[
+                              Text(
+                                _weekdayShort(trend[index].date),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: selectedIndex == index
+                                      ? AppColors.actionGreen
+                                      : AppColors.textMuted,
+                                  fontWeight: selectedIndex == index
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                              Text(
+                                _formatKcal(plottedValues[index]),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: selectedIndex == index
+                                      ? AppColors.textInk
+                                      : hasDayEnergy[index]
+                                      ? AppColors.textInk
+                                      : AppColors.textMuted,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
+          ],
         ],
       ),
     );
@@ -721,37 +906,119 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
 }
 
 class _WeeklyTrendChartPainter extends CustomPainter {
-  const _WeeklyTrendChartPainter(this.values);
+  const _WeeklyTrendChartPainter({
+    required this.values,
+    required this.hasDayEnergy,
+    required this.selectedIndex,
+  });
 
-  final List<double?> values;
+  final List<double> values;
+  final List<bool> hasDayEnergy;
+  final int? selectedIndex;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final maximum = values.whereType<double>().fold(1.0, math.max);
-    final paint = Paint()
-      ..color = AppColors.actionGreen
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round;
-    Offset? previous;
-    for (var index = 0; index < values.length; index++) {
-      final value = values[index];
-      if (value == null) {
-        previous = null;
-        continue;
+    if (values.isEmpty) return;
+
+    const topPadding = 12.0;
+    const bottomPadding = 10.0;
+    final chartHeight = math.max(1.0, size.height - topPadding - bottomPadding);
+    final baselineY = size.height - bottomPadding;
+    final maximum = values.fold(0.0, math.max);
+
+    final baselinePaint = Paint()
+      ..color = AppColors.borderSubtle
+      ..strokeWidth = 1.0;
+    canvas.drawLine(Offset(0, baselineY), Offset(size.width, baselineY), baselinePaint);
+
+    final points = <Offset>[
+      for (var index = 0; index < values.length; index++)
+        Offset(
+          size.width * (index + 0.5) / values.length,
+          maximum > 0 ? baselineY - chartHeight * (values[index] / maximum) : baselineY,
+        ),
+    ];
+
+    if (points.length >= 2) {
+      final fillPath = Path()
+        ..moveTo(points.first.dx, baselineY)
+        ..lineTo(points.first.dx, points.first.dy);
+      for (var i = 1; i < points.length; i++) {
+        fillPath.lineTo(points[i].dx, points[i].dy);
       }
-      final point = Offset(
-        size.width * (index + 0.5) / values.length,
-        size.height - 6 - (size.height - 14) * (value / maximum),
+      fillPath
+        ..lineTo(points.last.dx, baselineY)
+        ..close();
+
+      final fillPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            AppColors.freshMint.withValues(alpha: 0.28),
+            AppColors.freshMint.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromLTWH(0, topPadding, size.width, chartHeight));
+      canvas.drawPath(fillPath, fillPaint);
+    }
+
+    if (selectedIndex != null && selectedIndex! < points.length) {
+      final selectedPoint = points[selectedIndex!];
+      final guidePaint = Paint()
+        ..color = AppColors.actionGreen.withValues(alpha: 0.28)
+        ..strokeWidth = 1.4;
+      canvas.drawLine(
+        Offset(selectedPoint.dx, topPadding * 0.5),
+        Offset(selectedPoint.dx, baselineY),
+        guidePaint,
       );
-      if (previous != null) canvas.drawLine(previous, point, paint);
-      canvas.drawCircle(point, 4, paint);
-      previous = point;
+    }
+
+    final linePaint = Paint()
+      ..color = AppColors.actionGreen
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    if (points.length >= 2) {
+      final linePath = Path()..moveTo(points.first.dx, points.first.dy);
+      for (var i = 1; i < points.length; i++) {
+        linePath.lineTo(points[i].dx, points[i].dy);
+      }
+      canvas.drawPath(linePath, linePaint);
+    }
+
+    final filledDotPaint = Paint()..color = AppColors.actionGreen;
+    final hollowCenterPaint = Paint()..color = AppColors.surface;
+    final hollowRingPaint = Paint()
+      ..color = AppColors.actionGreen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    final selectedHaloPaint = Paint()..color = AppColors.freshMint.withValues(alpha: 0.35);
+
+    for (var i = 0; i < points.length; i++) {
+      final point = points[i];
+      final isSelected = selectedIndex == i;
+      final hasValue = i < hasDayEnergy.length && hasDayEnergy[i] && values[i] > 0;
+      if (isSelected) {
+        canvas.drawCircle(point, 9.5, selectedHaloPaint);
+        canvas.drawCircle(point, 5.2, filledDotPaint);
+        canvas.drawCircle(point, 2.2, hollowCenterPaint);
+      } else if (hasValue) {
+        canvas.drawCircle(point, 4.2, filledDotPaint);
+      } else {
+        canvas.drawCircle(point, 3.8, hollowCenterPaint);
+        canvas.drawCircle(point, 3.8, hollowRingPaint);
+      }
     }
   }
 
   @override
   bool shouldRepaint(covariant _WeeklyTrendChartPainter oldDelegate) =>
-      oldDelegate.values != values;
+      !listEquals(oldDelegate.values, values) ||
+      !listEquals(oldDelegate.hasDayEnergy, hasDayEnergy) ||
+      oldDelegate.selectedIndex != selectedIndex;
 }
 
 class _RecentMealCard extends StatelessWidget {
