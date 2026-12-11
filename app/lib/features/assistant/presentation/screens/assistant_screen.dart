@@ -128,15 +128,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
     });
   }
 
-  Future<void> _copyText(String text) async {
-    _showFeedback('Jawaban disalin ke papan klip');
-    try {
-      await Clipboard.setData(ClipboardData(text: text));
-    } catch (_) {
-      // Abaikan jika clipboard platform tidak tersedia di lingkungan uji.
-    }
-  }
-
   Future<void> _openConversationsSheet(WidgetRef ref) async {
     final notifier = ref.read(assistantChatProvider.notifier);
     await notifier.loadConversations();
@@ -660,8 +651,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
               ? _UserBubble(text: message.content)
               : _LiveAssistantReplyCard(
                   message: message,
-                  onCopy: () => unawaited(_copyText(message.content)),
-                  onFollowUp: _inputFocusNode.requestFocus,
                   onResolveProposal: (proposalId, action) async {
                     final error = await ref
                         .read(assistantChatProvider.notifier)
@@ -731,19 +720,19 @@ class _UserBubble extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            gradient: AppGradients.lightMintCta,
+            gradient: AppGradients.freshMint,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
               bottomLeft: Radius.circular(20),
               bottomRight: Radius.circular(6),
             ),
-            border: Border.all(color: AppColors.freshMint.withValues(alpha: 0.28)),
+            border: Border.all(color: AppColors.surface.withValues(alpha: 0.65), width: 1.1),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: AppColors.freshMint.withValues(alpha: 0.16),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+                color: AppColors.freshMint.withValues(alpha: 0.28),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -753,7 +742,7 @@ class _UserBubble extends StatelessWidget {
               fontFamily: AppTypography.fontFamily,
               fontSize: 16,
               color: AppColors.textInk,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
               height: 1.4,
             ),
           ),
@@ -766,15 +755,20 @@ class _UserBubble extends StatelessWidget {
 class _LiveAssistantReplyCard extends StatelessWidget {
   const _LiveAssistantReplyCard({
     required this.message,
-    required this.onCopy,
-    required this.onFollowUp,
     required this.onResolveProposal,
   });
 
   final AssistantChatMessage message;
-  final VoidCallback onCopy;
-  final VoidCallback onFollowUp;
   final Future<void> Function(String proposalId, String action) onResolveProposal;
+
+  List<List<AssistantCitation>> _groupCitationsByTitle(List<AssistantCitation> citations) {
+    final grouped = <String, List<AssistantCitation>>{};
+    for (final citation in citations) {
+      final key = citation.title.trim().toLowerCase();
+      grouped.putIfAbsent(key, () => <AssistantCitation>[]).add(citation);
+    }
+    return grouped.values.toList(growable: false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -922,13 +916,12 @@ class _LiveAssistantReplyCard extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: <Widget>[
-                for (final citation in structured.citations)
+                for (final group in _groupCitationsByTitle(structured.citations))
                   ActionChip(
                     backgroundColor: AppColors.surface,
                     side: const BorderSide(color: AppColors.softCardDivider),
                     label: Text(
-                      '${citation.title}'
-                      '${citation.pageNumber != null ? ' (hlm. ${citation.pageNumber})' : ''}',
+                      group.first.title,
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -937,23 +930,34 @@ class _LiveAssistantReplyCard extends StatelessWidget {
                     ),
                     onPressed: () => showDialog<void>(
                       context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        title: Text(citation.title),
-                        content: SingleChildScrollView(
-                          child: SelectableText(
-                            [
-                              citation.excerpt,
-                              ?citation.url,
-                            ].join('\n\n'),
+                      builder: (dialogContext) {
+                        final sections = <String>[];
+                        for (final item in group) {
+                          final heading = item.pageNumber != null
+                              ? 'Hlm. ${item.pageNumber}: '
+                              : '';
+                          final excerpt = item.excerpt.trim();
+                          if (excerpt.isNotEmpty) {
+                            sections.add('$heading$excerpt');
+                          }
+                        }
+                        final url = group
+                            .map((item) => item.url)
+                            .firstWhere((u) => u != null && u.isNotEmpty, orElse: () => null);
+                        if (url != null) sections.add(url);
+                        return AlertDialog(
+                          title: Text(group.first.title),
+                          content: SingleChildScrollView(
+                            child: SelectableText(sections.join('\n\n')),
                           ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(dialogContext),
-                            child: const Text('Tutup'),
-                          ),
-                        ],
-                      ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialogContext),
+                              child: const Text('Tutup'),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
               ],
@@ -1002,75 +1006,8 @@ class _LiveAssistantReplyCard extends StatelessWidget {
               style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
           ],
-          const SizedBox(height: 10),
-          _AssistantReplyActionsRow(
-            onCopy: onCopy,
-            onFollowUp: onFollowUp,
-          ),
         ],
       ),
-    );
-  }
-}
-
-class _AssistantReplyActionsRow extends StatelessWidget {
-  const _AssistantReplyActionsRow({
-    required this.onCopy,
-    required this.onFollowUp,
-  });
-
-  final VoidCallback onCopy;
-  final VoidCallback onFollowUp;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: onCopy,
-            style: OutlinedButton.styleFrom(
-              backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.textInk,
-              side: const BorderSide(color: AppColors.borderStrong),
-              shape: const StadiumBorder(),
-              minimumSize: const Size.fromHeight(40),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-            ),
-            icon: const Icon(Icons.copy_rounded, size: 15),
-            label: const Text(
-              'Salin jawaban',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: AppGradients.softLimeMintCard,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: AppColors.avatarRing),
-            ),
-            child: FilledButton.icon(
-              onPressed: onFollowUp,
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                foregroundColor: AppColors.textInk,
-                shape: const StadiumBorder(),
-                minimumSize: const Size.fromHeight(40),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-              ),
-              icon: const Icon(Icons.reply_rounded, size: 16),
-              label: const Text(
-                'Lanjut tanya',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
