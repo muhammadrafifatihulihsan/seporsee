@@ -423,7 +423,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final showNavigation = MediaQuery.viewInsetsOf(context).bottom == 0;
     final canSend = state != null && !busy && !_pickingPhoto && _photos.length != 1;
     return Scaffold(
-      backgroundColor: AppColors.splashAirMid,
+      backgroundColor: AppColors.canvas,
       appBar: SeporseeTopAppBar(
         maxContentWidth: 640,
         trailing: Row(
@@ -432,11 +432,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
             if (ref != null) ...[
               IconButton(
                 tooltip: 'Riwayat percakapan',
+                color: AppColors.primaryGreen,
                 icon: const Icon(Icons.history),
                 onPressed: busy ? null : () => unawaited(_openConversationsSheet(ref)),
               ),
               IconButton(
                 tooltip: 'Percakapan baru',
+                color: AppColors.primaryGreen,
                 icon: const Icon(Icons.edit_square),
                 onPressed: busy
                     ? null
@@ -465,6 +467,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: InputChip(
+                      backgroundColor: AppColors.softMint,
+                      side: const BorderSide(color: AppColors.softCardDivider),
                       label: Text('Membahas $title', overflow: TextOverflow.ellipsis),
                       onDeleted: busy
                           ? null
@@ -500,6 +504,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           Padding(
                             padding: const EdgeInsets.only(right: 4),
                             child: InputChip(
+                              backgroundColor: AppColors.softMint,
+                              side: const BorderSide(color: AppColors.softCardDivider),
                               avatar: ClipOval(
                                 child: Image.memory(
                                   attachment.photo.bytes,
@@ -531,7 +537,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.borderStrong),
+                      border: Border.all(color: AppColors.softCardDivider),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: AppColors.primaryGreen.withValues(alpha: 0.07),
+                          blurRadius: 12,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -627,7 +640,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 const SizedBox(
                   width: 14,
                   height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.freshMint,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(child: Text(state.streamStatusMessage ?? 'Menyiapkan jawaban...')),
@@ -715,18 +731,19 @@ class _UserBubble extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.softMint,
+            gradient: AppGradients.lightMintCta,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
               bottomLeft: Radius.circular(20),
               bottomRight: Radius.circular(6),
             ),
+            border: Border.all(color: AppColors.freshMint.withValues(alpha: 0.28)),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: AppColors.primaryGreen.withValues(alpha: 0.16),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: AppColors.freshMint.withValues(alpha: 0.16),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
@@ -768,14 +785,21 @@ class _LiveAssistantReplyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: AppColors.limeMist,
+        gradient: AppGradients.softLimeMintCard,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(6),
           topRight: Radius.circular(22),
           bottomLeft: Radius.circular(22),
           bottomRight: Radius.circular(22),
         ),
-        border: Border.all(color: AppColors.borderSubtle),
+        border: Border.all(color: AppColors.softCardBorder),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.primaryGreen.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -794,9 +818,9 @@ class _LiveAssistantReplyCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
-                color: AppColors.canvas,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.borderSubtle),
+                border: Border.all(color: AppColors.softCardDivider),
               ),
               child: Column(
                 children: <Widget>[
@@ -900,6 +924,8 @@ class _LiveAssistantReplyCard extends StatelessWidget {
               children: <Widget>[
                 for (final citation in structured.citations)
                   ActionChip(
+                    backgroundColor: AppColors.surface,
+                    side: const BorderSide(color: AppColors.softCardDivider),
                     label: Text(
                       '${citation.title}'
                       '${citation.pageNumber != null ? ' (hlm. ${citation.pageNumber})' : ''}',
@@ -938,9 +964,9 @@ class _LiveAssistantReplyCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.softMint,
+                color: AppColors.surface.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.borderStrong),
+                border: Border.all(color: AppColors.softCardDivider),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
