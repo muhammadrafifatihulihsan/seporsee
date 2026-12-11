@@ -7,6 +7,11 @@ import pg from 'pg';
 
 import { createApiServer } from '../src/app.ts';
 import { loadApiConfig } from '../src/config/env.ts';
+import {
+  createConversation,
+  getConversation,
+  readAssistantTurns,
+} from '../src/modules/assistant/conversations.ts';
 import { hashPassword } from '../src/modules/auth/password-policy.ts';
 import { cleanupRegistrationBatch } from '../src/modules/auth/registration-cleanup.ts';
 import { issueSession } from '../src/modules/auth/sessions.ts';
@@ -36,6 +41,39 @@ async function accountFixture(pool: pg.Pool, nickname: string, passwordHash = '$
   );
   return accountId;
 }
+
+test('riwayat asisten mempertahankan pembuka serta urutan giliran lama dengan timestamp sama', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const owner = await accountFixture(pool, 'Konteks chat');
+  const created = await createConversation(pool, owner, { mode: 'consultation' });
+  assert.equal(created.status, 201);
+  const id = created.conversation.conversationId;
+  await pool.query(
+    `INSERT INTO seporsee.assistant_messages (id, conversation_id, role, mode, content, created_at)
+     SELECT gen_random_uuid(), $1, role, 'consultation', role || ':' || i,
+            CURRENT_TIMESTAMP + make_interval(secs => i)
+     FROM generate_series(1, 11) AS i CROSS JOIN (VALUES ('user'), ('assistant')) AS turns(role)`,
+    [id],
+  );
+  const history = await readAssistantTurns(pool, id);
+  assert.equal(history.length, 18);
+  assert.deepEqual(
+    history.slice(0, 4).map(({ content }) => content),
+    ['user:1', 'assistant:1', 'user:4', 'assistant:4'],
+  );
+  assert.deepEqual(
+    history.slice(-2).map(({ content }) => content),
+    ['user:11', 'assistant:11'],
+  );
+  const detail = await getConversation(pool, owner, id);
+  assert.deepEqual(
+    detail?.messages.slice(0, 2).map(({ content }) => content),
+    ['user:1', 'assistant:1'],
+  );
+});
 
 test('login sandi menerbitkan sesi dan membatasi alamat dengan respons kredensial netral', async (t) => {
   assert.ok(process.env.TEST_DATABASE_URL);

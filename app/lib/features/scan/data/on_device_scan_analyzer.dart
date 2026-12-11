@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 import 'package:google_mlkit_object_detection/google_mlkit_object_detection.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:image/image.dart' as image;
 
 /// Hasil penyaringan awal ML Kit Object Detection untuk foto makanan.
 final class FoodGateResult {
@@ -238,23 +241,42 @@ bool matchesFoodLabels(Iterable<String> labels) {
 }
 
 /// Mengizinkan label pangan utuh. Aksesori seperti "Coffee cup" tidak lolos.
-bool matchesWholeImageFoodLabels(Iterable<String> labels) => labels.any((label) {
-  final normalized = label.trim().toLowerCase();
-  return _foodKeywords.contains(normalized) || normalized == 'staple food';
-});
+bool hasWholeImageFoodEvidence(Iterable<({String label, double confidence})> labels) {
+  final supporting = <String>{};
+  for (final item in labels) {
+    final label = item.label.trim().toLowerCase();
+    if (!_foodKeywords.contains(label) &&
+        !const {
+          'staple food',
+          'bento',
+          'couscous',
+          'cheeseburger',
+          'gelato',
+          'cookie',
+        }.contains(label)) {
+      continue;
+    }
+    if (item.confidence >= 0.65) return true;
+    if (item.confidence >= 0.48) supporting.add(label);
+  }
+  return supporting.length >= 2;
+}
 
 /// Menggabungkan potongan OCR yang sejajar agar nilai tetap bersama nama zat gizi.
 String readLatinOcrRows(
-  Iterable<({String text, double left, double top, double bottom})> fragments,
-) {
-  final lines = fragments.toList()..sort((a, b) => a.top.compareTo(b.top));
+  Iterable<({String text, double left, double top, double bottom})> fragments, {
+  double slope = 0,
+}) {
+  double rowTop(({String text, double left, double top, double bottom}) line) =>
+      line.top - line.left * slope;
+  final lines = fragments.toList()..sort((a, b) => rowTop(a).compareTo(rowTop(b)));
   final rows = <List<({String text, double left, double top, double bottom})>>[];
   for (final line in lines) {
     final row = rows.lastOrNull;
     if (row != null) {
       final anchor = row.first;
       final margin = (anchor.bottom - anchor.top) / 2;
-      if ((line.top - anchor.top).abs() < margin) {
+      if ((rowTop(line) - rowTop(anchor)).abs() < margin) {
         row.add(line);
         continue;
       }
@@ -307,7 +329,7 @@ double? _extractDecimal(String source, RegExp pattern) {
 
 /// Mengurai teks OCR Latin (Bahasa Indonesia & Inggris) menjadi angka label gizi.
 ParsedNutritionLabel parseNutritionLabelText(String rawText) {
-  final cleaned = rawText.replaceAll(RegExp(r'\s+'), ' ').trim();
+  final cleaned = rawText.replaceAll(RegExp(r'[ \t]+'), ' ').trim();
   if (cleaned.isEmpty) {
     return const ParsedNutritionLabel(rawText: '', markerCount: 0);
   }
@@ -317,7 +339,7 @@ ParsedNutritionLabel parseNutritionLabelText(String rawText) {
   final serving = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:takaran\s*saji|serving\s*size)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)',
+      r'(?:takaran\s*saji|serving\s*size)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram|ml)',
       caseSensitive: false,
     ),
   );
@@ -339,59 +361,59 @@ ParsedNutritionLabel parseNutritionLabelText(String rawText) {
   final energy = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:energi\s*total|energi|energy|calories|kalori)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:kkal|kcal)\b',
+      r'(?:energi\s*total|energi|energy|calories|kalori)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:kkal|kcal)\b',
       caseSensitive: false,
     ),
   );
   final saturatedFat = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:lemak\s*jenuh|saturated\s*fat)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
+      r'(?:lemak\s*jenuh|saturated\s*fat)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
       caseSensitive: false,
     ),
   );
   final fat = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:lemak\s*total|total\s*fat)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
+      r'(?:lemak\s*total|total\s*fat)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
       caseSensitive: false,
     ),
   );
   final protein = _extractDecimal(
     cleaned,
-    RegExp(r'(?:protein)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)', caseSensitive: false),
+    RegExp(r'(?:protein)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)', caseSensitive: false),
   );
   final carb = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:karbohidrat\s*total|karbohidrat|total\s*carbohydrate|carbohydrate)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
+      r'(?:karbohidrat\s*total|karbohidrat|total\s*carbohydrate|carbohydrate)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
       caseSensitive: false,
     ),
   );
   final sugar = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:gula\s*total|gula|total\s*sugars?|sugars?)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
+      r'(?:gula\s*total|gula|total\s*sugars?|sugars?)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
       caseSensitive: false,
     ),
   );
   final fiber = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:serat\s*pangan|serat|dietary\s*fiber|fiber|fibre)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
+      r'(?:serat\s*pangan|serat|dietary\s*fiber|fiber|fibre)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)',
       caseSensitive: false,
     ),
   );
   final sodium = _extractDecimal(
     cleaned,
     RegExp(
-      r'(?:garam\s*\(?\s*natrium\s*\)?|natrium|sodium)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*mg',
+      r'(?:garam\s*\(?\s*natrium\s*\)?|natrium|sodium)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*mg',
       caseSensitive: false,
     ),
   );
   final salt = _extractDecimal(
     cleaned,
-    RegExp(r'(?:garam|salt)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)\b', caseSensitive: false),
+    RegExp(r'(?:garam|salt)[^\d\r\n]{0,16}(\d+(?:[.,]\d+)?)\s*(?:g|gr)\b', caseSensitive: false),
   );
 
   final found = <double?>[
@@ -474,12 +496,14 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
     }
 
     // Label foto utuh membantu ketika detektor gagal memberi kategori pada piring campuran.
-    final labeler = ImageLabeler(options: ImageLabelerOptions(confidenceThreshold: 0.65));
+    final labeler = ImageLabeler(options: ImageLabelerOptions(confidenceThreshold: 0.48));
     try {
-      final labels = (await labeler.processImage(input)).map((item) => item.label).toList();
+      final labels = await labeler.processImage(input);
       return FoodGateResult(
-        isFood: matchesWholeImageFoodLabels(labels),
-        detectedLabels: [...detected, ...labels],
+        isFood: hasWholeImageFoodEvidence(
+          labels.map((item) => (label: item.label, confidence: item.confidence)),
+        ),
+        detectedLabels: [...detected, ...labels.map((item) => item.label)],
       );
     } catch (_) {
       return FoodGateResult(
@@ -509,20 +533,16 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
     }
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
     try {
-      final recognized = await recognizer.processImage(InputImage.fromFilePath(imagePath));
-      final text = readLatinOcrRows(
-        recognized.blocks.expand((block) => block.lines).map((line) {
-          final words = [...line.elements]
-            ..sort((a, b) => a.boundingBox.left.compareTo(b.boundingBox.left));
-          return (
-            text: words.isEmpty ? line.text : words.map((word) => word.text).join(' '),
-            left: line.boundingBox.left,
-            top: line.boundingBox.top,
-            bottom: line.boundingBox.bottom,
-          );
-        }),
-      );
-      final parsed = parseNutritionLabelText(text);
+      final text = await _readLatinText(recognizer, imagePath);
+      var parsed = parseNutritionLabelText(text);
+      if (_needsMoreNutrientRows(parsed)) {
+        try {
+          final enlargedText = await _readSmallLabelAgain(recognizer, imagePath);
+          if (enlargedText != null) parsed = parseNutritionLabelText('$text\n$enlargedText');
+        } catch (_) {
+          // Nilai yang sudah terbaca tetap bisa diperiksa pengguna.
+        }
+      }
       return NutritionLabelGateResult(
         isValidLabel: parsed.passesKeywordSecurityGate,
         parsedLabel: parsed.hasReliableEvidence ? parsed : null,
@@ -544,4 +564,69 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
     final result = await checkNutritionLabelEligibility(imagePath: imagePath);
     return result.parsedLabel;
   }
+}
+
+Future<String> _readLatinText(TextRecognizer recognizer, String imagePath) async {
+  final recognized = await recognizer.processImage(InputImage.fromFilePath(imagePath));
+  final lines = recognized.blocks.expand((block) => block.lines).toList();
+  final slopes = [
+    for (final line in lines)
+      if (line.cornerPoints case [final start, final end, ...] when end.x - start.x >= 30)
+        (end.y - start.y) / (end.x - start.x),
+  ].where((value) => value.abs() <= 0.3).toList()..sort();
+  return readLatinOcrRows(
+    lines.map((line) {
+      final words = [...line.elements]
+        ..sort((a, b) => a.boundingBox.left.compareTo(b.boundingBox.left));
+      return (
+        text: words.isEmpty ? line.text : words.map((word) => word.text).join(' '),
+        left: line.boundingBox.left,
+        top: line.cornerPoints.firstOrNull?.y.toDouble() ?? line.boundingBox.top,
+        bottom: line.cornerPoints.lastOrNull?.y.toDouble() ?? line.boundingBox.bottom,
+      );
+    }),
+    slope: slopes.isEmpty ? 0 : slopes[slopes.length ~/ 2],
+  );
+}
+
+bool _needsMoreNutrientRows(ParsedNutritionLabel parsed) {
+  final terms = parsed.matchedKeywords;
+  return terms.length >= 3 &&
+      ((terms.contains('protein') && parsed.proteinGrams == null) ||
+          (terms.contains('karbohidrat') && parsed.carbohydrateGrams == null) ||
+          (terms.contains('gula') && parsed.sugarGrams == null) ||
+          (terms.contains('lemak') && parsed.fatGrams == null));
+}
+
+Future<String?> _readSmallLabelAgain(TextRecognizer recognizer, String imagePath) async {
+  final source = File(imagePath);
+  if (await source.length() > 2 * 1024 * 1024) return null;
+  final enlarged = await compute(_enlargeSmallLabel, await source.readAsBytes());
+  if (enlarged == null) return null;
+  final directory = await Directory.systemTemp.createTemp('seporsee-ocr-');
+  try {
+    final file = await File('${directory.path}/label.png').writeAsBytes(enlarged);
+    return await _readLatinText(recognizer, file.path);
+  } finally {
+    await directory.delete(recursive: true);
+  }
+}
+
+Uint8List? _enlargeSmallLabel(Uint8List bytes) {
+  final decoder = image.findDecoderForData(bytes);
+  final size = decoder?.startDecode(bytes);
+  if (decoder == null || size == null || size.width >= 540 || size.height > 1000) return null;
+  final decoded = decoder.decodeFrame(0);
+  if (decoded == null) return null;
+  final source = image.bakeOrientation(decoded)..exif = image.ExifData();
+  // Foto kemasan sempit memerlukan glyph lebih besar sebelum OCR membaca satuan.
+  final limitedByHeight = source.height / source.width > 2;
+  return image.encodePng(
+    image.copyResize(
+      source,
+      width: limitedByHeight ? null : 680,
+      height: limitedByHeight ? 1360 : null,
+      interpolation: image.Interpolation.cubic,
+    ),
+  );
 }

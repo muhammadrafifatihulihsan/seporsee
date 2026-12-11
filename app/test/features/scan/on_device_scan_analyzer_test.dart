@@ -17,9 +17,36 @@ void main() {
     expect(parseNutritionLabelText('Energi 2026').energyKcal, isNull);
   });
 
-  test('Image Labeling menerima pangan dan menolak aksesori yang namanya mirip', () {
-    expect(matchesWholeImageFoodLabels(['Staple food', 'Plate']), isTrue);
-    expect(matchesWholeImageFoodLabels(['Coffee cup', 'Tableware']), isFalse);
+  test('Image Labeling menerima dua sinyal pangan dan menolak aksesori', () {
+    expect(
+      hasWholeImageFoodEvidence([
+        (label: 'Cuisine', confidence: 0.60),
+        (label: 'Meal', confidence: 0.55),
+      ]),
+      isTrue,
+    );
+    expect(
+      hasWholeImageFoodEvidence([
+        (label: 'Meal', confidence: 0.55),
+        (label: 'Coffee cup', confidence: 0.90),
+        (label: 'Tableware', confidence: 0.90),
+      ]),
+      isFalse,
+    );
+  });
+
+  test('OCR meluruskan baris tabel miring sebelum memasangkan karbohidrat', () {
+    final ordered = readLatinOcrRows([
+      (text: 'Protein', left: 28, top: 178, bottom: 195),
+      (text: '0 g', left: 162, top: 189, bottom: 206),
+      (text: 'Karbohidrat total', left: 25, top: 197, bottom: 214),
+      (text: '5 g', left: 161, top: 207, bottom: 225),
+      (text: '2%', left: 198, top: 211, bottom: 228),
+    ], slope: 0.06);
+    final label = parseNutritionLabelText(ordered);
+    expect(label.proteinGrams, 0);
+    expect(label.carbohydrateGrams, 5);
+    expect(parseNutritionLabelText('Protein\n5 g').proteinGrams, isNull);
   });
 
   test('foto unggahan dinormalisasi menjadi JPEG dengan rasio asli dan batas 1280 px', () async {

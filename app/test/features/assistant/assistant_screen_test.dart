@@ -78,11 +78,29 @@ void main() {
     await tester.pumpAndSettle();
 
     const send = Key('assistant_send_button');
+    expect(find.text('Menu sebelumnya pepes tahu.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Ada ide makan siang?');
     await tester.tap(find.byKey(send));
     await tester.pumpAndSettle();
     expect(find.text('Ada ide makan siang?'), findsOneWidget);
     expect(chat.lastMode, AssistantMode.consultation);
+    expect(chat.lastConversationId, 'last-room');
+    final reply = tester.widget<SelectableText>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is SelectableText &&
+            (widget.textSpan?.toPlainText().contains('pepes tahu 🙂') ?? false),
+      ),
+    );
+    expect(reply.textSpan?.toPlainText(), 'Coba pepes tahu 🙂\n\n• Tambah sayur.');
+    expect(
+      reply.textSpan?.children?.whereType<TextSpan>(),
+      contains(
+        isA<TextSpan>()
+            .having((span) => span.text, 'text', 'pepes tahu')
+            .having((span) => span.style?.fontWeight, 'weight', FontWeight.w700),
+      ),
+    );
 
     await tester.enterText(find.byType(TextField), 'Ini draf chat.');
     await tester.tap(find.byTooltip('Lampirkan foto'));
@@ -148,8 +166,38 @@ final class _CanceledGallery extends Fake implements ImagePicker {
 
 final class _ChatRepository extends Fake implements AssistantRepository {
   AssistantMode? lastMode;
+  String? lastConversationId;
   List<({String mediaId, String kind})>? lastPhotos;
   var _messages = 0;
+
+  final priorRoom = AssistantConversationSummary(
+    conversationId: 'last-room',
+    mode: AssistantMode.consultation,
+    title: 'Pepes tahu',
+    updatedAt: DateTime.utc(2026),
+  );
+
+  @override
+  Future<Result<List<AssistantConversationSummary>>> listConversations({int limit = 20}) async =>
+      Success([priorRoom]);
+
+  @override
+  Future<Result<AssistantConversationDetail>> getConversation(String conversationId) async =>
+      Success(
+        AssistantConversationDetail(
+          conversation: priorRoom,
+          messages: [
+            AssistantChatMessage(
+              messageId: 'previous',
+              role: 'user',
+              mode: AssistantMode.consultation,
+              content: 'Menu sebelumnya pepes tahu.',
+              createdAt: DateTime.utc(2026),
+            ),
+          ],
+          preferenceProposals: [],
+        ),
+      );
 
   @override
   Future<Result<AssistantConversationSummary>> createConversation({
@@ -178,6 +226,7 @@ final class _ChatRepository extends Fake implements AssistantRepository {
     List<({String mediaId, String kind})> photos = const [],
   }) async* {
     lastMode = mode;
+    lastConversationId = conversationId;
     lastPhotos = photos;
     yield AssistantStreamDone(
       userMessage: AssistantChatMessage(
@@ -191,7 +240,7 @@ final class _ChatRepository extends Fake implements AssistantRepository {
         messageId: '${++_messages}',
         role: 'assistant',
         mode: mode,
-        content: 'Coba menu berbahan tahu.',
+        content: r'Coba **pepes tahu** 🙂\n\n- Tambah sayur.',
         createdAt: DateTime.utc(2026),
       ),
     );

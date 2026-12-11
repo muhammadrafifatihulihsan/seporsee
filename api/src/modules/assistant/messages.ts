@@ -9,6 +9,7 @@ import {
   conversationFields,
   type MessageRow,
   mapMessage,
+  readAssistantTurns,
 } from './conversations.ts';
 import type { AssistantProvider, AssistantProviderInput } from './provider.ts';
 import {
@@ -85,18 +86,14 @@ export async function sendAssistantMessage(
       });
   if (!ref.ok) return { status: 404 } as const;
 
-  const [account, journalPattern, comparison, knowledge, historyRes] = await Promise.all([
+  const [account, journalPattern, comparison, knowledge, recentHistory] = await Promise.all([
     readAssistantAccountContext(pool, accountId),
     readJournalPatterns(pool, accountId),
     input.mode === 'comparison' && !photoComparison
       ? buildCatalogComparison(pool, input.message)
       : Promise.resolve({ table: null, allergens: [] as readonly string[], citations: [] }),
     searchAuthorizedKnowledge(pool, input.message),
-    pool.query<{ role: 'user' | 'assistant'; content: string }>(
-      `SELECT role, content FROM seporsee.assistant_messages
-       WHERE conversation_id = $1 ORDER BY created_at DESC LIMIT 6`,
-      [conversationId],
-    ),
+    readAssistantTurns(pool, conversationId),
   ]);
 
   const authorizedCitations = [...comparison.citations, ...knowledge.citations];
@@ -107,7 +104,7 @@ export async function sendAssistantMessage(
   } = await provider({
     mode: input.mode,
     message: input.message.trim(),
-    recentHistory: historyRes.rows.reverse(),
+    recentHistory,
     account,
     reference: ref.context,
     comparisonTable: comparison.table,
@@ -128,8 +125,8 @@ export async function sendAssistantMessage(
 
   return inTransaction(pool, async (client) => {
     const userRow = await client.query<MessageRow>(
-      `INSERT INTO seporsee.assistant_messages (id, conversation_id, role, mode, content)
-       VALUES ($1, $2, 'user', $3, $4)
+      `INSERT INTO seporsee.assistant_messages (id, conversation_id, role, mode, content, created_at)
+       VALUES ($1, $2, 'user', $3, $4, clock_timestamp())
        RETURNING id AS "messageId", role, mode, content, structured_response AS structured,
          created_at AS "createdAt"`,
       [randomUUID(), conversationId, input.mode, input.message.trim()],
@@ -167,8 +164,8 @@ export async function sendAssistantMessage(
 
     const assistantRow = await client.query<MessageRow>(
       `INSERT INTO seporsee.assistant_messages
-         (id, conversation_id, role, mode, content, structured_response, citations, provider_meta)
-       VALUES ($1, $2, 'assistant', $3, $4, $5, $6, $7)
+         (id, conversation_id, role, mode, content, structured_response, citations, provider_meta, created_at)
+       VALUES ($1, $2, 'assistant', $3, $4, $5, $6, $7, clock_timestamp())
        RETURNING id AS "messageId", role, mode, content, structured_response AS structured,
          created_at AS "createdAt"`,
       [

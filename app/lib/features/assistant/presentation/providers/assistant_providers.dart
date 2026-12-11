@@ -87,16 +87,42 @@ final class AssistantChatState {
 
 /// Pengelola state percakapan Asisten Gizi AI dengan streaming SSE & fallback JSON.
 final class AssistantChatNotifier extends Notifier<AssistantChatState> {
+  bool _roomInitialized = false;
+  int _roomRequest = 0;
+
   @override
   AssistantChatState build() {
     ref.watch(authSessionProvider.select((session) => session?.accountId));
+    _roomInitialized = false;
+    _roomRequest++;
     return const AssistantChatState();
   }
 
+  /// Memuat kembali ruang terakhir milik akun saat layar Asisten dibuka pertama kali.
+  Future<void> restoreLastConversation() async {
+    if (_roomInitialized || state.isLoading || state.isStreaming) return;
+    _roomInitialized = true;
+    final request = ++_roomRequest;
+    state = state.copyWith(isLoading: true, clearError: true);
+    final result = await ref.read(assistantRepositoryProvider).listConversations(limit: 1);
+    if (!_isCurrentRoom(request)) return;
+    if (result case Success<List<AssistantConversationSummary>>(:final value)
+        when value.isNotEmpty) {
+      await _loadConversation(value.first.conversationId, request);
+    } else {
+      state = state.copyWith(isLoading: false, errorMessage: result.errorOrNull?.message);
+    }
+  }
+
+  bool _isCurrentRoom(int request) => ref.mounted && request == _roomRequest;
+
   /// Memuat daftar percakapan milik akun dari server.
   Future<void> loadConversations() async {
+    if (state.isLoading) return;
+    final request = _roomRequest;
     state = state.copyWith(isLoading: true, clearError: true);
     final result = await ref.read(assistantRepositoryProvider).listConversations();
+    if (!_isCurrentRoom(request)) return;
     switch (result) {
       case Success<List<AssistantConversationSummary>>(:final value):
         state = state.copyWith(conversations: value, isLoading: false);
@@ -108,8 +134,15 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
   /// Membuka percakapan tertentu dan memuat seluruh pesannya.
   Future<void> selectConversation(String conversationId) async {
     if (state.isStreaming) return;
+    _roomInitialized = true;
+    final request = ++_roomRequest;
     state = state.copyWith(isLoading: true, clearError: true);
+    await _loadConversation(conversationId, request);
+  }
+
+  Future<void> _loadConversation(String conversationId, int request) async {
     final result = await ref.read(assistantRepositoryProvider).getConversation(conversationId);
+    if (!_isCurrentRoom(request)) return;
     switch (result) {
       case Success<AssistantConversationDetail>(:final value):
         state = state.copyWith(
@@ -125,12 +158,15 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
   /// Memulai ruang percakapan kosong baru (akan dibuat di server saat pesan pertama dikirim).
   void startNewConversation() {
     if (state.isStreaming) return;
+    _roomInitialized = true;
+    _roomRequest++;
     state = state.copyWith(
       clearActiveConversation: true,
       messages: const <AssistantChatMessage>[],
       clearPendingUserMessage: true,
       clearStreamStatus: true,
       clearError: true,
+      isLoading: false,
     );
   }
 
@@ -163,7 +199,8 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
   }) async {
     final trimmed = message.trim();
     final accountId = ref.read(authSessionProvider)?.accountId;
-    if (trimmed.isEmpty || state.isStreaming || accountId == null) return false;
+    if (trimmed.isEmpty || state.isStreaming || state.isLoading || accountId == null) return false;
+    _roomInitialized = true;
     bool isSameAccount() => ref.mounted && ref.read(authSessionProvider)?.accountId == accountId;
 
     final repo = ref.read(assistantRepositoryProvider);
@@ -232,8 +269,6 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
       }
     }
 
-    var completed = false;
-
     await for (final update in repo.streamMessage(
       conversationId: conversation.conversationId,
       mode: mode,
@@ -250,7 +285,6 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
         case AssistantStreamDelta():
           break;
         case AssistantStreamDone(:final userMessage, :final assistantMessage):
-          completed = true;
           state = state.copyWith(
             messages: <AssistantChatMessage>[
               ...state.messages,
@@ -261,6 +295,7 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
             isStreaming: false,
             clearStreamStatus: true,
           );
+          return true;
         case AssistantStreamError(:final message):
           state = state.copyWith(
             clearPendingUserMessage: true,
@@ -268,11 +303,12 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
             clearStreamStatus: true,
             errorMessage: message,
           );
+          return false;
       }
     }
 
     if (!isSameAccount()) return false;
-    if (!completed && state.isStreaming) {
+    if (state.isStreaming) {
       state = state.copyWith(
         clearPendingUserMessage: true,
         isStreaming: false,
@@ -280,7 +316,7 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
         errorMessage: 'Koneksi terputus. Periksa riwayat sebelum mengirim ulang.',
       );
     }
-    return completed;
+    return false;
   }
 
   /// Mengonfirmasi (`confirm`) atau menolak (`dismiss`) usulan preferensi dari obrolan.

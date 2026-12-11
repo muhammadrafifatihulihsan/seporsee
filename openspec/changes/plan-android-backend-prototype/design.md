@@ -75,6 +75,10 @@ The chat composer uses consultation for ordinary text and comparison for explici
 
 The chat room fills the space between the shared branded header and bottom navigation. Opening the system gallery leaves the chat route and draft in place. Taking a photo uses the shared camera in a dedicated attachment route without the main tab bar. The main Scan viewfinder keeps framing guides and includes instructions when permissions or processing need attention. ML Kit Image Labeling checks the full image when object detection yields no food classification. Latin OCR groups neighboring fragments on each row before reading them left to right.
 
+Image Labeling accepts one strong food label or two distinct supporting food labels. Packaging OCR compensates for tilted rows and may reread a small image at higher scale when nutrient values are missing. A usable value from the first read takes priority.
+
+The app restores the account's latest conversation when the room first opens. Inference receives the opening exchange and up to sixteen recent messages in chronological order. If DeepSeek reports a length limit or returns invalid JSON, the adapter retries once within the same timeout. The client displays only the final validated answer and retains the draft when delivery fails. A reply may use short paragraphs, bold phrases, lists, and occasional emoji in casual exchanges.
+
 SSE sends a processing status and then a validated answer. The client displays pending messages immediately and builds visible messages lazily. Public recipe or menu queries can use the [DeepSeek Search API](https://api-docs.deepseek.com/api/search/). Queries use allowlisted food terms. Web sources are identified separately from curated nutrition sources and the search request contains no journal entries, profile or images.
 
 ### 6. PDFs, catalog versions, and evaluation

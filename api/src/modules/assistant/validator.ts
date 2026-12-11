@@ -111,7 +111,7 @@ export function validateAssistantOutput(input: {
 
   const mutationBlocked =
     Boolean(input.raw.requestedMutation) || detectMutationAttempt(input.userMessage);
-  const plainSummary = input.raw.summary.trim().replace(/\s*\u2014\s*/gu, '. ');
+  const plainSummary = input.raw.summary.trim().replace(/[ \t]*\u2014[ \t]*/gu, '. ');
   const summary = mutationBlocked
     ? `${plainSummary} Catatan: Asisten hanya dapat membaca data milik Anda dan tidak dapat mengubah atau menghapus jurnal secara langsung.`
     : plainSummary;

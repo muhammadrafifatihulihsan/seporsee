@@ -93,13 +93,17 @@ class _AssistantScreenState extends State<AssistantScreen> {
     super.didChangeDependencies();
     if (_preparedInitialContext || !_hasLiveSession()) return;
     _preparedInitialContext = true;
-    if (widget.initialScanId != null ||
-        widget.initialJournalEntryId != null ||
-        widget.initialPhoto != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _tryContainer()?.read(assistantChatProvider.notifier).startNewConversation();
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_hasLiveSession()) return;
+      final notifier = _tryContainer()!.read(assistantChatProvider.notifier);
+      if (widget.initialScanId != null ||
+          widget.initialJournalEntryId != null ||
+          widget.initialPhoto != null) {
+        notifier.startNewConversation();
+      } else {
+        unawaited(notifier.restoreLastConversation());
+      }
+    });
   }
 
   @override
@@ -347,7 +351,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Future<void> _sendMessage() async {
     final container = _tryContainer();
     if (container == null || !_hasLiveSession() || _photos.length == 1 || _pickingPhoto) return;
-    if (container.read(assistantChatProvider).isStreaming) return;
+    final chat = container.read(assistantChatProvider);
+    if (chat.isStreaming || chat.isLoading) return;
 
     final draft = _messageController.text;
     final photos = List<ScanComparisonPhoto>.of(_photos);
@@ -411,8 +416,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   Widget _buildRoom(BuildContext context, {AssistantChatState? state, WidgetRef? ref}) {
     final busy = state?.isStreaming ?? false;
+    final loading = state?.isLoading ?? false;
     final showNavigation = MediaQuery.viewInsetsOf(context).bottom == 0;
-    final canSend = state != null && !busy && !_pickingPhoto && _photos.length != 1;
+    final canSend = state != null && !busy && !loading && !_pickingPhoto && _photos.length != 1;
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: SeporseeTopAppBar(
@@ -425,7 +431,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 tooltip: 'Riwayat percakapan',
                 color: AppColors.primaryGreen,
                 icon: const Icon(Icons.history),
-                onPressed: busy ? null : () => unawaited(_openConversationsSheet(ref)),
+                onPressed: busy || loading ? null : () => unawaited(_openConversationsSheet(ref)),
               ),
               IconButton(
                 tooltip: 'Percakapan baru',
@@ -542,7 +548,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       children: [
                         PopupMenuButton<bool>(
                           tooltip: 'Lampirkan foto',
-                          enabled: state != null && !busy && !_pickingPhoto && _photos.length < 2,
+                          enabled:
+                              state != null &&
+                              !busy &&
+                              !loading &&
+                              !_pickingPhoto &&
+                              _photos.length < 2,
                           icon: const Icon(
                             Icons.add_photo_alternate_outlined,
                             color: AppColors.actionGreen,
@@ -682,23 +693,31 @@ final class _FormattedAssistantText extends StatelessWidget {
       color: AppColors.textInk,
       height: 1.5,
     );
+    final formatted = text
+        .replaceAll(r'\r\n', '\n')
+        .replaceAll(r'\n', '\n')
+        .replaceAll(RegExp(r'^[ \t]*[-*][ \t]+', multiLine: true), '• ')
+        .replaceAllMapped(
+          RegExp(r'^#{1,3}[ \t]+(.+)$', multiLine: true),
+          (match) => '**${match[1]}**',
+        );
     final spans = <InlineSpan>[];
-    final pattern = RegExp(r'\*\*(.+?)\*\*');
+    final pattern = RegExp(r'(\*\*|__)([^\r\n]+?)\1');
     var cursor = 0;
-    for (final match in pattern.allMatches(text)) {
+    for (final match in pattern.allMatches(formatted)) {
       if (match.start > cursor) {
-        spans.add(TextSpan(text: text.substring(cursor, match.start)));
+        spans.add(TextSpan(text: formatted.substring(cursor, match.start)));
       }
       spans.add(
         TextSpan(
-          text: match.group(1),
+          text: match.group(2),
           style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textInk),
         ),
       );
       cursor = match.end;
     }
-    if (cursor < text.length) {
-      spans.add(TextSpan(text: text.substring(cursor)));
+    if (cursor < formatted.length) {
+      spans.add(TextSpan(text: formatted.substring(cursor)));
     }
     return SelectableText.rich(
       TextSpan(style: baseStyle, children: spans),

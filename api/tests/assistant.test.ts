@@ -113,6 +113,54 @@ test('perbandingan dua foto menggunakan model visi dan tidak membuka pencarian w
   assert.equal(result.output.summary, 'Dua produk berbeda.');
 });
 
+test('jawaban yang mencapai batas token diulang tanpa membuang konteks atau format', async () => {
+  const prior = `${'A'.repeat(700)} Menu terakhir adalah pepes tahu.`;
+  const budgets: number[] = [];
+  const provider = createDeepSeekAssistantProvider(config, async (_endpoint, init) => {
+    const body = JSON.parse(String(init?.body));
+    assert.equal(body.messages[1].content, prior);
+    budgets.push(body.max_tokens);
+    return Response.json({
+      choices: [
+        {
+          finish_reason: budgets.length === 1 ? 'length' : 'stop',
+          message: {
+            content: JSON.stringify({
+              summary:
+                budgets.length === 1
+                  ? 'Kalau mau menu yang lebih'
+                  : 'Coba **pepes tahu** 🙂\n\n- Tambahkan sayur.',
+              citedKeys: [],
+            }),
+          },
+        },
+      ],
+    });
+  });
+  const result = await provider({
+    ...assistantInput,
+    message: 'Yang tadi bisa ditambah apa?',
+    recentHistory: [{ role: 'user', content: prior }],
+  });
+  assert.equal(budgets.length, 2);
+  const [firstBudget, retryBudget] = budgets;
+  assert.ok(firstBudget !== undefined && retryBudget !== undefined && retryBudget > firstBudget);
+  assert.equal(result.output.summary, 'Coba **pepes tahu** 🙂\n\n- Tambahkan sayur.');
+});
+
+test('balasan rusak yang tetap gagal berakhir sebagai galat yang bisa dicoba ulang', async () => {
+  let calls = 0;
+  const provider = createDeepSeekAssistantProvider(config, async () => {
+    calls++;
+    return Response.json({ choices: [{ finish_reason: 'stop', message: { content: 'null' } }] });
+  });
+  await assert.rejects(
+    provider({ ...assistantInput, message: 'Bagaimana dengan yang kedua?' }),
+    /incomplete assistant reply/iu,
+  );
+  assert.equal(calls, 2);
+});
+
 test('validator asisten menyaring sitasi palsu, menegakkan catatan alergi, dan memblokir mutasi', () => {
   const authorized = [
     {
