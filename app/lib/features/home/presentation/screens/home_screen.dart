@@ -8,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
+import '../../../../core/permissions/app_permissions_service.dart';
+import '../../../../core/permissions/app_permissions_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/widgets/flat_food_illustration.dart';
@@ -44,6 +46,44 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isSevenDays = true;
   final ImagePicker _imagePicker = ImagePicker();
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_checkInitialPermissionsIfNeeded());
+    });
+  }
+
+  Future<void> _checkInitialPermissionsIfNeeded() async {
+    if (!mounted) return;
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      return;
+    }
+    final session = container.read(authSessionProvider);
+    if (session == null) return;
+
+    final service = container.read(appPermissionsServiceProvider);
+    if (!service.supportsRuntimePermissions) return;
+
+    final checkedAccountId = container.read(permissionsPromptTrackerProvider);
+    if (checkedAccountId == session.accountId) return;
+    container.read(permissionsPromptTrackerProvider.notifier).markChecked(session.accountId);
+
+    final items = await service.checkAll();
+    if (!mounted) return;
+    final hasMissing = items.any((item) => !item.isGranted);
+    if (!hasMissing) return;
+
+    await showAppPermissionsSheet(
+      context: context,
+      service: service,
+      initialItems: items,
+    );
+  }
+
   Future<void> _openGalleryScan() async {
     ProviderContainer? container;
     try {
@@ -55,6 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _showFeedback('Membuka galeri foto');
       return;
     }
+    final permService = container.read(appPermissionsServiceProvider);
     try {
       final picked = await _imagePicker.pickImage(
         source: ImageSource.gallery,
@@ -88,7 +129,11 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
-      final routeToLabel = isLabelPhoto && (!isFoodPhoto || foodGate.skipped);
+      final routeToLabel =
+          isLabelPhoto &&
+          ((labelGate.parsedLabel?.hasReliableEvidence ?? false) ||
+              !isFoodPhoto ||
+              foodGate.skipped);
       container
           .read(scanWorkflowProvider.notifier)
           .setCapturedPhoto(
@@ -102,8 +147,16 @@ class _HomeScreenState extends State<HomeScreen> {
           );
       if (!mounted) return;
       unawaited(context.push(routeToLabel ? AppRoutes.scanLabel : AppRoutes.scanConfirm));
-    } catch (_) {
-      if (mounted) _showFeedback('Gagal membuka galeri foto.');
+    } catch (error) {
+      debugPrint('Home gallery scan error: $error');
+      if (!mounted) return;
+      final allowed = await permService.hasGalleryAccess();
+      if (!mounted) return;
+      if (!allowed && permService.supportsRuntimePermissions) {
+        await showAppPermissionsSheet(context: context, service: permService);
+      } else {
+        _showFeedback('Gagal memuat foto dari galeri. Coba pilih foto lain.');
+      }
     }
   }
 

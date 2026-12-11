@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/permissions/app_permissions_service.dart';
+import '../../../../core/permissions/app_permissions_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/flat_character_avatar.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
@@ -208,6 +210,10 @@ final class ProfileScreen extends ConsumerWidget {
                       _ProfileMenuSection(
                         googleLinked: profile.googleLinked,
                         onOpenLegal: openLegal,
+                        onOpenPermissions: () => showAppPermissionsSheet(
+                          context: context,
+                          service: ref.read(appPermissionsServiceProvider),
+                        ),
                         onOpenStorage: () => showManageStorageSheet(
                           context: context,
                           profile: profile,
@@ -248,7 +254,11 @@ final class ProfileScreen extends ConsumerWidget {
                             onConfirm: controller.signOut,
                           );
                           if (signedOut && context.mounted) {
-                            _showFeedback(context, 'Anda telah keluar dari akun.');
+                            if (GoRouter.maybeOf(context) != null) {
+                              context.go(AppRoutes.gettingStarted);
+                            } else {
+                              _showFeedback(context, 'Anda telah keluar dari akun.');
+                            }
                           }
                         },
                       ),
@@ -682,6 +692,7 @@ final class _ProfileMenuSection extends StatelessWidget {
   const _ProfileMenuSection({
     required this.googleLinked,
     required this.onOpenLegal,
+    required this.onOpenPermissions,
     required this.onOpenStorage,
     required this.onSignOut,
     this.onLinkGoogle,
@@ -689,6 +700,7 @@ final class _ProfileMenuSection extends StatelessWidget {
 
   final bool googleLinked;
   final VoidCallback onOpenLegal;
+  final VoidCallback onOpenPermissions;
   final VoidCallback onOpenStorage;
   final VoidCallback? onLinkGoogle;
   final VoidCallback onSignOut;
@@ -707,6 +719,16 @@ final class _ProfileMenuSection extends StatelessWidget {
           icon: SeporseeIcons.shieldCheck(),
           title: 'Kelola foto & data tersimpan',
           onTap: onOpenStorage,
+        ),
+        const SizedBox(height: 10),
+        _ProfileMenuTile(
+          icon: const Icon(
+            Icons.verified_user_outlined,
+            size: 22,
+            color: AppColors.actionGreen,
+          ),
+          title: 'Izin kamera, galeri & mikrofon',
+          onTap: onOpenPermissions,
         ),
         const SizedBox(height: 10),
         _ProfileMenuTile(

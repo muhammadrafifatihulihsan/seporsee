@@ -191,6 +191,7 @@ final class OnboardingPrimaryButton extends StatelessWidget {
     this.buttonKey,
     required this.label,
     required this.onPressed,
+    this.isLoading = false,
   });
 
   /// Key opsional pada tombol untuk pengujian antarmuka.
@@ -202,9 +203,12 @@ final class OnboardingPrimaryButton extends StatelessWidget {
   /// Aksi saat tombol ditekan (`null` menandakan nonaktif/sedang memproses).
   final VoidCallback? onPressed;
 
+  /// Menampilkan indikator muat ringkas saat penyimpanan sedang berlangsung.
+  final bool isLoading;
+
   @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null;
+    final enabled = onPressed != null && !isLoading;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: enabled ? AppGradients.warmLimeMintCta : null,
@@ -226,7 +230,7 @@ final class OnboardingPrimaryButton extends StatelessWidget {
       ),
       child: FilledButton(
         key: buttonKey,
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: ButtonStyle(
           backgroundColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
           shadowColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
@@ -239,16 +243,41 @@ final class OnboardingPrimaryButton extends StatelessWidget {
             EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           ),
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: AppTypography.fontFamily,
-            fontSize: 15.5,
-            fontWeight: FontWeight.w800,
-            color: enabled ? AppColors.textInk : AppColors.textMuted,
-          ),
-        ),
+        child: isLoading
+            ? const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: AppColors.actionGreen,
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Text(
+                    'Menyiapkan Beranda...',
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontFamily,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textInk,
+                    ),
+                  ),
+                ],
+              )
+            : Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppTypography.fontFamily,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w800,
+                  color: enabled ? AppColors.textInk : AppColors.textMuted,
+                ),
+              ),
       ),
     );
   }

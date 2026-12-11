@@ -18,6 +18,7 @@ final class AssistantChatState {
     this.conversations = const <AssistantConversationSummary>[],
     this.activeConversation,
     this.messages = const <AssistantChatMessage>[],
+    this.pendingUserMessage,
     this.isLoading = false,
     this.isStreaming = false,
     this.streamStatusMessage,
@@ -33,6 +34,9 @@ final class AssistantChatState {
 
   /// Daftar pesan pada percakapan aktif.
   final List<AssistantChatMessage> messages;
+
+  /// Pesan pengguna yang baru dikirim dan sedang menunggu balasan streaming selesai.
+  final String? pendingUserMessage;
 
   /// Menandakan daftar/detail percakapan sedang dimuat.
   final bool isLoading;
@@ -55,6 +59,8 @@ final class AssistantChatState {
     AssistantConversationSummary? activeConversation,
     bool clearActiveConversation = false,
     List<AssistantChatMessage>? messages,
+    String? pendingUserMessage,
+    bool clearPendingUserMessage = false,
     bool? isLoading,
     bool? isStreaming,
     String? streamStatusMessage,
@@ -69,6 +75,9 @@ final class AssistantChatState {
           ? null
           : (activeConversation ?? this.activeConversation),
       messages: messages ?? this.messages,
+      pendingUserMessage: clearPendingUserMessage
+          ? null
+          : (pendingUserMessage ?? this.pendingUserMessage),
       isLoading: isLoading ?? this.isLoading,
       isStreaming: isStreaming ?? this.isStreaming,
       streamStatusMessage: clearStreamStatus
@@ -83,7 +92,10 @@ final class AssistantChatState {
 /// Pengelola state percakapan Asisten Gizi AI dengan streaming SSE & fallback JSON.
 final class AssistantChatNotifier extends Notifier<AssistantChatState> {
   @override
-  AssistantChatState build() => const AssistantChatState();
+  AssistantChatState build() {
+    ref.watch(authSessionProvider.select((session) => session?.accountId));
+    return const AssistantChatState();
+  }
 
   /// Memuat daftar percakapan milik akun dari server.
   Future<void> loadConversations() async {
@@ -118,6 +130,7 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
     state = state.copyWith(
       clearActiveConversation: true,
       messages: const <AssistantChatMessage>[],
+      clearPendingUserMessage: true,
       clearStreamStatus: true,
       streamingPreviewText: '',
       clearError: true,
@@ -157,6 +170,7 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
     var conversation = state.activeConversation;
 
     state = state.copyWith(
+      pendingUserMessage: trimmed,
       isStreaming: true,
       streamStatusMessage: 'Menghubungkan ke Asisten Gizi...',
       streamingPreviewText: '',
@@ -180,6 +194,7 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
           );
         case Failure<AssistantConversationSummary>(:final exception):
           state = state.copyWith(
+            clearPendingUserMessage: true,
             isStreaming: false,
             clearStreamStatus: true,
             errorMessage: exception.message,
@@ -213,12 +228,14 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
               userMessage,
               assistantMessage,
             ],
+            clearPendingUserMessage: true,
             isStreaming: false,
             clearStreamStatus: true,
             streamingPreviewText: '',
           );
         case AssistantStreamError(:final message):
           state = state.copyWith(
+            clearPendingUserMessage: true,
             isStreaming: false,
             clearStreamStatus: true,
             streamingPreviewText: '',
@@ -229,6 +246,7 @@ final class AssistantChatNotifier extends Notifier<AssistantChatState> {
 
     if (!completed && state.isStreaming) {
       state = state.copyWith(
+        clearPendingUserMessage: true,
         isStreaming: false,
         clearStreamStatus: true,
         streamingPreviewText: '',

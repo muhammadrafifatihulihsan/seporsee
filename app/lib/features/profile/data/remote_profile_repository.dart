@@ -47,6 +47,28 @@ final class RemoteProfileRepository implements ProfileRepository {
   @override
   Future<Result<UserProfile>> getProfile() async {
     try {
+      final session = await sessionStorage.readSession();
+      if (session == null) {
+        _cachedProfile = null;
+        return const Success<UserProfile>(
+          UserProfile(
+            id: '',
+            displayName: '',
+            email: '',
+            avatarAssetPath: 'assets/illustrations/profil-kucing-pp.png',
+            allergyStatus: AllergySelectionStatus.unanswered,
+            allergies: <String>[],
+            focuses: <NutritionFocus>[],
+            explanationStyle: ExplanationStyle.unset,
+            showHomeSummary: false,
+            localPhotoCacheCount: 0,
+            localPhotoCacheMb: 0,
+            serverRetentionDays: 10,
+            legalEffectiveDate: '5 Desember 2026',
+            sessionStatus: ProfileSessionStatus.signedOut,
+          ),
+        );
+      }
       final profileJson = await apiClient.getJson(ApiEndpoints.me);
       final summary = await _fetchDataSummaryBestEffort();
       final legalDate = await _fetchLegalDateBestEffort();

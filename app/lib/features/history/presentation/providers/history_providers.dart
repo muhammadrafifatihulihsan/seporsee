@@ -55,6 +55,7 @@ final class HistoryViewState {
 final class HistoryController extends AsyncNotifier<HistoryViewState> {
   @override
   Future<HistoryViewState> build() async {
+    ref.watch(authSessionProvider.select((session) => session?.accountId));
     final repo = ref.watch(historyRepositoryProvider);
     final result = await repo.getJournalPage();
     return switch (result) {

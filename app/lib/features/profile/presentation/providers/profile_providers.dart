@@ -32,6 +32,8 @@ final Provider<ProfileRepository> profileRepositoryProvider = Provider<ProfileRe
 final class ProfileController extends AsyncNotifier<UserProfile> {
   @override
   Future<UserProfile> build() async {
+    // Selaraskan siklus hidup profil dengan akun aktif agar re-login tidak menampilkan state lama.
+    ref.watch(authSessionProvider.select((session) => session?.accountId));
     final repository = ref.watch(profileRepositoryProvider);
     final result = await repository.getProfile();
     return switch (result) {
@@ -144,7 +146,9 @@ final class ProfileController extends AsyncNotifier<UserProfile> {
     final result = await operation();
     return switch (result) {
       Success<UserProfile>(:final value) => () {
-        state = AsyncData<UserProfile>(value);
+        if (ref.mounted) {
+          state = AsyncData<UserProfile>(value);
+        }
         return null;
       }(),
       Failure<UserProfile>(:final exception) => exception,

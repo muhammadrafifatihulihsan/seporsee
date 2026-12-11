@@ -42,16 +42,28 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
       final container = ProviderScope.containerOf(context, listen: false);
       if (container.read(authSessionProvider) != null) {
         final repo = container.read(profileRepositoryProvider);
-        await repo.saveOnboardingProgress(
-          explanationStyle: skipped
-              ? null
-              : (_isConciseStyle ? ExplanationStyle.concise : ExplanationStyle.detailed),
-          showHomeSummary: skipped ? null : _enableHomeSummary,
-          onboardingStep: 4,
-        );
-        container
-          ..invalidate(profileControllerProvider)
-          ..invalidate(homeDashboardProvider);
+        // Sinkronkan preferensi dengan batas tunggu cepat agar transisi ke Beranda tidak terasa macet.
+        final saveFuture = repo
+            .saveOnboardingProgress(
+              explanationStyle: skipped
+                  ? null
+                  : (_isConciseStyle ? ExplanationStyle.concise : ExplanationStyle.detailed),
+              showHomeSummary: skipped ? null : _enableHomeSummary,
+              onboardingStep: 4,
+            )
+            .then((_) {
+              container
+                ..invalidate(profileControllerProvider)
+                ..invalidate(homeDashboardProvider);
+            })
+            .catchError((Object _) {
+              // Tetap lanjut ke Beranda walau jaringan lambat/terputus.
+            });
+        unawaited(saveFuture);
+        await Future.any<void>(<Future<void>>[
+          saveFuture,
+          Future<void>.delayed(const Duration(milliseconds: 1200)),
+        ]);
       }
     } catch (_) {
       // Aman bila widget diuji terisolasi tanpa ProviderScope atau saat offline.
@@ -315,6 +327,7 @@ class _OnboardingStyleScreenState extends State<OnboardingStyleScreen> {
                                   padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
                                   child: OnboardingPrimaryButton(
                                     label: 'Mulai Gunakan seporsee',
+                                    isLoading: _isSubmitting,
                                     onPressed: _isSubmitting
                                         ? null
                                         : () => unawaited(

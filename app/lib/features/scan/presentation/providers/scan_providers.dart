@@ -84,7 +84,10 @@ final class ScanWorkflowState {
 /// Pengelola alur kerja pemindaian hidangan & label kemasan.
 final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
   @override
-  ScanWorkflowState build() => const ScanWorkflowState();
+  ScanWorkflowState build() {
+    ref.watch(authSessionProvider.select((session) => session?.accountId));
+    return const ScanWorkflowState();
+  }
 
   /// Menyimpan foto tangkapan baru ke alur aktif.
   void setCapturedPhoto(
