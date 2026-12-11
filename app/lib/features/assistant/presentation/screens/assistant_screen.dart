@@ -720,19 +720,31 @@ class _UserBubble extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            gradient: AppGradients.freshMint,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: <double>[0.0, 0.42, 1.0],
+              colors: <Color>[
+                AppColors.warmLimeCtaStart,
+                AppColors.lightMintCtaStart,
+                AppColors.warmLimeCtaMid,
+              ],
+            ),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
               bottomLeft: Radius.circular(20),
               bottomRight: Radius.circular(6),
             ),
-            border: Border.all(color: AppColors.surface.withValues(alpha: 0.65), width: 1.1),
+            border: Border.all(
+              color: AppColors.lightMintCtaEnd.withValues(alpha: 0.55),
+              width: 1,
+            ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: AppColors.freshMint.withValues(alpha: 0.28),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+                color: AppColors.lightMintCtaEnd.withValues(alpha: 0.24),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
@@ -742,7 +754,7 @@ class _UserBubble extends StatelessWidget {
               fontFamily: AppTypography.fontFamily,
               fontSize: 16,
               color: AppColors.textInk,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               height: 1.4,
             ),
           ),
