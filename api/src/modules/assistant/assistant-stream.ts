@@ -129,7 +129,11 @@ export function registerAssistantStreamRoute(
                   text: result.exchange.assistantMessage.content,
                 });
                 yield formatSse('done', result.exchange);
-              } catch {
+              } catch (err) {
+                request.log.warn(
+                  { err: err instanceof Error ? err.message : 'unknown' },
+                  'Assistant stream execution failed',
+                );
                 yield formatSse('error', {
                   error: 'SERVICE_UNAVAILABLE',
                   message: 'Asisten belum dapat merespons. Coba lagi nanti.',

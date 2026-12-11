@@ -44,7 +44,7 @@ export type AssistantProvider = (input: AssistantProviderInput) => Promise<{
   readonly webCitations?: readonly AuthorizedCitation[];
 }>;
 
-const CHAT_TIMEOUT_MS = 15_000;
+const CHAT_TIMEOUT_MS = 25_000;
 
 /** Orkestrator lokal deterministik berbasis katalog, jurnal, dan RAG terbit saat kunci DeepSeek kosong. */
 export async function runGroundedLocalAssistant(
@@ -164,13 +164,25 @@ export function createDeepSeekAssistantProvider(
         ]
       : prompt;
 
+    // Selaraskan giliran asisten sebelumnya ke bentuk JSON agar mode json_object DeepSeek
+    // tidak mengalami degenerasi spasi berulang pada percakapan multi-giliran.
+    const formattedHistory = (input.recentHistory ?? []).map((turn) =>
+      turn.role === 'assistant'
+        ? {
+            role: 'assistant' as const,
+            content: JSON.stringify({ summary: turn.content, citedKeys: [] }),
+          }
+        : turn,
+    );
     const messages = [
       { role: 'system', content: DEEPSEEK_SYSTEM_PROMPT },
-      ...(input.recentHistory ?? []),
+      ...formattedHistory,
       { role: 'user', content },
     ];
     const signal = AbortSignal.timeout(CHAT_TIMEOUT_MS);
+    let sawBlankJsonReply = false;
     for (const budget of [900, 1500]) {
+      const useJsonFormat = !sawBlankJsonReply;
       const response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
         method: 'POST',
         headers: {
@@ -182,7 +194,7 @@ export function createDeepSeekAssistantProvider(
           temperature: 0.2,
           thinking: { type: 'disabled' },
           max_tokens: budget,
-          response_format: { type: 'json_object' },
+          ...(useJsonFormat ? { response_format: { type: 'json_object' } } : {}),
           messages,
         }),
         signal,
@@ -201,10 +213,15 @@ export function createDeepSeekAssistantProvider(
         };
       };
       const choice = payload?.choices?.[0];
+      const rawContent = choice?.message?.content;
+      if (useJsonFormat && typeof rawContent === 'string' && rawContent.trim() === '') {
+        sawBlankJsonReply = true;
+        continue;
+      }
       if (choice?.finish_reason === 'length') continue;
       if (choice?.finish_reason && choice.finish_reason !== 'stop') break;
 
-      const parsed = parseCompletion(choice?.message?.content);
+      const parsed = parseCompletion(rawContent, !useJsonFormat);
       if (!parsed) continue;
       return {
         output: parsed,
@@ -223,12 +240,21 @@ export function createDeepSeekAssistantProvider(
   };
 }
 
-function parseCompletion(content: unknown): RawProviderOutput | undefined {
+function parseCompletion(
+  content: unknown,
+  allowPlainTextFallback = false,
+): RawProviderOutput | undefined {
   if (typeof content !== 'string') return undefined;
-  let parsed: { summary?: unknown; citedKeys?: unknown } | null;
+  const trimmed = content.trim();
+  if (!trimmed) return undefined;
+  const unwrapped = trimmed.replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/iu, '$1').trim();
+  let parsed: { summary?: unknown; citedKeys?: unknown } | null = null;
   try {
-    parsed = JSON.parse(content);
+    parsed = JSON.parse(unwrapped);
   } catch {
+    if (allowPlainTextFallback && !unwrapped.startsWith('{') && !unwrapped.startsWith('[')) {
+      return { summary: unwrapped, citedKeys: [] };
+    }
     return undefined;
   }
   if (typeof parsed?.summary !== 'string' || !parsed.summary.trim()) return undefined;

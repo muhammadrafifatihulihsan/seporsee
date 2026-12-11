@@ -161,6 +161,46 @@ test('jawaban yang mencapai batas token diulang tanpa membuang konteks atau form
   assert.equal(result.output.summary, 'Coba **pepes tahu** 🙂\n\n- Tambahkan sayur.');
 });
 
+test('riwayat asisten diformat sebagai JSON dan degenerasi spasi kosong pulih otomatis', async () => {
+  const seenBodies: Array<Record<string, unknown>> = [];
+  const provider = createDeepSeekAssistantProvider(config, async (_endpoint, init) => {
+    const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    seenBodies.push(body);
+    if (seenBodies.length === 1) {
+      return Response.json({
+        choices: [{ finish_reason: 'length', message: { content: '   \n\n   ' } }],
+      });
+    }
+    return Response.json({
+      choices: [
+        {
+          finish_reason: 'stop',
+          message: { content: 'Kalau 2 botol sehari, sekitar 280 kkal masih lebih wajar.' },
+        },
+      ],
+    });
+  });
+
+  const result = await provider({
+    ...assistantInput,
+    message: 'Kalau 2 botol aja gimana?',
+    recentHistory: [
+      { role: 'user', content: '30 botol sehari oke ga?' },
+      { role: 'assistant', content: '30 botol terlalu tinggi.' },
+    ],
+  });
+
+  assert.equal(seenBodies.length, 2);
+  const firstMessages = seenBodies[0]?.messages as Array<{ role: string; content: string }>;
+  assert.equal(
+    firstMessages[2]?.content,
+    JSON.stringify({ summary: '30 botol terlalu tinggi.', citedKeys: [] }),
+  );
+  assert.deepEqual(seenBodies[0]?.response_format, { type: 'json_object' });
+  assert.equal(seenBodies[1]?.response_format, undefined);
+  assert.equal(result.output.summary, 'Kalau 2 botol sehari, sekitar 280 kkal masih lebih wajar.');
+});
+
 test('balasan rusak yang tetap gagal berakhir sebagai galat yang bisa dicoba ulang', async () => {
   let calls = 0;
   const provider = createDeepSeekAssistantProvider(config, async () => {

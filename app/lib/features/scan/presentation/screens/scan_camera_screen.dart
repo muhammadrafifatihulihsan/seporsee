@@ -324,11 +324,13 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
       final file = await controller.takePicture();
       if (!mounted) return;
       await _analyzeAndRoutePhoto(container, file);
-    } on FormatException {
+    } on FormatException catch (error) {
+      debugPrint('Camera photo format error: $error');
       await _showInvalidPhoto();
     } on CameraException {
       if (mounted) _showFeedback('Gagal memotret. Coba lagi atau pilih foto dari galeri.');
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Camera photo processing error: $error');
       await _showInvalidPhoto();
     } finally {
       if (mounted) _finishPhotoAction();
@@ -360,7 +362,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
         return;
       }
       await _analyzeAndRoutePhoto(container, picked);
-    } on FormatException {
+    } on FormatException catch (error) {
+      debugPrint('Gallery photo format error: $error');
       await _showInvalidPhoto();
     } on PlatformException catch (error) {
       if (!mounted) return;
@@ -374,7 +377,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
       } else {
         _showFeedback('Galeri tidak bisa dibuka. Coba lagi.');
       }
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Gallery photo processing error: $error');
       await _showInvalidPhoto();
     } finally {
       if (mounted) _finishPhotoAction();

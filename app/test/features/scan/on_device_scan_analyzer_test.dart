@@ -1,9 +1,15 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
+import 'package:image_picker/image_picker.dart';
 import 'package:seporsee/features/scan/data/on_device_scan_analyzer.dart';
 import 'package:seporsee/features/scan/data/scan_image_preparation.dart';
+import 'package:seporsee/features/scan/domain/entities/scan_models.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('OCR menyusun kolom nama dan angka dalam baris yang sama', () {
     final ordered = readLatinOcrRows([
       (text: '110 mg', left: 50, top: 34, bottom: 44),
@@ -55,6 +61,49 @@ void main() {
     final decoded = image.decodeJpg(jpeg)!;
     expect(decoded.width, 640);
     expect(decoded.height, 1280);
+  });
+
+  test('prepareScanImage tetap memproses JPEG kamera dengan marker restart RST0', () async {
+    final base = image.encodeJpg(image.Image(width: 64, height: 64));
+    var sosIdx = -1;
+    for (var i = 2; i < base.length - 4; i++) {
+      if (base[i] == 0xFF && base[i + 1] == 0xDA) {
+        sosIdx = i;
+        break;
+      }
+    }
+    expect(sosIdx, greaterThan(0));
+    final sosLen = (base[sosIdx + 2] << 8) | base[sosIdx + 3];
+    final entropyStart = sosIdx + 2 + sosLen;
+    final withRst = Uint8List.fromList([
+      ...base.sublist(0, entropyStart + 2),
+      0xFF,
+      0xD0,
+      0x00,
+      0x01,
+      ...base.sublist(entropyStart + 2),
+    ]);
+
+    final jpeg = await prepareScanImage(withRst);
+    final decoded = image.decodeJpg(jpeg)!;
+    expect(decoded.width, 64);
+    expect(decoded.height, 64);
+  });
+
+  test('inspectScanPhoto menerima label nilai gizi valid walau angka parsial', () async {
+    final dir = await Directory.systemTemp.createTemp('seporsee-scan-test-');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/label.jpg';
+    await File(path).writeAsBytes(image.encodeJpg(image.Image(width: 300, height: 400)));
+
+    final inspected = await inspectScanPhoto(XFile(path), const _FakeLabelOnlyAnalyzer());
+    expect(inspected.attachment, isNotNull);
+    expect(inspected.attachment?.kind, ScanPhotoKind.product);
+  });
+
+  test('Image Labeling mengenali kelas makanan ML Kit seperti Pho dan Supper', () {
+    expect(hasWholeImageFoodEvidence([(label: 'Pho', confidence: 0.72)]), isTrue);
+    expect(hasWholeImageFoodEvidence([(label: 'Supper', confidence: 0.70)]), isTrue);
   });
 
   test('komposisi pangan memerlukan judul dan dua bahan yang berbeda', () {
@@ -122,4 +171,23 @@ void main() {
       expect(parsed.matchedKeywords.length, greaterThanOrEqualTo(2));
     });
   });
+}
+
+final class _FakeLabelOnlyAnalyzer implements OnDeviceScanAnalyzer {
+  const _FakeLabelOnlyAnalyzer();
+
+  @override
+  Future<FoodGateResult> checkFoodEligibility({required String imagePath}) async =>
+      const FoodGateResult(isFood: false);
+
+  @override
+  Future<NutritionLabelGateResult> checkNutritionLabelEligibility({
+    required String imagePath,
+  }) async => const NutritionLabelGateResult(
+    isValidLabel: true,
+    matchedKeywords: ['informasi nilai gizi', 'takaran saji', 'energi'],
+  );
+
+  @override
+  Future<ParsedNutritionLabel?> recognizeNutritionLabel({required String imagePath}) async => null;
 }

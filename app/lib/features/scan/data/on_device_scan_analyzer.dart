@@ -206,6 +206,21 @@ const Set<String> _foodKeywords = <String>{
   'corn',
   'tofu',
   'tempeh',
+  'staple food',
+  'bento',
+  'couscous',
+  'cheeseburger',
+  'gelato',
+  'cookie',
+  'hot dog',
+  'cola',
+  'pasteles',
+  'icing',
+  'pho',
+  'cappuccino',
+  'supper',
+  'pie',
+  'wine',
 };
 
 const List<({String label, String pattern})> _nutritionKeywordSpecs =
@@ -245,15 +260,7 @@ bool hasWholeImageFoodEvidence(Iterable<({String label, double confidence})> lab
   final supporting = <String>{};
   for (final item in labels) {
     final label = item.label.trim().toLowerCase();
-    if (!_foodKeywords.contains(label) &&
-        !const {
-          'staple food',
-          'bento',
-          'couscous',
-          'cheeseburger',
-          'gelato',
-          'cookie',
-        }.contains(label)) {
+    if (!_foodKeywords.contains(label)) {
       continue;
     }
     if (item.confidence >= 0.65) return true;
@@ -275,7 +282,7 @@ String readLatinOcrRows(
     final row = rows.lastOrNull;
     if (row != null) {
       final anchor = row.first;
-      final margin = (anchor.bottom - anchor.top) / 2;
+      final margin = (anchor.bottom - anchor.top) * 0.65;
       if ((rowTop(line) - rowTop(anchor)).abs() < margin) {
         row.add(line);
         continue;
@@ -492,7 +499,9 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
     } catch (_) {
       detectorAvailable = false;
     } finally {
-      await detector.close();
+      try {
+        await detector.close();
+      } catch (_) {}
     }
 
     // Label foto utuh membantu ketika detektor gagal memberi kategori pada piring campuran.
@@ -514,7 +523,9 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
             : 'Pemeriksaan foto lagi bermasalah. Coba ambil ulang atau pilih foto lain.',
       );
     } finally {
-      await labeler.close();
+      try {
+        await labeler.close();
+      } catch (_) {}
     }
   }
 
@@ -555,7 +566,9 @@ final class MlKitOnDeviceScanAnalyzer implements OnDeviceScanAnalyzer {
         errorMessage: 'Gagal membaca teks label secara lokal. Silakan potret ulang dengan jelas.',
       );
     } finally {
-      await recognizer.close();
+      try {
+        await recognizer.close();
+      } catch (_) {}
     }
   }
 
@@ -613,11 +626,8 @@ Future<String?> _readSmallLabelAgain(TextRecognizer recognizer, String imagePath
 }
 
 Uint8List? _enlargeSmallLabel(Uint8List bytes) {
-  final decoder = image.findDecoderForData(bytes);
-  final size = decoder?.startDecode(bytes);
-  if (decoder == null || size == null || size.width >= 540 || size.height > 1000) return null;
-  final decoded = decoder.decodeFrame(0);
-  if (decoded == null) return null;
+  final decoded = image.decodeImage(bytes);
+  if (decoded == null || decoded.width >= 540 || decoded.height > 1000) return null;
   final source = image.bakeOrientation(decoded)..exif = image.ExifData();
   // Foto kemasan sempit memerlukan glyph lebih besar sebelum OCR membaca satuan.
   final limitedByHeight = source.height / source.width > 2;
