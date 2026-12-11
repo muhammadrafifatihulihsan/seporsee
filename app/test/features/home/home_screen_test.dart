@@ -47,8 +47,8 @@ void main() {
     expect(find.text('Asisten Gizi AI'), findsOneWidget);
     expect(find.text('Label Gizi Kemasan'), findsNothing);
     expect(find.text('Tren energi mingguan'), findsOneWidget);
-    expect(find.text('7 hari'), findsOneWidget);
-    expect(find.text('1.650 kkal'), findsOneWidget);
+    expect(find.text('7 hari · kkal'), findsOneWidget);
+    expect(find.text('Belum ada data'), findsOneWidget);
     expect(find.text('Nasi Ayam Goreng & Tumis'), findsOneWidget);
 
     // Ketuk tombol Galeri.
@@ -63,12 +63,6 @@ void main() {
     expect(find.text(AppRoutes.scan), findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
-
-    // Ketuk pill 7 hari untuk toggle ke 14 hari.
-    await tester.ensureVisible(find.text('7 hari'));
-    await tester.tap(find.text('7 hari'));
-    await tester.pump();
-    expect(find.text('14 hari'), findsOneWidget);
   });
 
   testWidgets(
@@ -90,7 +84,7 @@ void main() {
           fatEntryCount: 0,
         ),
       );
-      final dashboard = HomeDashboardData(
+      var dashboard = HomeDashboardData(
         date: '2026-12-07',
         summary: emptyTrend.last,
         trend: emptyTrend,
@@ -131,6 +125,38 @@ void main() {
       expect(badgeRect.left, greaterThanOrEqualTo(32.0));
       expect(badgeRect.right, lessThanOrEqualTo(328.0));
       expect(tester.takeException(), isNull);
+
+      final trend = [
+        for (final day in emptyTrend)
+          if (day.date == '2026-12-04' || day.date == '2026-12-05')
+            HomeDayTotals(
+              date: day.date,
+              entryCount: 1,
+              energyEntryCount: 1,
+              proteinEntryCount: 0,
+              carbohydrateEntryCount: 0,
+              fatEntryCount: 0,
+              energyKcal: day.date == '2026-12-04' ? 450 : 620,
+            )
+          else
+            day,
+      ];
+      dashboard = HomeDashboardData(
+        date: dashboard.date,
+        summary: trend.last,
+        trend: trend,
+        latestEntries: const [],
+      );
+      container.invalidate(homeDashboardProvider);
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel('2026-12-04: 450 kkal'), findsOneWidget);
+        expect(find.bySemanticsLabel('2026-12-05: 620 kkal'), findsOneWidget);
+        expect(find.bySemanticsLabel('2026-12-06: belum ada data energi'), findsOneWidget);
+      } finally {
+        semantics.dispose();
+      }
     },
   );
 
@@ -141,6 +167,19 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final router = GoRouter(
+      initialLocation: AppRoutes.home,
+      routes: [
+        GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+        GoRoute(
+          path: AppRoutes.scanResult,
+          builder: (_, state) => Scaffold(
+            body: Text('Detail ${(state.extra! as JournalEntry).id}'),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
 
     final fiveEntries = List<JournalEntry>.generate(
       5,
@@ -199,9 +238,9 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: AppTheme.light,
-          home: const HomeScreen(),
+          routerConfig: router,
         ),
       ),
     );
@@ -214,5 +253,9 @@ void main() {
     expect(find.text('Menu Sampel 5'), findsNothing);
     expect(find.text('Lihat selengkapnya di Riwayat'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Menu Sampel 1'));
+    await tester.tap(find.text('Menu Sampel 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Detail entry-0'), findsOneWidget);
   });
 }

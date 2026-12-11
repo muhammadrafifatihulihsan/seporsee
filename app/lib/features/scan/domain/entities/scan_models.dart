@@ -334,6 +334,7 @@ final class MealScanResult {
     required this.portionSummary,
     required this.consumed,
     required this.variationLabel,
+    this.calculationVersion = 1,
     this.energyRangeMin,
     this.energyRangeMax,
     this.fiberLevel,
@@ -357,6 +358,7 @@ final class MealScanResult {
       portionSummary: json['portionSummary'] as String? ?? '',
       consumed: Map<String, String>.unmodifiable(consumedRaw),
       variationLabel: json['variationLabel'] as String? ?? '',
+      calculationVersion: (json['calculationVersion'] as num?)?.toInt() ?? 1,
       energyRangeMin: range?['min']?.toString(),
       energyRangeMax: range?['max']?.toString(),
       fiberLevel: json['fiberLevel'] as String?,
@@ -378,6 +380,9 @@ final class MealScanResult {
 
   /// Kelengkapan data (`complete` atau `partial`).
   final String completeness;
+
+  /// Versi metode yang menghasilkan asumsi dan nilai hasil ini.
+  final int calculationVersion;
 
   /// Total berat hidangan (gram).
   final double totalGrams;

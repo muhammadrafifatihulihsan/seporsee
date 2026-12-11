@@ -53,7 +53,7 @@ export interface MealComponentInput {
 
 export interface MealCalculationResult {
   readonly source: string;
-  readonly calculationVersion: 1;
+  readonly calculationVersion: 1 | 2;
   readonly completeness: 'complete' | 'partial';
   readonly totalGrams: number;
   readonly portionSummary: string;

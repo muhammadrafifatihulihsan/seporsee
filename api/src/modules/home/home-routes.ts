@@ -58,7 +58,20 @@ export function registerHomeRoutes(
     },
     (request, reply) =>
       withAuthenticatedAccount(request, reply, pool, 'Home read failed', async (db, accountId) => {
+        const started = performance.now();
         const home = await readHome(db, accountId, timeZone);
+        if (home) {
+          request.log.info(
+            {
+              event: 'home.trend.loaded',
+              timeZone,
+              dayCount: home.trend.length,
+              daysWithEnergy: home.trend.filter((day) => day.energyEntryCount > 0).length,
+              durationMs: Math.round(performance.now() - started),
+            },
+            'Home summary loaded',
+          );
+        }
         return home ? reply.send(home) : sendApiError(reply, 401);
       }),
   );

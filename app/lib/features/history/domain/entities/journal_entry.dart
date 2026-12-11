@@ -124,9 +124,11 @@ final class JournalEntry {
     final fat = _roundNutrient(consumedRaw['fatG']);
     final scanKind = json['scanKind'] as String? ?? 'meal';
     final rawServings = json['consumedServings'] as String? ?? '';
-    final portionSummary = scanKind == 'label'
-        ? '${rawServings.isEmpty ? '1' : rawServings} sajian · ~$kcal kkal'
-        : '$rawServings · ~$kcal kkal';
+    final portionText = scanKind == 'label' && rawServings.isNotEmpty
+        ? '$rawServings sajian'
+        : rawServings;
+    final energyText = consumedRaw['energyKcal'] == null ? 'Energi belum tersedia' : '~$kcal kkal';
+    final portionSummary = [if (portionText.isNotEmpty) portionText, energyText].join(' · ');
     final attribution = json['sourceAttribution'] as String? ?? 'Data gizi terkurasi seporsee';
 
     return JournalEntry(

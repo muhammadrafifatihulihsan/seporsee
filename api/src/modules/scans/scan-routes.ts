@@ -54,7 +54,18 @@ export function registerScanRoutes(
     ) => Promise<{ status: 200 | 201; scan: unknown } | { status: 400 | 404 | 409 }>,
   ) =>
     withAuthenticatedAccount(request, reply, pool, 'Scan operation failed', async (db, id) => {
+      const started = performance.now();
       const result = await run(db, id);
+      request.log.info(
+        {
+          event: 'scan.request.completed',
+          operation: request.method,
+          route: request.routeOptions.url,
+          status: result.status,
+          durationMs: Math.round(performance.now() - started),
+        },
+        'Scan request resolved',
+      );
       return 'scan' in result
         ? reply.code(result.status).send(result.scan)
         : sendApiError(reply, result.status);
@@ -91,7 +102,9 @@ export function registerScanRoutes(
       handle(request, reply, (db, accountId) =>
         request.body.kind === 'label'
           ? createLabelScan(db, accountId, request.body.label)
-          : createMealScan(db, accountId, request.body.meal, visionProvider, storage),
+          : createMealScan(db, accountId, request.body.meal, visionProvider, storage, (event) =>
+              request.log.info(event, 'Meal vision stage'),
+            ),
       ),
   );
 

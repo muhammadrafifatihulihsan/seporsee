@@ -64,6 +64,11 @@ The system SHALL let the user review and correct food name, components, portion 
 - **WHEN** transcription is unavailable or stops
 - **THEN** the app preserves the existing description and allows typing
 
+#### Scenario: Dictate a meal description
+- **WHEN** the user records a description and taps stop
+- **THEN** the app appends the recognized Indonesian text to the existing description
+- **AND** partial text can stay in the field if the recognizer has no final result
+
 #### Scenario: Edit portion after a result
 - **WHEN** the user confirms a new portion
 - **THEN** the system recalculates from a matching source and produces a new result revision
@@ -81,6 +86,7 @@ Each nutrition value SHALL be traceable to structured composition data, a user-c
 #### Scenario: Insufficient source or serving
 - **WHEN** available data cannot support a calculation
 - **THEN** the system identifies the unavailable value and explains completeness
+- **AND** energy estimates with missing components omit a whole-meal range
 
 ### Requirement: Label confirmation and consumption basis
 

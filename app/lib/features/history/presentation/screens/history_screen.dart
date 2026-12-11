@@ -498,10 +498,7 @@ final class _TimelineEntryRow extends ConsumerWidget {
                         Expanded(
                           flex: 15,
                           child: InkWell(
-                            onTap: () => showJournalAnalysisSheet(
-                              context,
-                              entry: entry,
-                            ),
+                            onTap: () => context.push(AppRoutes.scanResult, extra: entry),
                             borderRadius: BorderRadius.circular(17),
                             child: Container(
                               height: 34,

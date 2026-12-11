@@ -1743,6 +1743,32 @@ test('asisten gizi menghasilkan tabel perbandingan per 100 g, sitasi RAG BGN, ko
   assert.equal(summary.conversationCount, 2);
 });
 
+test('contoh pecel ayam masuk retrieval hanya setelah versi contoh ditinjau', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
+  t.after(() => pool.end());
+  const slug = 'contoh-porsi-hidangan-lokal';
+  const versionId = '31000000-0000-4000-8000-000000000020';
+  const hits = async () =>
+    (await searchPublishedKnowledge(pool, 'pecel ayam', 10)).filter(
+      (item) => item.documentSlug === slug,
+    );
+  assert.deepEqual(await hits(), []);
+  const published = await publishKnowledgeVersion(pool, versionId, 'Isolated recipe verification');
+  assert.equal(published.ok, true);
+  try {
+    const passages = await hits();
+    assert.ok(
+      passages.some((passage) => passage.pageNumber === 1 && /494,5 kkal/u.test(passage.excerpt)),
+    );
+  } finally {
+    assert.equal(
+      await revokeKnowledgeVersion(pool, versionId, 'End isolated recipe verification'),
+      true,
+    );
+  }
+});
+
 test('rute HTTP RAG mengembalikan dokumen terbit, pencarian sitasi halaman, dan membatasi terbit/cabut hanya untuk operator', async (t) => {
   assert.ok(process.env.TEST_DATABASE_URL);
   const operatorKey = randomBytes(24).toString('hex');

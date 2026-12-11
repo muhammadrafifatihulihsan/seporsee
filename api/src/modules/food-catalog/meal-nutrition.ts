@@ -82,6 +82,7 @@ export function calculateMealNutrition(input: {
     const item = component.catalog;
     if (!item) {
       unmatchedComponents += 1;
+      for (const [, targetKey] of NUTRIENT_KEYS) missingSet.add(targetKey);
       continue;
     }
     const factor = (component.grams * scale * item.ediblePortionRatio) / item.basisGrams;
@@ -109,7 +110,7 @@ export function calculateMealNutrition(input: {
     input.cookingMethod === 'fried' ? 0.15 : input.cookingMethod === 'sauteed' ? 0.12 : 0.1;
   const energyValue = sums.energyKcal;
   const energyRangeKcal =
-    energyValue !== undefined
+    energyValue !== undefined && !missingSet.has('energyKcal')
       ? {
           min: String(Math.max(0, Math.round(energyValue * (1 - variance)))),
           max: String(Math.round(energyValue * (1 + variance))),
@@ -118,6 +119,11 @@ export function calculateMealNutrition(input: {
 
   const fiber = sums.fiberG;
   const sodium = sums.sodiumMg;
+  if (energyRangeKcal) {
+    notes.add(
+      `Batas energi memakai asumsi variasi ±${Math.round(variance * 100)}% untuk cara olah yang dipilih.`,
+    );
+  }
   if (unmatchedComponents > 0) {
     notes.add('Sebagian komponen belum memiliki padanan katalog sehingga hasil bersifat parsial.');
   }
@@ -129,7 +135,7 @@ export function calculateMealNutrition(input: {
 
   return {
     source: sources[0]?.title ?? 'Estimasi parsial tanpa padanan katalog',
-    calculationVersion: 1,
+    calculationVersion: 2,
     completeness:
       unmatchedComponents === 0 && missingSet.size === 0 && sourceMap.size > 0
         ? 'complete'
@@ -142,9 +148,22 @@ export function calculateMealNutrition(input: {
       input.cookingMethod === 'fried' || input.cookingMethod === 'sauteed'
         ? 'Variasi olah sedang'
         : 'Variasi olah ringan',
-    fiberLevel: fiber === undefined ? null : fiber < 2 ? 'low' : fiber <= 6 ? 'adequate' : 'high',
+    fiberLevel:
+      fiber === undefined || missingSet.has('fibreG')
+        ? null
+        : fiber < 2
+          ? 'low'
+          : fiber <= 6
+            ? 'adequate'
+            : 'high',
     sodiumLevel:
-      sodium === undefined ? null : sodium < 200 ? 'low' : sodium <= 600 ? 'moderate' : 'high',
+      sodium === undefined || missingSet.has('sodiumMg')
+        ? null
+        : sodium < 200
+          ? 'low'
+          : sodium <= 600
+            ? 'moderate'
+            : 'high',
     missingNutrients: [...missingSet],
     allergens: [...allergens].sort(),
     calculationNotes: [...notes],

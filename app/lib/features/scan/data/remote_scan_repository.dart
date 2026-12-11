@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import 'package:uuid/uuid.dart';
 
@@ -24,6 +24,41 @@ final class RemoteScanRepository implements ScanRepository {
 
   /// Generator UUID v4 untuk `saveId` idempoten saat menyimpan ke jurnal.
   final Uuid uuid;
+
+  @override
+  Future<Result<MealScanSnapshot>> getMealRevision({
+    required String scanId,
+    required int revision,
+  }) async {
+    final clock = Stopwatch()..start();
+    try {
+      final json = await apiClient.getJson(
+        ApiEndpoints.scanById(scanId),
+        queryParameters: {'revision': '$revision'},
+      );
+      final scan = MealScanSnapshot.fromJson(json);
+      if (scan.scanId != scanId || scan.revision != revision) {
+        throw const ValidationException(message: 'Revisi pemindaian tidak sesuai.');
+      }
+      debugPrint(
+        '[scan.history] event=loaded revision=$revision durationMs=${clock.elapsedMilliseconds}',
+      );
+      return Success(scan);
+    } on AppException catch (error) {
+      final requestId = error is ApiException ? error.requestId : null;
+      debugPrint(
+        '[scan.history] event=failed kind=${error.runtimeType} '
+        'requestId=$requestId durationMs=${clock.elapsedMilliseconds}',
+      );
+      return Failure(error);
+    } catch (error) {
+      debugPrint(
+        '[scan.history] event=invalid_response kind=${error.runtimeType} '
+        'durationMs=${clock.elapsedMilliseconds}',
+      );
+      return Failure(UnexpectedException(cause: error));
+    }
+  }
 
   @override
   Future<Result<List<CatalogFoodItem>>> searchCatalogFoods({

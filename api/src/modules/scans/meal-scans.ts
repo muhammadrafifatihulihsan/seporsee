@@ -12,7 +12,7 @@ import {
   type MealScanRow,
   type StoredMealPayload,
 } from './meal-scan-types.ts';
-import type { MealCandidate, VisionProvider } from './vision-provider.ts';
+import type { MealCandidate, VisionProvider, VisionReporter } from './vision-provider.ts';
 
 export type { MealConfirmationInput, MealDraftInput };
 
@@ -43,6 +43,7 @@ export async function createMealScan(
   input: MealDraftInput,
   visionProvider: VisionProvider,
   storage?: ObjectStorage,
+  report?: VisionReporter,
 ) {
   if (input.portionSize === 'grams' && (!input.portionGrams || input.portionGrams <= 0)) {
     return { status: 400 } as const;
@@ -65,6 +66,7 @@ export async function createMealScan(
     description: input.description,
     imageBase64,
     imageContentType,
+    report,
   });
   const scanId = randomUUID();
   const names = candidates.slice(0, 3).map((item) => item.name);

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
@@ -49,6 +51,13 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
   String _selectedCooking = 'Digoreng';
   bool _isListening = false;
   bool _isAnalyzing = false;
+  bool _startingDictation = false;
+  bool _finishingDictation = false;
+  final _speech = SpeechToText();
+  Timer? _dictationTimeout;
+  Stopwatch? _dictationClock;
+  var _typedBeforeDictation = '';
+  var _hasDictationResult = false;
 
   final TextEditingController _gramsController = TextEditingController(text: '250');
 
@@ -188,13 +197,23 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
 
   @override
   void dispose() {
+    _dictationTimeout?.cancel();
+    if (_speech.statusListener == _onDictationStatus) _speech.statusListener = null;
+    if (_speech.errorListener == _onDictationError) _speech.errorListener = null;
+    if (_isListening || _startingDictation) {
+      unawaited(
+        _speech.cancel().catchError((Object error) {
+          debugPrint('[scan.dictation] event=cancel_failed errorType=${error.runtimeType}');
+        }),
+      );
+    }
     _gramsController.dispose();
     _notesController.dispose();
     super.dispose();
   }
 
   Future<void> _submitAnalysis() async {
-    if (_isAnalyzing) return;
+    if (_isAnalyzing || _isListening || _startingDictation) return;
     ProviderContainer? container;
     try {
       container = ProviderScope.containerOf(context, listen: false);
@@ -242,11 +261,96 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
     showSeporseeToast(context, message);
   }
 
-  void _toggleMic() {
-    setState(() => _isListening = !_isListening);
-    _showFeedback(
-      _isListening ? 'Mendengarkan dikte suara...' : 'Dikte suara dihentikan',
+  Future<void> _toggleMic() async {
+    if (_startingDictation || _finishingDictation || _isAnalyzing) return;
+    if (_isListening) {
+      setState(() => _finishingDictation = true);
+      _dictationTimeout = Timer(const Duration(seconds: 3), () => _finishDictation('timeout'));
+      try {
+        await _speech.stop();
+      } catch (error) {
+        _finishDictation('stop_failed', errorCode: error.runtimeType.toString());
+      }
+      return;
+    }
+
+    setState(() => _startingDictation = true);
+    _dictationClock = Stopwatch()..start();
+    _typedBeforeDictation = _notesController.text.trimRight();
+    _hasDictationResult = false;
+    try {
+      final ready = await _speech.initialize(finalTimeout: const Duration(seconds: 2));
+      if (!mounted) return;
+      if (!ready) {
+        _finishDictation('unavailable');
+        return;
+      }
+      _speech.statusListener = _onDictationStatus;
+      _speech.errorListener = _onDictationError;
+      setState(() => _isListening = true);
+      await _speech.listen(
+        listenOptions: SpeechListenOptions(
+          localeId: 'id_ID',
+          partialResults: true,
+          cancelOnError: true,
+          listenMode: ListenMode.dictation,
+          listenFor: const Duration(seconds: 30),
+        ),
+        onResult: (result) {
+          if (!mounted || !_isListening) return;
+          final words = result.recognizedWords.trim();
+          if (words.isEmpty) return;
+          _hasDictationResult = true;
+          final text = _typedBeforeDictation.isEmpty ? words : '$_typedBeforeDictation $words';
+          _notesController.value = TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+          );
+          if (result.finalResult) _finishDictation('final');
+        },
+      );
+      if (!mounted) {
+        await _speech.cancel();
+      } else if (_isListening) {
+        debugPrint('[scan.dictation] event=started locale=id_ID');
+      }
+    } catch (error) {
+      _finishDictation('start_failed', errorCode: error.runtimeType.toString());
+    } finally {
+      if (mounted && _startingDictation) setState(() => _startingDictation = false);
+    }
+  }
+
+  void _onDictationStatus(String status) {
+    if (status == SpeechToText.doneStatus) _finishDictation('done');
+  }
+
+  void _onDictationError(SpeechRecognitionError error) {
+    if (error.permanent) _finishDictation('recognizer_error', errorCode: error.errorMsg);
+  }
+
+  void _finishDictation(String event, {String? errorCode}) {
+    if (!mounted || (!_isListening && !_startingDictation)) return;
+    _dictationTimeout?.cancel();
+    final safeCode = errorCode != null && RegExp(r'^[a-zA-Z0-9_]{1,64}$').hasMatch(errorCode)
+        ? errorCode
+        : 'none';
+    debugPrint(
+      '[scan.dictation] event=$event code=$safeCode hasResult=$_hasDictationResult '
+      'durationMs=${_dictationClock?.elapsedMilliseconds ?? 0}',
     );
+    setState(() {
+      _isListening = false;
+      _startingDictation = false;
+      _finishingDictation = false;
+    });
+    if (!_hasDictationResult) {
+      _showFeedback(
+        event == 'unavailable'
+            ? 'Dikte belum tersedia. Periksa izin mikrofon atau ketik deskripsinya.'
+            : 'Suara belum terbaca. Coba lagi atau ketik deskripsinya.',
+      );
+    }
   }
 
   @override
@@ -505,6 +609,7 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                             children: <Widget>[
                               TextField(
                                 controller: _notesController,
+                                readOnly: _isListening,
                                 maxLines: 3,
                                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                   color: AppColors.textInk,
@@ -527,7 +632,9 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                 children: <Widget>[
                                   Expanded(
                                     child: Text(
-                                      _isListening
+                                      _finishingDictation
+                                          ? 'Menyelesaikan dikte...'
+                                          : _isListening
                                           ? 'Sedang mendengarkan...'
                                           : 'Ketik atau tekan mikrofon untuk mendikte',
                                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -538,7 +645,7 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                   const SizedBox(width: 8),
                                   InkWell(
                                     key: const Key('scan_portion_mic_button'),
-                                    onTap: _toggleMic,
+                                    onTap: () => unawaited(_toggleMic()),
                                     customBorder: const CircleBorder(),
                                     child: Container(
                                       width: 44,
@@ -591,7 +698,9 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                       borderRadius: BorderRadius.circular(26),
                     ),
                     child: FilledButton(
-                      onPressed: _isAnalyzing ? null : () => unawaited(_submitAnalysis()),
+                      onPressed: _isAnalyzing || _isListening || _startingDictation
+                          ? null
+                          : () => unawaited(_submitAnalysis()),
                       style: FilledButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         shadowColor: Colors.transparent,

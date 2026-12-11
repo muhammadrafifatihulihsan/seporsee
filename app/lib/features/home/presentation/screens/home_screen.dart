@@ -19,7 +19,6 @@ import '../../../../core/widgets/seporsee_skeleton.dart';
 import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../../history/domain/entities/journal_entry.dart';
 import '../../../history/presentation/providers/history_providers.dart';
-import '../../../history/presentation/widgets/history_detail_sheets.dart';
 import '../../domain/entities/home_dashboard.dart';
 import '../providers/home_providers.dart';
 
@@ -38,8 +37,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool _isSevenDays = true;
-
   @override
   void initState() {
     super.initState();
@@ -214,11 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     if (!hideSummaryCards) ...<Widget>[
                       const SizedBox(height: 12),
-                      _WeeklyEnergyTrendCard(
-                        isSevenDays: _isSevenDays,
-                        trend: liveDashboard?.trend,
-                        onToggleRange: () => setState(() => _isSevenDays = !_isSevenDays),
-                      ),
+                      _WeeklyEnergyTrendCard(trend: liveDashboard?.trend ?? const []),
                     ],
                     const SizedBox(height: 14),
                     Row(
@@ -283,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             entry: entry,
                             title: entry.title,
                             subtitle: '${entry.timeLabel} · ${entry.portionSummary}',
-                            onTap: () => showJournalAnalysisSheet(context, entry: entry),
+                            onTap: () => context.push(AppRoutes.scanResult, extra: entry),
                           ),
                         ),
                       if (latestEntries.length > 4)
@@ -639,58 +632,29 @@ class _FeatureShortcutCard extends StatelessWidget {
 }
 
 class _WeeklyEnergyTrendCard extends StatelessWidget {
-  const _WeeklyEnergyTrendCard({
-    required this.isSevenDays,
-    required this.onToggleRange,
-    this.trend,
-  });
+  const _WeeklyEnergyTrendCard({required this.trend});
 
-  final bool isSevenDays;
-  final VoidCallback onToggleRange;
-  final List<HomeDayTotals>? trend;
+  final List<HomeDayTotals> trend;
 
   String _weekdayShort(String isoDate) {
     const names = <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-    final dt = DateTime.tryParse(isoDate);
-    if (dt == null) return '-';
-    return names[(dt.weekday - 1).clamp(0, 6)];
+    final date = DateTime.tryParse(isoDate);
+    return date == null ? '-' : names[date.weekday - 1];
   }
 
-  String _formatKcal(double value) {
-    final rounded = value.round().toString();
-    final formatted = rounded.replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (m) => '${m[1]}.',
-    );
-    return '$formatted kkal';
-  }
+  String _formatKcal(double value) => value.round().toString().replaceAllMapped(
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (match) => '${match[1]}.',
+  );
 
   @override
   Widget build(BuildContext context) {
-    final liveTrend = trend != null && trend!.isNotEmpty ? trend! : null;
-    final days = liveTrend != null
-        ? liveTrend.map((item) => _weekdayShort(item.date)).toList(growable: false)
-        : const <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
-    var highlightIndex = liveTrend != null ? liveTrend.length - 1 : 4;
-    var hasEnergyData = liveTrend == null;
-    String badgeText = '1.650 kkal';
-    List<double?>? energyPoints;
-
-    if (liveTrend != null) {
-      energyPoints = liveTrend.map((item) => item.energyKcal).toList(growable: false);
-      double best = -1;
-      for (var i = 0; i < liveTrend.length; i++) {
-        final v = liveTrend[i].energyKcal;
-        if (v != null && v >= best) {
-          best = v;
-          highlightIndex = i;
-        }
-      }
-      hasEnergyData = best >= 0;
-      badgeText = hasEnergyData ? _formatKcal(best) : 'Belum ada data';
-    }
-
+    final values = [
+      for (final day in trend)
+        if (day.energyEntryCount > 0) day.energyKcal else null,
+    ];
+    final hasEnergyData = values.any((value) => value != null);
+    final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -700,103 +664,56 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
+        children: [
           Row(
-            children: <Widget>[
+            children: [
               Expanded(
                 child: Text(
                   'Tren energi mingguan',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  style: textTheme.titleMedium?.copyWith(
                     color: AppColors.textInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              InkWell(
-                onTap: liveTrend != null ? null : onToggleRange,
-                borderRadius: BorderRadius.circular(999),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.limeMist,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    liveTrend != null ? '7 hari' : (isSevenDays ? '7 hari' : '14 hari'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.actionGreen,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
+              Text('7 hari \u00B7 kkal', style: textTheme.bodySmall),
             ],
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 112,
-            child: Stack(
-              children: <Widget>[
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _WeeklyTrendChartPainter(
-                      energyValues: energyPoints,
-                      highlightIndex: highlightIndex.clamp(0, days.length - 1),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment(
-                    hasEnergyData && days.length > 1
-                        ? (highlightIndex.clamp(0, days.length - 1) / (days.length - 1)) * 2 - 1
-                        : 0.0,
-                    -1.0,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 4.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryDark,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        badgeText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                        ),
+          if (hasEnergyData)
+            SizedBox(
+              height: 84,
+              child: CustomPaint(painter: _WeeklyTrendChartPainter(values)),
+            )
+          else
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text('Belum ada data', textAlign: TextAlign.center),
+            ),
+          if (trend.isNotEmpty)
+            Row(
+              children: [
+                for (var index = 0; index < trend.length; index++)
+                  Expanded(
+                    child: Semantics(
+                      label: values[index] == null
+                          ? '${trend[index].date}: belum ada data energi'
+                          : '${trend[index].date}: ${_formatKcal(values[index]!)} kkal',
+                      excludeSemantics: true,
+                      child: Column(
+                        children: [
+                          Text(_weekdayShort(trend[index].date), style: textTheme.bodySmall),
+                          Text(
+                            values[index] == null ? '-' : _formatKcal(values[index]!),
+                            style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
               ],
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              for (var i = 0; i < days.length; i++)
-                Text(
-                  days[i],
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 12,
-                    color: i == highlightIndex ? AppColors.textInk : AppColors.textMuted,
-                    fontWeight: i == highlightIndex ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-            ],
-          ),
         ],
       ),
     );
@@ -804,96 +721,37 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
 }
 
 class _WeeklyTrendChartPainter extends CustomPainter {
-  const _WeeklyTrendChartPainter({
-    this.energyValues,
-    this.highlightIndex = 5,
-  });
+  const _WeeklyTrendChartPainter(this.values);
 
-  final List<double?>? energyValues;
-  final int highlightIndex;
+  final List<double?> values;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final List<Offset> points;
-    if (energyValues != null && energyValues!.length >= 2) {
-      final nonNull = energyValues!.whereType<double>().toList(growable: false);
-      final maxVal = nonNull.isEmpty ? 2000.0 : math.max(500.0, nonNull.reduce(math.max));
-      final count = energyValues!.length;
-      points = List<Offset>.generate(count, (i) {
-        final x = count == 1 ? size.width / 2 : size.width * (i / (count - 1));
-        final val = energyValues![i];
-        final norm = val == null ? 0.08 : (val / maxVal).clamp(0.08, 1.0);
-        final y = size.height * (0.86 - norm * 0.62);
-        return Offset(x, y);
-      });
-    } else {
-      points = <Offset>[
-        Offset(0, size.height * 0.78),
-        Offset(size.width * 0.16, size.height * 0.65),
-        Offset(size.width * 0.32, size.height * 0.56),
-        Offset(size.width * 0.48, size.height * 0.42),
-        Offset(size.width * 0.65, size.height * 0.46),
-        Offset(size.width * 0.80, size.height * 0.34),
-        Offset(size.width, size.height * 0.30),
-      ];
-    }
-
-    final linePath = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 0; i < points.length - 1; i++) {
-      final midX = (points[i].dx + points[i + 1].dx) / 2;
-      linePath.cubicTo(
-        midX,
-        points[i].dy,
-        midX,
-        points[i + 1].dy,
-        points[i + 1].dx,
-        points[i + 1].dy,
-      );
-    }
-
-    final fillPath = Path.from(linePath)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    final fillPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: <Color>[
-          AppColors.freshLime.withValues(alpha: 0.50),
-          AppColors.softMint.withValues(alpha: 0.02),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-
-    canvas.drawPath(fillPath, fillPaint);
-
-    final linePaint = Paint()
-      ..color = AppColors.freshMint
-      ..strokeWidth = 2.6
-      ..style = PaintingStyle.stroke
+    final maximum = values.whereType<double>().fold(1.0, math.max);
+    final paint = Paint()
+      ..color = AppColors.actionGreen
+      ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
-
-    canvas.drawPath(linePath, linePaint);
-
-    final safeIdx = highlightIndex.clamp(0, points.length - 1);
-    final highlight = points[safeIdx];
-    canvas.drawCircle(
-      highlight,
-      6,
-      Paint()..color = AppColors.primaryDark,
-    );
-    canvas.drawCircle(
-      highlight,
-      3,
-      Paint()..color = Colors.white,
-    );
+    Offset? previous;
+    for (var index = 0; index < values.length; index++) {
+      final value = values[index];
+      if (value == null) {
+        previous = null;
+        continue;
+      }
+      final point = Offset(
+        size.width * (index + 0.5) / values.length,
+        size.height - 6 - (size.height - 14) * (value / maximum),
+      );
+      if (previous != null) canvas.drawLine(previous, point, paint);
+      canvas.drawCircle(point, 4, paint);
+      previous = point;
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _WeeklyTrendChartPainter oldDelegate) {
-    return oldDelegate.energyValues != energyValues || oldDelegate.highlightIndex != highlightIndex;
-  }
+  bool shouldRepaint(covariant _WeeklyTrendChartPainter oldDelegate) =>
+      oldDelegate.values != values;
 }
 
 class _RecentMealCard extends StatelessWidget {

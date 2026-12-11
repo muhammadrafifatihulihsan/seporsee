@@ -9,6 +9,7 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_otp_screen.dart';
 import '../../features/getting_started/presentation/screens/getting_started_screen.dart';
+import '../../features/history/domain/entities/journal_entry.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_allergy_screen.dart';
@@ -220,7 +221,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: AppRoutes.scanResult,
         name: 'scan-result',
-        builder: (context, state) => const ScanEstimationResultScreen(),
+        builder: (context, state) => ScanEstimationResultScreen(
+          journalEntry: state.extra is JournalEntry ? state.extra as JournalEntry : null,
+        ),
       ),
       GoRoute(
         path: AppRoutes.scanLabel,

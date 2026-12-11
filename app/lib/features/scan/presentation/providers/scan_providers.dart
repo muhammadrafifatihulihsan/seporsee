@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -28,6 +29,22 @@ final Provider<ScanRepository> scanRepositoryProvider = Provider<ScanRepository>
     uuid: ref.watch(uuidProvider),
   ),
 );
+
+/// Snapshot historis dibaca dari revisi tersimpan, tanpa mengganti draf pindai aktif.
+final journalMealRevisionProvider = FutureProvider.autoDispose
+    .family<MealScanSnapshot, ({String scanId, int revision})>((ref, key) async {
+      ref.watch(authSessionProvider.select((session) => session?.accountId));
+      final result = await ref
+          .watch(scanRepositoryProvider)
+          .getMealRevision(
+            scanId: key.scanId,
+            revision: key.revision,
+          );
+      return switch (result) {
+        Success<MealScanSnapshot>(:final value) => value,
+        Failure<MealScanSnapshot>(:final exception) => throw exception,
+      };
+    });
 
 /// State alur pemindaian aktif lintas layar `12 -> 13 -> 14` dan `12 -> 15`.
 final class ScanWorkflowState {
@@ -125,6 +142,17 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
     state = state.copyWith(isBusy: true);
     final repo = ref.read(scanRepositoryProvider);
     String? mediaId;
+    final started = Stopwatch()..start();
+
+    Result<MealScanSnapshot> failed(String stage, AppException error) {
+      final requestId = error is ApiException ? error.requestId : null;
+      debugPrint(
+        '[scan.meal] event=failed stage=$stage type=${error.runtimeType} '
+        'requestId=$requestId durationMs=${started.elapsedMilliseconds}',
+      );
+      state = state.copyWith(isBusy: false);
+      return Failure(error);
+    }
 
     final photo = state.capturedPhoto;
     if (photo != null) {
@@ -133,8 +161,7 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
         contentType: photo.contentType,
       );
       if (upload case Failure<UploadedMediaResult>(:final exception)) {
-        state = state.copyWith(isBusy: false);
-        return Failure<MealScanSnapshot>(exception);
+        return failed('upload', exception);
       }
       mediaId = upload.valueOrNull?.mediaId;
     }
@@ -147,25 +174,27 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
       mediaId: mediaId,
     );
     if (draftResult case Failure<MealScanSnapshot>(:final exception)) {
-      state = state.copyWith(isBusy: false);
-      return Failure<MealScanSnapshot>(exception);
+      return failed('proposal', exception);
     }
 
     final draft = draftResult.valueOrNull!;
-    final components = draft.candidates.isNotEmpty
-        ? draft.candidates.map((item) => item.toComponentInput()).toList(growable: false)
-        : <MealComponentInput>[
-            MealComponentInput(
-              customName: (description?.trim().isNotEmpty ?? false)
-                  ? description!.trim()
-                  : 'Hidangan Utama',
-              preparation: cookingMethod.apiValue,
-              grams: portionGrams ?? 250,
-            ),
-          ];
-    final title = draft.candidates.isNotEmpty
-        ? draft.candidates.map((item) => item.name).take(2).join(' & ')
-        : ((description?.trim().isNotEmpty ?? false) ? description!.trim() : draft.title);
+    if (draft.candidates.isEmpty) {
+      return failed(
+        'proposal',
+        const ValidationException(
+          code: 'meal_candidates_empty',
+          message: 'Makanannya belum dikenali. Tambahkan nama lauk atau pilih dari katalog, lalu coba lagi.',
+        ),
+      );
+    }
+    final components = draft.candidates
+        .map((item) => item.toComponentInput())
+        .toList(growable: false);
+    final title = draft.candidates.map((item) => item.name).take(2).join(' & ');
+    debugPrint(
+      '[scan.meal] event=proposed candidates=${components.length} hasPhoto=${photo != null} '
+      'durationMs=${started.elapsedMilliseconds}',
+    );
 
     final confirmed = await repo.confirmMealScan(
       scanId: draft.scanId,
@@ -180,8 +209,13 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
 
     if (confirmed case Success<MealScanSnapshot>(:final value)) {
       state = state.copyWith(activeMealScan: value, isBusy: false);
+      debugPrint(
+        '[scan.meal] event=confirmed completeness=${value.result?.completeness} '
+        'revision=${value.revision} durationMs=${started.elapsedMilliseconds}',
+      );
     } else {
       state = state.copyWith(activeMealScan: draft, isBusy: false);
+      return failed('calculation', confirmed.errorOrNull!);
     }
     return confirmed;
   }

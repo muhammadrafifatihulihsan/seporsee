@@ -102,6 +102,9 @@ test('kalkulasi hidangan membedakan nilai kosong parsial dari nol sebenarnya', (
     ],
   });
   assert.equal(result.completeness, 'partial');
+  assert.ok(result.missingNutrients.includes('energyKcal'));
+  assert.equal(result.consumed.energyKcal, '180');
+  assert.equal(result.energyRangeKcal, null);
   assert.ok(result.missingNutrients.includes('fibreG'));
   assert.equal(result.consumed.fibreG, undefined);
   assert.equal(result.fiberLevel, null);

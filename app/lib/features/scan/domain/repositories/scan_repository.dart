@@ -7,6 +7,9 @@ import '../entities/scan_models.dart';
 /// Kontrak repositori pemindaian hidangan, label kemasan, katalog pangan,
 /// unggah media privat, dan penyimpanan eksplisit ke jurnal.
 abstract interface class ScanRepository {
+  /// Membaca revisi hidangan yang dirujuk oleh catatan jurnal.
+  Future<Result<MealScanSnapshot>> getMealRevision({required String scanId, required int revision});
+
   /// Mencari katalog pangan terkurasi (`GET /v1/catalog/foods`).
   Future<Result<List<CatalogFoodItem>>> searchCatalogFoods({
     String? query,
