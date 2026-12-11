@@ -1,6 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 import 'package:image_picker/image_picker.dart';
@@ -96,8 +97,62 @@ void main() {
     final path = '${dir.path}/label.jpg';
     await File(path).writeAsBytes(image.encodeJpg(image.Image(width: 300, height: 400)));
 
-    final inspected = await inspectScanPhoto(XFile(path), const _FakeLabelOnlyAnalyzer());
+    final inspected = await inspectScanPhoto(XFile(path), _FakeLabelOnlyAnalyzer());
     expect(inspected.attachment, isNotNull);
+    expect(inspected.attachment?.kind, ScanPhotoKind.product);
+  });
+
+  test('foto asli dinormalisasi dan OCR tetap dapat meloloskan foto saat detektor gagal', () async {
+    final dir = await Directory.systemTemp.createTemp('seporsee-scan-test-');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/original.png';
+    await File(path).writeAsBytes(image.encodePng(image.Image(width: 120, height: 150)));
+    final analyzer = _FakeLabelOnlyAnalyzer(failFood: true);
+
+    final inspected = await inspectScanPhoto(XFile(path), analyzer);
+
+    expect(inspected.attachment?.kind, ScanPhotoKind.product);
+    expect(analyzer.checkedPath, isNot(path));
+    expect(analyzer.checkedJpeg, isTrue);
+    expect(await File(analyzer.checkedPath!).exists(), isFalse);
+    expect(await File(path).exists(), isTrue);
+  });
+
+  test('berkas rusak gagal dibuka sebelum pemeriksaan lokal', () async {
+    final dir = await Directory.systemTemp.createTemp('seporsee-scan-test-');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/broken.jpg';
+    await File(path).writeAsString('not a photo');
+    final analyzer = _FakeLabelOnlyAnalyzer();
+
+    await expectLater(inspectScanPhoto(XFile(path), analyzer), throwsFormatException);
+    expect(analyzer.checkedPath, isNull);
+  });
+
+  test('foto Android di atas 32 MiB bisa dinormalisasi langsung dari berkas', () async {
+    final dir = await Directory.systemTemp.createTemp('seporsee-scan-test-');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/large.jpg');
+    final handle = await file.open(mode: FileMode.write);
+    await handle.truncate(42 * 1024 * 1024);
+    await handle.close();
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    const channel = MethodChannel('id.seporsee.app/scan-images');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'normalizeJpeg');
+      expect(call.arguments, {'path': file.path, 'maxSide': 1920});
+      return {
+        'bytes': image.encodeJpg(image.Image(width: 120, height: 150)),
+        'longSide': 150,
+      };
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    final inspected = await inspectScanPhoto(XFile(file.path), _FakeLabelOnlyAnalyzer());
+
     expect(inspected.attachment?.kind, ScanPhotoKind.product);
   });
 
@@ -174,19 +229,30 @@ void main() {
 }
 
 final class _FakeLabelOnlyAnalyzer implements OnDeviceScanAnalyzer {
-  const _FakeLabelOnlyAnalyzer();
+  _FakeLabelOnlyAnalyzer({this.failFood = false});
+
+  final bool failFood;
+  String? checkedPath;
+  bool? checkedJpeg;
 
   @override
-  Future<FoodGateResult> checkFoodEligibility({required String imagePath}) async =>
-      const FoodGateResult(isFood: false);
+  Future<FoodGateResult> checkFoodEligibility({required String imagePath}) async {
+    if (failFood) throw PlatformException(code: 'object_detection_failed');
+    return const FoodGateResult(isFood: false);
+  }
 
   @override
   Future<NutritionLabelGateResult> checkNutritionLabelEligibility({
     required String imagePath,
-  }) async => const NutritionLabelGateResult(
-    isValidLabel: true,
-    matchedKeywords: ['informasi nilai gizi', 'takaran saji', 'energi'],
-  );
+  }) async {
+    checkedPath = imagePath;
+    checkedJpeg =
+        image.findDecoderForData(await File(imagePath).readAsBytes()) is image.JpegDecoder;
+    return const NutritionLabelGateResult(
+      isValidLabel: true,
+      matchedKeywords: ['informasi nilai gizi', 'takaran saji', 'energi'],
+    );
+  }
 
   @override
   Future<ParsedNutritionLabel?> recognizeNutritionLabel({required String imagePath}) async => null;

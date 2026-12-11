@@ -110,9 +110,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('menampilkan popup peringatan ML Kit untuk foto non-makanan dan non-label', (
+    testWidgets('membedakan penyebab foto ditahan dan menutup dialog untuk mencoba lagi', (
       tester,
     ) async {
+      const cases = {
+        ScanGateRejectionKind.notFood: 'Makanan atau label belum terdeteksi',
+        ScanGateRejectionKind.notNutritionLabel: 'Tulisan kemasan belum terbaca',
+        ScanGateRejectionKind.unreadablePhoto: 'Berkas foto tidak bisa dibuka',
+        ScanGateRejectionKind.checkUnavailable: 'Pemeriksaan foto belum berhasil',
+      };
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
@@ -120,21 +126,17 @@ void main() {
             builder: (context) => Scaffold(
               body: Column(
                 children: <Widget>[
-                  ElevatedButton(
-                    onPressed: () => showScanGateRejectionDialog(
-                      context,
-                      kind: ScanGateRejectionKind.notFood,
-                      detectedLabels: const <String>['Laptop', 'Desk'],
+                  for (final kind in cases.keys)
+                    ElevatedButton(
+                      onPressed: () => showScanGateRejectionDialog(
+                        context,
+                        kind: kind,
+                        detectedLabels: kind == ScanGateRejectionKind.notFood
+                            ? const <String>['Laptop', 'Desk']
+                            : const <String>[],
+                      ),
+                      child: Text(kind.name),
                     ),
-                    child: const Text('Uji Non-Makanan'),
-                  ),
-                  ElevatedButton(
-                    onPressed: () => showScanGateRejectionDialog(
-                      context,
-                      kind: ScanGateRejectionKind.notNutritionLabel,
-                    ),
-                    child: const Text('Uji Non-Label'),
-                  ),
                 ],
               ),
             ),
@@ -142,20 +144,17 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Uji Non-Makanan'));
-      await tester.pumpAndSettle();
-      expect(find.text('Foto belum terbaca'), findsOneWidget);
-      expect(find.text('Terdeteksi di foto: Laptop, Desk'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('scan_gate_retake_button')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('scan_gate_rejection_dialog')), findsNothing);
-
-      await tester.tap(find.text('Uji Non-Label'));
-      await tester.pumpAndSettle();
-      expect(find.text('Tulisan kemasan belum terbaca'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('scan_gate_retake_button')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('scan_gate_rejection_dialog')), findsNothing);
+      for (final entry in cases.entries) {
+        await tester.tap(find.text(entry.key.name));
+        await tester.pumpAndSettle();
+        expect(find.text(entry.value), findsOneWidget);
+        if (entry.key == ScanGateRejectionKind.notFood) {
+          expect(find.text('Terdeteksi di foto: Laptop, Desk'), findsOneWidget);
+        }
+        await tester.tap(find.byKey(const Key('scan_gate_retake_button')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('scan_gate_rejection_dialog')), findsNothing);
+      }
     });
   });
 

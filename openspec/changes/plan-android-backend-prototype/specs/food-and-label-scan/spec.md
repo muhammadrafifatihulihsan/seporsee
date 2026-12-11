@@ -13,12 +13,26 @@ The app SHALL check camera, gallery and assistant-camera photos before uploading
 #### Scenario: Open camera or gallery from Home
 - **WHEN** the user opens Scan, the gallery or the label shortcut from Home
 - **THEN** the app opens the shared capture flow with a portrait 3:4 preview or the native gallery picker
-- **AND** local object detection and Latin OCR both run before an image can be uploaded
+- **AND** the app decodes and bounds the image locally before ML Kit examines it
+- **AND** the general scan checks food classification and Latin OCR before upload, while the label shortcut checks OCR
+
+#### Scenario: Compatible gallery formats and large camera photos
+- **WHEN** the device can decode a JPEG, PNG, WebP, or HEIF image within supported input limits
+- **THEN** the same local food and packaging checks apply to its normalized copy
+- **AND** eligible image uploads use a new JPEG of at most 1,280 pixels on the longest side and 5 MiB
+
+#### Scenario: Damaged file
+- **WHEN** the selected file cannot be decoded
+- **THEN** the app reports a file error before running ML Kit
+
+#### Scenario: One local check fails
+- **WHEN** an available local check provides relevant evidence and the other check fails
+- **THEN** the evidence from the successful check can make the photo eligible
 
 #### Scenario: Read packaged-food ingredients
 - **WHEN** food classification does not detect a meal but OCR detects an ingredients heading with multiple food markers
 - **THEN** the image is classified as a product for photo comparison
-- **AND** a readable nutrition table is required to open the numeric label workflow
+- **AND** a label with sufficient keywords can enter photo comparison even when the numeric workflow has insufficient values
 
 #### Scenario: Eligible meal image
 - **WHEN** the device detects food and the user chooses Analisis dengan AI after reviewing details
@@ -30,8 +44,8 @@ The app SHALL check camera, gallery and assistant-camera photos before uploading
 - **THEN** the app opens the OCR result for review
 - **AND** initial label calculation can use structured data alone
 
-#### Scenario: Blurred or unreadable photo
-- **WHEN** neither path matches or essential label fields remain illegible after suitable preprocessing
+#### Scenario: Blurred or unrelated photo
+- **WHEN** neither path provides relevant evidence after preprocessing
 - **THEN** the app explains how to retake the photo and withholds its analysis upload
 
 #### Scenario: Gate unavailable

@@ -309,15 +309,18 @@ class _AssistantScreenState extends State<AssistantScreen> {
         if (attachment == null) {
           await showScanGateRejectionDialog(
             context,
-            kind: ScanGateRejectionKind.notFood,
-            customMessage: result.food.errorMessage ?? 'Aku belum bisa mengenali isi foto ini. Coba pilih foto hidangan yang lebih jelas atau dekatkan ke tulisan kemasan.',
+            kind: result.checkUnavailable
+                ? ScanGateRejectionKind.checkUnavailable
+                : ScanGateRejectionKind.notFood,
           );
         }
       } else {
         attachment = await context.push<ScanComparisonPhoto>(AppRoutes.scanAttachment);
       }
     } on FormatException {
-      if (mounted) _showFeedback('Foto ini tidak bisa dibuka. Coba pilih foto yang lebih kecil.');
+      if (mounted) {
+        await showScanGateRejectionDialog(context, kind: ScanGateRejectionKind.unreadablePhoto);
+      }
     } on PlatformException {
       if (mounted) _showFeedback('Galeri belum bisa dibuka. Coba lagi, ya.');
     } catch (_) {

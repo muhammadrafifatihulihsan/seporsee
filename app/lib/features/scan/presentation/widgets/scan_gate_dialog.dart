@@ -10,6 +10,12 @@ enum ScanGateRejectionKind {
 
   /// Mode label gizi: kata kunci Informasi Nilai Gizi tidak ditemukan oleh OCR lokal.
   notNutritionLabel,
+
+  /// Berkas hilang, rusak, atau formatnya tidak bisa didekode.
+  unreadablePhoto,
+
+  /// Pemeriksaan di perangkat gagal dijalankan.
+  checkUnavailable,
 }
 
 /// Menampilkan popup peringatan keamanan on-device agar pengguna memotret ulang
@@ -20,16 +26,24 @@ Future<void> showScanGateRejectionDialog(
   List<String> detectedLabels = const <String>[],
   String? customMessage,
 }) async {
-  final isFood = kind == ScanGateRejectionKind.notFood;
-  final title = isFood ? 'Foto belum terbaca' : 'Tulisan kemasan belum terbaca';
-  final description =
-      customMessage ??
-      (isFood
-          ? 'Pemindaian lokal tidak mendeteksi makanan atau minuman pada foto ini. '
-                'Demi keamanan dan akurasi analisis, silakan potret ulang hidangan dengan jelas.'
-          : 'Kata kunci Informasi Nilai Gizi (seperti Takaran Saji, Energi, Karbohidrat, '
-                'Protein, Lemak, atau Natrium) tidak ditemukan pada foto ini. '
-                'Arahkan kamera lebih dekat ke tabel nilai gizi lalu potret ulang.');
+  final (title, message) = switch (kind) {
+    ScanGateRejectionKind.notFood => (
+      'Makanan atau label belum terdeteksi',
+      'Coba foto hidangannya lebih dekat, atau pilih foto yang tulisan kemasannya terlihat jelas.',
+    ),
+    ScanGateRejectionKind.notNutritionLabel => (
+      'Tulisan kemasan belum terbaca',
+      'Dekatkan kamera ke tabel nilai gizi atau daftar komposisi, lalu coba lagi.',
+    ),
+    ScanGateRejectionKind.unreadablePhoto => (
+      'Berkas foto tidak bisa dibuka',
+      'Coba buka fotonya di Galeri. Jika tetap tidak bisa, pilih foto lain atau ambil foto baru.',
+    ),
+    ScanGateRejectionKind.checkUnavailable => (
+      'Pemeriksaan foto belum berhasil',
+      'Coba lagi sebentar. Kamu bisa memotret ulang atau memilih foto dari Galeri.',
+    ),
+  };
 
   final visibleLabels = detectedLabels
       .map((label) => label.trim())
@@ -78,7 +92,7 @@ Future<void> showScanGateRejectionDialog(
             ),
             const SizedBox(height: 8),
             Text(
-              description,
+              customMessage ?? message,
               textAlign: TextAlign.center,
               style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(
                 color: AppColors.textMuted,
@@ -129,7 +143,7 @@ Future<void> showScanGateRejectionDialog(
                     shape: const StadiumBorder(),
                   ),
                   child: const Text(
-                    'Potret Ulang',
+                    'Coba Lagi',
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w800,

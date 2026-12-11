@@ -40,7 +40,7 @@ Store multiple focus selections. The profile summary shows a primary focus when 
 
 ### 3. Input, recognition, and nutrition
 
-The Android viewfinder uses a 3:4 portrait frame. Home, Scan, and Assistant share the capture and gallery screen. Every selected image runs local single-image ML Kit object detection with food classification and Latin OCR. OCR orders words left to right and recognizes either a readable nutrition table or a composition heading with multiple food ingredient markers. Reject images without relevant evidence and show retake guidance. Prepare accepted uploads as JPEG at quality 82, with a maximum dimension of 1,280 pixels and EXIF removed.
+The Android viewfinder uses a 3:4 portrait frame. Home, Scan, and Assistant share photo preparation and eligibility. On Android API 28 and later, the platform decoder reads the file and scales it before passing an oriented SDR JPEG to ML Kit. The local image is bounded to 1,920 pixels on the longest side. General scans run food classification followed by Latin OCR, using label evidence when both checks match. The label shortcut runs OCR. OCR orders words left to right and recognizes nutrition table keywords or a composition heading with multiple food ingredient markers. Distinguish unreadable files, unavailable checks, and photos with no relevant evidence. An eligible upload is at most 1,280 pixels on the longest side and 5 MiB. Re-encoding removes EXIF, including location data.
 
 ```text
 Camera / Gallery / Assistant camera

@@ -324,14 +324,11 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
       final file = await controller.takePicture();
       if (!mounted) return;
       await _analyzeAndRoutePhoto(container, file);
-    } on FormatException catch (error) {
-      debugPrint('Camera photo format error: $error');
-      await _showInvalidPhoto();
     } on CameraException {
       if (mounted) _showFeedback('Gagal memotret. Coba lagi atau pilih foto dari galeri.');
     } catch (error) {
-      debugPrint('Camera photo processing error: $error');
-      await _showInvalidPhoto();
+      debugPrint('Alur kamera pindai gagal (${error.runtimeType}).');
+      if (mounted) _showFeedback('Kamera belum bisa melanjutkan. Coba lagi, ya.');
     } finally {
       if (mounted) _finishPhotoAction();
     }
@@ -362,9 +359,6 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
         return;
       }
       await _analyzeAndRoutePhoto(container, picked);
-    } on FormatException catch (error) {
-      debugPrint('Gallery photo format error: $error');
-      await _showInvalidPhoto();
     } on PlatformException catch (error) {
       if (!mounted) return;
       _clearBusy();
@@ -378,8 +372,8 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
         _showFeedback('Galeri tidak bisa dibuka. Coba lagi.');
       }
     } catch (error) {
-      debugPrint('Gallery photo processing error: $error');
-      await _showInvalidPhoto();
+      debugPrint('Alur galeri pindai gagal (${error.runtimeType}).');
+      if (mounted) _showFeedback('Foto belum bisa dibuka dari galeri. Coba lagi, ya.');
     } finally {
       if (mounted) _finishPhotoAction();
     }
@@ -399,37 +393,33 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
     }
   }
 
-  Future<void> _showInvalidPhoto() async {
-    if (!mounted) return;
-    _clearBusy();
-    await showScanGateRejectionDialog(
-      context,
-      kind: ScanGateRejectionKind.notFood,
-      customMessage: 'Foto tidak bisa diproses. Coba ambil ulang atau pilih foto yang lebih kecil.',
-    );
-  }
-
   Future<void> _analyzeAndRoutePhoto(ProviderContainer container, XFile file) async {
     setState(() => _busyMessage = 'Memeriksa foto...');
 
-    final result = await inspectScanPhoto(
-      file,
-      container.read(onDeviceScanAnalyzerProvider),
-      labelOnly: widget.labelOnly,
-    );
+    final InspectedScanPhoto result;
+    try {
+      result = await inspectScanPhoto(
+        file,
+        container.read(onDeviceScanAnalyzerProvider),
+        labelOnly: widget.labelOnly,
+      );
+    } on FormatException {
+      if (!mounted) return;
+      _clearBusy();
+      await showScanGateRejectionDialog(context, kind: ScanGateRejectionKind.unreadablePhoto);
+      return;
+    }
     if (!mounted) return;
     final attachment = result.attachment;
     if (attachment == null) {
       _clearBusy();
       await showScanGateRejectionDialog(
         context,
-        kind: widget.labelOnly
+        kind: result.checkUnavailable
+            ? ScanGateRejectionKind.checkUnavailable
+            : widget.labelOnly
             ? ScanGateRejectionKind.notNutritionLabel
             : ScanGateRejectionKind.notFood,
-        customMessage: widget.labelOnly
-            ? result.label.errorMessage ??
-                  'Coba dekatkan kamera ke tabel nilai gizi atau daftar komposisi.'
-            : result.food.errorMessage ?? 'Aku belum bisa mengenali isi foto ini. Coba ambil lebih dekat dengan cahaya yang cukup.',
       );
       return;
     }
