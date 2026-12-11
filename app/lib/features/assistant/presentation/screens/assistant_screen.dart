@@ -792,11 +792,61 @@ class _LiveAssistantReplyCard extends StatelessWidget {
   final AssistantChatMessage message;
   final Future<void> Function(String proposalId, String action) onResolveProposal;
 
-  List<List<AssistantCitation>> _groupCitationsByTitle(List<AssistantCitation> citations) {
-    final grouped = <String, List<AssistantCitation>>{};
+  String _shortCitationLabel(AssistantCitation citation) {
+    final title = citation.title.trim();
+    final lower = title.toLowerCase();
+
+    final permenkes = RegExp(
+      r'(?:permenkes|peraturan\s+menteri\s+kesehatan)\b.*?no(?:mor|\.)?\s*(\d+)\s*(?:tahun\s*)?(\d{4})',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (permenkes != null) return 'Permenkes ${permenkes.group(1)}/${permenkes.group(2)}';
+
+    final bpom = RegExp(
+      r'(?:bpom|badan\s+pengawas\s+obat)\b.*?no(?:mor|\.)?\s*(\d+)\s*(?:tahun\s*)?(\d{4})',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (bpom != null) return 'BPOM ${bpom.group(1)}/${bpom.group(2)}';
+
+    final bgn = RegExp(
+      r'(?:bgn|badan\s+gizi\s+nasional)\b.*?no(?:mor|\.)?\s*(\d+)\s*(?:tahun\s*)?(\d{4})',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (bgn != null) return 'BGN ${bgn.group(1)}/${bgn.group(2)}';
+
+    if (lower.contains('tkpi') || lower.contains('komposisi pangan indonesia')) {
+      return 'TKPI Kemenkes';
+    }
+
+    if (citation.kind == 'web') {
+      final host = citation.publisher.trim().replaceFirst(RegExp(r'^www\.'), '');
+      if (host.isNotEmpty) return host;
+    }
+
+    final compact = title
+        .replaceFirst(RegExp(r'\s+tentang\s+.*$', caseSensitive: false), '')
+        .trim();
+    return compact.length > 22 ? '${compact.substring(0, 21).trimRight()}…' : compact;
+  }
+
+  List<({String label, String fullTitle, bool isWeb, List<AssistantCitation> items})>
+  _groupCitations(List<AssistantCitation> citations) {
+    final grouped =
+        <String, ({String label, String fullTitle, bool isWeb, List<AssistantCitation> items})>{};
     for (final citation in citations) {
-      final key = citation.title.trim().toLowerCase();
-      grouped.putIfAbsent(key, () => <AssistantCitation>[]).add(citation);
+      final label = _shortCitationLabel(citation);
+      final key = label.trim().toLowerCase();
+      final existing = grouped[key];
+      if (existing != null) {
+        existing.items.add(citation);
+      } else {
+        grouped[key] = (
+          label: label,
+          fullTitle: citation.title,
+          isWeb: citation.kind == 'web',
+          items: <AssistantCitation>[citation],
+        );
+      }
     }
     return grouped.values.toList(growable: false);
   }
@@ -942,53 +992,93 @@ class _LiveAssistantReplyCard extends StatelessWidget {
             ),
           ],
           if (structured != null && structured.citations.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: 4,
+              runSpacing: 4,
               children: <Widget>[
-                for (final group in _groupCitationsByTitle(structured.citations))
-                  ActionChip(
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.softCardDivider),
-                    label: Text(
-                      group.first.title,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.actionGreen,
+                for (final group in _groupCitations(structured.citations))
+                  Semantics(
+                    button: true,
+                    label: 'Detail sumber ${group.fullTitle}',
+                    child: Material(
+                      color: AppColors.surface.withValues(alpha: 0.92),
+                      shape: const StadiumBorder(
+                        side: BorderSide(color: AppColors.softCardDivider, width: 0.8),
                       ),
-                    ),
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (dialogContext) {
-                        final sections = <String>[];
-                        for (final item in group) {
-                          final heading = item.pageNumber != null
-                              ? 'Hlm. ${item.pageNumber}: '
-                              : '';
-                          final excerpt = item.excerpt.trim();
-                          if (excerpt.isNotEmpty) {
-                            sections.add('$heading$excerpt');
-                          }
-                        }
-                        final url = group
-                            .map((item) => item.url)
-                            .firstWhere((u) => u != null && u.isNotEmpty, orElse: () => null);
-                        if (url != null) sections.add(url);
-                        return AlertDialog(
-                          title: Text(group.first.title),
-                          content: SingleChildScrollView(
-                            child: SelectableText(sections.join('\n\n')),
+                      child: InkWell(
+                        customBorder: const StadiumBorder(),
+                        onTap: () => showDialog<void>(
+                          context: context,
+                          builder: (dialogContext) {
+                            final distinctTitles = group.items
+                                .map((item) => item.title.trim())
+                                .where((t) => t.isNotEmpty)
+                                .toSet();
+                            final showItemTitles = distinctTitles.length > 1;
+                            final sections = <String>[];
+                            for (final item in group.items) {
+                              final parts = <String>[];
+                              if (showItemTitles && item.title.trim().isNotEmpty) {
+                                parts.add(item.title.trim());
+                              }
+                              final heading = item.pageNumber != null
+                                  ? 'Hlm. ${item.pageNumber}: '
+                                  : '';
+                              final excerpt = item.excerpt.trim();
+                              if (excerpt.isNotEmpty) {
+                                parts.add('$heading$excerpt');
+                              }
+                              final url = item.url?.trim();
+                              if (url != null && url.isNotEmpty) {
+                                parts.add(url);
+                              }
+                              if (parts.isNotEmpty) {
+                                sections.add(parts.join('\n'));
+                              }
+                            }
+                            return AlertDialog(
+                              title: Text(showItemTitles ? group.label : group.fullTitle),
+                              content: SingleChildScrollView(
+                                child: SelectableText(sections.join('\n\n')),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                  child: const Text('Tutup'),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                group.isWeb ? Icons.public_rounded : Icons.menu_book_rounded,
+                                size: 11,
+                                color: AppColors.actionGreen,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  group.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.actionGreen,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(dialogContext),
-                              child: const Text('Tutup'),
-                            ),
-                          ],
-                        );
-                      },
+                        ),
+                      ),
                     ),
                   ),
               ],

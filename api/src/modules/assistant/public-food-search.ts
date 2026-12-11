@@ -1,22 +1,83 @@
 import type { DeepSeekConfig } from '../scans/vision-provider.ts';
 import type { AuthorizedCitation } from './comparison-tools.ts';
 
+const FOOD_TOPIC_PATTERN =
+  /\b(?:makanan|menu|resep|masakan|hidangan|camilan|cemilan|jajanan|sarapan|makan|daging|sapi|kambing|ayam|bebek|tempe|tahu|ikan|udang|cumi|seafood|sayur|nasi|mie|mi|bubur|roti|telur|sup|sop|soto)\b/iu;
+
+const PUBLIC_FOOD_TERM_SPECS: readonly (readonly [RegExp, string])[] = [
+  [/\bdaging\s+sapi\b/iu, 'daging sapi'],
+  [/\bdaging\s+kambing\b/iu, 'daging kambing'],
+  [/\bdaging\b/iu, 'daging'],
+  [/\bsapi\b/iu, 'sapi'],
+  [/\bkambing\b/iu, 'kambing'],
+  [/\bayam\b/iu, 'ayam'],
+  [/\bbebek\b/iu, 'bebek'],
+  [/\bikan\b/iu, 'ikan'],
+  [/\budang\b/iu, 'udang'],
+  [/\bcumi\b/iu, 'cumi'],
+  [/\bseafood\b/iu, 'seafood'],
+  [/\btelur\b/iu, 'telur'],
+  [/\btempe\b/iu, 'tempe'],
+  [/\btahu\b/iu, 'tahu'],
+  [/\bsayur\b/iu, 'sayur'],
+  [/\bnasi\b/iu, 'nasi'],
+  [/\bmie?\b/iu, 'mie'],
+  [/\bbubur\b/iu, 'bubur'],
+  [/\broti\b/iu, 'roti'],
+  [/\boat\b/iu, 'oat'],
+  [/\bkentang\b/iu, 'kentang'],
+  [/\bjamur\b/iu, 'jamur'],
+  [/\bgurih(?:2|-gurih)?\b/iu, 'gurih'],
+  [/\bped[ae]s(?:2|-ped[ae]s)?\b/iu, 'pedas'],
+  [/\bmanis(?:2|-manis)?\b/iu, 'manis'],
+  [/\basam\b/iu, 'asam'],
+  [/\bsegar\b/iu, 'segar'],
+  [/\b(?:ber)?kuah(?:2)?\b/iu, 'berkuah'],
+  [/\b(?:sup|sop)\b/iu, 'sop'],
+  [/\bsoto\b/iu, 'soto'],
+  [/\brawon\b/iu, 'rawon'],
+  [/\brendang\b/iu, 'rendang'],
+  [/\bsemur\b/iu, 'semur'],
+  [/\bempal\b/iu, 'empal'],
+  [/\bdendeng\b/iu, 'dendeng'],
+  [/\bsate\b/iu, 'sate'],
+  [/\bbakso\b/iu, 'bakso'],
+  [/\bgulai\b/iu, 'gulai'],
+  [/\btongseng\b/iu, 'tongseng'],
+  [/\bsteak\b/iu, 'steak'],
+  [/\btumis\b/iu, 'tumis'],
+  [/\bpanggang\b/iu, 'panggang'],
+  [/\bbakar\b/iu, 'bakar'],
+  [/\brebus\b/iu, 'rebus'],
+  [/\bkukus\b/iu, 'kukus'],
+  [/\bgoreng\b/iu, 'goreng'],
+  [/\bpepes\b/iu, 'pepes'],
+  [/\bsarapan\b/iu, 'sarapan'],
+  [/\b(?:camilan|cemilan)\b/iu, 'camilan'],
+  [/\bvegetarian\b/iu, 'vegetarian'],
+  [/\bvegan\b/iu, 'vegan'],
+  [/\bpraktis\b/iu, 'praktis'],
+  [/\bmurah\b/iu, 'murah'],
+  [/\bsehat\b/iu, 'sehat'],
+];
+
 /** Hanya kata makanan umum yang masuk ke kueri publik, tanpa profil atau data jurnal. */
 export function publicFoodQuery(message: string): string | undefined {
   if (
     !/\b(?:cari(?:kan)?|resep|ide|rekomendasi|enak|sedang tren|terbaru)\b/iu.test(message) ||
-    !/\b(?:makanan|menu|resep|masakan|hidangan|camilan|sarapan|makan|ayam|tempe|tahu|ikan|sayur|nasi|telur)\b/iu.test(
-      message,
-    )
+    !FOOD_TOPIC_PATTERN.test(message)
   ) {
     return undefined;
   }
-  const terms = message
-    .toLowerCase()
-    .match(
-      /\b(?:ayam|tempe|tahu|ikan|sayur|nasi|telur|sarapan|camilan|vegetarian|vegan|panggang|rebus|kukus|praktis|murah)\b/gu,
-    );
-  return ['ide resep masakan Indonesia', ...new Set(terms ?? [])].slice(0, 5).join(' ');
+  const normalized = message.toLowerCase();
+  const terms: string[] = [];
+  for (const [pattern, label] of PUBLIC_FOOD_TERM_SPECS) {
+    if (!pattern.test(normalized)) continue;
+    if (terms.some((existing) => existing.includes(label))) continue;
+    terms.push(label);
+    if (terms.length >= 4) break;
+  }
+  return ['ide resep masakan Indonesia', ...terms].join(' ');
 }
 
 export async function searchPublicFood(

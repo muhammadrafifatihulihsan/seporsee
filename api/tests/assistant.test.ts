@@ -49,6 +49,19 @@ test('konfigurasi resmi mengganti nama model lama tanpa mengubah pilihan gateway
   assert.equal(gateway?.visionModel, 'deepseek-chat');
 });
 
+test('pencarian resep mempertahankan bahan utama dan cita rasa tanpa membocorkan data pribadi', () => {
+  assert.equal(
+    publicFoodQuery(
+      'aku mau makan daging tapi pengen yg gurih2 gitu, rekomendasi makanan nya apa yak',
+    ),
+    'ide resep masakan Indonesia daging gurih',
+  );
+  assert.equal(
+    publicFoodQuery('rekomendasi menu daging sapi gurih berkuah buat makan siang'),
+    'ide resep masakan Indonesia daging sapi gurih berkuah',
+  );
+});
+
 test('pencarian resep membatasi kueri publik dan membedakan sumber web', async () => {
   assert.equal(publicFoodQuery('Berapa protein pada tempe?'), undefined);
   const provider = createDeepSeekAssistantProvider(config, async (endpoint, init) => {
