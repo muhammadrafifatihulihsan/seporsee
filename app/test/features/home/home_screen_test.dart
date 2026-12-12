@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seporsee/app/router/app_router.dart';
 import 'package:seporsee/core/auth/auth_session.dart';
+import 'package:seporsee/core/error/app_exception.dart';
 import 'package:seporsee/core/network/network_providers.dart';
 import 'package:seporsee/core/theme/app_theme.dart';
 import 'package:seporsee/core/widgets/seporsee_brand_mark.dart';
@@ -49,7 +50,8 @@ void main() {
     expect(find.text('Tren energi mingguan'), findsOneWidget);
     expect(find.text('7 hari · kkal'), findsOneWidget);
     expect(find.text('Belum ada data'), findsOneWidget);
-    expect(find.text('Nasi Ayam Goreng & Tumis'), findsOneWidget);
+    expect(find.text('Nasi Ayam Goreng & Tumis'), findsNothing);
+    expect(find.textContaining('Belum ada catatan makan.'), findsOneWidget);
 
     // Ketuk tombol Galeri dan Pindai Foto mengarah ke fitur pindai navbar tengah.
     await tester.tap(find.text('Galeri'));
@@ -90,9 +92,14 @@ void main() {
         trend: emptyTrend,
         latestEntries: const [],
       );
+      var failRefresh = false;
       final container = ProviderContainer(
+        retry: (_, _) => null,
         overrides: [
-          homeDashboardProvider.overrideWith((ref) async => dashboard),
+          homeDashboardProvider.overrideWith((ref) async {
+            if (failRefresh) throw const NetworkException();
+            return dashboard;
+          }),
         ],
       );
       addTearDown(container.dispose);
@@ -128,16 +135,17 @@ void main() {
 
       final trend = [
         for (final day in emptyTrend)
-          if (day.date == '2026-12-04' || day.date == '2026-12-05')
-            HomeDayTotals(
-              date: day.date,
-              entryCount: 1,
-              energyEntryCount: 1,
-              proteinEntryCount: 0,
-              carbohydrateEntryCount: 0,
-              fatEntryCount: 0,
-              energyKcal: day.date == '2026-12-04' ? 450 : 620,
-            )
+          if (const ['2026-12-04', '2026-12-05', '2026-12-07'].contains(day.date))
+            HomeDayTotals.fromJson({
+              'date': day.date,
+              'entryCount': 1,
+              if (day.date != '2026-12-04') 'energyEntryCount': 1,
+              'energyKcal': switch (day.date) {
+                '2026-12-04' => '450',
+                '2026-12-05' => '620',
+                _ => '0',
+              },
+            })
           else
             day,
       ];
@@ -154,6 +162,7 @@ void main() {
         expect(find.bySemanticsLabel('2026-12-04: 450 kkal'), findsOneWidget);
         expect(find.bySemanticsLabel('2026-12-05: 620 kkal'), findsOneWidget);
         expect(find.bySemanticsLabel('2026-12-06: belum ada data energi'), findsOneWidget);
+        expect(find.bySemanticsLabel('2026-12-07: 0 kkal'), findsOneWidget);
 
         // Ketuk titik hari bernilai non-nol dan hari bernilai nol untuk menampilkan detail total.
         await tester.ensureVisible(find.byKey(const Key('home_trend_day_3')));
@@ -162,14 +171,24 @@ void main() {
         expect(find.byKey(const Key('home_weekly_trend_detail')), findsOneWidget);
         expect(find.text('450 kkal'), findsOneWidget);
 
-        // Ketuk langsung titik hari ke-6 (bernilai 0) pada area grafik.
+        // Ketuk hari tanpa data, lalu hari dengan angka nol yang terukur.
         final chartRect = tester.getRect(find.byKey(const Key('home_weekly_trend_chart')));
         await tester.tapAt(
           Offset(chartRect.left + chartRect.width * (5.5 / 7), chartRect.center.dy),
         );
         await tester.pump();
-        expect(find.text('0 kkal'), findsOneWidget);
+        expect(find.text('Energi belum tersedia'), findsOneWidget);
         expect(find.text('Belum ada catatan makan'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('home_trend_day_6')));
+        await tester.pump();
+        expect(find.text('0 kkal'), findsOneWidget);
+
+        failRefresh = true;
+        container.invalidate(homeDashboardProvider);
+        await tester.pumpAndSettle();
+        expect(find.text('Gagal memuat ringkasan beranda'), findsOneWidget);
+        expect(find.text('Nasi Ayam Goreng & Tumis'), findsNothing);
+        expect(find.text('Belum ada data'), findsNothing);
       } finally {
         semantics.dispose();
       }

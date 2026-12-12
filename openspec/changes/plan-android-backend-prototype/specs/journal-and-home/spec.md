@@ -62,7 +62,13 @@ The system SHALL distinguish reversible removal from permanent deletion. Each op
 
 The system SHALL provide a current-day nutrition summary, seven-day energy trend and recent saved meals according to user settings. The summary SHALL count each entry once, use Asia/Jakarta business days, and distinguish unknown values.
 
+#### Scenario: Reopen the app with a valid saved session
+- **WHEN** the startup profile request accepts the saved session
+- **THEN** Home fetches the account dashboard after startup, even if token rotation was unnecessary
+- **AND** recent meal cards only show saved journal entries
+
 #### Scenario: Only some days contain entries
 - **WHEN** the journal contains entries for only part of the displayed period
 - **THEN** the trend labels days without known energy and breaks the plot across those gaps
 - **AND** the home screen attributes the summary to available records
+- **AND** a measured zero is shown as zero while an unknown value remains unplotted

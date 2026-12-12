@@ -23,17 +23,22 @@ final class HomeDayTotals {
   factory HomeDayTotals.fromJson(Map<String, dynamic> json) {
     double? parseDecimal(Object? value) {
       if (value == null) return null;
-      return double.tryParse(value.toString());
+      final number = double.tryParse(value.toString());
+      return number != null && number.isFinite && number >= 0 ? number : null;
     }
 
+    final entryCount = (json['entryCount'] as num?)?.toInt() ?? 0;
+    final energyKcal = parseDecimal(json['energyKcal']);
+    final reportedEnergyCount = (json['energyEntryCount'] as num?)?.toInt();
     return HomeDayTotals(
       date: json['date'] as String,
-      entryCount: (json['entryCount'] as num?)?.toInt() ?? 0,
-      energyEntryCount: (json['energyEntryCount'] as num?)?.toInt() ?? 0,
+      entryCount: entryCount,
+      energyEntryCount:
+          reportedEnergyCount ?? (energyKcal != null && (energyKcal > 0 || entryCount > 0) ? 1 : 0),
       proteinEntryCount: (json['proteinEntryCount'] as num?)?.toInt() ?? 0,
       carbohydrateEntryCount: (json['carbohydrateEntryCount'] as num?)?.toInt() ?? 0,
       fatEntryCount: (json['fatEntryCount'] as num?)?.toInt() ?? 0,
-      energyKcal: parseDecimal(json['energyKcal']),
+      energyKcal: energyKcal,
       carbohydrateG: parseDecimal(json['carbohydrateG']),
       fatG: parseDecimal(json['fatG']),
       proteinG: parseDecimal(json['proteinG']),
@@ -47,6 +52,8 @@ final class HomeDayTotals {
   final int entryCount;
 
   /// Jumlah entri yang memiliki nilai energi.
+  ///
+  /// Untuk respons lama tanpa jumlah kontributor, 1 menandakan ada nilai yang dapat diplot.
   final int energyEntryCount;
 
   /// Jumlah entri yang memiliki nilai protein.

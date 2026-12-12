@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/permissions/app_permissions_service.dart';
 import '../../../../core/permissions/app_permissions_sheet.dart';
@@ -109,19 +110,26 @@ class _HomeScreenState extends State<HomeScreen> {
             return _buildScaffold(context);
           }
           final asyncHome = ref.watch(homeDashboardProvider);
-          final isInitialLoading = asyncHome.isLoading && !asyncHome.hasValue;
-          final hasLoadError = asyncHome.hasError && !asyncHome.hasValue;
+          final (dashboard, isLoading, hasError) = asyncHome.when(
+            data: (value) => (value, false, false),
+            loading: () => (null, true, false),
+            error: (_, _) => (null, false, true),
+          );
           return _buildScaffold(
             context,
-            liveDashboard: asyncHome.asData?.value,
-            isLoading: isInitialLoading,
-            hasError: hasLoadError,
+            liveDashboard: dashboard,
+            isLoading: isLoading,
+            hasError: hasError,
             onRetry: () => ref.invalidate(homeDashboardProvider),
             onRefresh: () async {
               ref
                 ..invalidate(historyControllerProvider)
                 ..invalidate(homeDashboardProvider);
-              await ref.read(homeDashboardProvider.future);
+              try {
+                await ref.read(homeDashboardProvider.future);
+              } on AppException {
+                // The provider error is rendered with the existing retry control.
+              }
             },
           );
         },
@@ -256,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    if (liveDashboard != null && latestEntries.isEmpty)
+                    if (latestEntries.isEmpty)
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
@@ -265,7 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           border: Border.all(color: AppColors.borderSubtle),
                         ),
                         child: const Text(
-                          'Belum ada catatan makan hari ini. Ketuk Pindai Foto untuk memulai.',
+                          'Belum ada catatan makan. Ketuk Pindai Foto untuk memulai.',
                           style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                         ),
                       )
@@ -275,8 +283,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsets.only(bottom: 8),
                           child: _RecentMealCard(
                             entry: entry,
-                            title: entry.title,
-                            subtitle: '${entry.timeLabel} · ${entry.portionSummary}',
                             onTap: () => context.push(AppRoutes.scanResult, extra: entry),
                           ),
                         ),
@@ -317,10 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
-                    ] else
-                      _RecentMealCard(
-                        onTap: () => context.push(AppRoutes.scanResult),
-                      ),
+                    ],
                   ],
                 ),
         ),
@@ -355,24 +358,20 @@ class _HeroNutritionCard extends StatelessWidget {
   final HomeDayTotals? summary;
   final bool isSummaryHidden;
 
-  String _formatMacro(double? value) => value == null ? '—' : '~${value.round()} g';
+  String _formatMacro(double? value) => value == null ? '-' : '~${value.round()} g';
 
   @override
   Widget build(BuildContext context) {
     final energyText = isSummaryHidden
         ? 'Tersembunyi'
-        : summary == null
-        ? '~735'
-        : summary!.energyKcal == null
-        ? '—'
+        : summary?.energyKcal == null
+        ? '-'
         : '~${summary!.energyKcal!.round()}';
     final macroLine = isSummaryHidden
         ? 'Ringkasan harian dimatikan di Profil. Riwayat jurnal tetap tersimpan.'
-        : summary == null
-        ? 'Karbo ~78 g · Lemak ~28 g · Protein ~39 g'
-        : 'Karbo ${_formatMacro(summary!.carbohydrateG)} · '
-              'Lemak ${_formatMacro(summary!.fatG)} · '
-              'Protein ${_formatMacro(summary!.proteinG)}';
+        : 'Karbo ${_formatMacro(summary?.carbohydrateG)} · '
+              'Lemak ${_formatMacro(summary?.fatG)} · '
+              'Protein ${_formatMacro(summary?.proteinG)}';
     return ClipRRect(
       borderRadius: BorderRadius.circular(26),
       child: DecoratedBox(
@@ -710,13 +709,10 @@ class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
   @override
   Widget build(BuildContext context) {
     final trend = widget.trend;
-    final plottedValues = <double>[
-      for (final day in trend) day.energyEntryCount > 0 ? (day.energyKcal ?? 0.0) : 0.0,
+    final plottedValues = <double?>[
+      for (final day in trend) day.energyEntryCount > 0 ? day.energyKcal : null,
     ];
-    final hasDayEnergy = <bool>[
-      for (final day in trend) day.energyEntryCount > 0 && day.energyKcal != null,
-    ];
-    final hasEnergyData = hasDayEnergy.any((flag) => flag);
+    final hasEnergyData = plottedValues.any((value) => value != null);
     final selectedIndex = _selectedIndex != null && _selectedIndex! < trend.length
         ? _selectedIndex
         : null;
@@ -748,7 +744,7 @@ class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
               Text('7 hari \u00B7 kkal', style: textTheme.bodySmall),
             ],
           ),
-          if (selectedDay != null && selectedKcal != null) ...<Widget>[
+          if (selectedDay != null) ...<Widget>[
             const SizedBox(height: 10),
             Container(
               key: const Key('home_weekly_trend_detail'),
@@ -785,11 +781,16 @@ class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    '${_formatKcal(selectedKcal)} kkal',
-                    style: textTheme.titleSmall?.copyWith(
-                      color: AppColors.textInk,
-                      fontWeight: FontWeight.w800,
+                  Flexible(
+                    child: Text(
+                      selectedKcal == null
+                          ? 'Energi belum tersedia'
+                          : '${_formatKcal(selectedKcal)} kkal',
+                      textAlign: TextAlign.end,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: AppColors.textInk,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -827,7 +828,6 @@ class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
                     size: Size(constraints.maxWidth, 92),
                     painter: _WeeklyTrendChartPainter(
                       values: plottedValues,
-                      hasDayEnergy: hasDayEnergy,
                       selectedIndex: selectedIndex,
                     ),
                   ),
@@ -848,8 +848,8 @@ class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
                     child: Semantics(
                       button: true,
                       selected: selectedIndex == index,
-                      label: hasDayEnergy[index]
-                          ? '${trend[index].date}: ${_formatKcal(plottedValues[index])} kkal'
+                      label: plottedValues[index] != null
+                          ? '${trend[index].date}: ${_formatKcal(plottedValues[index]!)} kkal'
                           : '${trend[index].date}: belum ada data energi',
                       excludeSemantics: true,
                       child: InkWell(
@@ -878,11 +878,13 @@ class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
                                 ),
                               ),
                               Text(
-                                _formatKcal(plottedValues[index]),
+                                plottedValues[index] == null
+                                    ? '-'
+                                    : _formatKcal(plottedValues[index]!),
                                 style: textTheme.bodySmall?.copyWith(
                                   color: selectedIndex == index
                                       ? AppColors.textInk
-                                      : hasDayEnergy[index]
+                                      : plottedValues[index] != null
                                       ? AppColors.textInk
                                       : AppColors.textMuted,
                                   fontWeight: FontWeight.w700,
@@ -908,12 +910,10 @@ class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
 class _WeeklyTrendChartPainter extends CustomPainter {
   const _WeeklyTrendChartPainter({
     required this.values,
-    required this.hasDayEnergy,
     required this.selectedIndex,
   });
 
-  final List<double> values;
-  final List<bool> hasDayEnergy;
+  final List<double?> values;
   final int? selectedIndex;
 
   @override
@@ -924,7 +924,7 @@ class _WeeklyTrendChartPainter extends CustomPainter {
     const bottomPadding = 10.0;
     final chartHeight = math.max(1.0, size.height - topPadding - bottomPadding);
     final baselineY = size.height - bottomPadding;
-    final maximum = values.fold(0.0, math.max);
+    final maximum = values.whereType<double>().fold(0.0, math.max);
 
     final baselinePaint = Paint()
       ..color = AppColors.borderSubtle
@@ -935,32 +935,19 @@ class _WeeklyTrendChartPainter extends CustomPainter {
       for (var index = 0; index < values.length; index++)
         Offset(
           size.width * (index + 0.5) / values.length,
-          maximum > 0 ? baselineY - chartHeight * (values[index] / maximum) : baselineY,
+          maximum > 0 ? baselineY - chartHeight * ((values[index] ?? 0) / maximum) : baselineY,
         ),
     ];
 
-    if (points.length >= 2) {
-      final fillPath = Path()
-        ..moveTo(points.first.dx, baselineY)
-        ..lineTo(points.first.dx, points.first.dy);
-      for (var i = 1; i < points.length; i++) {
-        fillPath.lineTo(points[i].dx, points[i].dy);
-      }
-      fillPath
-        ..lineTo(points.last.dx, baselineY)
-        ..close();
-
-      final fillPaint = Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            AppColors.freshMint.withValues(alpha: 0.28),
-            AppColors.freshMint.withValues(alpha: 0.0),
-          ],
-        ).createShader(Rect.fromLTWH(0, topPadding, size.width, chartHeight));
-      canvas.drawPath(fillPath, fillPaint);
-    }
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: <Color>[
+          AppColors.freshMint.withValues(alpha: 0.28),
+          AppColors.freshMint.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, topPadding, size.width, chartHeight));
 
     if (selectedIndex != null && selectedIndex! < points.length) {
       final selectedPoint = points[selectedIndex!];
@@ -981,12 +968,25 @@ class _WeeklyTrendChartPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
 
-    if (points.length >= 2) {
-      final linePath = Path()..moveTo(points.first.dx, points.first.dy);
-      for (var i = 1; i < points.length; i++) {
-        linePath.lineTo(points[i].dx, points[i].dy);
+    // Join only consecutive observations so an unknown day never becomes a fabricated zero.
+    for (var start = 0; start < points.length; start++) {
+      if (values[start] == null) continue;
+      var end = start;
+      while (end + 1 < points.length && values[end + 1] != null) {
+        end++;
       }
+      if (end == start) continue;
+      final linePath = Path()..moveTo(points[start].dx, points[start].dy);
+      for (var index = start + 1; index <= end; index++) {
+        linePath.lineTo(points[index].dx, points[index].dy);
+      }
+      final fillPath = Path.from(linePath)
+        ..lineTo(points[end].dx, baselineY)
+        ..lineTo(points[start].dx, baselineY)
+        ..close();
+      canvas.drawPath(fillPath, fillPaint);
       canvas.drawPath(linePath, linePaint);
+      start = end;
     }
 
     final filledDotPaint = Paint()..color = AppColors.actionGreen;
@@ -1000,13 +1000,13 @@ class _WeeklyTrendChartPainter extends CustomPainter {
     for (var i = 0; i < points.length; i++) {
       final point = points[i];
       final isSelected = selectedIndex == i;
-      final hasValue = i < hasDayEnergy.length && hasDayEnergy[i] && values[i] > 0;
+      final hasValue = values[i] != null;
       if (isSelected) {
         canvas.drawCircle(point, 9.5, selectedHaloPaint);
-        canvas.drawCircle(point, 5.2, filledDotPaint);
-        canvas.drawCircle(point, 2.2, hollowCenterPaint);
-      } else if (hasValue) {
+      }
+      if (hasValue) {
         canvas.drawCircle(point, 4.2, filledDotPaint);
+        if (isSelected) canvas.drawCircle(point, 2.2, hollowCenterPaint);
       } else {
         canvas.drawCircle(point, 3.8, hollowCenterPaint);
         canvas.drawCircle(point, 3.8, hollowRingPaint);
@@ -1016,37 +1016,33 @@ class _WeeklyTrendChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WeeklyTrendChartPainter oldDelegate) =>
-      !listEquals(oldDelegate.values, values) ||
-      !listEquals(oldDelegate.hasDayEnergy, hasDayEnergy) ||
-      oldDelegate.selectedIndex != selectedIndex;
+      !listEquals(oldDelegate.values, values) || oldDelegate.selectedIndex != selectedIndex;
 }
 
 class _RecentMealCard extends StatelessWidget {
   const _RecentMealCard({
     required this.onTap,
-    this.entry,
-    this.title = 'Nasi Ayam Goreng & Tumis',
-    this.subtitle = '12:05 WIB · Estimasi ~540 kkal',
+    required this.entry,
   });
 
   final VoidCallback onTap;
-  final JournalEntry? entry;
-  final String title;
-  final String subtitle;
+  final JournalEntry entry;
 
   @override
   Widget build(BuildContext context) {
+    final title = entry.title;
+    final subtitle = '${entry.timeLabel} · ${entry.portionSummary}';
     Widget thumbnail = FlatFoodIllustration(
       title: title,
-      seed: entry?.id ?? title,
+      seed: entry.id,
       size: 48,
       borderRadius: 14,
     );
 
-    if (entry != null && entry!.hasActiveServerMedia && entry!.mediaId != null) {
+    if (entry.hasActiveServerMedia && entry.mediaId != null) {
       thumbnail = Consumer(
         builder: (context, ref, _) {
-          final bytes = ref.watch(privateMediaBytesProvider(entry!.mediaId!)).asData?.value;
+          final bytes = ref.watch(privateMediaBytesProvider(entry.mediaId!)).asData?.value;
           if (bytes != null && bytes.isNotEmpty) {
             return ClipRRect(
               borderRadius: BorderRadius.circular(14),
@@ -1057,7 +1053,7 @@ class _RecentMealCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => FlatFoodIllustration(
                   title: title,
-                  seed: entry!.id,
+                  seed: entry.id,
                   size: 48,
                   borderRadius: 14,
                 ),
@@ -1066,7 +1062,7 @@ class _RecentMealCard extends StatelessWidget {
           }
           return FlatFoodIllustration(
             title: title,
-            seed: entry!.id,
+            seed: entry.id,
             size: 48,
             borderRadius: 14,
           );
