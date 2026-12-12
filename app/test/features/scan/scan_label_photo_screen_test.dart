@@ -1,6 +1,7 @@
-import 'dart:typed_data';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -293,6 +294,81 @@ void main() {
       expect(notes, findsOneWidget);
       expect(tester.getTopLeft(summary).dy, lessThan(tester.getTopLeft(advice).dy));
       expect(tester.getTopLeft(advice).dy, lessThan(tester.getTopLeft(notes).dy));
+    },
+  );
+
+  testWidgets(
+    'tahap persiapan label mendukung stepper sajian, pilih kategori visual, dan dikte suara STT',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      const channel = MethodChannel('plugin.csdcorp.com/speech_to_text');
+      final platform = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final calls = <String>[];
+      platform.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        return true;
+      });
+      addTearDown(() => platform.setMockMethodCallHandler(channel, null));
+
+      Future<void> emitSpeech(String words, int resultType) async {
+        await platform.handlePlatformMessage(
+          channel.name,
+          channel.codec.encodeMethodCall(
+            MethodCall(
+              'textRecognition',
+              jsonEncode({
+                'alternates': [
+                  {'recognizedWords': words, 'confidence': 0.95},
+                ],
+                'resultType': resultType,
+              }),
+            ),
+          ),
+          null,
+        );
+        await tester.pump();
+      }
+
+      final repository = _LabelRepository(
+        label: {
+          'productName': 'Teh Hijau Kemasan',
+          'basis': 'serving',
+          'servingUnit': 'ml',
+          'servingAmount': '250',
+          'nutrients': {'energyKcal': '60'},
+        },
+      );
+      await tester.pumpWidget(_app(repository));
+
+      // Stepper tambah sajian: 1 -> 1.5
+      await tester.tap(find.byKey(const Key('scan_label_servings_plus')));
+      await tester.pump();
+      expect(find.text('1.5'), findsOneWidget);
+
+      // Pilih kategori visual satu ketuk.
+      await tester.ensureVisible(find.text('Minuman'));
+      await tester.tap(find.text('Minuman'));
+      await tester.pump();
+
+      // Dikte suara STT pada kolom deskripsi tambahan.
+      await tester.ensureVisible(find.byKey(const Key('scan_label_mic_button')));
+      await tester.tap(find.byKey(const Key('scan_label_mic_button')));
+      await tester.pumpAndSettle();
+      expect(calls, containsAllInOrder(['initialize', 'listen']));
+      await emitSpeech('diminum dingin', 0);
+      expect(find.text('diminum dingin'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('scan_label_mic_button')));
+      await tester.pump();
+      expect(calls, contains('stop'));
+      await emitSpeech('diminum dingin tanpa es', 2);
+      expect(find.text('diminum dingin tanpa es'), findsOneWidget);
+      expect(find.text('Sedang mendengarkan...'), findsNothing);
+      expect(tester.takeException(), isNull);
     },
   );
 }

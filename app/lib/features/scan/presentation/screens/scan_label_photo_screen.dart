@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/error/app_exception.dart';
@@ -123,15 +125,148 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
   bool _busy = false;
   bool _submitting = false;
 
+  bool _isListening = false;
+  bool _startingDictation = false;
+  bool _finishingDictation = false;
+  final _speech = SpeechToText();
+  Timer? _dictationTimeout;
+  Stopwatch? _dictationClock;
+  var _typedBeforeDictation = '';
+  var _hasDictationResult = false;
+
   @override
   void dispose() {
+    _dictationTimeout?.cancel();
+    if (_speech.statusListener == _onDictationStatus) _speech.statusListener = null;
+    if (_speech.errorListener == _onDictationError) _speech.errorListener = null;
+    if (_isListening || _startingDictation) {
+      unawaited(
+        _speech.cancel().catchError((Object error) {
+          debugPrint('[scan.label.dictation] event=cancel_failed errorType=${error.runtimeType}');
+        }),
+      );
+    }
     _servings.dispose();
     _description.dispose();
     super.dispose();
   }
 
+  Future<void> _toggleMic() async {
+    if (_startingDictation || _finishingDictation || _busy) return;
+    if (_isListening) {
+      setState(() => _finishingDictation = true);
+      _dictationTimeout = Timer(const Duration(seconds: 3), () => _finishDictation('timeout'));
+      try {
+        await _speech.stop();
+      } catch (error) {
+        _finishDictation('stop_failed', errorCode: error.runtimeType.toString());
+      }
+      return;
+    }
+
+    setState(() => _startingDictation = true);
+    _dictationClock = Stopwatch()..start();
+    _typedBeforeDictation = _description.text.trimRight();
+    _hasDictationResult = false;
+    try {
+      final ready = await _speech.initialize(finalTimeout: const Duration(seconds: 2));
+      if (!mounted) return;
+      if (!ready) {
+        _finishDictation('unavailable');
+        return;
+      }
+      _speech.statusListener = _onDictationStatus;
+      _speech.errorListener = _onDictationError;
+      setState(() => _isListening = true);
+      await _speech.listen(
+        listenOptions: SpeechListenOptions(
+          localeId: 'id_ID',
+          partialResults: true,
+          cancelOnError: true,
+          listenMode: ListenMode.dictation,
+          listenFor: const Duration(seconds: 30),
+        ),
+        onResult: (result) {
+          if (!mounted || !_isListening) return;
+          final words = result.recognizedWords.trim();
+          if (words.isEmpty) return;
+          _hasDictationResult = true;
+          final combined = _typedBeforeDictation.isEmpty ? words : '$_typedBeforeDictation $words';
+          final bounded = combined.length > 300 ? combined.substring(0, 300) : combined;
+          _description.value = TextEditingValue(
+            text: bounded,
+            selection: TextSelection.collapsed(offset: bounded.length),
+          );
+          if (result.finalResult) _finishDictation('final');
+        },
+      );
+      if (!mounted) {
+        await _speech.cancel();
+      } else if (_isListening) {
+        debugPrint('[scan.label.dictation] event=started locale=id_ID');
+      }
+    } catch (error) {
+      _finishDictation('start_failed', errorCode: error.runtimeType.toString());
+    } finally {
+      if (mounted && _startingDictation) setState(() => _startingDictation = false);
+    }
+  }
+
+  void _onDictationStatus(String status) {
+    if (status == SpeechToText.doneStatus) _finishDictation('done');
+  }
+
+  void _onDictationError(SpeechRecognitionError error) {
+    if (error.permanent) _finishDictation('recognizer_error', errorCode: error.errorMsg);
+  }
+
+  void _finishDictation(String event, {String? errorCode}) {
+    if (!mounted || (!_isListening && !_startingDictation)) return;
+    _dictationTimeout?.cancel();
+    final safeCode = errorCode != null && RegExp(r'^[a-zA-Z0-9_]{1,64}$').hasMatch(errorCode)
+        ? errorCode
+        : 'none';
+    debugPrint(
+      '[scan.label.dictation] event=$event code=$safeCode hasResult=$_hasDictationResult '
+      'durationMs=${_dictationClock?.elapsedMilliseconds ?? 0}',
+    );
+    setState(() {
+      _isListening = false;
+      _startingDictation = false;
+      _finishingDictation = false;
+    });
+    if (!_hasDictationResult) {
+      showSeporseeToast(
+        context,
+        event == 'unavailable'
+            ? 'Dikte belum tersedia. Periksa izin mikrofon atau ketik deskripsinya.'
+            : 'Suara belum terbaca. Coba lagi atau ketik deskripsinya.',
+      );
+    }
+  }
+
+  void _stepServings(double delta) {
+    if (_busy) return;
+    final current = double.tryParse(_servings.text.trim().replaceAll(',', '.')) ?? 1.0;
+    final next = (current + delta).clamp(0.5, 99.0);
+    final formatted = next == next.roundToDouble()
+        ? next.toInt().toString()
+        : next.toStringAsFixed(1);
+    setState(() {
+      _servings.value = TextEditingValue(
+        text: formatted,
+        selection: TextSelection.collapsed(offset: formatted.length),
+      );
+    });
+  }
+
   Future<void> _analyze() async {
-    if (_busy || _portionForm.currentState?.validate() != true) return;
+    if (_busy ||
+        _isListening ||
+        _startingDictation ||
+        _portionForm.currentState?.validate() != true) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     setState(() {
       _busy = true;
@@ -419,34 +554,49 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
             final horizontalPadding = constraints.maxWidth > 492
                 ? (constraints.maxWidth - 460) / 2
                 : 16.0;
+            if (analysis == null) {
+              return Form(
+                key: _portionForm,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    6,
+                    horizontalPadding,
+                    24,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: _buildPrepStageChildren(context, name: name),
+                  ),
+                ),
+              );
+            }
             return ListView(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
                 6,
                 horizontalPadding,
-                analysis == null ? 24 : SeporseeBottomNavBar.scrollBottomPadding(context),
+                SeporseeBottomNavBar.scrollBottomPadding(context),
               ),
-              children: analysis == null
-                  ? _buildPrepStageChildren(context, name: name)
-                  : _buildResultStageChildren(
-                      context,
-                      analysis: analysis,
-                      name: name,
-                      values: values,
-                      portion: portion,
-                      basis: basis,
-                      serving: serving,
-                      unit: unit,
-                      pack: pack,
-                      servingKnown: servingKnown,
-                      category: category,
-                      description: description,
-                      servings: servings,
-                      servingWeight: servingWeight,
-                      selectedServings: selectedServings,
-                      packEnergy: packEnergy,
-                      dashboard: dashboard,
-                    ),
+              children: _buildResultStageChildren(
+                context,
+                analysis: analysis,
+                name: name,
+                values: values,
+                portion: portion,
+                basis: basis,
+                serving: serving,
+                unit: unit,
+                pack: pack,
+                servingKnown: servingKnown,
+                category: category,
+                description: description,
+                servings: servings,
+                servingWeight: servingWeight,
+                selectedServings: selectedServings,
+                packEnergy: packEnergy,
+                dashboard: dashboard,
+              ),
             );
           },
         ),
@@ -500,12 +650,16 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
               ],
               DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: _busy ? null : AppGradients.forestCta,
-                  color: _busy ? AppColors.borderStrong : null,
+                  gradient: (_busy || _isListening || _startingDictation)
+                      ? null
+                      : AppGradients.forestCta,
+                  color: (_busy || _isListening || _startingDictation)
+                      ? AppColors.borderStrong
+                      : null,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: FilledButton(
-                  onPressed: _busy ? null : _analyze,
+                  onPressed: (_busy || _isListening || _startingDictation) ? null : _analyze,
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,
@@ -533,33 +687,36 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
   List<Widget> _buildPrepStageChildren(BuildContext context, {required String name}) {
     final textTheme = Theme.of(context).textTheme;
     final currentServings = _servings.text.trim().replaceAll(',', '.');
+    final currentNumericServings = double.tryParse(currentServings) ?? 1.0;
 
     return [
       const _LabelStepIndicator(isResultStage: false),
-      const SizedBox(height: 12),
+      const SizedBox(height: 14),
+      // Kartu pratinjau foto kemasan bergaya Warm Lime-Mint
       Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          gradient: AppGradients.softLimeMintCard,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.borderSubtle),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primaryDark.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          border: Border.all(color: AppColors.softCardBorder),
         ),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.memory(
-                widget.photo.bytes,
-                width: 60,
-                height: 60,
-                fit: BoxFit.cover,
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.softCardDivider),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.memory(
+                  widget.photo.bytes,
+                  width: 64,
+                  height: 64,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -570,8 +727,9 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.softMint,
+                      color: AppColors.surface.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.softCardDivider),
                     ),
                     child: const Text(
                       'Label terdeteksi di foto',
@@ -582,22 +740,22 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 6),
                   Text(
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.titleMedium?.copyWith(
-                      fontSize: 16,
+                      fontSize: 16.5,
                       fontWeight: FontWeight.w800,
                       color: AppColors.textInk,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Kirim foto ini untuk membaca komposisi dan angka gizi yang terlihat pada label.',
+                    'Atur jumlah sajian dan info produk sebelum label dibaca.',
                     style: textTheme.bodySmall?.copyWith(
-                      fontSize: 12.2,
+                      fontSize: 12.4,
                       color: AppColors.textMuted,
                       height: 1.38,
                     ),
@@ -608,16 +766,31 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
           ],
         ),
       ),
-      const SizedBox(height: 14),
-      Text(
-        'Porsi dan produk',
-        style: textTheme.titleMedium?.copyWith(
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
-          color: AppColors.textInk,
-        ),
+      const SizedBox(height: 18),
+      // Bagian 1: Jumlah sajian dengan stepper +/- dan tombol cepat (selaras dengan Ukuran porsi)
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Jumlah sajian',
+              style: textTheme.titleMedium?.copyWith(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textInk,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Yang dikonsumsi',
+            style: textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
@@ -625,91 +798,302 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.borderSubtle),
         ),
-        child: Form(
-          key: _portionForm,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ServingStepButton(
+                  key: const Key('scan_label_servings_minus'),
+                  icon: Icons.remove_rounded,
+                  tooltip: 'Kurangi 0,5 sajian',
+                  enabled: !_busy && currentNumericServings > 0.5,
+                  onTap: () => _stepServings(-0.5),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextFormField(
+                    enabled: !_busy,
+                    controller: _servings,
+                    textAlign: TextAlign.center,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (_) => setState(() {}),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textInk,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                    decoration: _labelInputDecoration(
+                      labelText: 'Jumlah sajian',
+                      hintText: '1',
+                      suffixText: 'sajian',
+                    ),
+                    validator: (raw) {
+                      final text = raw?.trim().replaceAll(',', '.') ?? '';
+                      return _labelDecimal.hasMatch(text) && double.parse(text) > 0
+                          ? null
+                          : 'Isi jumlah sajian, misalnya 1 atau 0,5.';
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _ServingStepButton(
+                  key: const Key('scan_label_servings_plus'),
+                  icon: Icons.add_rounded,
+                  tooltip: 'Tambah 0,5 sajian',
+                  enabled: !_busy && currentNumericServings < 99,
+                  onTap: () => _stepServings(0.5),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const presets = <(String, String)>[
+                  ('0.5', '0,5 sajian'),
+                  ('1', '1 sajian'),
+                  ('1.5', '1,5 sajian'),
+                  ('2', '2 sajian'),
+                ];
+                final useFourCols = constraints.maxWidth >= 290;
+                if (useFourCols) {
+                  return Row(
+                    children: [
+                      for (var i = 0; i < presets.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 6),
+                        Expanded(
+                          child: _ServingPresetTile(
+                            label: presets[i].$2,
+                            selected: currentServings == presets[i].$1,
+                            enabled: !_busy,
+                            onTap: () => setState(() {
+                              _servings.value = TextEditingValue(
+                                text: presets[i].$1,
+                                selection: TextSelection.collapsed(offset: presets[i].$1.length),
+                              );
+                            }),
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                }
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final preset in presets)
+                      _ServingPresetTile(
+                        label: preset.$2,
+                        selected: currentServings == preset.$1,
+                        enabled: !_busy,
+                        onTap: () => setState(() {
+                          _servings.value = TextEditingValue(
+                            text: preset.$1,
+                            selection: TextSelection.collapsed(offset: preset.$1.length),
+                          );
+                        }),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 18),
+      // Bagian 2: Pilih Kategori Produk secara visual (grid 2x2 satu ketuk)
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Kategori produk',
+              style: textTheme.titleMedium?.copyWith(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textInk,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Opsional',
+            style: textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          const items = <(String, String, ScanNutritionIconKind)>[
+            ('drink', 'Minuman', ScanNutritionIconKind.drink),
+            ('snack', 'Camilan', ScanNutritionIconKind.snack),
+            ('meal', 'Makanan siap santap', ScanNutritionIconKind.summary),
+            ('other', 'Produk lainnya', ScanNutritionIconKind.ingredients),
+          ];
+          final twoCols = constraints.maxWidth >= 280 && textScale <= 1.3;
+          final tiles = [
+            for (final item in items)
+              _LabelCategoryTile(
+                label: item.$2,
+                iconKind: item.$3,
+                selected: _category == item.$1,
                 enabled: !_busy,
-                controller: _servings,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => setState(() {}),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textInk,
+                onTap: () => setState(() {
+                  _category = _category == item.$1 ? null : item.$1;
+                }),
+              ),
+          ];
+
+          if (!twoCols) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < tiles.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  tiles[i],
+                ],
+              ],
+            );
+          }
+
+          return Column(
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: tiles[0]),
+                    const SizedBox(width: 8),
+                    Expanded(child: tiles[1]),
+                  ],
                 ),
-                decoration: _labelInputDecoration(
-                  labelText: 'Jumlah sajian yang dikonsumsi',
-                  hintText: 'Contoh: 1 atau 0,5',
-                  suffixText: 'sajian',
-                ),
-                validator: (raw) {
-                  final text = raw?.trim().replaceAll(',', '.') ?? '';
-                  return _labelDecimal.hasMatch(text) && double.parse(text) > 0
-                      ? null
-                      : 'Isi jumlah sajian, misalnya 1 atau 0,5.';
-                },
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  for (final preset in const [
-                    ('0.5', '0,5 sajian'),
-                    ('1', '1 sajian'),
-                    ('2', '2 sajian'),
-                  ])
-                    ChoiceChip(
-                      label: Text(preset.$2),
-                      selected: currentServings == preset.$1,
-                      showCheckmark: false,
-                      selectedColor: AppColors.primaryGreen,
-                      backgroundColor: AppColors.canvas,
-                      side: BorderSide(
-                        color: currentServings == preset.$1
-                            ? AppColors.primaryGreen
-                            : AppColors.borderStrong,
-                      ),
-                      labelStyle: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: currentServings == preset.$1 ? Colors.white : AppColors.textInk,
-                      ),
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected: _busy
-                          ? null
-                          : (_) => setState(() {
-                              _servings.text = preset.$1;
-                            }),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _CategoryField(
-                initial: _category,
-                onChanged: _busy ? null : (value) => _category = value,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                enabled: !_busy,
-                controller: _description,
-                maxLength: 300,
-                maxLines: 2,
-                style: const TextStyle(
-                  fontSize: 14.5,
-                  color: AppColors.textInk,
-                  height: 1.45,
-                ),
-                decoration: _labelInputDecoration(
-                  labelText: 'Deskripsi tambahan (opsional)',
-                  hintText: 'Misalnya: diminum separuh botol atau tanpa topping',
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: tiles[2]),
+                    const SizedBox(width: 8),
+                    Expanded(child: tiles[3]),
+                  ],
                 ),
               ),
             ],
+          );
+        },
+      ),
+      const SizedBox(height: 18),
+      // Bagian 3: Deskripsi tambahan dengan dikte suara (STT) identik dengan Detail makanan
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Deskripsi tambahan',
+              style: textTheme.titleMedium?.copyWith(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textInk,
+              ),
+            ),
           ),
+          const SizedBox(width: 8),
+          Text(
+            'Opsional',
+            style: textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: _isListening ? AppColors.primaryGreen : AppColors.borderSubtle,
+            width: _isListening ? 1.4 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            TextFormField(
+              enabled: !_busy,
+              controller: _description,
+              readOnly: _isListening,
+              maxLength: 300,
+              maxLines: 3,
+              style: textTheme.bodyLarge?.copyWith(
+                fontSize: 14.5,
+                color: AppColors.textInk,
+                height: 1.45,
+              ),
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+                counterStyle: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+                hintText: 'Contoh: diminum separuh botol, tanpa es atau gula tambahan...',
+                hintStyle: TextStyle(fontSize: 14, color: AppColors.textMuted),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Divider(height: 1, color: AppColors.borderSubtle),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _finishingDictation
+                        ? 'Menyelesaikan dikte...'
+                        : _isListening
+                        ? 'Sedang mendengarkan...'
+                        : 'Ketik atau tekan mikrofon untuk mendikte',
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 12.5,
+                      color: _isListening ? AppColors.actionGreen : AppColors.textMuted,
+                      fontWeight: _isListening ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Semantics(
+                  button: true,
+                  label: _isListening ? 'Hentikan dikte suara' : 'Mulai dikte suara',
+                  child: InkWell(
+                    key: const Key('scan_label_mic_button'),
+                    onTap: _busy ? null : () => unawaited(_toggleMic()),
+                    customBorder: const CircleBorder(),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: _isListening ? AppGradients.forestCta : AppGradients.lightMintCta,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.freshMint),
+                      ),
+                      child: Center(
+                        child: SeporseeIcons.mic(
+                          size: 22,
+                          strokeColor: _isListening ? Colors.white : AppColors.textInk,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
       if (_error != null) ...[
@@ -2158,6 +2542,166 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServingStepButton extends StatelessWidget {
+  const _ServingStepButton({
+    required this.icon,
+    required this.tooltip,
+    required this.enabled,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: enabled ? AppColors.mintControlFill : AppColors.canvas,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: enabled ? AppColors.borderStrong : AppColors.borderSubtle,
+          ),
+        ),
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            width: 48,
+            height: 52,
+            child: Icon(
+              icon,
+              size: 22,
+              color: enabled ? AppColors.primaryGreen : AppColors.otpDotMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServingPresetTile extends StatelessWidget {
+  const _ServingPresetTile({
+    required this.label,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: enabled ? onTap : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryGreen : AppColors.canvas,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppColors.primaryGreen : AppColors.borderSubtle,
+          ),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12.2,
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : AppColors.textInk,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LabelCategoryTile extends StatelessWidget {
+  const _LabelCategoryTile({
+    required this.label,
+    required this.iconKind,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String label;
+  final ScanNutritionIconKind iconKind;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: enabled ? onTap : null,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 54),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.softMint : AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? AppColors.primaryGreen : AppColors.borderSubtle,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.primaryGreen : AppColors.limeMist,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Center(
+                child: ScanNutritionIcon(
+                  kind: iconKind,
+                  size: 18,
+                  strokeColor: selected ? Colors.white : AppColors.actionGreen,
+                  fillColor: selected
+                      ? AppColors.freshLime.withValues(alpha: 0.45)
+                      : AppColors.flexDuoFill,
+                ),
+              ),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.8,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  color: selected ? AppColors.wordmarkForest : AppColors.textInk,
+                  height: 1.25,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

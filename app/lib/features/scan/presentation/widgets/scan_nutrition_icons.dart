@@ -44,6 +44,12 @@ enum ScanNutritionIconKind {
 
   /// Ikon komposisi / label kemasan (kartu daftar bahan).
   ingredients,
+
+  /// Ikon kategori minuman (gelas minuman bertutup dengan sedotan).
+  drink,
+
+  /// Ikon kategori camilan (biskuit/kue kering minimalis).
+  snack,
 }
 
 /// Ikon vektor Flex Duo bergaya duotone untuk kartu nutrisi dan bagian hasil pindai.
@@ -411,6 +417,39 @@ final class _ScanNutritionIconPainter extends CustomPainter {
           const Offset(13.2, 15.6),
           stroke..strokeWidth = 1.7,
         );
+
+      case ScanNutritionIconKind.drink:
+        // Gelas minuman bertutup dengan sedotan minimalis.
+        final cup = Path()
+          ..moveTo(7.4, 8.6)
+          ..lineTo(16.6, 8.6)
+          ..lineTo(15.3, 18.8)
+          ..quadraticBezierTo(15.1, 20.0, 13.8, 20.0)
+          ..lineTo(10.2, 20.0)
+          ..quadraticBezierTo(8.9, 20.0, 8.7, 18.8)
+          ..close();
+        canvas.drawPath(cup, fill);
+        canvas.drawPath(cup, stroke);
+        canvas.drawLine(const Offset(6.2, 8.6), const Offset(17.8, 8.6), stroke);
+        final straw = Path()
+          ..moveTo(12.2, 8.6)
+          ..lineTo(13.2, 4.4)
+          ..lineTo(15.8, 4.4);
+        canvas.drawPath(straw, stroke);
+
+      case ScanNutritionIconKind.snack:
+        // Biskuit/kue kering kotak membulat dengan titik panggang.
+        final biscuit = RRect.fromRectAndRadius(
+          const Rect.fromLTWH(4.8, 4.8, 14.4, 14.4),
+          const Radius.circular(4.2),
+        );
+        canvas.drawRRect(biscuit, fill);
+        canvas.drawRRect(biscuit, stroke);
+        canvas.drawCircle(const Offset(9.4, 9.4), 1.0, dot);
+        canvas.drawCircle(const Offset(14.6, 9.4), 1.0, dot);
+        canvas.drawCircle(const Offset(12.0, 12.0), 1.0, dot);
+        canvas.drawCircle(const Offset(9.4, 14.6), 1.0, dot);
+        canvas.drawCircle(const Offset(14.6, 14.6), 1.0, dot);
     }
 
     canvas.restore();
