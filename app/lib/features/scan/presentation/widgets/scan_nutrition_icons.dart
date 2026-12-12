@@ -38,6 +38,12 @@ enum ScanNutritionIconKind {
 
   /// Ikon simpan ke jurnal (penanda buku dengan tanda tambah).
   journalAdd,
+
+  /// Ikon gula (kubus gula minimalis).
+  sugar,
+
+  /// Ikon komposisi / label kemasan (kartu daftar bahan).
+  ingredients,
 }
 
 /// Ikon vektor Flex Duo bergaya duotone untuk kartu nutrisi dan bagian hasil pindai.
@@ -350,6 +356,60 @@ final class _ScanNutritionIconPainter extends CustomPainter {
           const Offset(9.6, 10.6),
           const Offset(14.4, 10.6),
           stroke..strokeWidth = 1.75,
+        );
+
+      case ScanNutritionIconKind.sugar:
+        // Kubus gula isometrik minimalis untuk kandungan gula.
+        final cube = Path()
+          ..moveTo(12.0, 4.2)
+          ..lineTo(18.6, 7.8)
+          ..lineTo(18.6, 15.6)
+          ..lineTo(12.0, 19.4)
+          ..lineTo(5.4, 15.6)
+          ..lineTo(5.4, 7.8)
+          ..close();
+        final topFace = Path()
+          ..moveTo(12.0, 4.2)
+          ..lineTo(18.6, 7.8)
+          ..lineTo(12.0, 11.4)
+          ..lineTo(5.4, 7.8)
+          ..close();
+        canvas.drawPath(topFace, fill);
+        canvas.drawPath(cube, stroke);
+        canvas.drawLine(
+          const Offset(5.4, 7.8),
+          const Offset(12.0, 11.4),
+          stroke..strokeWidth = 1.65,
+        );
+        canvas.drawLine(
+          const Offset(18.6, 7.8),
+          const Offset(12.0, 11.4),
+          stroke..strokeWidth = 1.65,
+        );
+        canvas.drawLine(
+          const Offset(12.0, 11.4),
+          const Offset(12.0, 19.4),
+          stroke..strokeWidth = 1.65,
+        );
+
+      case ScanNutritionIconKind.ingredients:
+        // Kartu daftar komposisi bahan pada kemasan.
+        final card = RRect.fromRectAndRadius(
+          const Rect.fromLTWH(4.8, 4.4, 14.4, 15.2),
+          const Radius.circular(3.0),
+        );
+        canvas.drawRRect(card, fill);
+        canvas.drawRRect(card, stroke);
+        canvas.drawLine(const Offset(8.2, 8.8), const Offset(15.8, 8.8), stroke..strokeWidth = 1.7);
+        canvas.drawLine(
+          const Offset(8.2, 12.2),
+          const Offset(15.8, 12.2),
+          stroke..strokeWidth = 1.7,
+        );
+        canvas.drawLine(
+          const Offset(8.2, 15.6),
+          const Offset(13.2, 15.6),
+          stroke..strokeWidth = 1.7,
         );
     }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,13 +10,18 @@ import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_feedback.dart';
+import '../../../../core/widgets/seporsee_icons.dart';
 import '../../../history/domain/entities/journal_entry.dart';
+import '../../../home/domain/entities/home_dashboard.dart';
 import '../../../home/presentation/providers/home_providers.dart';
 import '../../domain/entities/daily_nutrition_advice.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
+import '../widgets/scan_nutrition_icons.dart';
 import '../widgets/scan_result_insight.dart';
 
 const _nutrients = {
@@ -38,14 +45,66 @@ const _categoryLabels = {
 final _labelDecimal = RegExp(r'^(0|[1-9][0-9]{0,3})(\.[0-9]{1,3})?$');
 final _number = NumberFormat.decimalPatternDigits(locale: 'id_ID', decimalDigits: 3)
   ..minimumFractionDigits = 0;
+
 String _display(String number) => _number.format(double.parse(number));
 
-/// Reviews a real packaged-product photo before explicitly sending it for analysis.
+InputDecoration _labelInputDecoration({
+  required String labelText,
+  String? hintText,
+  String? suffixText,
+}) {
+  return InputDecoration(
+    labelText: labelText,
+    hintText: hintText,
+    suffixText: suffixText,
+    filled: true,
+    fillColor: AppColors.canvas,
+    labelStyle: const TextStyle(
+      fontSize: 13.5,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textMuted,
+    ),
+    hintStyle: const TextStyle(
+      fontSize: 13.5,
+      color: AppColors.textMuted,
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.borderStrong),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.borderStrong),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.primaryGreen, width: 1.5),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.danger),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+    ),
+  );
+}
+
+/// Layar pemeriksaan foto dan hasil analisis label gizi kemasan.
+///
+/// Selaras dengan alur pindai hidangan:
+/// - Tahap persiapan (`analysis == null`): stepper 3 langkah, pratinjau foto kemasan,
+///   dan formulir porsi serta kategori bergaya Warm Lime-Mint.
+/// - Tahap hasil (`analysis != null`): hierarki 4 tingkat yang seragam dengan
+///   `ScanEstimationResultScreen` (kartu hero energi & nutrisi -> spotlight Ringkasan
+///   -> kartu Saran -> Catatan perhitungan).
 class ScanLabelPhotoScreen extends ConsumerStatefulWidget {
-  /// Opens a label photo that passed the local check.
+  /// Membuka foto label yang lolos pemeriksaan lokal.
   const ScanLabelPhotoScreen({required this.photo, super.key});
 
-  /// Normalized photo selected from the camera or gallery.
+  /// Foto terstandar hasil kamera atau galeri.
   final ScanCapturedPhoto photo;
 
   @override
@@ -62,6 +121,7 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
   String? _mediaId;
   String? _error;
   bool _busy = false;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -132,6 +192,10 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
     final edited = await showModalBottomSheet<LabelScanInput>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       builder: (_) => _LabelReviewForm(
         analysis: _analysis!,
         edited: _edited,
@@ -151,6 +215,7 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
       if (!mounted || _edited == null) return;
       final workflow = ref.read(scanWorkflowProvider.notifier);
       if (askAssistant) {
+        setState(() => _submitting = true);
         final result = await workflow.submitAndConfirmLabel(_edited!);
         if (!mounted) return;
         switch (result) {
@@ -174,16 +239,48 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
         context: context,
         builder: (dialogContext) => SimpleDialog(
           title: const Text('Pilih waktu makan'),
+          contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           children: [
             for (final type in JournalMealType.values)
-              SimpleDialogOption(
-                onPressed: () => Navigator.pop(dialogContext, type),
-                child: Text(type.label),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: InkWell(
+                  onTap: () => Navigator.pop(dialogContext, type),
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.canvas,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.borderSubtle),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            type.label,
+                            style: Theme.of(dialogContext).textTheme.titleSmall?.copyWith(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textInk,
+                            ),
+                          ),
+                        ),
+                        SeporseeIcons.chevronRight(
+                          size: 18,
+                          color: AppColors.textMuted,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
       );
       if (!mounted || mealType == null) return;
+      setState(() => _submitting = true);
       final result = await workflow.saveActiveLabelToJournal(label: _edited!, mealType: mealType);
       if (!mounted) return;
       switch (result) {
@@ -194,7 +291,20 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
           showSeporseeToast(context, exception.message);
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _submitting = false;
+        });
+      }
+    }
+  }
+
+  void _handleBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.scan);
     }
   }
 
@@ -236,170 +346,1547 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
         energy * packCount * double.parse(serving) / 100,
       _ => null,
     };
-    final theme = Theme.of(context).textTheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      extendBody: true,
-      appBar: AppBar(title: const Text('Label gizi kemasan')),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, SeporseeBottomNavBar.scrollBottomPadding(context)),
-        children: [
-          Card(
-            color: AppColors.surface,
-            child: ListTile(
-              leading: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.memory(widget.photo.bytes, width: 56, height: 56, fit: BoxFit.cover),
-              ),
-              title: Text(name),
-              subtitle: Text(
-                analysis == null
-                    ? 'Label terdeteksi di foto'
-                    : [
-                        if (servingKnown) 'Takaran saji ${_display(serving)} $unit',
-                        if (pack != null) '${_display(pack)} sajian per kemasan',
-                        if (!servingKnown) 'Takaran saji belum terbaca',
-                      ].join('\n'),
-              ),
-            ),
+      extendBody: analysis != null,
+      appBar: AppBar(
+        backgroundColor: AppColors.canvas,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const FlexDuoIcon(
+            kind: FlexDuoIconKind.chevronLeft,
+            size: 24,
+            strokeColor: AppColors.textInk,
           ),
-          const SizedBox(height: 12),
-          if (analysis == null) ...[
-            const Text(
-              'Kirim foto ini untuk membaca komposisi dan angka gizi yang terlihat pada label.',
+          tooltip: 'Kembali',
+          onPressed: _handleBack,
+        ),
+        titleSpacing: 0,
+        title: Text(
+          'Label gizi kemasan',
+          style: textTheme.titleLarge?.copyWith(
+            fontSize: 19.5,
+            color: AppColors.textInk,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.25,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: analysis == null
+                ? OutlinedButton(
+                    onPressed: _busy ? null : _handleBack,
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.textInk,
+                      side: const BorderSide(color: AppColors.borderStrong),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      minimumSize: const Size(44, 44),
+                    ),
+                    child: const Text(
+                      'Foto ulang',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    ),
+                  )
+                : OutlinedButton.icon(
+                    onPressed: _busy ? null : () => unawaited(_review()),
+                    icon: SeporseeIcons.edit(size: 16),
+                    label: const Text(
+                      'Koreksi',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.textInk,
+                      side: const BorderSide(color: AppColors.borderStrong),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      minimumSize: const Size(44, 44),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final horizontalPadding = constraints.maxWidth > 492
+                ? (constraints.maxWidth - 460) / 2
+                : 16.0;
+            return ListView(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                6,
+                horizontalPadding,
+                analysis == null ? 24 : SeporseeBottomNavBar.scrollBottomPadding(context),
+              ),
+              children: analysis == null
+                  ? _buildPrepStageChildren(context, name: name)
+                  : _buildResultStageChildren(
+                      context,
+                      analysis: analysis,
+                      name: name,
+                      values: values,
+                      portion: portion,
+                      basis: basis,
+                      serving: serving,
+                      unit: unit,
+                      pack: pack,
+                      servingKnown: servingKnown,
+                      category: category,
+                      description: description,
+                      servings: servings,
+                      servingWeight: servingWeight,
+                      selectedServings: selectedServings,
+                      packEnergy: packEnergy,
+                      dashboard: dashboard,
+                    ),
+            );
+          },
+        ),
+      ),
+      bottomNavigationBar: analysis == null
+          ? _buildPrepBottomCta(context)
+          : SeporseeBottomNavBar(
+              activeTab: SeporseeNavTab.scan,
+              onTabSelected: (tab) => context.go(switch (tab) {
+                SeporseeNavTab.home => AppRoutes.home,
+                SeporseeNavTab.assistant => AppRoutes.assistant,
+                SeporseeNavTab.scan => AppRoutes.scan,
+                SeporseeNavTab.history => AppRoutes.history,
+                SeporseeNavTab.profile => AppRoutes.profile,
+              }),
             ),
-            const SizedBox(height: 12),
-            Form(
-              key: _portionForm,
+    );
+  }
+
+  Widget _buildPrepBottomCta(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        14 + MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.canvas,
+        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
+      ),
+      child: Center(
+        heightFactor: 1.0,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_busy) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: const LinearProgressIndicator(
+                    minHeight: 4,
+                    color: AppColors.primaryGreen,
+                    backgroundColor: AppColors.splashTrack,
+                    semanticsLabel: 'Sedang menganalisis label',
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: _busy ? null : AppGradients.forestCta,
+                  color: _busy ? AppColors.borderStrong : null,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: FilledButton(
+                  onPressed: _busy ? null : _analyze,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+                  ),
+                  child: Text(
+                    _busy
+                        ? 'Membaca label…'
+                        : _error == null
+                        ? 'Analisis label'
+                        : 'Coba lagi',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildPrepStageChildren(BuildContext context, {required String name}) {
+    final textTheme = Theme.of(context).textTheme;
+    final currentServings = _servings.text.trim().replaceAll(',', '.');
+
+    return [
+      const _LabelStepIndicator(isResultStage: false),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.borderSubtle),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryDark.withValues(alpha: 0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.memory(
+                widget.photo.bytes,
+                width: 60,
+                height: 60,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Porsi dan produk', style: theme.titleMedium),
-                  TextFormField(
-                    enabled: !_busy,
-                    controller: _servings,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Jumlah sajian yang dikonsumsi'),
-                    validator: (raw) {
-                      final text = raw?.trim().replaceAll(',', '.') ?? '';
-                      return _labelDecimal.hasMatch(text) && double.parse(text) > 0
-                          ? null
-                          : 'Isi jumlah sajian, misalnya 1 atau 0,5.';
-                    },
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.softMint,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'Label terdeteksi di foto',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.actionGreen,
+                      ),
+                    ),
                   ),
-                  _CategoryField(
-                    initial: _category,
-                    onChanged: _busy ? null : (value) => _category = value,
+                  const SizedBox(height: 5),
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textInk,
+                    ),
                   ),
-                  TextFormField(
-                    enabled: !_busy,
-                    controller: _description,
-                    maxLength: 300,
-                    maxLines: 2,
-                    decoration: const InputDecoration(labelText: 'Deskripsi tambahan (opsional)'),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Kirim foto ini untuk membaca komposisi dan angka gizi yang terlihat pada label.',
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 12.2,
+                      color: AppColors.textMuted,
+                      height: 1.38,
+                    ),
                   ),
                 ],
               ),
             ),
-            if (_error != null) Text(_error!, style: theme.bodyMedium),
-            const SizedBox(height: 12),
-            if (_busy) const LinearProgressIndicator(semanticsLabel: 'Sedang menganalisis label'),
-            FilledButton(
-              onPressed: _busy ? null : _analyze,
-              child: Text(
-                _busy
-                    ? 'Membaca label…'
-                    : _error == null
-                    ? 'Analisis label'
-                    : 'Coba lagi',
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      Text(
+        'Porsi dan produk',
+        style: textTheme.titleMedium?.copyWith(
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+          color: AppColors.textInk,
+        ),
+      ),
+      const SizedBox(height: 8),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.borderSubtle),
+        ),
+        child: Form(
+          key: _portionForm,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                enabled: !_busy,
+                controller: _servings,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                onChanged: (_) => setState(() {}),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textInk,
+                ),
+                decoration: _labelInputDecoration(
+                  labelText: 'Jumlah sajian yang dikonsumsi',
+                  hintText: 'Contoh: 1 atau 0,5',
+                  suffixText: 'sajian',
+                ),
+                validator: (raw) {
+                  final text = raw?.trim().replaceAll(',', '.') ?? '';
+                  return _labelDecimal.hasMatch(text) && double.parse(text) > 0
+                      ? null
+                      : 'Isi jumlah sajian, misalnya 1 atau 0,5.';
+                },
               ),
-            ),
-          ] else ...[
-            Card(
-              color: AppColors.surface,
-              child: ListTile(
-                leading: const Icon(Icons.restaurant_outlined, color: AppColors.primaryGreen),
-                title: Text('Porsimu · ${_display(servings)} sajian'),
-                subtitle: Text(
-                  [
-                    if (servingWeight != null && unit != null && selectedServings != null)
-                      '${_number.format(servingWeight * selectedServings)} $unit',
-                    ?_categoryLabels[category],
-                    if (description.isNotEmpty) description,
-                  ].join('\n'),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final preset in const [
+                    ('0.5', '0,5 sajian'),
+                    ('1', '1 sajian'),
+                    ('2', '2 sajian'),
+                  ])
+                    ChoiceChip(
+                      label: Text(preset.$2),
+                      selected: currentServings == preset.$1,
+                      showCheckmark: false,
+                      selectedColor: AppColors.primaryGreen,
+                      backgroundColor: AppColors.canvas,
+                      side: BorderSide(
+                        color: currentServings == preset.$1
+                            ? AppColors.primaryGreen
+                            : AppColors.borderStrong,
+                      ),
+                      labelStyle: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: currentServings == preset.$1 ? Colors.white : AppColors.textInk,
+                      ),
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      onSelected: _busy
+                          ? null
+                          : (_) => setState(() {
+                              _servings.text = preset.$1;
+                            }),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _CategoryField(
+                initial: _category,
+                onChanged: _busy ? null : (value) => _category = value,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                enabled: !_busy,
+                controller: _description,
+                maxLength: 300,
+                maxLines: 2,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  color: AppColors.textInk,
+                  height: 1.45,
+                ),
+                decoration: _labelInputDecoration(
+                  labelText: 'Deskripsi tambahan (opsional)',
+                  hintText: 'Misalnya: diminum separuh botol atau tanpa topping',
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+      if (_error != null) ...[
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          decoration: BoxDecoration(
+            color: AppColors.dangerSoft,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.dangerBorder),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: ScanNutritionIcon(
+                  kind: ScanNutritionIconKind.allergen,
+                  size: 18,
+                  strokeColor: AppColors.danger,
+                  fillColor: Color(0xFFFECACA),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  _error!,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.dangerInk,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _buildResultStageChildren(
+    BuildContext context, {
+    required LabelPhotoAnalysis analysis,
+    required String name,
+    required Map<String, String> values,
+    required Map<String, String> portion,
+    required String? basis,
+    required String? serving,
+    required String? unit,
+    required String? pack,
+    required bool servingKnown,
+    required String? category,
+    required String description,
+    required String servings,
+    required double? servingWeight,
+    required double? selectedServings,
+    required double? packEnergy,
+    required HomeDashboardData? dashboard,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
+    final basisLabel = _basisLabels[basis] ?? 'Dasar takaran belum terbaca';
+    final usePortion = portion.isNotEmpty;
+    final activeMap = usePortion ? portion : values;
+
+    double? parseNum(Map<String, String> source, String key) {
+      final parsed = double.tryParse(source[key] ?? '');
+      return parsed != null && parsed.isFinite && parsed >= 0 ? parsed : null;
+    }
+
+    String formatActive(String key, String unitLabel) {
+      final numVal = parseNum(activeMap, key);
+      return numVal == null ? 'Tidak tercatat' : '${_number.format(numVal)} $unitLabel';
+    }
+
+    String? printedReference(String key, String unitLabel) {
+      if (!usePortion) return null;
+      final printed = parseNum(values, key);
+      final consumed = parseNum(portion, key);
+      if (printed == null || consumed == null) return null;
+      if ((printed - consumed).abs() < 0.001) return null;
+      return '$basisLabel: ${_number.format(printed)} $unitLabel';
+    }
+
+    final energyValue = parseNum(activeMap, 'energyKcal');
+    final carbs = parseNum(activeMap, 'carbohydrateG');
+    final protein = parseNum(activeMap, 'proteinG');
+    final fat = parseNum(activeMap, 'fatG');
+    final hasCompleteMacroShare =
+        carbs != null && protein != null && fat != null && (carbs + protein + fat) > 0;
+
+    final servingWeightText = servingWeight != null && unit != null && selectedServings != null
+        ? '${_number.format(servingWeight * selectedServings)} $unit'
+        : null;
+    final portionSubtitleParts = <String>[
+      'Porsimu · ${_display(servings)} sajian',
+      ?servingWeightText,
+      if (servingKnown) 'Takaran saji ${_display(serving!)} $unit',
+      if (pack != null) '${_display(pack)} sajian/kemasan',
+    ];
+
+    final summaryBody = switch (portion['energyKcal']) {
+      final kcal? =>
+        '$name menyumbang sekitar ${_number.format(double.parse(kcal))} kkal untuk ${_display(servings)} sajian yang kamu pilih.',
+      _ when values['energyKcal'] != null =>
+        'Label $name mencantumkan ${_display(values['energyKcal']!)} kkal ($basisLabel). Periksa takaran saji agar porsimu tercatat sesuai.',
+      _ when analysis.ingredients != null =>
+        'Dari foto $name, kamu dapat memeriksa daftar bahan kemasan di bagian komposisi serta melengkapi angka gizi jika diperlukan.',
+      _ => 'Cek takaran dan tabel nilai gizi pada kemasan $name sebelum menyimpan porsimu.',
+    };
+
+    // Zat gizi tambahan selain 3 makronutrisi utama.
+    final companionSpecs = <(String, String, String, ScanNutritionIconKind, Color, Color, Color)>[
+      (
+        'sugarG',
+        'Gula',
+        'g',
+        ScanNutritionIconKind.sugar,
+        const Color(0xFFFEF5E4),
+        const Color(0xFF9A5B13),
+        const Color(0xFFF6D58E),
+      ),
+      (
+        'fibreG',
+        'Serat',
+        'g',
+        ScanNutritionIconKind.fiber,
+        AppColors.softMint,
+        AppColors.actionGreen,
+        AppColors.flexDuoFill,
+      ),
+      (
+        'sodiumMg',
+        'Natrium',
+        'mg',
+        ScanNutritionIconKind.sodium,
+        AppColors.mintControlFill,
+        AppColors.botanicalDepth,
+        AppColors.dividerSoft,
+      ),
+      (
+        'saturatedFatG',
+        'Lemak jenuh',
+        'g',
+        ScanNutritionIconKind.fat,
+        const Color(0xFFFEF5E4),
+        const Color(0xFF9A5B13),
+        const Color(0xFFF6D58E),
+      ),
+      (
+        'saltG',
+        'Garam',
+        'g',
+        ScanNutritionIconKind.sodium,
+        AppColors.mintControlFill,
+        AppColors.botanicalDepth,
+        AppColors.dividerSoft,
+      ),
+    ];
+
+    // Selalu tampilkan Serat & Natrium bila ada data gizi; tampilkan Gula, Lemak jenuh, Garam bila terbaca.
+    final visibleCompanions = [
+      for (final spec in companionSpecs)
+        if (parseNum(activeMap, spec.$1) != null || spec.$1 == 'fibreG' || spec.$1 == 'sodiumMg')
+          spec,
+    ];
+
+    return [
+      // Identitas produk & porsi (selaras dengan _MealIdentityHeader)
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.memory(
+              widget.photo.bytes,
+              width: 58,
+              height: 58,
+              fit: BoxFit.cover,
             ),
-            Card(
-              color: AppColors.surface,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: textTheme.headlineMedium?.copyWith(
+                    fontSize: 22,
+                    color: AppColors.textInk,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                    height: 1.18,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  portionSubtitleParts.take(2).join(' · '),
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                if (portionSubtitleParts.length > 2) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    portionSubtitleParts.skip(2).join(' · '),
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+                if (_categoryLabels[category] case final categoryLabel?) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.mintControlFill,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.borderSubtle),
+                    ),
+                    child: Text(
+                      categoryLabel,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textInk,
+                      ),
+                    ),
+                  ),
+                ],
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    description,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 12.5,
+                      color: AppColors.textMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
+
+      // TIER 1A: Hero Energi Kemasan (Botanical Forest, seragam dengan makanan)
+      _LabelEnergyHeroCard(
+        eyebrow: usePortion ? 'Energi porsi ini' : 'Informasi nilai gizi',
+        basisLabel: basisLabel,
+        energyDisplay: energyValue != null
+            ? '${_number.format(energyValue)} kkal'
+            : values.isEmpty
+            ? 'Angka gizi belum terbaca.'
+            : 'Tidak tercatat',
+        hasNumericEnergy: energyValue != null,
+        printedEnergyNote: printedReference('energyKcal', 'kkal'),
+        packEnergyNote: packEnergy != null
+            ? 'Energi satu kemasan sekitar ${_number.format(packEnergy)} kkal.'
+            : null,
+        macroShare: hasCompleteMacroShare
+            ? _LabelMacroShare.fromGrams(carbs: carbs, protein: protein, fat: fat)
+            : null,
+      ),
+
+      if (values.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        // TIER 1B: Trio Makronutrisi Utama (Karbohidrat, Protein, Lemak total)
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final macroCards = <Widget>[
+              _LabelMacroCard(
+                iconKind: ScanNutritionIconKind.carbohydrate,
+                label: 'Karbohidrat',
+                value: formatActive('carbohydrateG', 'g'),
+                recorded: carbs != null,
+                referenceNote: printedReference('carbohydrateG', 'g'),
+                iconBg: AppColors.limeMist,
+                iconStroke: AppColors.primaryGreen,
+                iconFill: AppColors.freshLime,
+                accentColor: const Color(0xFF9AC95B),
+              ),
+              _LabelMacroCard(
+                iconKind: ScanNutritionIconKind.protein,
+                label: 'Protein',
+                value: formatActive('proteinG', 'g'),
+                recorded: protein != null,
+                referenceNote: printedReference('proteinG', 'g'),
+                iconBg: AppColors.softMint,
+                iconStroke: AppColors.actionGreen,
+                iconFill: AppColors.lightMintCtaStart,
+                accentColor: AppColors.freshMint,
+              ),
+              _LabelMacroCard(
+                iconKind: ScanNutritionIconKind.fat,
+                label: 'Lemak total',
+                value: formatActive('fatG', 'g'),
+                recorded: fat != null,
+                referenceNote: printedReference('fatG', 'g'),
+                iconBg: const Color(0xFFFEF5E4),
+                iconStroke: const Color(0xFF9A5B13),
+                iconFill: const Color(0xFFF6D58E),
+                accentColor: const Color(0xFFD98A2B),
+              ),
+            ];
+
+            if (constraints.maxWidth >= 304 && textScale <= 1.15) {
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: macroCards[0]),
+                    const SizedBox(width: 8),
+                    Expanded(child: macroCards[1]),
+                    const SizedBox(width: 8),
+                    Expanded(child: macroCards[2]),
+                  ],
+                ),
+              );
+            }
+
+            final twoCols = constraints.maxWidth >= 260 && textScale <= 1.45;
+            final cardWidth = twoCols ? (constraints.maxWidth - 10) / 2 : constraints.maxWidth;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final card in macroCards) SizedBox(width: cardWidth, child: card),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 10),
+        // TIER 1C: Kartu Zat Gizi Pendamping (Gula, Serat, Natrium, Lemak jenuh, Garam)
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final twoCols = constraints.maxWidth >= 304 && textScale <= 1.25;
+            final cards = <Widget>[
+              for (final spec in visibleCompanions)
+                _LabelCompanionCard(
+                  iconKind: spec.$4,
+                  label: spec.$2,
+                  value: formatActive(spec.$1, spec.$3),
+                  recorded: parseNum(activeMap, spec.$1) != null,
+                  referenceNote: printedReference(spec.$1, spec.$3),
+                  iconBg: spec.$5,
+                  iconStroke: spec.$6,
+                  iconFill: spec.$7,
+                ),
+            ];
+
+            if (!twoCols) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    cards[i],
+                  ],
+                ],
+              );
+            }
+
+            // Susun berpasangan; jika jumlah ganjil, kartu terakhir merentang penuh agar tidak yatim.
+            final rows = <Widget>[];
+            for (var i = 0; i < cards.length; i += 2) {
+              if (i > 0) rows.add(const SizedBox(height: 10));
+              if (i + 1 < cards.length) {
+                rows.add(
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: cards[i]),
+                        const SizedBox(width: 10),
+                        Expanded(child: cards[i + 1]),
+                      ],
+                    ),
+                  ),
+                );
+              } else {
+                rows.add(cards[i]);
+              }
+            }
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+          },
+        ),
+      ],
+
+      if (analysis.ingredients case final ingredients?) ...[
+        const SizedBox(height: 12),
+        Container(
+          key: const Key('scan_label_ingredients_card'),
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.borderSubtle),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppColors.mintControlFill,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Center(
+                      child: ScanNutritionIcon(
+                        kind: ScanNutritionIconKind.ingredients,
+                        size: 18,
+                        strokeColor: AppColors.botanicalDepth,
+                        fillColor: AppColors.dividerSoft,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        'Komposisi yang terbaca',
+                        style: textTheme.titleSmall?.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textInk,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 9),
+              Text(
+                ingredients,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontSize: 13.5,
+                  color: AppColors.textMuted,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+
+      const SizedBox(height: 18),
+      // TIER 2: Spotlight Ringkasan
+      ScanResultInsight.summary(summaryBody),
+      const SizedBox(height: 12),
+      // TIER 3: Saran
+      ScanResultInsight.advice(dailyNutritionAdvice(dashboard, portion, DateTime.now())),
+      const SizedBox(height: 12),
+      // TIER 4: Catatan Perhitungan
+      const ScanResultInsight.calculation(
+        'Angka dari label disesuaikan dengan jumlah sajian yang kamu pilih. Cek satuan dan jumlahnya di kemasan sebelum menyimpan.',
+      ),
+
+      const SizedBox(height: 20),
+      // Footer Aksi (selaras dengan ScanEstimationResultScreen)
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: _busy ? null : AppGradients.forestCta,
+          color: _busy ? AppColors.borderStrong : null,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: FilledButton.icon(
+          onPressed: _busy ? null : () => unawaited(_confirm(askAssistant: true)),
+          icon: SeporseeIcons.assistant(size: 19, strokeColor: Colors.white),
+          label: const Text('Konfirmasi dan Tanya AI'),
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(52),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: _busy ? null : () => unawaited(_confirm(askAssistant: false)),
+        icon: _submitting
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: AppColors.primaryGreen,
+                ),
+              )
+            : const ScanNutritionIcon(
+                kind: ScanNutritionIconKind.journalAdd,
+                size: 19,
+                strokeColor: AppColors.primaryGreen,
+                fillColor: AppColors.flexDuoFill,
+              ),
+        label: const Text('Tambahkan ke Jurnal'),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.primaryGreen,
+          side: const BorderSide(color: AppColors.primaryGreen, width: 1.4),
+          minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: _busy ? null : () => unawaited(_review()),
+        icon: SeporseeIcons.edit(size: 17),
+        label: const Text('Periksa atau koreksi angka'),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.mintControlFill,
+          foregroundColor: AppColors.textInk,
+          side: const BorderSide(color: AppColors.borderStrong),
+          minimumSize: const Size.fromHeight(48),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ];
+  }
+}
+
+class _LabelStepIndicator extends StatelessWidget {
+  const _LabelStepIndicator({required this.isResultStage});
+
+  final bool isResultStage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const _LabelStepNode(
+          label: 'Foto',
+          isCompleted: true,
+          isActive: false,
+          child: Icon(Icons.check, size: 15, color: AppColors.primaryGreen),
+        ),
+        const Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: 18),
+            child: Divider(thickness: 2, color: AppColors.freshMint),
+          ),
+        ),
+        _LabelStepNode(
+          label: 'Detail',
+          isCompleted: isResultStage,
+          isActive: !isResultStage,
+          child: isResultStage
+              ? const Icon(Icons.check, size: 15, color: AppColors.primaryGreen)
+              : const Text(
+                  '2',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textInk,
+                  ),
+                ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: Divider(
+              thickness: 2,
+              color: isResultStage ? AppColors.freshMint : AppColors.borderSubtle,
+            ),
+          ),
+        ),
+        _LabelStepNode(
+          label: 'Hasil',
+          isCompleted: false,
+          isActive: isResultStage,
+          child: Text(
+            '3',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: isResultStage ? AppColors.textInk : AppColors.textMuted,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LabelStepNode extends StatelessWidget {
+  const _LabelStepNode({
+    required this.label,
+    required this.isCompleted,
+    required this.isActive,
+    required this.child,
+  });
+
+  final String label;
+  final bool isCompleted;
+  final bool isActive;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isCompleted
+                ? AppColors.softMint
+                : isActive
+                ? AppColors.limeMist
+                : AppColors.surface,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: isCompleted || isActive
+                  ? AppColors.freshMint
+                  : AppColors.stepperInactiveBorder,
+              width: isActive ? 1.8 : 1.3,
+            ),
+          ),
+          child: child,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+            color: isActive || isCompleted ? AppColors.textInk : AppColors.textMuted,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+final class _LabelMacroShare {
+  const _LabelMacroShare({
+    required this.carbPercent,
+    required this.proteinPercent,
+    required this.fatPercent,
+  });
+
+  factory _LabelMacroShare.fromGrams({
+    required double carbs,
+    required double protein,
+    required double fat,
+  }) {
+    final total = carbs + protein + fat;
+    final carbPct = ((carbs / total) * 100).round().clamp(0, 100);
+    final proteinPct = ((protein / total) * 100).round().clamp(0, 100 - carbPct);
+    final fatPct = (100 - carbPct - proteinPct).clamp(0, 100);
+    return _LabelMacroShare(
+      carbPercent: carbPct,
+      proteinPercent: proteinPct,
+      fatPercent: fatPct,
+    );
+  }
+
+  final int carbPercent;
+  final int proteinPercent;
+  final int fatPercent;
+}
+
+class _LabelEnergyHeroCard extends StatelessWidget {
+  const _LabelEnergyHeroCard({
+    required this.eyebrow,
+    required this.basisLabel,
+    required this.energyDisplay,
+    required this.hasNumericEnergy,
+    this.printedEnergyNote,
+    this.packEnergyNote,
+    this.macroShare,
+  });
+
+  final String eyebrow;
+  final String basisLabel;
+  final String energyDisplay;
+  final bool hasNumericEnergy;
+  final String? printedEnergyNote;
+  final String? packEnergyNote;
+  final _LabelMacroShare? macroShare;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      key: const Key('scan_label_energy_hero'),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withValues(alpha: 0.14),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: [0.0, 0.55, 1.0],
+              colors: [
+                AppColors.botanicalHeroMid,
+                AppColors.botanicalDepth,
+                AppColors.primaryDark,
+              ],
+            ),
+          ),
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: CustomPaint(painter: _LabelHeroContourPainter()),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 17, 18, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Informasi nilai gizi', style: theme.titleMedium),
-                    Text(_basisLabels[basis] ?? 'Dasar takaran belum terbaca'),
-                    if (values.isEmpty) const Text('Angka gizi belum terbaca.'),
-                    for (final entry in _nutrients.entries)
-                      if (values[entry.key] case final amount?)
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(entry.value.$1),
-                          trailing: Text('${_display(amount)} ${entry.value.$2}'),
+                    Row(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Center(
+                            child: ScanNutritionIcon(
+                              kind: ScanNutritionIconKind.energy,
+                              size: 20,
+                              strokeColor: Colors.white,
+                              fillColor: AppColors.freshLime.withValues(alpha: 0.52),
+                            ),
+                          ),
                         ),
-                    if (packEnergy != null)
-                      Text('Energi satu kemasan sekitar ${_number.format(packEnergy)} kkal.'),
-                    if (analysis.ingredients case final ingredients?) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            eyebrow,
+                            style: textTheme.titleSmall?.copyWith(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFEBF8C6),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+                          ),
+                          child: Text(
+                            basisLabel,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      energyDisplay,
+                      style: textTheme.headlineMedium?.copyWith(
+                        fontSize: hasNumericEnergy ? 33 : 21,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: hasNumericEnergy ? -0.9 : -0.25,
+                        height: 1.15,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    if (printedEnergyNote != null || packEnergyNote != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (printedEnergyNote case final note?)
+                              Text(
+                                note,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFFEAF7F0),
+                                ),
+                              ),
+                            if (packEnergyNote case final note?) ...[
+                              if (printedEnergyNote != null) const SizedBox(height: 3),
+                              Text(
+                                note,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFFEAF7F0),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (macroShare case final share?) ...[
+                      const SizedBox(height: 14),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: SizedBox(
+                          height: 6,
+                          child: Row(
+                            children: [
+                              if (share.carbPercent > 0)
+                                Expanded(
+                                  flex: share.carbPercent,
+                                  child: const ColoredBox(color: AppColors.freshLime),
+                                ),
+                              if (share.proteinPercent > 0)
+                                Expanded(
+                                  flex: share.proteinPercent,
+                                  child: const ColoredBox(color: AppColors.lightMintCtaStart),
+                                ),
+                              if (share.fatPercent > 0)
+                                Expanded(
+                                  flex: share.fatPercent,
+                                  child: const ColoredBox(color: Color(0xFFF3C969)),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 8),
-                      Text('Komposisi yang terbaca', style: theme.titleSmall),
-                      Text(ingredients),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          _LabelHeroDot(
+                            color: AppColors.freshLime,
+                            text: 'Karbo ${share.carbPercent}%',
+                          ),
+                          _LabelHeroDot(
+                            color: AppColors.lightMintCtaStart,
+                            text: 'Protein ${share.proteinPercent}%',
+                          ),
+                          _LabelHeroDot(
+                            color: const Color(0xFFF3C969),
+                            text: 'Lemak ${share.fatPercent}%',
+                          ),
+                        ],
+                      ),
                     ],
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            ScanResultInsight.summary(
-              switch (portion['energyKcal']) {
-                final kcal? =>
-                  '$name memberi sekitar ${_number.format(double.parse(kcal))} kkal untuk ${_display(servings)} sajian yang kamu pilih.',
-                _ when analysis.ingredients != null =>
-                  'Dari foto $name, kamu bisa cek bahan yang tercetak pada kemasan di bagian komposisi.',
-                _ => 'Cek takaran dan tabel gizi pada kemasan $name sebelum menyimpan porsimu.',
-              },
-            ),
-            const SizedBox(height: 10),
-            ScanResultInsight.advice(dailyNutritionAdvice(dashboard, portion, DateTime.now())),
-            const SizedBox(height: 10),
-            const ScanResultInsight.calculation(
-              'Angka dari label disesuaikan dengan jumlah sajian yang kamu pilih. Cek satuan dan jumlahnya di kemasan sebelum menyimpan.',
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: _busy ? null : _review,
-              child: const Text('Periksa atau koreksi angka'),
-            ),
-            FilledButton(
-              onPressed: _busy ? null : () => _confirm(askAssistant: false),
-              child: const Text('Tambahkan ke Jurnal'),
-            ),
-            TextButton(
-              onPressed: _busy ? null : () => _confirm(askAssistant: true),
-              child: const Text('Konfirmasi dan Tanya AI'),
-            ),
-          ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LabelHeroDot extends StatelessWidget {
+  const _LabelHeroDot({required this.color, required this.text});
+
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          text,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFFE3F4EA),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+final class _LabelHeroContourPainter extends CustomPainter {
+  const _LabelHeroContourPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ringPaint = Paint()
+      ..color = AppColors.freshLime.withValues(alpha: 0.12)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 14;
+    canvas.drawCircle(Offset(size.width * 0.90, size.height * 0.72), 76, ringPaint);
+
+    final fillPaint = Paint()
+      ..color = AppColors.freshLime.withValues(alpha: 0.08)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(size.width * 0.94, size.height * 0.18), 46, fillPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _LabelMacroCard extends StatelessWidget {
+  const _LabelMacroCard({
+    required this.iconKind,
+    required this.label,
+    required this.value,
+    required this.recorded,
+    required this.iconBg,
+    required this.iconStroke,
+    required this.iconFill,
+    required this.accentColor,
+    this.referenceNote,
+  });
+
+  final ScanNutritionIconKind iconKind;
+  final String label;
+  final String value;
+  final bool recorded;
+  final Color iconBg;
+  final Color iconStroke;
+  final Color iconFill;
+  final Color accentColor;
+  final String? referenceNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
         ],
       ),
-      bottomNavigationBar: SeporseeBottomNavBar(
-        activeTab: SeporseeNavTab.scan,
-        onTabSelected: (tab) => context.go(switch (tab) {
-          SeporseeNavTab.home => AppRoutes.home,
-          SeporseeNavTab.assistant => AppRoutes.assistant,
-          SeporseeNavTab.scan => AppRoutes.scan,
-          SeporseeNavTab.history => AppRoutes.history,
-          SeporseeNavTab.profile => AppRoutes.profile,
-        }),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Center(
+                  child: ScanNutritionIcon(
+                    kind: iconKind,
+                    size: 19,
+                    strokeColor: iconStroke,
+                    fillColor: iconFill,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 3),
+              if (recorded)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: textTheme.titleLarge?.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textInk,
+                      letterSpacing: -0.35,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                )
+              else
+                Text(
+                  value,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              if (referenceNote case final note?) ...[
+                const SizedBox(height: 3),
+                Text(
+                  note,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            width: 24,
+            height: 3,
+            decoration: BoxDecoration(
+              color: recorded ? accentColor : AppColors.borderSubtle,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LabelCompanionCard extends StatelessWidget {
+  const _LabelCompanionCard({
+    required this.iconKind,
+    required this.label,
+    required this.value,
+    required this.recorded,
+    required this.iconBg,
+    required this.iconStroke,
+    required this.iconFill,
+    this.referenceNote,
+  });
+
+  final ScanNutritionIconKind iconKind;
+  final String label;
+  final String value;
+  final bool recorded;
+  final Color iconBg;
+  final Color iconStroke;
+  final Color iconFill;
+  final String? referenceNote;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Center(
+              child: ScanNutritionIcon(
+                kind: iconKind,
+                size: 19,
+                strokeColor: iconStroke,
+                fillColor: iconFill,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: recorded
+                      ? textTheme.titleMedium?.copyWith(
+                          fontSize: 17.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textInk,
+                          letterSpacing: -0.3,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        )
+                      : textTheme.bodySmall?.copyWith(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textMuted,
+                        ),
+                ),
+                if (referenceNote case final note?) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    note,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -509,47 +1996,94 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
     String label, {
     bool required = false,
     bool positive = false,
-  }) => TextFormField(
-    controller: controller,
-    decoration: InputDecoration(labelText: label),
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    validator: (_) {
-      final value = _value(controller);
-      if (value.isEmpty && !required) return null;
-      if (!_labelDecimal.hasMatch(value) || (positive && double.parse(value) <= 0)) {
-        return 'Masukkan angka yang sesuai dengan label.';
-      }
-      return null;
-    },
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      decoration: _labelInputDecoration(labelText: label),
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      validator: (_) {
+        final value = _value(controller);
+        if (value.isEmpty && !required) return null;
+        if (!_labelDecimal.hasMatch(value) || (positive && double.parse(value) <= 0)) {
+          return 'Masukkan angka yang sesuai dengan label.';
+        }
+        return null;
+      },
+    ),
   );
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * .9,
         child: Form(
           key: _form,
           child: ListView(
-            padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              24 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
             children: [
-              Text('Periksa label dan porsi', style: Theme.of(context).textTheme.titleLarge),
-              const Text('Biarkan kolom kosong jika angkanya tidak terbaca.'),
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderStrong,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Periksa label dan porsi',
+                style: textTheme.titleLarge?.copyWith(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textInk,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Biarkan kolom kosong jika angkanya tidak terbaca.',
+                style: textTheme.bodySmall?.copyWith(
+                  fontSize: 13,
+                  color: AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Informasi produk & takaran',
+                style: textTheme.labelLarge?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.actionGreen,
+                ),
+              ),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: _name,
                 maxLength: 120,
-                decoration: const InputDecoration(labelText: 'Nama produk'),
+                decoration: _labelInputDecoration(labelText: 'Nama produk'),
               ),
+              const SizedBox(height: 8),
               _CategoryField(initial: _category, onChanged: (value) => _category = value),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _description,
                 maxLength: 300,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Deskripsi tambahan (opsional)'),
+                decoration: _labelInputDecoration(labelText: 'Deskripsi tambahan (opsional)'),
               ),
+              const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: _basis,
-                decoration: const InputDecoration(labelText: 'Dasar angka di label'),
+                decoration: _labelInputDecoration(labelText: 'Dasar angka di label'),
                 items: [
                   for (final entry in _basisLabels.entries)
                     DropdownMenuItem(value: entry.key, child: Text(entry.value)),
@@ -557,10 +2091,11 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
                 onChanged: (value) => _basis = value,
                 validator: (value) => value == null ? 'Pilih dasar angka pada label.' : null,
               ),
+              const SizedBox(height: 12),
               _numberField(_serving, 'Takaran 1 sajian', required: true, positive: true),
               DropdownButtonFormField<String>(
                 initialValue: _unit,
-                decoration: const InputDecoration(labelText: 'Satuan takaran saji'),
+                decoration: _labelInputDecoration(labelText: 'Satuan takaran saji'),
                 items: const [
                   DropdownMenuItem(value: 'g', child: Text('Gram (g)')),
                   DropdownMenuItem(value: 'ml', child: Text('Mililiter (ml)')),
@@ -568,13 +2103,59 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
                 onChanged: (value) => _unit = value,
                 validator: (value) => value == null ? 'Pilih satuan takaran saji.' : null,
               ),
+              const SizedBox(height: 12),
               _numberField(_pack, 'Sajian per kemasan', positive: true),
               _numberField(_consumed, 'Jumlah sajian yang dimakan', required: true, positive: true),
+              const SizedBox(height: 8),
+              Text(
+                'Angka nilai gizi pada kemasan',
+                style: textTheme.labelLarge?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.actionGreen,
+                ),
+              ),
+              const SizedBox(height: 10),
               for (final entry in _nutrients.entries)
                 _numberField(_amounts[entry.key]!, '${entry.value.$1} (${entry.value.$2})'),
-              const SizedBox(height: 12),
-              if (_error != null) Text(_error!),
-              FilledButton(onPressed: _save, child: const Text('Simpan koreksi')),
+              if (_error != null) ...[
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.dangerSoft,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.dangerBorder),
+                  ),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.dangerInk,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: AppGradients.forestCta,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: FilledButton(
+                  onPressed: _save,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  child: const Text('Simpan koreksi'),
+                ),
+              ),
             ],
           ),
         ),
@@ -593,7 +2174,7 @@ class _CategoryField extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
     initialValue: _categoryLabels.containsKey(initial) ? initial : '',
     isExpanded: true,
-    decoration: const InputDecoration(labelText: 'Kategori produk'),
+    decoration: _labelInputDecoration(labelText: 'Kategori produk'),
     items: [
       const DropdownMenuItem(value: '', child: Text('Belum dipilih')),
       for (final entry in _categoryLabels.entries)

@@ -227,4 +227,72 @@ void main() {
       expect(find.text('Tambahkan ke Jurnal'), findsNothing);
     },
   );
+
+  testWidgets(
+    'hasil analisis label mengikuti hierarki 4 tingkat dan rapi pada lebar 360 dp',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final repository = _LabelRepository(
+        label: {
+          'productName': 'Susu Oat Cokelat',
+          'category': 'drink',
+          'basis': 'serving',
+          'servingUnit': 'ml',
+          'servingAmount': '200',
+          'packageServings': '2',
+          'ingredients': 'Air, gandum oat, bubuk kakao, gula tebu, garam laut',
+          'nutrients': {
+            'energyKcal': '140',
+            'carbohydrateG': '22',
+            'proteinG': '4',
+            'fatG': '3.5',
+            'sugarG': '9',
+            'fibreG': '2',
+            'sodiumMg': '95',
+          },
+        },
+      );
+      await tester.pumpWidget(_app(repository));
+
+      // Preset sajian 2 sajian memperbarui isian porsi.
+      await tester.tap(find.text('2 sajian'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Analisis label'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Analisis label'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('scan_label_energy_hero')), findsOneWidget);
+      expect(find.text('280 kkal'), findsOneWidget);
+      expect(find.text('Per sajian'), findsOneWidget);
+      expect(find.text('44 g'), findsOneWidget);
+      expect(find.text('8 g'), findsOneWidget);
+      expect(find.text('7 g'), findsOneWidget);
+      expect(find.text('Gula'), findsOneWidget);
+      expect(find.text('18 g'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('scan_result_calculation_note')),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      final summary = find.byKey(const Key('scan_result_summary_spotlight'));
+      final advice = find.byKey(const Key('scan_result_advice_card'));
+      final notes = find.byKey(const Key('scan_result_calculation_note'));
+      expect(summary, findsOneWidget);
+      expect(advice, findsOneWidget);
+      expect(notes, findsOneWidget);
+      expect(tester.getTopLeft(summary).dy, lessThan(tester.getTopLeft(advice).dy));
+      expect(tester.getTopLeft(advice).dy, lessThan(tester.getTopLeft(notes).dy));
+    },
+  );
 }
