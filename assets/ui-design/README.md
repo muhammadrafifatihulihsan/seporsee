@@ -2,6 +2,8 @@
 
 Direktori ini menyimpan desain layar dan komponen aplikasi Android **seporsee** secara lengkap (`00`–`17`) dalam format **SVG terstruktur** yang siap di-import dan di-slice di **Figma** maupun **FigCraft** (seluruh komponen memakai grup `<g id="...">` terpisah, bentuk vektor murni, dan elemen `<text>` hidup tanpa `<foreignObject>` atau `<filter>` raster).
 
+Lihat [tangkapan layar aplikasi](../../README.md#antarmuka-aplikasi) untuk tampilan Beranda, hasil estimasi hidangan, dan label kemasan pada build Flutter.
+
 ## Spektrum Warna, Gradien & Sistem Ikon
 
 - **Latar & Permukaan:** Alabaster bersih (`#FAFBF7`), permukaan kartu murni (`#FFFFFF`), aksen hangat *Warm Lime Mist* (`#F4F8E4`), dan *Sage Mint Soft* (`#E5F4EC`) secara konsisten termasuk layar kamera scan.

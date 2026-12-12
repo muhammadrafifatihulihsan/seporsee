@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Flutter-Dart%203.13+-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter dan Dart" />
   <img src="https://img.shields.io/badge/TypeScript-Fastify%20%C2%B7%20PostgreSQL-2F9B76?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript Fastify PostgreSQL" />
   <img src="https://img.shields.io/badge/Vision-Google%20ML%20Kit%20%C2%B7%20DeepSeek-24543D?style=for-the-badge" alt="Google ML Kit dan DeepSeek" />
-  <a href="https://github.com/muhammadrafifatihulihsan/seporsee/releases/tag/v1.0.0-rc.1"><img src="https://img.shields.io/badge/Prarilis-v1.0.0--rc.1-1E624B?style=for-the-badge" alt="Prarilis Android v1.0.0-rc.1" /></a>
+  <a href="https://drive.google.com/drive/folders/12dpji7uZ6cY9XHTJa-RR-vXabw8McUmD?usp=sharing"><img src="https://img.shields.io/badge/APK-v1.0.1-1E624B?style=for-the-badge" alt="Unduh seporsee 1.0.1 untuk Android" /></a>
   <a href="https://github.com/muhammadrafifatihulihsan/seporsee/actions/workflows/backend-quality.yml"><img src="https://github.com/muhammadrafifatihulihsan/seporsee/actions/workflows/backend-quality.yml/badge.svg?branch=development" alt="Pemeriksaan backend pada development" /></a>
 </p>
 
@@ -34,9 +34,17 @@
 
 ## Unduh APK Android
 
-[Unduh APK ARM64](https://github.com/muhammadrafifatihulihsan/seporsee/releases/download/v1.0.0-rc.1/seporsee-v1.0.0-rc.1-arm64-v8a.apk) · [Catatan prarilis](https://github.com/muhammadrafifatihulihsan/seporsee/releases/tag/v1.0.0-rc.1) · [Verifikasi SHA-256](https://github.com/muhammadrafifatihulihsan/seporsee/releases/download/v1.0.0-rc.1/seporsee-v1.0.0-rc.1-arm64-v8a.apk.sha256)
+[Unduh seporsee 1.0.1 di Google Drive](https://drive.google.com/drive/folders/12dpji7uZ6cY9XHTJa-RR-vXabw8McUmD?usp=sharing)
 
-Prarilis ini berasal dari branch [`rafi`](https://github.com/muhammadrafifatihulihsan/seporsee/tree/rafi) untuk Android 7.0 (API 24) atau lebih baru pada perangkat `arm64-v8a`. Analisis, Asisten, dan sinkronisasi jurnal menggunakan koneksi ke backend seporsee. Lihat [panduan build](app/README.md#build-apk-android-arm64) untuk membuat APK dari sumber.
+Unduh satu APK. Pilih **`seporsee-1.0.1-gabungan.apk`** jika belum tahu jenis prosesor HP, atau **`seporsee-1.0.1-arm64-v8a.apk`** untuk HP ARM 64-bit jika ingin unduhan yang lebih kecil. Keduanya mendukung Android 7.0 atau lebih baru. Buka file APK yang dipilih untuk memasang atau memperbarui aplikasi. [Panduan build](app/README.md#build-apk-android-arm64)
+
+## Antarmuka Aplikasi
+
+Tampilan seporsee mencakup ringkasan jurnal di Beranda, hasil estimasi hidangan, serta pembacaan label kemasan. Tangkapan layar menggunakan foto dan data sintetis. [Arsip 18 desain layar](assets/ui-design/README.md)
+
+| Beranda | Estimasi hidangan | Label kemasan |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/beranda.png" width="235" alt="Beranda dengan ringkasan gizi, tren mingguan, dan catatan terbaru" /> | <img src="docs/screenshots/hasil-estimasi.png" width="235" alt="Hasil estimasi dengan angka gizi per porsi dan ringkasan" /> | <img src="docs/screenshots/label-kemasan.png" width="235" alt="Hasil label kemasan dengan takaran saji, kategori, dan komposisi" /> |
 
 ## Tentang seporsee
 
@@ -113,14 +121,6 @@ Onboarding terdiri dari 3 langkah ringkas: pilihan fokus tujuan, penandaan alerg
 2. Isi detail porsi jika diperlukan, lalu pilih Analisis. DeepSeek membaca hidangan atau label kemasan.
 3. Tinjau hasil dan koreksi porsi atau nilai label. Backend menghitung nilai gizi berdasarkan porsi tersebut.
 4. Simpan ke Jurnal atau lanjutkan percakapan di Asisten.
-
-## Antarmuka Aplikasi
-
-Tangkapan berikut diambil dari widget Flutter terkini dengan foto dan data sintetis. [Arsip 18 desain layar](assets/ui-design/README.md) tetap menjadi referensi desain.
-
-| Beranda | Hasil estimasi | Label gizi kemasan |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/beranda.png" width="235" alt="Beranda dengan ringkasan gizi, tren mingguan, dan catatan terbaru" /> | <img src="docs/screenshots/hasil-estimasi.png" width="235" alt="Hasil estimasi dengan angka gizi per porsi dan ringkasan" /> | <img src="docs/screenshots/label-kemasan.png" width="235" alt="Hasil label kemasan dengan takaran saji, kategori, dan komposisi" /> |
 
 ## Arsitektur dan Teknologi
 

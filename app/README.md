@@ -78,16 +78,17 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8888
 
 ## Build APK Android ARM64
 
-The `rafi` prerelease uses a signed APK for `arm64-v8a`. Set up the Android SDK and the project's existing signing key. Keep the keystore and `android/key.properties` local. From `app/`, run:
+The Android 1.0.1 distribution includes a signed ARM64 APK and a combined APK for ARM 32-bit, ARM 64-bit, and x86-64. Set up the Android SDK and the existing signing key. Keep the keystore and `android/key.properties` local. From `app/`, run:
 
 ```powershell
 $releaseClientId = node --env-file-if-exists=../.env -p "process.env.GOOGLE_SERVER_CLIENT_ID || ''"
 if (-not $releaseClientId -or -not (Test-Path android/key.properties)) { throw 'Release signing or Google client configuration is missing.' }
-flutter build apk --release --split-per-abi --target-platform=android-arm64 `
-  --build-name=1.0.0 --build-number=2 `
-  --dart-define=APP_ENV=production `
-  --dart-define=API_BASE_URL=https://api.rafitesting.cloud `
-  "--dart-define=GOOGLE_SERVER_CLIENT_ID=$releaseClientId"
+$releaseArgs = @('build', 'apk', '--release', '--build-name=1.0.1',
+  '--dart-define=APP_ENV=production',
+  '--dart-define=API_BASE_URL=https://api.rafitesting.cloud',
+  "--dart-define=GOOGLE_SERVER_CLIENT_ID=$releaseClientId")
+flutter @releaseArgs --split-per-abi --target-platform=android-arm64 --build-number=3
+flutter @releaseArgs --target-platform=android-arm,android-arm64,android-x64 --build-number=2003
 ```
 
-The artifact is `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Verify its signature with Android SDK `apksigner` and publish the SHA-256 of the APK alongside the download. An update must use the existing signing key and a version code supported by the device. [Flutter Android deployment](https://docs.flutter.dev/deployment/android)
+The build outputs `app-arm64-v8a-release.apk` and `app-release.apk` under `build/app/outputs/flutter-apk/`. Both packages use Android version code `2003` so an ARM64 device can switch packages without a downgrade. Verify both signatures with Android SDK `apksigner`. Copy the verified APKs to the Git-ignored `seporsee-build-apk/` folder and use the [distribution filenames](../README.md#unduh-apk-android). [Flutter Android deployment](https://docs.flutter.dev/deployment/android)

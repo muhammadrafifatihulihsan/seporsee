@@ -13,7 +13,7 @@
 | Security and package management | [Security baseline](engineering/security-baseline.md) · [Monorepo policy](engineering/monorepo-dependency-policy.md) |
 | Design assets and synthetic fixtures | [Android SVG and PNG assets](../assets/ui-design/README.md) · [Brand assets](../assets/brand/README.md) · [Illustrations and food fixtures](../assets/illustrations/README.md) |
 | Current app, API baseline, and runner scripts | [Flutter app instructions](../app/README.md) · [API commands](../api/README.md) · [Cross-platform scripts](../scripts/README.md) |
-| Android ARM64 prerelease and PR handoff | [Build instructions](../app/README.md#build-apk-android-arm64) · [Release notes and PR text](releases/v1.0.0-rc.1.md) · [Current app screenshots](../README.md#antarmuka-aplikasi) |
+| Android downloads and build | [Google Drive downloads](../README.md#unduh-apk-android) · [Build instructions](../app/README.md#build-apk-android-arm64) · [Current app screenshots](../README.md#antarmuka-aplikasi) · [Earlier prerelease notes](releases/v1.0.0-rc.1.md) |
 | Label photo analysis and journal result caching | [App–API integration and cache policy](engineering/app-api-integration-plan.md#local-reads-for-journal-estimates) · [Label analysis verification](engineering/backend/api-testing.md#label-vision-and-journal-revision-cache) |
 
 ## Module entry points and baseline checks
