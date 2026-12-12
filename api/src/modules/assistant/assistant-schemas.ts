@@ -11,12 +11,13 @@ const citationSchema = {
   required: ['citationKey', 'kind', 'title', 'publisher', 'version', 'pageNumber', 'excerpt'],
   properties: {
     citationKey: { type: 'string' },
-    kind: { type: 'string', enum: ['catalog', 'knowledge'] },
+    kind: { type: 'string', enum: ['catalog', 'knowledge', 'web'] },
     title: { type: 'string' },
     publisher: { type: 'string' },
     version: { type: 'string' },
     pageNumber: { type: 'integer', nullable: true },
     excerpt: { type: 'string' },
+    url: { type: 'string', format: 'uri' },
   },
 };
 

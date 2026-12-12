@@ -6,12 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../splash/presentation/providers/splash_providers.dart';
 import '../../domain/entities/auth_registration.dart';
 import '../../domain/validators/auth_form_validator.dart';
 import '../providers/auth_providers.dart';
@@ -139,9 +141,17 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
       case Failure<EmailOtpVerificationResult>(:final exception):
         setState(() {
           _isSubmitting = false;
-          _submissionError = exception.message;
+          _submissionError = _formatOtpServerError(exception);
         });
     }
+  }
+
+  String _formatOtpServerError(AppException exception) {
+    if (exception is ApiException && exception.statusCode == 400) {
+      return 'Kode tidak cocok atau sesi verifikasi tidak ditemukan. '
+          'Periksa folder Spam, atau jika email ini sudah terdaftar silakan kembali dan pilih Masuk.';
+    }
+    return exception.message;
   }
 
   Future<void> _handleResendOtp() async {
@@ -183,7 +193,7 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
       case Failure<EmailOtpDispatchResult>(:final exception):
         setState(() {
           _isResending = false;
-          _submissionError = exception.message;
+          _submissionError = _formatOtpServerError(exception);
         });
     }
   }
@@ -216,10 +226,11 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
     }
 
     switch (result) {
-      case Success<AuthRegistrationResult>():
+      case Success<AuthRegistrationResult>(:final value):
         _cooldownTimer?.cancel();
         setState(() => _isSubmitting = false);
-        context.go(AppRoutes.onboardingFocus);
+        if (value.onboardingStep == null) ref.invalidate(splashStartupProvider);
+        context.go(AppRoutes.forOnboardingStep(value.onboardingStep));
       case Failure<AuthRegistrationResult>(:final exception):
         setState(() {
           _isSubmitting = false;

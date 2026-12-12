@@ -83,6 +83,14 @@ void main() {
         );
         expect(wordmarkWidget.width, 164);
 
+        // Pastikan ikon, wordmark, dan slogan tepat di tengah horizontal layar 390px.
+        expect(tester.getCenter(find.byType(SeporseeAppIcon)).dx, closeTo(195.0, 2.0));
+        expect(tester.getCenter(find.byType(SeporseeWordmark)).dx, closeTo(195.0, 2.0));
+        expect(
+          tester.getCenter(find.text('Kenali makananmu, pahami gizimu.')).dx,
+          closeTo(195.0, 2.0),
+        );
+
         final decoratedBackground = find.byWidgetPredicate(
           (widget) =>
               widget is DecoratedBox &&

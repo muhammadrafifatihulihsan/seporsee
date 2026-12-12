@@ -14,6 +14,7 @@ import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../splash/presentation/providers/splash_providers.dart';
 import '../../domain/entities/auth_registration.dart';
 import '../../domain/validators/auth_form_validator.dart';
 import '../providers/auth_providers.dart';
@@ -205,9 +206,10 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
 
     switch (result) {
-      case Success<AuthRegistrationResult>():
+      case Success<AuthRegistrationResult>(:final value):
         setState(() => _isSubmitting = false);
-        context.go(AppRoutes.onboardingFocus);
+        if (value.onboardingStep == null) ref.invalidate(splashStartupProvider);
+        context.go(AppRoutes.forOnboardingStep(value.onboardingStep));
       case Failure<AuthRegistrationResult>(:final exception):
         final isWeakPassword = exception is ApiException && exception.isWeakPassword;
         setState(() {
@@ -259,9 +261,14 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       child: Scaffold(
         backgroundColor: AppColors.surface,
         body: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
           child: Stack(
             children: <Widget>[
-              const Positioned.fill(
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 280,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: AppGradients.authHeaderAir,
@@ -305,7 +312,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   loginLabel: l10n.authTabLogin,
                                   onModeSelected: _handleModeChange,
                                 ),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 18),
                                 AuthTextField(
                                   fieldKey: const Key('register_nickname_field'),
                                   controller: _nicknameController,
@@ -328,7 +335,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   },
                                   onSubmitted: (_) => _emailFocusNode.requestFocus(),
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 14),
                                 AuthTextField(
                                   fieldKey: const Key('register_email_field'),
                                   controller: _emailController,
@@ -351,7 +358,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   },
                                   onSubmitted: (_) => _passwordFocusNode.requestFocus(),
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 14),
                                 AuthTextField(
                                   fieldKey: const Key('register_password_field'),
                                   controller: _passwordController,
@@ -379,7 +386,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                       kind: _obscurePassword
                                           ? FlexDuoIconKind.eye
                                           : FlexDuoIconKind.eyeOff,
-                                      size: 24,
+                                      size: 22,
                                     ),
                                   ),
                                   onChanged: (_) {
@@ -392,7 +399,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   },
                                   onSubmitted: (_) => unawaited(_submitEmailRegistration()),
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 14),
                                 _ConsentSection(
                                   accepted: _acceptedTerms,
                                   showError: _showConsentError,
@@ -412,7 +419,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   },
                                 ),
                                 if (_submissionError != null) ...<Widget>[
-                                  const SizedBox(height: 14),
+                                  const SizedBox(height: 12),
                                   Semantics(
                                     liveRegion: true,
                                     child: DecoratedBox(
@@ -445,7 +452,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     ),
                                   ),
                                 ],
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 16),
                                 DecoratedBox(
                                   decoration: BoxDecoration(
                                     gradient: _isSubmitting ? null : AppGradients.forestCta,
@@ -506,7 +513,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                           ),
                                   ),
                                 ),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 16),
                                 Row(
                                   children: <Widget>[
                                     const Expanded(
@@ -537,7 +544,7 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 16),
                                 OutlinedButton(
                                   onPressed: _isSubmitting ? null : _submitGoogleRegistration,
                                   style: ButtonStyle(
@@ -556,7 +563,9 @@ final class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                             states.contains(
                                               WidgetState.focused,
                                             )) {
-                                          return AppColors.primaryGreen.withValues(alpha: 0.08);
+                                          return AppColors.primaryGreen.withValues(
+                                            alpha: 0.08,
+                                          );
                                         }
                                         return null;
                                       },
@@ -665,36 +674,29 @@ final class _ConsentSection extends StatelessWidget {
               child: InkResponse(
                 onTap: onToggle,
                 radius: 24,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: accepted ? AppColors.deepForest : AppColors.canvas,
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(
-                            color: accepted
-                                ? AppColors.deepForest
-                                : (showError ? AppColors.danger : AppColors.borderStrong),
-                            width: 1.4,
-                          ),
-                        ),
-                        child: SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: accepted
-                              ? const Icon(
-                                  Icons.check,
-                                  size: 15,
-                                  color: AppColors.surface,
-                                )
-                              : null,
-                        ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 2, 12, 14),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: accepted ? AppColors.deepForest : AppColors.canvas,
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(
+                        color: accepted
+                            ? AppColors.deepForest
+                            : (showError ? AppColors.danger : AppColors.borderStrong),
+                        width: 1.4,
                       ),
+                    ),
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: accepted
+                          ? const Icon(
+                              Icons.check,
+                              size: 15,
+                              color: AppColors.surface,
+                            )
+                          : null,
                     ),
                   ),
                 ),
@@ -702,12 +704,12 @@ final class _ConsentSection extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: 1),
                 child: Text.rich(
                   TextSpan(
                     style: const TextStyle(
                       fontFamily: AppTypography.fontFamily,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: AppColors.textInk,
                       height: 1.5,

@@ -5,6 +5,7 @@ import 'package:seporsee/app/app.dart';
 import 'package:seporsee/core/error/app_exception.dart';
 import 'package:seporsee/core/error/result.dart';
 import 'package:seporsee/core/theme/app_theme.dart';
+import 'package:seporsee/core/widgets/flat_character_avatar.dart';
 import 'package:seporsee/core/widgets/seporsee_bottom_nav_bar.dart';
 import 'package:seporsee/features/profile/data/in_memory_profile_repository.dart';
 import 'package:seporsee/features/profile/domain/entities/user_profile.dart';
@@ -14,6 +15,7 @@ import 'package:seporsee/features/profile/presentation/screens/profile_screen.da
 import 'package:seporsee/features/splash/domain/entities/splash_startup_outcome.dart';
 import 'package:seporsee/features/splash/domain/repositories/splash_startup_repository.dart';
 import 'package:seporsee/features/splash/presentation/providers/splash_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final class _DirectHomeSplashRepository implements SplashStartupRepository {
   const _DirectHomeSplashRepository();
@@ -351,6 +353,11 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Hapus Cache Foto'));
       await tester.pumpAndSettle();
 
+      ScaffoldMessenger.of(tester.element(find.byType(ProfileScreen))).clearSnackBars();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Kelola foto & data tersimpan'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Kelola foto & data tersimpan'));
       await tester.pumpAndSettle();
       expect(find.text('Tidak ada cache foto lokal tersimpan.'), findsOneWidget);
@@ -427,6 +434,21 @@ void main() {
 
       expect(find.text('Profil tidak dapat dimuat'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Muat ulang'), findsOneWidget);
+    });
+
+    testWidgets('menampilkan avatar karakter flat dan mengacak karakter saat ditekan', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await tester.pumpWidget(_buildProfileHarness());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FlatCharacterAvatar), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('profile_avatar_randomize_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Avatar diganti ke '), findsOneWidget);
     });
 
     testWidgets('memenuhi pedoman ukuran target sentuh dan label semantik Android', (

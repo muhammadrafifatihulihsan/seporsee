@@ -18,6 +18,7 @@ final Provider<HomeRepository> homeRepositoryProvider = Provider<HomeRepository>
 final FutureProvider<HomeDashboardData> homeDashboardProvider = FutureProvider<HomeDashboardData>((
   ref,
 ) async {
+  ref.watch(authSessionProvider.select((session) => session?.accountId));
   final result = await ref.watch(homeRepositoryProvider).getHomeDashboard();
   return switch (result) {
     Success<HomeDashboardData>(:final value) => value,

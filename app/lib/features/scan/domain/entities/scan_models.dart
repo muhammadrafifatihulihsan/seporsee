@@ -87,6 +87,18 @@ final class ScanCapturedPhoto {
   final String fileName;
 }
 
+/// Jenis foto yang diterima pemeriksaan lokal untuk perbandingan.
+enum ScanPhotoKind {
+  /// Hidangan siap santap.
+  meal,
+
+  /// Produk kemasan dengan komposisi atau informasi nilai gizi yang terbaca.
+  product,
+}
+
+/// Lampiran yang telah lolos pemeriksaan dan siap dikirim setelah pengguna memilih dua foto.
+typedef ScanComparisonPhoto = ({ScanCapturedPhoto photo, ScanPhotoKind kind});
+
 /// Respons unggah media privat (`POST /v1/media/uploads`).
 final class UploadedMediaResult {
   /// Membuat [UploadedMediaResult].
@@ -322,6 +334,7 @@ final class MealScanResult {
     required this.portionSummary,
     required this.consumed,
     required this.variationLabel,
+    this.calculationVersion = 1,
     this.energyRangeMin,
     this.energyRangeMax,
     this.fiberLevel,
@@ -345,6 +358,7 @@ final class MealScanResult {
       portionSummary: json['portionSummary'] as String? ?? '',
       consumed: Map<String, String>.unmodifiable(consumedRaw),
       variationLabel: json['variationLabel'] as String? ?? '',
+      calculationVersion: (json['calculationVersion'] as num?)?.toInt() ?? 1,
       energyRangeMin: range?['min']?.toString(),
       energyRangeMax: range?['max']?.toString(),
       fiberLevel: json['fiberLevel'] as String?,
@@ -366,6 +380,9 @@ final class MealScanResult {
 
   /// Kelengkapan data (`complete` atau `partial`).
   final String completeness;
+
+  /// Versi metode yang menghasilkan asumsi dan nilai hasil ini.
+  final int calculationVersion;
 
   /// Total berat hidangan (gram).
   final double totalGrams;
@@ -501,10 +518,18 @@ final class LabelScanInput {
     required this.consumedServings,
     required this.nutrients,
     this.packageServings,
+    this.category,
+    this.description,
   });
 
   /// Nama produk kemasan.
   final String productName;
+
+  /// User-reviewed category of the packaged product.
+  final String? category;
+
+  /// Optional context about the product or the amount consumed.
+  final String? description;
 
   /// Basis nilai gizi pada label (`serving | 100g | 100ml`).
   final String basis;
@@ -539,6 +564,8 @@ final class LabelScanInput {
   /// Mengubah ke peta JSON sesuai `labelSchema`.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'productName': productName.trim(),
+    'category': ?category,
+    'description': ?description,
     'basis': basis,
     'servingSize': <String, String>{
       'amount': servingAmount,
@@ -548,6 +575,44 @@ final class LabelScanInput {
     'consumedServings': consumedServings,
     'nutrients': nutrients,
   };
+}
+
+/// Unconfirmed vision reading of a package label. Missing data remains nullable.
+final class LabelPhotoAnalysis {
+  /// Parses the partial extraction returned by the server.
+  LabelPhotoAnalysis.fromJson(Map<String, dynamic> json)
+    : productName = json['productName'] as String?,
+      category = json['category'] as String?,
+      basis = json['basis'] as String?,
+      servingAmount = json['servingAmount'] as String?,
+      servingUnit = json['servingUnit'] as String?,
+      packageServings = json['packageServings'] as String?,
+      ingredients = json['ingredients'] as String?,
+      nutrients = Map<String, String>.unmodifiable(json['nutrients'] as Map<String, dynamic>);
+
+  /// Printed product name when visible.
+  final String? productName;
+
+  /// Product category inferred from visible packaging, if clear.
+  final String? category;
+
+  /// Column basis from the label, either `serving`, `100g`, or `100ml`.
+  final String? basis;
+
+  /// Positive decimal amount in one serving.
+  final String? servingAmount;
+
+  /// Unit of [servingAmount], either `g` or `ml`.
+  final String? servingUnit;
+
+  /// Printed number of servings per package.
+  final String? packageServings;
+
+  /// Legible text from the ingredients section of the package.
+  final String? ingredients;
+
+  /// Printed nutrient amounts. Omitted keys are unknown and explicit zero is preserved.
+  final Map<String, String> nutrients;
 }
 
 /// Hasil kalkulasi label gizi kemasan (`labelScanSchema.result`).

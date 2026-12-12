@@ -4,33 +4,14 @@ import type { Pool } from 'pg';
 
 import { bearerSecurity, withAuthenticatedAccount } from '../../http/auth-guard.ts';
 import { sendApiError } from '../../http/errors.ts';
+import type { ObjectStorage } from '../../plugins/s3-storage.ts';
 import { sendAssistantMessage } from './assistant.ts';
 import { assistantErrors, assistantModes, uuid } from './assistant-schemas.ts';
 import type { AssistantProvider } from './provider.ts';
 import type { AssistantMode } from './tools.ts';
 
-const CHUNK_WORDS = 8;
-
 function formatSse(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-}
-
-function splitStreamChunks(text: string): string[] {
-  const words = text.split(/(\s+)/u).filter(Boolean);
-  const chunks: string[] = [];
-  let buffer = '';
-  let count = 0;
-  for (const part of words) {
-    buffer += part;
-    if (!/^\s+$/u.test(part)) count += 1;
-    if (count >= CHUNK_WORDS) {
-      chunks.push(buffer);
-      buffer = '';
-      count = 0;
-    }
-  }
-  if (buffer) chunks.push(buffer);
-  return chunks.length > 0 ? chunks : [text];
 }
 
 /** Rute SSE (Server-Sent Events) untuk streaming jawaban Asisten Gizi AI secara real-time. */
@@ -38,6 +19,7 @@ export function registerAssistantStreamRoute(
   server: FastifyInstance,
   pool: Pool | undefined,
   provider: AssistantProvider,
+  storage?: ObjectStorage,
 ): void {
   server.post<{
     Params: { id: string };
@@ -47,6 +29,7 @@ export function registerAssistantStreamRoute(
       scanId?: string;
       scanRevision?: number;
       journalEntryId?: string;
+      photos?: { mediaId: string; kind: 'meal' | 'product' }[];
     };
   }>(
     '/v1/conversations/:id/messages/stream',
@@ -72,6 +55,20 @@ export function registerAssistantStreamRoute(
             scanId: uuid,
             scanRevision: { type: 'integer', minimum: 1, maximum: 2_147_483_646 },
             journalEntryId: uuid,
+            photos: {
+              type: 'array',
+              minItems: 2,
+              maxItems: 2,
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['mediaId', 'kind'],
+                properties: {
+                  mediaId: uuid,
+                  kind: { type: 'string', enum: ['meal', 'product'] },
+                },
+              },
+            },
           },
         },
         response: {
@@ -105,24 +102,38 @@ export function registerAssistantStreamRoute(
                 message: 'Memeriksa profil, catatan jurnal, dan referensi gizi...',
               });
               try {
-                const result = await sendAssistantMessage(db, accountId, convId, body, provider);
+                const result = await sendAssistantMessage(
+                  db,
+                  accountId,
+                  convId,
+                  body,
+                  provider,
+                  storage,
+                );
                 if (!('exchange' in result)) {
                   yield formatSse('error', {
-                    error: 'NOT_FOUND',
-                    message: 'Referensi percakapan atau data terkait tidak ditemukan.',
+                    error:
+                      result.status === 400
+                        ? 'INVALID_REQUEST'
+                        : result.status === 503
+                          ? 'SERVICE_UNAVAILABLE'
+                          : 'NOT_FOUND',
+                    message: body.photos
+                      ? 'Gunakan dua foto sejenis yang masih tersedia untuk dibandingkan.'
+                      : 'Referensi percakapan atau data terkait tidak ditemukan.',
                   });
                   return;
                 }
-                yield formatSse('status', {
-                  stage: 'streaming',
-                  message: 'Menampilkan jawaban terverifikasi...',
+                yield formatSse('delta', {
+                  index: 0,
+                  text: result.exchange.assistantMessage.content,
                 });
-                const chunks = splitStreamChunks(result.exchange.assistantMessage.content);
-                for (let index = 0; index < chunks.length; index += 1) {
-                  yield formatSse('delta', { index, text: chunks[index] });
-                }
                 yield formatSse('done', result.exchange);
-              } catch {
+              } catch (err) {
+                request.log.warn(
+                  { err: err instanceof Error ? err.message : 'unknown' },
+                  'Assistant stream execution failed',
+                );
                 yield formatSse('error', {
                   error: 'SERVICE_UNAVAILABLE',
                   message: 'Asisten belum dapat merespons. Coba lagi nanti.',

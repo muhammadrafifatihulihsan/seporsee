@@ -1,14 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 
+import type { ObjectStorage } from '../../plugins/s3-storage.ts';
 import { inTransaction } from '../../postgres/transaction.ts';
+import { readMediaContent } from '../media/media.ts';
 import {
   type ConversationRow,
   conversationFields,
   type MessageRow,
   mapMessage,
+  readAssistantTurns,
 } from './conversations.ts';
-import type { AssistantProvider } from './provider.ts';
+import type { AssistantProvider, AssistantProviderInput } from './provider.ts';
 import {
   type AssistantMode,
   buildCatalogComparison,
@@ -33,8 +36,10 @@ export async function sendAssistantMessage(
     readonly scanId?: string | undefined;
     readonly scanRevision?: number | undefined;
     readonly journalEntryId?: string | undefined;
+    readonly photos?: readonly { readonly mediaId: string; readonly kind: 'meal' | 'product' }[];
   },
   provider: AssistantProvider,
+  storage?: ObjectStorage,
 ) {
   const existing = await pool.query<ConversationRow>(
     `SELECT ${conversationFields} FROM seporsee.assistant_conversations
@@ -44,43 +49,74 @@ export async function sendAssistantMessage(
   const conversation = existing.rows[0];
   if (!conversation) return { status: 404 } as const;
 
-  const ref = await readOwnedReferenceContext(pool, accountId, {
-    scanId: input.scanId ?? conversation.scanId,
-    scanRevision: input.scanRevision ?? conversation.scanRevision,
-    journalEntryId: input.journalEntryId ?? conversation.journalEntryId,
-  });
+  let photoComparison: AssistantProviderInput['photoComparison'];
+  if (input.photos) {
+    const [left, right] = input.photos;
+    if (
+      input.mode !== 'comparison' ||
+      input.photos.length !== 2 ||
+      !left ||
+      !right ||
+      left.mediaId === right.mediaId ||
+      left.kind !== right.kind
+    ) {
+      return { status: 400 } as const;
+    }
+    if (!storage) return { status: 503 } as const;
+    const photos = await Promise.all([
+      readMediaContent(pool, storage, accountId, left.mediaId, 'scan_draft'),
+      readMediaContent(pool, storage, accountId, right.mediaId, 'scan_draft'),
+    ]);
+    const [first, second] = photos;
+    if (first.status !== 200 || second.status !== 200) return { status: 404 } as const;
+    photoComparison = {
+      kind: left.kind,
+      imageUrls: [first, second].map(
+        (photo) => `data:${photo.contentType};base64,${photo.body.toString('base64')}`,
+      ),
+    };
+  }
+
+  const ref = photoComparison
+    ? { ok: true, context: null }
+    : await readOwnedReferenceContext(pool, accountId, {
+        scanId: input.scanId ?? conversation.scanId,
+        scanRevision: input.scanRevision ?? conversation.scanRevision,
+        journalEntryId: input.journalEntryId ?? conversation.journalEntryId,
+      });
   if (!ref.ok) return { status: 404 } as const;
 
-  const [account, journalPattern, comparison, knowledge, historyRes] = await Promise.all([
+  const [account, journalPattern, comparison, knowledge, recentHistory] = await Promise.all([
     readAssistantAccountContext(pool, accountId),
     readJournalPatterns(pool, accountId),
-    input.mode === 'comparison'
+    input.mode === 'comparison' && !photoComparison
       ? buildCatalogComparison(pool, input.message)
       : Promise.resolve({ table: null, allergens: [] as readonly string[], citations: [] }),
     searchAuthorizedKnowledge(pool, input.message),
-    pool.query<{ role: 'user' | 'assistant'; content: string }>(
-      `SELECT role, content FROM seporsee.assistant_messages
-       WHERE conversation_id = $1 ORDER BY created_at DESC LIMIT 6`,
-      [conversationId],
-    ),
+    readAssistantTurns(pool, conversationId),
   ]);
 
   const authorizedCitations = [...comparison.citations, ...knowledge.citations];
-  const { output: raw, meta } = await provider({
+  const {
+    output: raw,
+    meta,
+    webCitations,
+  } = await provider({
     mode: input.mode,
     message: input.message.trim(),
-    recentHistory: historyRes.rows.reverse(),
+    recentHistory,
     account,
     reference: ref.context,
     comparisonTable: comparison.table,
     journalPattern,
     citations: authorizedCitations,
+    photoComparison,
   });
 
   const validated = validateAssistantOutput({
     userMessage: input.message.trim(),
     raw,
-    authorizedCitations,
+    authorizedCitations: [...authorizedCitations, ...(webCitations ?? [])],
     comparisonTable: comparison.table,
     foodAllergens: [...new Set([...comparison.allergens, ...(ref.context?.allergens ?? [])])],
     userAllergens: account.reportedAllergens,
@@ -89,8 +125,8 @@ export async function sendAssistantMessage(
 
   return inTransaction(pool, async (client) => {
     const userRow = await client.query<MessageRow>(
-      `INSERT INTO seporsee.assistant_messages (id, conversation_id, role, mode, content)
-       VALUES ($1, $2, 'user', $3, $4)
+      `INSERT INTO seporsee.assistant_messages (id, conversation_id, role, mode, content, created_at)
+       VALUES ($1, $2, 'user', $3, $4, clock_timestamp())
        RETURNING id AS "messageId", role, mode, content, structured_response AS structured,
          created_at AS "createdAt"`,
       [randomUUID(), conversationId, input.mode, input.message.trim()],
@@ -128,8 +164,8 @@ export async function sendAssistantMessage(
 
     const assistantRow = await client.query<MessageRow>(
       `INSERT INTO seporsee.assistant_messages
-         (id, conversation_id, role, mode, content, structured_response, citations, provider_meta)
-       VALUES ($1, $2, 'assistant', $3, $4, $5, $6, $7)
+         (id, conversation_id, role, mode, content, structured_response, citations, provider_meta, created_at)
+       VALUES ($1, $2, 'assistant', $3, $4, $5, $6, $7, clock_timestamp())
        RETURNING id AS "messageId", role, mode, content, structured_response AS structured,
          created_at AS "createdAt"`,
       [

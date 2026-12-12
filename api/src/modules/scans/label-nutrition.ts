@@ -20,9 +20,12 @@ const validDecimal = new RegExp(decimalPattern, 'u');
 const scale = 1_000n;
 type Nutrient = (typeof nutrientFields)[number];
 export type Nutrients = Partial<Record<Nutrient, string>>;
+export const labelCategories = ['drink', 'snack', 'meal', 'other'] as const;
 
 export interface LabelInput {
   readonly productName: string;
+  readonly category?: (typeof labelCategories)[number];
+  readonly description?: string;
   readonly basis: 'serving' | '100g' | '100ml';
   readonly servingSize: { readonly amount: string; readonly unit: 'g' | 'ml' };
   readonly packageServings?: string;

@@ -133,10 +133,10 @@ final class GettingStartedScreen extends StatelessWidget {
                                             l10n.gettingStartedSubtitle,
                                             style: const TextStyle(
                                               fontFamily: AppTypography.fontFamily,
-                                              fontSize: 13.5,
+                                              fontSize: 14,
                                               fontWeight: FontWeight.w500,
                                               color: AppColors.textMuted,
-                                              height: 19 / 13.5,
+                                              height: 20 / 14,
                                             ),
                                           ),
                                         ),

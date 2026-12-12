@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 import '../auth/auth_session.dart';
+import '../auth/journal_revision_cache.dart';
 import '../auth/session_storage.dart';
 import '../config/app_env.dart';
 import 'seporsee_api_client.dart';
@@ -16,7 +18,12 @@ final Provider<http.Client> httpClientProvider = Provider<http.Client>((ref) {
 
 /// Provider penyimpanan token sesi terenkripsi.
 final Provider<SessionStorage> sessionStorageProvider = Provider<SessionStorage>(
-  (ref) => SecureSessionStorage(),
+  (ref) => SecureSessionStorage(journalRevisionCache: ref.watch(journalRevisionCacheProvider)),
+);
+
+/// Cache terenkripsi untuk pembacaan ulang revisi jurnal.
+final journalRevisionCacheProvider = Provider<JournalRevisionCache>(
+  (ref) => JournalRevisionCache(const FlutterSecureStorage()),
 );
 
 /// Provider penyimpanan preferensi ringan non-sensitif perangkat.

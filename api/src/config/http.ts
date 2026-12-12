@@ -81,14 +81,22 @@ export function loadEmailTransportConfig(env: NodeJS.ProcessEnv): EmailTransport
 export function loadDeepSeekConfig(env: NodeJS.ProcessEnv): DeepSeekConfig | undefined {
   const apiKey = env.DEEPSEEK_API_KEY?.trim() || undefined;
   if (!apiKey) return undefined;
+  const baseUrl = parseOutboundUrl(
+    'DEEPSEEK_BASE_URL',
+    env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com',
+  );
+  const isOfficial = new URL(baseUrl).hostname === 'api.deepseek.com';
+  const model = (value: string | undefined) => {
+    const configured = value?.trim();
+    return !configured || (isOfficial && configured === 'deepseek-chat')
+      ? 'deepseek-flash'
+      : configured;
+  };
   return {
     apiKey,
-    baseUrl: parseOutboundUrl(
-      'DEEPSEEK_BASE_URL',
-      env.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com',
-    ),
-    visionModel: env.DEEPSEEK_VISION_MODEL?.trim() || 'deepseek-chat',
-    chatModel: env.DEEPSEEK_CHAT_MODEL?.trim() || 'deepseek-chat',
+    baseUrl,
+    visionModel: model(env.DEEPSEEK_VISION_MODEL),
+    chatModel: model(env.DEEPSEEK_CHAT_MODEL),
   };
 }
 

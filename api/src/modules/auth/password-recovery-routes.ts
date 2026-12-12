@@ -2,13 +2,18 @@ import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 
 import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
+import type { RegistrationOtpEmail } from './local-otp-mail.ts';
 import {
   isCompromisedPassword,
   passwordMaxLength,
   passwordMinLength,
   passwordUnicodePattern,
 } from './password-policy.ts';
-import { confirmPasswordReset, requestPasswordReset } from './password-recovery.ts';
+import {
+  confirmPasswordReset,
+  deliverPasswordResetBatch,
+  requestPasswordReset,
+} from './password-recovery.ts';
 import { tokenPattern } from './sessions.ts';
 
 const errors = {
@@ -26,6 +31,7 @@ export function registerPasswordRecoveryRoutes(
   server: FastifyInstance,
   pool: Pool | undefined,
   key: Buffer | undefined,
+  sendPasswordReset?: (email: RegistrationOtpEmail) => Promise<void>,
 ): void {
   server.post<{ Body: { email: string } }>(
     '/v1/auth/password/reset-requests',
@@ -56,6 +62,13 @@ export function registerPasswordRecoveryRoutes(
       if (!pool || !key) return sendApiError(reply, 503);
       try {
         await requestPasswordReset(pool, key, request.body.email, request.ip);
+        if (sendPasswordReset) {
+          // Kirim segera di latar belakang agar email reset langsung diterima tanpa menunggu poll worker,
+          // namun tetap memakai lease `FOR UPDATE SKIP LOCKED` dan respons 202 netral.
+          void deliverPasswordResetBatch(pool, key, sendPasswordReset).catch(() => {
+            request.log.warn('Immediate password reset delivery failed');
+          });
+        }
         return reply.code(202).header('cache-control', 'no-store').send({
           message: 'Jika akun memenuhi syarat, email pemulihan akan dikirim.',
         });

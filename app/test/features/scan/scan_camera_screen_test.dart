@@ -14,15 +14,17 @@ void main() {
   testWidgets('menampilkan seluruh elemen Desain 12 dan menu dapat ditekan', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(buildTestApp());
 
-    expect(find.text('Foto makanan atau label gizi'), findsOneWidget);
-    expect(find.text('Objek terdeteksi'), findsOneWidget);
-    expect(find.text('Deteksi otomatis aktif'), findsOneWidget);
-    expect(
-      find.text('Kenali hidangan atau baca label gizi kemasan'),
-      findsOneWidget,
-    );
+    final viewfinder = tester.getSize(find.byKey(const Key('scan_camera_viewfinder')));
+    expect(viewfinder.aspectRatio, closeTo(3 / 4, 0.01));
+    expect(find.text('Foto makanan atau label gizi'), findsNothing);
+    expect(find.text('Pratinjau kamera'), findsNothing);
+    expect(find.text('Deteksi otomatis aktif'), findsNothing);
     expect(find.text('Galeri'), findsOneWidget);
     expect(find.text('Jepret'), findsOneWidget);
 
@@ -37,8 +39,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Ketuk tombol Galeri.
-    await tester.tap(find.byIcon(Icons.photo_library_outlined));
+    await tester.tap(find.byKey(const Key('scan_camera_gallery_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Membuka galeri foto'), findsOneWidget);
+    expect(find.text('Masuk untuk memindai foto.'), findsOneWidget);
   });
 }

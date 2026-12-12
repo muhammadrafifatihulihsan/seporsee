@@ -31,6 +31,63 @@ final class _FakeGoogleTokenProvider implements GoogleIdTokenProvider {
 
 void main() {
   group('RemoteAuthRepository & RemoteSplashStartupRepository', () {
+    for (final step in [1, 2, 4, null]) {
+      test('Google registration returns the stored onboarding step $step', () async {
+        final storage = InMemorySessionStorage();
+        final now = DateTime.now().toUtc();
+        final apiClient = SeporseeApiClient(
+          baseUri: Uri.parse('http://127.0.0.1:8888'),
+          httpClient: MockClient((request) async {
+            switch (request.url.path) {
+              case ApiEndpoints.authGoogleChallenges:
+                return http.Response(
+                  '{"challengeId":"google-challenge","nonce":"test-nonce"}',
+                  201,
+                );
+              case ApiEndpoints.authGoogle:
+                return http.Response(
+                  jsonEncode(
+                    AuthSession(
+                      accountId: 'google-account',
+                      accessToken: 'google-access',
+                      refreshToken: 'google-refresh',
+                      accessExpiresAt: now.add(const Duration(minutes: 15)),
+                      refreshExpiresAt: now.add(const Duration(days: 30)),
+                    ).toJson(),
+                  ),
+                  step == 1 ? 201 : 200,
+                );
+              case ApiEndpoints.me:
+                expect(request.headers['authorization'], 'Bearer google-access');
+                return step == null
+                    ? http.Response('{}', 503)
+                    : http.Response(jsonEncode({'onboardingStep': step}), 200);
+            }
+            fail('Unexpected request: ${request.url.path}');
+          }),
+          sessionStorage: storage,
+        );
+        final repo = RemoteAuthRepository(
+          apiClient: apiClient,
+          sessionStorage: storage,
+          preferencesStorage: InMemoryAppPreferencesStorage(),
+          legalRepository: RemoteLegalRepository(apiClient: apiClient),
+          googleIdTokenProvider: _FakeGoogleTokenProvider('fake-id-token'),
+          uuid: const Uuid(),
+        );
+        final result = await repo.registerWithGoogle(
+          legalConsent: AuthLegalConsent(
+            termsVersion: 'test-terms',
+            privacyVersion: 'test-privacy',
+            acceptedAt: now,
+          ),
+        );
+        expect(result, isA<Success<AuthRegistrationResult>>());
+        expect(result.valueOrNull?.onboardingStep, step);
+        expect((await storage.readSession())?.accountId, 'google-account');
+      });
+    }
+
     test(
       'alur lengkap register -> resend -> verify menyimpan sesi dan memakai challengeId',
       () async {

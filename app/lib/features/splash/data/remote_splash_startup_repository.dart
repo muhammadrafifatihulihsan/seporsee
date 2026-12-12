@@ -1,3 +1,4 @@
+import '../../../../core/auth/auth_session.dart';
 import '../../../../core/auth/session_storage.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -13,6 +14,7 @@ final class RemoteSplashStartupRepository implements SplashStartupRepository {
     required this.apiClient,
     required this.sessionStorage,
     required this.preferencesStorage,
+    this.onSessionRestored,
   });
 
   /// Klien HTTP seporsee dengan dukungan rotasi token otomatis.
@@ -23,6 +25,9 @@ final class RemoteSplashStartupRepository implements SplashStartupRepository {
 
   /// Penyimpanan preferensi perangkat untuk status layar pembuka.
   final AppPreferencesStorage preferencesStorage;
+
+  /// Publishes the restored session after the server accepts it.
+  final void Function(AuthSession session)? onSessionRestored;
 
   @override
   Future<SplashStartupOutcome> resolveStartup() async {
@@ -39,6 +44,7 @@ final class RemoteSplashStartupRepository implements SplashStartupRepository {
     try {
       final profile = await apiClient.getJson(ApiEndpoints.me);
       final step = (profile['onboardingStep'] as num?)?.toInt() ?? 4;
+      onSessionRestored?.call(session);
       return SplashStartupReady(destination: _destinationForOnboardingStep(step));
     } on ApiException catch (error) {
       if (error.isUnauthorized) {

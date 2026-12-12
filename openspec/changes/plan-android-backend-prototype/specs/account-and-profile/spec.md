@@ -28,6 +28,11 @@ The system SHALL provide email and password registration with a six-digit OTP de
 - **THEN** registration or sign-in succeeds without a seporsee email OTP
 - **AND** an address collision with an unlinked identity requires proof of control of the existing account before linking
 
+#### Scenario: Choose Google from registration with an existing account
+- **WHEN** a linked Google account authenticates through registration or the email verification alternative
+- **THEN** the app opens Home if onboarding is complete or resumes the saved onboarding step
+- **AND** a new Google account starts onboarding at the first step
+
 #### Scenario: Recover account access
 - **WHEN** the user resets a password using valid verification proof
 - **THEN** the recovery code or link works once and the system revokes affected old sessions

@@ -12,6 +12,12 @@ final Provider<SplashStartupRepository> splashStartupRepositoryProvider =
         apiClient: ref.watch(apiClientProvider),
         sessionStorage: ref.watch(sessionStorageProvider),
         preferencesStorage: ref.watch(appPreferencesStorageProvider),
+        onSessionRestored: (session) {
+          // The HTTP client may already have published a newer session during token rotation.
+          if (ref.mounted && ref.read(authSessionProvider) == null) {
+            ref.read(authSessionProvider.notifier).syncFromStorage(session);
+          }
+        },
       ),
     );
 

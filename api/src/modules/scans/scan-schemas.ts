@@ -1,6 +1,6 @@
 /** Skema JSON Schema / OpenAPI bersama untuk pemindaian label gizi (`serving`/`100g`/`100ml`) dan respons gabungan. */
 import { errorResponseSchema } from '../../http/errors.ts';
-import { decimalPattern, nutrientFields } from './label-nutrition.ts';
+import { decimalPattern, labelCategories, nutrientFields } from './label-nutrition.ts';
 import {
   mealConfirmSchema,
   mealDraftSchema,
@@ -19,6 +19,8 @@ export const labelSchema = {
   required: ['productName', 'basis', 'servingSize', 'consumedServings', 'nutrients'],
   properties: {
     productName: { type: 'string', minLength: 1, maxLength: 200, pattern: '\\S' },
+    category: { type: 'string', enum: labelCategories },
+    description: { type: 'string', maxLength: 300 },
     basis: { type: 'string', enum: ['serving', '100g', '100ml'] },
     servingSize: {
       type: 'object',

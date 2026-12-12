@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../../core/error/app_exception.dart';
+
 /// Kontrak adaptor untuk mengambil Google ID Token dari pemilih akun Google native.
 ///
 /// Dipisahkan sebagai interface agar implementasi Android (`google_sign_in` /
@@ -56,7 +58,10 @@ final class NativeGoogleIdTokenProvider implements GoogleIdTokenProvider {
       final account = await signIn.authenticate(scopeHint: const <String>['email', 'profile']);
       final token = account.authentication.idToken;
       if (token == null || token.trim().isEmpty) {
-        throw StateError('Google tidak mengembalikan ID Token. Periksa konfigurasi OAuth.');
+        throw const ValidationException(
+          message: 'Google tidak mengembalikan ID Token. Periksa konfigurasi OAuth Android.',
+          code: 'google_missing_id_token',
+        );
       }
       return token;
     } on GoogleSignInException catch (error) {
@@ -64,7 +69,35 @@ final class NativeGoogleIdTokenProvider implements GoogleIdTokenProvider {
           error.code == GoogleSignInExceptionCode.interrupted) {
         return null;
       }
-      throw StateError('Masuk dengan Google gagal (${error.code.name}). Coba lagi nanti.');
+      debugPrint(
+        'GoogleSignInException: code=${error.code.name} desc=${error.description} details=${error.details}',
+      );
+      throw ValidationException(
+        message: _mapGoogleSignInError(error),
+        code: 'google_${error.code.name}',
+        cause: error,
+      );
     }
+  }
+
+  static String _mapGoogleSignInError(GoogleSignInException error) {
+    final desc = (error.description ?? '').toLowerCase();
+    if (desc.contains('28444') ||
+        desc.contains('developer console') ||
+        desc.contains('developer_error') ||
+        error.code == GoogleSignInExceptionCode.clientConfigurationError ||
+        error.code == GoogleSignInExceptionCode.providerConfigurationError) {
+      return 'Konfigurasi Google Sign-In Android belum cocok (${error.code.name}). '
+          'Pastikan SHA-1 keystore release dan OAuth Client Android di Google Cloud Console sudah terdaftar.';
+    }
+    if (desc.contains('no credential') || desc.contains('reauth')) {
+      return 'Akun Google tidak tersedia atau perlu verifikasi ulang di perangkat ini. '
+          'Pastikan akun Google aktif di Pengaturan Android lalu coba lagi.';
+    }
+    final detail = error.description?.trim();
+    if (detail != null && detail.isNotEmpty && detail.length <= 90) {
+      return 'Masuk dengan Google gagal (${error.code.name}: $detail).';
+    }
+    return 'Masuk dengan Google gagal (${error.code.name}). Coba lagi nanti.';
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,6 +56,7 @@ final class HistoryViewState {
 final class HistoryController extends AsyncNotifier<HistoryViewState> {
   @override
   Future<HistoryViewState> build() async {
+    ref.watch(authSessionProvider.select((session) => session?.accountId));
     final repo = ref.watch(historyRepositoryProvider);
     final result = await repo.getJournalPage();
     return switch (result) {
@@ -66,10 +68,11 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
     };
   }
 
-  /// Memuat ulang halaman pertama dari server.
+  /// Memuat ulang halaman pertama dari server dan menyelaraskan grafik Beranda.
   Future<void> refresh() async {
-    state = const AsyncLoading<HistoryViewState>();
-    state = await AsyncValue.guard<HistoryViewState>(build);
+    ref.invalidate(homeDashboardProvider);
+    final next = await AsyncValue.guard<HistoryViewState>(build);
+    state = next;
   }
 
   /// Memuat halaman berikutnya memakai [HistoryViewState.nextCursor].
@@ -169,6 +172,8 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
 
   /// Menghapus permanen entri jurnal beserta media server-nya.
   Future<AppException?> deletePermanently(JournalEntry entry) async {
+    final accountId = ref.read(authSessionProvider)?.accountId;
+    final revisionCache = ref.read(journalRevisionCacheProvider);
     final result = await ref
         .read(historyRepositoryProvider)
         .deleteEntryPermanently(
@@ -177,6 +182,9 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
         );
     return switch (result) {
       Success<void>() => () {
+        if (accountId != null && entry.scanId != null && entry.scanRevision != null) {
+          unawaited(revisionCache.remove(accountId, entry.scanId!, entry.scanRevision!));
+        }
         final current = state.asData?.value;
         if (current != null) {
           state = AsyncData<HistoryViewState>(
@@ -196,7 +204,9 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
   Future<AppException?> deleteEntryMedia(JournalEntry entry) async {
     final result = await ref.read(historyRepositoryProvider).deleteEntryMedia(entry.id);
     if (result is Success<void>) {
-      ref.invalidateSelf();
+      ref
+        ..invalidateSelf()
+        ..invalidate(homeDashboardProvider);
       return null;
     }
     return result.errorOrNull;

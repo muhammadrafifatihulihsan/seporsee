@@ -4,20 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
+import '../../../scan/data/scan_image_preparation.dart';
+import '../../../scan/domain/entities/scan_models.dart';
+import '../../../scan/presentation/providers/scan_providers.dart';
+import '../../../scan/presentation/widgets/scan_gate_dialog.dart';
 import '../../domain/entities/assistant_models.dart';
 import '../providers/assistant_providers.dart';
 
-/// Layar Asisten Gizi AI (Desain 11: `11-asisten`).
-///
-/// Mendukung mode `Bandingkan makanan` (`comparison`) dan `Konsultasi tanya biasa`
-/// (`consultation`), streaming SSE real-time (`status`/`delta`/`done`), riwayat
-/// percakapan, tabel perbandingan 4 baris, multi-sitasi, peringatan alergi & edukasi
-/// terpisah, konfirmasi usulan preferensi, serta konteks lampiran scan/jurnal.
+/// Ruang konsultasi dan perbandingan makanan seporsee.
 class AssistantScreen extends StatefulWidget {
   /// Membuat [AssistantScreen] dengan opsional lampiran konteks scan/jurnal.
   const AssistantScreen({
@@ -26,6 +30,7 @@ class AssistantScreen extends StatefulWidget {
     this.initialScanRevision,
     this.initialJournalEntryId,
     this.initialContextTitle,
+    this.initialPhoto,
   });
 
   /// ID pemindaian yang ditautkan dari tombol *Tanya AI*.
@@ -40,6 +45,9 @@ class AssistantScreen extends StatefulWidget {
   /// Judul ringkas makanan/catatan yang sedang dibahas.
   final String? initialContextTitle;
 
+  /// Foto produk yang ditambahkan dari alur Scan.
+  final ScanComparisonPhoto? initialPhoto;
+
   @override
   State<AssistantScreen> createState() => _AssistantScreenState();
 }
@@ -47,12 +55,11 @@ class AssistantScreen extends StatefulWidget {
 class _AssistantScreenState extends State<AssistantScreen> {
   final TextEditingController _messageController = TextEditingController();
   final FocusNode _inputFocusNode = FocusNode();
-  final List<String> _extraUserMessages = <String>[];
-
-  String _selectedMode = 'Bandingkan makanan';
-  bool _showModeSelector = true;
-  bool _didLoadLiveConversations = false;
+  final ScrollController _scrollController = ScrollController();
+  final List<ScanComparisonPhoto> _photos = [];
+  bool _preparedInitialContext = false;
   bool _detachedFromInitialContext = false;
+  bool _pickingPhoto = false;
 
   String? get _effectiveScanId => _detachedFromInitialContext ? null : widget.initialScanId;
   int? get _effectiveScanRevision =>
@@ -61,9 +68,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
       _detachedFromInitialContext ? null : widget.initialJournalEntryId;
   String? get _effectiveContextTitle =>
       _detachedFromInitialContext ? null : widget.initialContextTitle;
-
-  AssistantMode get _activeMode =>
-      _selectedMode == 'Bandingkan makanan' ? AssistantMode.comparison : AssistantMode.consultation;
 
   ProviderContainer? _tryContainer() {
     try {
@@ -79,26 +83,53 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_didLoadLiveConversations && _hasLiveSession()) {
-      _didLoadLiveConversations = true;
-      final container = _tryContainer()!;
-      if (widget.initialScanId != null || widget.initialJournalEntryId != null) {
-        container.read(assistantChatProvider.notifier).startNewConversation();
-        _selectedMode = 'Konsultasi tanya biasa';
-      }
-      unawaited(container.read(assistantChatProvider.notifier).loadConversations());
-    }
+  void initState() {
+    super.initState();
+    if (widget.initialPhoto case final photo?) _photos.add(photo);
   }
 
-  Future<void> _copyText(String text) async {
-    _showFeedback('Jawaban disalin ke papan klip');
-    try {
-      await Clipboard.setData(ClipboardData(text: text));
-    } catch (_) {
-      // Abaikan jika clipboard platform tidak tersedia di lingkungan uji.
-    }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_preparedInitialContext || !_hasLiveSession()) return;
+    _preparedInitialContext = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_hasLiveSession()) return;
+      final notifier = _tryContainer()!.read(assistantChatProvider.notifier);
+      if (widget.initialScanId != null ||
+          widget.initialJournalEntryId != null ||
+          widget.initialPhoto != null) {
+        notifier.startNewConversation();
+      } else {
+        unawaited(notifier.restoreLastConversation());
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    _inputFocusNode.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom({bool animated = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      const target = 0.0;
+      if (animated) {
+        unawaited(
+          _scrollController.animateTo(
+            target,
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      } else {
+        _scrollController.jumpTo(target);
+      }
+    });
   }
 
   Future<void> _openConversationsSheet(WidgetRef ref) async {
@@ -107,6 +138,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -115,70 +148,124 @@ class _AssistantScreenState extends State<AssistantScreen> {
         final state = ref.read(assistantChatProvider);
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.borderStrong,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 Row(
                   children: <Widget>[
                     Expanded(
                       child: Text(
                         'Riwayat Percakapan',
                         style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textInk,
                         ),
                       ),
                     ),
-                    TextButton.icon(
+                    FilledButton.tonalIcon(
                       onPressed: () {
-                        setState(() => _detachedFromInitialContext = true);
+                        setState(() {
+                          _detachedFromInitialContext = true;
+                          _photos.clear();
+                        });
                         notifier.startNewConversation();
                         Navigator.of(sheetContext).pop();
                       },
-                      icon: const Icon(Icons.add, size: 18),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.softMint,
+                        foregroundColor: AppColors.primaryGreen,
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 18),
                       label: const Text('Chat baru'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 if (state.conversations.isEmpty)
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: 20),
                     child: Text(
-                      'Belum ada percakapan tersimpan.',
-                      style: TextStyle(color: AppColors.textMuted),
+                      'Belum ada percakapan tersimpan. Mulai obrolan baru untuk menyimpan riwayat.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                     ),
                   )
                 else
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 380),
                     child: ListView.separated(
                       shrinkWrap: true,
                       itemCount: state.conversations.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const SizedBox(height: 6),
                       itemBuilder: (context, index) {
                         final item = state.conversations[index];
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(item.mode.label),
-                          trailing: IconButton(
-                            tooltip: 'Hapus percakapan',
-                            icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-                            onPressed: () async {
-                              await notifier.deleteConversation(item.conversationId);
+                        final isActive =
+                            state.activeConversation?.conversationId == item.conversationId;
+                        return Material(
+                          color: isActive
+                              ? AppColors.softMint.withValues(alpha: 0.7)
+                              : AppColors.canvas,
+                          borderRadius: BorderRadius.circular(16),
+                          child: ListTile(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            leading: Icon(
+                              item.mode == AssistantMode.comparison
+                                  ? Icons.compare_arrows_rounded
+                                  : Icons.chat_bubble_outline_rounded,
+                              size: 20,
+                              color: isActive ? AppColors.primaryGreen : AppColors.textMuted,
+                            ),
+                            title: Text(
+                              item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                                color: AppColors.textInk,
+                              ),
+                            ),
+                            subtitle: Text(
+                              item.mode.label,
+                              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Hapus percakapan',
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: AppColors.danger,
+                                size: 20,
+                              ),
+                              onPressed: () async {
+                                await notifier.deleteConversation(item.conversationId);
+                                if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                              },
+                            ),
+                            onTap: () async {
+                              setState(() {
+                                _detachedFromInitialContext = true;
+                                _photos.clear();
+                              });
+                              await notifier.selectConversation(item.conversationId);
                               if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                              _scrollToBottom(animated: false);
                             },
                           ),
-                          onTap: () async {
-                            setState(() => _detachedFromInitialContext = true);
-                            await notifier.selectConversation(item.conversationId);
-                            if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-                          },
                         );
                       },
                     ),
@@ -191,76 +278,119 @@ class _AssistantScreenState extends State<AssistantScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _messageController.dispose();
-    _inputFocusNode.dispose();
-    super.dispose();
-  }
-
   void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primaryDark,
-        ),
-      );
+    showSeporseeToast(context, message);
   }
 
-  Future<void> _copyAnswer() async {
-    _showFeedback('Jawaban disalin ke papan klip');
+  Future<void> _pickAttachment({required bool gallery}) async {
+    if (_pickingPhoto) return;
+    _inputFocusNode.unfocus();
+    final container = _tryContainer();
+    final accountId = container?.read(authSessionProvider)?.accountId;
+    if (container == null || accountId == null) return;
+    setState(() => _pickingPhoto = true);
+    ScanComparisonPhoto? attachment;
     try {
-      await Clipboard.setData(
-        const ClipboardData(
-          text:
-              'Perkiraan perbandingan per 100 g:\n'
-              'Energi: Goreng ~350 kkal | Rebus ~193 kkal\n'
-              'Protein: Goreng ~20,5 g | Rebus ~19,0 g\n'
-              'Lemak: Goreng ~24,0 g | Rebus ~7,5 g\n'
-              'Sumber: TKPI Kemenkes RI',
+      if (gallery) {
+        final photo = await container
+            .read(scanImagePickerProvider)
+            .pickImage(
+              source: ImageSource.gallery,
+              requestFullMetadata: false,
+            );
+        if (!mounted ||
+            photo == null ||
+            container.read(authSessionProvider)?.accountId != accountId) {
+          return;
+        }
+        final result = await inspectScanPhoto(photo, container.read(onDeviceScanAnalyzerProvider));
+        if (!mounted) return;
+        attachment = result.attachment;
+        if (attachment == null) {
+          await showScanGateRejectionDialog(
+            context,
+            kind: result.checkUnavailable
+                ? ScanGateRejectionKind.checkUnavailable
+                : ScanGateRejectionKind.notFood,
+          );
+        }
+      } else {
+        attachment = await context.push<ScanComparisonPhoto>(AppRoutes.scanAttachment);
+      }
+    } on FormatException {
+      if (mounted) {
+        await showScanGateRejectionDialog(context, kind: ScanGateRejectionKind.unreadablePhoto);
+      }
+    } on PlatformException {
+      if (mounted) _showFeedback('Galeri belum bisa dibuka. Coba lagi, ya.');
+    } catch (_) {
+      if (mounted) _showFeedback('Foto belum bisa diperiksa. Coba foto lain, ya.');
+    } finally {
+      if (mounted) setState(() => _pickingPhoto = false);
+    }
+    final selected = attachment;
+    if (!mounted || selected == null || _photos.length >= 2) return;
+    if (container.read(authSessionProvider)?.accountId != accountId) return;
+    if (_photos.isNotEmpty && _photos.first.kind != selected.kind) {
+      final expected = _photos.first.kind == ScanPhotoKind.product ? 'produk' : 'hidangan';
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Pilih dua foto sejenis'),
+          content: Text('Foto pertama berisi $expected. Pilih satu foto $expected lagi, ya.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Pilih ulang'),
+            ),
+          ],
         ),
       );
-    } catch (_) {
-      // Abaikan jika clipboard platform tidak tersedia di lingkungan uji.
+      return;
     }
+    setState(() => _photos.add(selected));
   }
 
-  void _sendMessage() {
-    final text = _messageController.text.trim();
-    if (text.isEmpty) {
-      _showFeedback('Ketik makanan atau pesan terlebih dahulu');
-      return;
-    }
+  Future<void> _sendMessage() async {
+    final container = _tryContainer();
+    if (container == null || !_hasLiveSession() || _photos.length == 1 || _pickingPhoto) return;
+    final chat = container.read(assistantChatProvider);
+    if (chat.isStreaming || chat.isLoading) return;
 
-    if (_hasLiveSession()) {
-      final container = _tryContainer()!;
-      unawaited(
-        container
-            .read(assistantChatProvider.notifier)
-            .sendMessage(
-              mode: _activeMode,
-              message: text,
-              scanId: _effectiveScanId,
-              scanRevision: _effectiveScanRevision,
-              journalEntryId: _effectiveJournalEntryId,
-              initialTitle: _effectiveContextTitle,
-            )
-            .then((ok) {
-              if (ok && mounted) {
-                _messageController.clear();
-              }
-            }),
-      );
-      return;
-    }
+    final draft = _messageController.text;
+    final photos = List<ScanComparisonPhoto>.of(_photos);
+    final message = draft.trim().isNotEmpty
+        ? draft.trim()
+        : photos.length == 2
+        ? 'Bandingkan dua foto ini.'
+        : '';
+    if (message.isEmpty) return;
 
-    setState(() {
-      _extraUserMessages.add(text);
-      _messageController.clear();
-    });
+    final isComparison =
+        photos.length == 2 ||
+        RegExp(
+          r'\b(?:bandingkan|perbandingan|versus|vs)\b',
+          caseSensitive: false,
+        ).hasMatch(message);
+    _messageController.clear();
+    _scrollToBottom();
+    final sent = await container
+        .read(assistantChatProvider.notifier)
+        .sendMessage(
+          mode: isComparison ? AssistantMode.comparison : AssistantMode.consultation,
+          message: message,
+          scanId: photos.isEmpty ? _effectiveScanId : null,
+          scanRevision: photos.isEmpty ? _effectiveScanRevision : null,
+          journalEntryId: photos.isEmpty ? _effectiveJournalEntryId : null,
+          initialTitle: photos.isEmpty ? _effectiveContextTitle : 'Perbandingan dua foto',
+          photos: photos,
+        );
+    if (!mounted) return;
+    if (sent) {
+      setState(_photos.clear);
+    } else {
+      _messageController.text = draft;
+    }
   }
 
   void _handleNavTab(SeporseeNavTab tab) {
@@ -280,347 +410,187 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_hasLiveSession()) {
-      return Consumer(
-        builder: (context, ref, _) {
-          final liveState = ref.watch(assistantChatProvider);
-          return _buildScaffold(context, liveState: liveState, ref: ref);
-        },
-      );
-    }
-    return _buildScaffold(context);
+    if (!_hasLiveSession()) return _buildRoom(context);
+    return Consumer(
+      builder: (context, ref, _) =>
+          _buildRoom(context, state: ref.watch(assistantChatProvider), ref: ref),
+    );
   }
 
-  Widget _buildScaffold(
-    BuildContext context, {
-    AssistantChatState? liveState,
-    WidgetRef? ref,
-  }) {
-    final isLive = liveState != null && ref != null;
+  Widget _buildRoom(BuildContext context, {AssistantChatState? state, WidgetRef? ref}) {
+    final busy = state?.isStreaming ?? false;
+    final loading = state?.isLoading ?? false;
+    final showNavigation = MediaQuery.viewInsetsOf(context).bottom == 0;
+    final canSend = state != null && !busy && !loading && !_pickingPhoto && _photos.length != 1;
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      appBar: SeporseeTopAppBar(
+        maxContentWidth: 640,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (ref != null) ...[
+              IconButton(
+                tooltip: 'Riwayat percakapan',
+                color: AppColors.primaryGreen,
+                icon: const Icon(Icons.history),
+                onPressed: busy || loading ? null : () => unawaited(_openConversationsSheet(ref)),
+              ),
+              IconButton(
+                tooltip: 'Percakapan baru',
+                color: AppColors.primaryGreen,
+                icon: const Icon(Icons.edit_square),
+                onPressed: busy
+                    ? null
+                    : () {
+                        setState(() {
+                          _detachedFromInitialContext = true;
+                          _photos.clear();
+                        });
+                        _messageController.clear();
+                        ref.read(assistantChatProvider.notifier).startNewConversation();
+                      },
+              ),
+            ],
+          ],
+        ),
+      ),
       body: SafeArea(
+        top: false,
+        bottom: !showNavigation,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+            constraints: const BoxConstraints(maxWidth: 640),
             child: Column(
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                  child: Row(
-                    children: <Widget>[
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: AppColors.softMint,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.borderStrong),
-                        ),
-                        child: const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          color: AppColors.primaryGreen,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'Asisten Gizi AI',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: AppColors.textInk,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Row(
-                              children: <Widget>[
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.freshMint,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    liveState?.streamStatusMessage ??
-                                        'Siap konsultasi gizi & perbandingan',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(color: AppColors.textMuted),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (isLive) ...<Widget>[
-                        IconButton(
-                          tooltip: 'Riwayat percakapan',
-                          onPressed: () => unawaited(_openConversationsSheet(ref)),
-                          icon: const Icon(Icons.history_rounded, color: AppColors.primaryGreen),
-                        ),
-                        IconButton(
-                          tooltip: 'Percakapan baru',
-                          onPressed: () {
-                            setState(() => _detachedFromInitialContext = true);
-                            ref.read(assistantChatProvider.notifier).startNewConversation();
-                          },
-                          icon: const Icon(
-                            Icons.add_comment_outlined,
-                            color: AppColors.primaryGreen,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (_effectiveContextTitle != null)
+              children: [
+                if (_effectiveContextTitle case final title?)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.limeMist,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.borderSubtle),
-                      ),
-                      child: Text(
-                        'Membahas: $_effectiveContextTitle',
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.actionGreen,
-                        ),
-                      ),
-                    ),
-                  ),
-                if (liveState?.errorMessage != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: AppColors.dangerSoft,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        liveState!.errorMessage!,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.dangerInk),
-                      ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: InputChip(
+                      backgroundColor: AppColors.softMint,
+                      side: const BorderSide(color: AppColors.softCardDivider),
+                      label: Text('Membahas $title', overflow: TextOverflow.ellipsis),
+                      onDeleted: busy
+                          ? null
+                          : () => setState(() => _detachedFromInitialContext = true),
                     ),
                   ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: isLive
-                          ? <Widget>[
-                              if (liveState.messages.isEmpty && !liveState.isStreaming)
-                                Container(
-                                  padding: const EdgeInsets.all(18),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: AppColors.borderSubtle),
-                                  ),
-                                  child: const Text(
-                                    'Tanyakan kandungan gizi, perbandingan dua hidangan, atau rujukan pedoman gizi resmi. Jawaban akan disusun berdasarkan katalog terkurasi & dokumen RAG.',
-                                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                                  ),
-                                ),
-                              for (final message in liveState.messages) ...<Widget>[
-                                if (message.isUser)
-                                  _UserBubble(text: message.content)
-                                else
-                                  _LiveAssistantReplyCard(
-                                    message: message,
-                                    onCopy: () => unawaited(_copyText(message.content)),
-                                    onFollowUp: () => _inputFocusNode.requestFocus(),
-                                    onResolveProposal: (proposalId, action) async {
-                                      final err = await ref
-                                          .read(assistantChatProvider.notifier)
-                                          .resolveProposal(
-                                            proposalId: proposalId,
-                                            action: action,
-                                          );
-                                      if (!mounted) return;
-                                      _showFeedback(
-                                        err ??
-                                            (action == 'confirm'
-                                                ? 'Preferensi disimpan ke akun Anda.'
-                                                : 'Usulan preferensi diabaikan.'),
-                                      );
-                                    },
-                                  ),
-                                const SizedBox(height: 12),
-                              ],
-                              if (liveState.isStreaming)
-                                Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: AppColors.borderSubtle),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        liveState.streamStatusMessage ?? 'Menyusun jawaban...',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.actionGreen,
-                                        ),
-                                      ),
-                                      if (liveState.streamingPreviewText.isNotEmpty) ...<Widget>[
-                                        const SizedBox(height: 6),
-                                        Text(liveState.streamingPreviewText),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                            ]
-                          : <Widget>[
-                              const _UserBubble(
-                                text:
-                                    'Bandingkan protein tempe goreng dan tempe rebus per 100 gram.',
-                              ),
-                              const SizedBox(height: 12),
-                              _ComparisonResponseCard(
-                                onCopy: _copyAnswer,
-                                onFollowUp: () {
-                                  _messageController.text = 'Bagaimana kalau tempe bacem?';
-                                  _inputFocusNode.requestFocus();
-                                },
-                              ),
-                              for (final msg in _extraUserMessages) ...<Widget>[
-                                const SizedBox(height: 12),
-                                _UserBubble(text: msg),
-                              ],
-                            ],
-                    ),
-                  ),
+                  child: state == null
+                      ? Center(
+                          child: TextButton(
+                            onPressed: () => context.go(AppRoutes.login),
+                            child: const Text('Masuk untuk menggunakan Asisten'),
+                          ),
+                        )
+                      : _buildMessages(state, ref!),
                 ),
-                if (_showModeSelector)
+                if (state?.errorMessage case final error?)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        width: 248,
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppColors.borderStrong),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            _ModeOptionTile(
-                              label: 'Bandingkan makanan',
-                              isSelected: _selectedMode == 'Bandingkan makanan',
-                              onTap: () => setState(
-                                () => _selectedMode = 'Bandingkan makanan',
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                    child: Text(error, style: const TextStyle(color: AppColors.dangerInk)),
+                  ),
+                if (_pickingPhoto)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: Text('Sebentar, aku cek fotonya dulu.'),
+                  ),
+                if (_photos.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                    child: Row(
+                      children: [
+                        for (final (index, attachment) in _photos.indexed)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: InputChip(
+                              backgroundColor: AppColors.softMint,
+                              side: const BorderSide(color: AppColors.softCardDivider),
+                              avatar: ClipOval(
+                                child: Image.memory(
+                                  attachment.photo.bytes,
+                                  width: 24,
+                                  height: 24,
+                                  cacheWidth: 48,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
+                              label: Text('Foto ${index + 1}'),
+                              onDeleted: busy
+                                  ? null
+                                  : () => setState(() => _photos.removeAt(index)),
                             ),
-                            const SizedBox(height: 2),
-                            _ModeOptionTile(
-                              label: 'Konsultasi tanya biasa',
-                              isSelected: _selectedMode == 'Konsultasi tanya biasa',
-                              onTap: () => setState(
-                                () => _selectedMode = 'Konsultasi tanya biasa',
-                              ),
+                          ),
+                        if (_photos.length == 1)
+                          Expanded(
+                            child: Text(
+                              _attachmentHint(_photos.first.kind),
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                      ],
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: AppColors.borderSubtle),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: AppColors.softCardDivider),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: AppColors.primaryGreen.withValues(alpha: 0.07),
+                          blurRadius: 12,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: Row(
-                      children: <Widget>[
-                        IconButton(
-                          icon: const Icon(Icons.camera_alt_outlined),
-                          color: AppColors.primaryGreen,
-                          tooltip: 'Pindai makanan',
-                          onPressed: () => context.push(AppRoutes.scan),
-                        ),
-                        InkWell(
-                          onTap: () => setState(
-                            () => _showModeSelector = !_showModeSelector,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        PopupMenuButton<bool>(
+                          tooltip: 'Lampirkan foto',
+                          enabled:
+                              state != null &&
+                              !busy &&
+                              !loading &&
+                              !_pickingPhoto &&
+                              _photos.length < 2,
+                          icon: const Icon(
+                            Icons.add_photo_alternate_outlined,
+                            color: AppColors.actionGreen,
                           ),
-                          customBorder: const CircleBorder(),
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: AppColors.softMint,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.freshMint),
-                            ),
-                            child: const Icon(
-                              Icons.view_column_outlined,
-                              color: AppColors.primaryGreen,
-                              size: 18,
-                            ),
-                          ),
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: false, child: Text('Ambil foto')),
+                            PopupMenuItem(value: true, child: Text('Pilih dari galeri')),
+                          ],
+                          onSelected: (gallery) => unawaited(_pickAttachment(gallery: gallery)),
                         ),
-                        const SizedBox(width: 10),
                         Expanded(
                           child: TextField(
                             controller: _messageController,
                             focusNode: _inputFocusNode,
-                            onSubmitted: (_) => _sendMessage(),
-                            decoration: const InputDecoration(
-                              hintText: 'Ketik makanan atau pesan...',
+                            enabled: state != null && !busy,
+                            minLines: 1,
+                            maxLines: 4,
+                            maxLength: 1500,
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 16),
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: canSend ? (_) => unawaited(_sendMessage()) : null,
+                            decoration: InputDecoration(
+                              hintText: _photos.isEmpty ? 'Mau tanya apa?' : 'Tambahkan pertanyaan',
+                              counterText: '',
                               border: InputBorder.none,
-                              isDense: true,
-                              contentPadding: EdgeInsets.zero,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        InkWell(
-                          onTap: _sendMessage,
-                          customBorder: const CircleBorder(),
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryGreen,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.send_rounded,
-                              color: Colors.white,
-                              size: 19,
-                            ),
-                          ),
+                        IconButton(
+                          key: const Key('assistant_send_button'),
+                          tooltip: 'Kirim pesan',
+                          color: AppColors.actionGreen,
+                          icon: const Icon(Icons.send_rounded),
+                          onPressed: canSend ? () => unawaited(_sendMessage()) : null,
                         ),
                       ],
                     ),
@@ -631,10 +601,129 @@ class _AssistantScreenState extends State<AssistantScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SeporseeBottomNavBar(
-        activeTab: SeporseeNavTab.assistant,
-        onTabSelected: _handleNavTab,
-      ),
+      bottomNavigationBar: showNavigation
+          ? SeporseeBottomNavBar(activeTab: SeporseeNavTab.assistant, onTabSelected: _handleNavTab)
+          : null,
+    );
+  }
+
+  String _attachmentHint(ScanPhotoKind kind) =>
+      kind == ScanPhotoKind.meal ? 'Tambahkan foto hidangan lain' : 'Tambahkan foto produk lain';
+
+  Widget _buildMessages(AssistantChatState state, WidgetRef ref) {
+    final pending = state.pendingUserMessage;
+    final offset = pending == null ? 0 : 2;
+    if (state.messages.isEmpty && pending == null) {
+      return Center(
+        child: state.isLoading
+            ? const CircularProgressIndicator()
+            : Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Hai! 👋\nMau cari ide makan, cek gizi, atau bandingkan dua foto?',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontSize: 17,
+                    color: AppColors.textInk,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+      );
+    }
+    return ListView.builder(
+      controller: _scrollController,
+      reverse: true,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      itemCount: state.messages.length + offset,
+      itemBuilder: (context, index) {
+        if (pending != null && index == 0) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.freshMint,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(state.streamStatusMessage ?? 'Menyiapkan jawaban...')),
+              ],
+            ),
+          );
+        }
+        if (pending != null && index == 1) return _UserBubble(text: pending);
+        final message = state.messages[state.messages.length - 1 - (index - offset)];
+        return Padding(
+          key: ValueKey(message.messageId),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: message.isUser
+              ? _UserBubble(text: message.content)
+              : _LiveAssistantReplyCard(
+                  message: message,
+                  onResolveProposal: (proposalId, action) async {
+                    final error = await ref
+                        .read(assistantChatProvider.notifier)
+                        .resolveProposal(proposalId: proposalId, action: action);
+                    if (mounted) {
+                      _showFeedback(
+                        error ??
+                            (action == 'confirm' ? 'Preferensi disimpan.' : 'Usulan diabaikan.'),
+                      );
+                    }
+                  },
+                ),
+        );
+      },
+    );
+  }
+}
+
+final class _FormattedAssistantText extends StatelessWidget {
+  const _FormattedAssistantText({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final baseStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
+      fontFamily: AppTypography.fontFamily,
+      fontSize: 16,
+      color: AppColors.textInk,
+      height: 1.5,
+    );
+    final formatted = text
+        .replaceAll(r'\r\n', '\n')
+        .replaceAll(r'\n', '\n')
+        .replaceAll(RegExp(r'^[ \t]*[-*][ \t]+', multiLine: true), '• ')
+        .replaceAllMapped(
+          RegExp(r'^#{1,3}[ \t]+(.+)$', multiLine: true),
+          (match) => '**${match[1]}**',
+        );
+    final spans = <InlineSpan>[];
+    final pattern = RegExp(r'(\*\*|__)([^\r\n]+?)\1');
+    var cursor = 0;
+    for (final match in pattern.allMatches(formatted)) {
+      if (match.start > cursor) {
+        spans.add(TextSpan(text: formatted.substring(cursor, match.start)));
+      }
+      spans.add(
+        TextSpan(
+          text: match.group(2),
+          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textInk),
+        ),
+      );
+      cursor = match.end;
+    }
+    if (cursor < formatted.length) {
+      spans.add(TextSpan(text: formatted.substring(cursor)));
+    }
+    return SelectableText.rich(
+      TextSpan(style: baseStyle, children: spans),
     );
   }
 }
@@ -649,295 +738,48 @@ class _UserBubble extends StatelessWidget {
     return Align(
       alignment: Alignment.centerRight,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 300),
+        constraints: const BoxConstraints(maxWidth: 310),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.softMint,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.borderSubtle),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: <double>[0.0, 0.42, 1.0],
+              colors: <Color>[
+                AppColors.warmLimeCtaStart,
+                AppColors.lightMintCtaStart,
+                AppColors.warmLimeCtaMid,
+              ],
+            ),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+              bottomLeft: Radius.circular(20),
+              bottomRight: Radius.circular(6),
+            ),
+            border: Border.all(
+              color: AppColors.lightMintCtaEnd.withValues(alpha: 0.55),
+              width: 1,
+            ),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: AppColors.lightMintCtaEnd.withValues(alpha: 0.24),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
           child: Text(
             text,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontFamily: AppTypography.fontFamily,
+              fontSize: 16,
               color: AppColors.textInk,
               fontWeight: FontWeight.w500,
+              height: 1.4,
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ComparisonResponseCard extends StatelessWidget {
-  const _ComparisonResponseCard({
-    required this.onCopy,
-    required this.onFollowUp,
-  });
-
-  final VoidCallback onCopy;
-  final VoidCallback onFollowUp;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            'Perkiraan perbandingan per 100 g:',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.textInk,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.canvas,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.borderSubtle),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _ComparisonRow(
-                  label: 'Zat gizi / 100 g',
-                  col1: 'Goreng',
-                  col2: 'Rebus',
-                  isHeader: true,
-                ),
-                const Divider(height: 16, color: AppColors.borderSubtle),
-                const _ComparisonRow(
-                  label: 'Energi (kkal)',
-                  col1: '~350',
-                  col2: '~193',
-                ),
-                const Divider(height: 16, color: AppColors.borderSubtle),
-                const _ComparisonRow(
-                  label: 'Protein (g)',
-                  col1: '~20,5',
-                  col2: '~19,0',
-                ),
-                const Divider(height: 16, color: AppColors.borderSubtle),
-                const _ComparisonRow(
-                  label: 'Lemak (g)',
-                  col1: '~24,0',
-                  col2: '~7,5',
-                  col1Color: AppColors.warning,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Serapan minyak goreng bervariasi sesuai olahan.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFEF6DF),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Catatan alergi & edukasi',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.warning,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Berbahan kedelai. Bukan pengganti ahli gizi.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.warning,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.limeMist,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Sumber: TKPI Kemenkes RI',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.actionGreen,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Tabel Komposisi Pangan Indonesia',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textInk,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onCopy,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textInk,
-                    side: const BorderSide(color: AppColors.borderStrong),
-                    shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: const Text(
-                    'Salin jawaban',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  onPressed: onFollowUp,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.softMint,
-                    foregroundColor: AppColors.textInk,
-                    shape: const StadiumBorder(),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: const Text(
-                    'Lanjut tanya',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ComparisonRow extends StatelessWidget {
-  const _ComparisonRow({
-    required this.label,
-    required this.col1,
-    required this.col2,
-    this.isHeader = false,
-    this.col1Color,
-  });
-
-  final String label;
-  final String col1;
-  final String col2;
-  final bool isHeader;
-  final Color? col1Color;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = isHeader
-        ? Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppColors.textMuted,
-            fontWeight: FontWeight.w600,
-          )
-        : Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppColors.textInk,
-            fontWeight: FontWeight.w600,
-          );
-
-    return Row(
-      children: <Widget>[
-        Expanded(flex: 5, child: Text(label, style: style)),
-        Expanded(
-          flex: 3,
-          child: Text(
-            col1,
-            textAlign: TextAlign.right,
-            style: style?.copyWith(
-              color: col1Color ?? (isHeader ? AppColors.textInk : null),
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 3,
-          child: Text(
-            col2,
-            textAlign: TextAlign.right,
-            style: style?.copyWith(color: AppColors.actionGreen),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ModeOptionTile extends StatelessWidget {
-  const _ModeOptionTile({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.softMint : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primaryGreen : AppColors.borderStrong,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textInk,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -947,15 +789,70 @@ class _ModeOptionTile extends StatelessWidget {
 class _LiveAssistantReplyCard extends StatelessWidget {
   const _LiveAssistantReplyCard({
     required this.message,
-    required this.onCopy,
-    required this.onFollowUp,
     required this.onResolveProposal,
   });
 
   final AssistantChatMessage message;
-  final VoidCallback onCopy;
-  final VoidCallback onFollowUp;
   final Future<void> Function(String proposalId, String action) onResolveProposal;
+
+  String _shortCitationLabel(AssistantCitation citation) {
+    final title = citation.title.trim();
+    final lower = title.toLowerCase();
+
+    final permenkes = RegExp(
+      r'(?:permenkes|peraturan\s+menteri\s+kesehatan)\b.*?no(?:mor|\.)?\s*(\d+)\s*(?:tahun\s*)?(\d{4})',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (permenkes != null) return 'Permenkes ${permenkes.group(1)}/${permenkes.group(2)}';
+
+    final bpom = RegExp(
+      r'(?:bpom|badan\s+pengawas\s+obat)\b.*?no(?:mor|\.)?\s*(\d+)\s*(?:tahun\s*)?(\d{4})',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (bpom != null) return 'BPOM ${bpom.group(1)}/${bpom.group(2)}';
+
+    final bgn = RegExp(
+      r'(?:bgn|badan\s+gizi\s+nasional)\b.*?no(?:mor|\.)?\s*(\d+)\s*(?:tahun\s*)?(\d{4})',
+      caseSensitive: false,
+    ).firstMatch(title);
+    if (bgn != null) return 'BGN ${bgn.group(1)}/${bgn.group(2)}';
+
+    if (lower.contains('tkpi') || lower.contains('komposisi pangan indonesia')) {
+      return 'TKPI Kemenkes';
+    }
+
+    if (citation.kind == 'web') {
+      final host = citation.publisher.trim().replaceFirst(RegExp(r'^www\.'), '');
+      if (host.isNotEmpty) return host;
+    }
+
+    final compact = title
+        .replaceFirst(RegExp(r'\s+tentang\s+.*$', caseSensitive: false), '')
+        .trim();
+    return compact.length > 22 ? '${compact.substring(0, 21).trimRight()}…' : compact;
+  }
+
+  List<({String label, String fullTitle, bool isWeb, List<AssistantCitation> items})>
+  _groupCitations(List<AssistantCitation> citations) {
+    final grouped =
+        <String, ({String label, String fullTitle, bool isWeb, List<AssistantCitation> items})>{};
+    for (final citation in citations) {
+      final label = _shortCitationLabel(citation);
+      final key = label.trim().toLowerCase();
+      final existing = grouped[key];
+      if (existing != null) {
+        existing.items.add(citation);
+      } else {
+        grouped[key] = (
+          label: label,
+          fullTitle: citation.title,
+          isWeb: citation.kind == 'web',
+          items: <AssistantCitation>[citation],
+        );
+      }
+    }
+    return grouped.values.toList(growable: false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -964,22 +861,28 @@ class _LiveAssistantReplyCard extends StatelessWidget {
     final proposal = structured?.preferenceProposal;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.borderSubtle),
+        gradient: AppGradients.softLimeMintCard,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(6),
+          topRight: Radius.circular(22),
+          bottomLeft: Radius.circular(22),
+          bottomRight: Radius.circular(22),
+        ),
+        border: Border.all(color: AppColors.softCardBorder),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.primaryGreen.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            structured?.summary ?? message.content,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textInk,
-              height: 1.45,
-            ),
-          ),
+          _FormattedAssistantText(text: structured?.summary ?? message.content),
           if (table != null) ...<Widget>[
             const SizedBox(height: 12),
             Text(
@@ -991,11 +894,11 @@ class _LiveAssistantReplyCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
-                color: AppColors.canvas,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.borderSubtle),
+                border: Border.all(color: AppColors.softCardDivider),
               ),
               child: Column(
                 children: <Widget>[
@@ -1076,51 +979,122 @@ class _LiveAssistantReplyCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFF3D58D)),
               ),
-              child: Text(
-                structured!.allergyNotice!,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF7A5600)),
-              ),
-            ),
-          ],
-          if (structured?.journalPatternNote != null) ...<Widget>[
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.limeMist,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                structured!.journalPatternNote!,
-                style: const TextStyle(fontSize: 12, color: AppColors.textInk),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFF9A6B00)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      structured!.allergyNotice!,
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF7A5600), height: 1.35),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
           if (structured != null && structured.citations.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 10),
-            for (final citation in structured.citations)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  'Sumber: ${citation.title}'
-                  '${citation.pageNumber != null ? ' (hlm. ${citation.pageNumber})' : ''}'
-                  '${citation.publisher.isNotEmpty ? ' · ${citation.publisher}' : ''}',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.actionGreen,
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: <Widget>[
+                for (final group in _groupCitations(structured.citations))
+                  Semantics(
+                    button: true,
+                    label: 'Detail sumber ${group.fullTitle}',
+                    child: Material(
+                      color: AppColors.surface.withValues(alpha: 0.92),
+                      shape: const StadiumBorder(
+                        side: BorderSide(color: AppColors.softCardDivider, width: 0.8),
+                      ),
+                      child: InkWell(
+                        customBorder: const StadiumBorder(),
+                        onTap: () => showDialog<void>(
+                          context: context,
+                          builder: (dialogContext) {
+                            final distinctTitles = group.items
+                                .map((item) => item.title.trim())
+                                .where((t) => t.isNotEmpty)
+                                .toSet();
+                            final showItemTitles = distinctTitles.length > 1;
+                            final sections = <String>[];
+                            for (final item in group.items) {
+                              final parts = <String>[];
+                              if (showItemTitles && item.title.trim().isNotEmpty) {
+                                parts.add(item.title.trim());
+                              }
+                              final heading = item.pageNumber != null
+                                  ? 'Hlm. ${item.pageNumber}: '
+                                  : '';
+                              final excerpt = item.excerpt.trim();
+                              if (excerpt.isNotEmpty) {
+                                parts.add('$heading$excerpt');
+                              }
+                              final url = item.url?.trim();
+                              if (url != null && url.isNotEmpty) {
+                                parts.add(url);
+                              }
+                              if (parts.isNotEmpty) {
+                                sections.add(parts.join('\n'));
+                              }
+                            }
+                            return AlertDialog(
+                              title: Text(showItemTitles ? group.label : group.fullTitle),
+                              content: SingleChildScrollView(
+                                child: SelectableText(sections.join('\n\n')),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                  child: const Text('Tutup'),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(
+                                group.isWeb ? Icons.public_rounded : Icons.menu_book_rounded,
+                                size: 11,
+                                color: AppColors.actionGreen,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  group.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.actionGreen,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
+              ],
+            ),
           ],
           if (proposal != null && proposal.isPending) ...<Widget>[
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.softMint,
+                color: AppColors.surface.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.borderStrong),
+                border: Border.all(color: AppColors.softCardDivider),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1156,22 +1130,6 @@ class _LiveAssistantReplyCard extends StatelessWidget {
               style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
           ],
-          const SizedBox(height: 10),
-          Row(
-            children: <Widget>[
-              TextButton.icon(
-                onPressed: onCopy,
-                icon: const Icon(Icons.copy_rounded, size: 16),
-                label: const Text('Salin jawaban'),
-              ),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                onPressed: onFollowUp,
-                icon: const Icon(Icons.reply_rounded, size: 16),
-                label: const Text('Lanjut tanya'),
-              ),
-            ],
-          ),
         ],
       ),
     );

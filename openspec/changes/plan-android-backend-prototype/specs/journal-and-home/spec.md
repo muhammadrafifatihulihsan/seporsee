@@ -31,6 +31,11 @@ The server SHALL retain journal entry data after photo expiry. Server photos and
 - **WHEN** the same user opens an entry after expiry on a device without a local copy
 - **THEN** journal history shows the placeholder and still provides nutrition results and assistant context
 
+#### Scenario: Open a saved analysis from Home or History
+- **WHEN** a user selects a recent entry or its analysis action in History
+- **THEN** the app opens the full estimation view in read-only mode using the entry's saved revision
+- **AND** if revision details are temporarily unavailable, the saved nutrient values stay visible
+
 #### Scenario: Repeat a save or edit an entry
 - **WHEN** the same save operation is retried or portion and timing are edited
 - **THEN** the entry retains its original photo deadline
@@ -57,7 +62,13 @@ The system SHALL distinguish reversible removal from permanent deletion. Each op
 
 The system SHALL provide a current-day nutrition summary, seven-day energy trend and recent saved meals according to user settings. The summary SHALL count each entry once, use Asia/Jakarta business days, and distinguish unknown values.
 
+#### Scenario: Reopen the app with a valid saved session
+- **WHEN** the startup profile request accepts the saved session
+- **THEN** Home fetches the account dashboard after startup, even if token rotation was unnecessary
+- **AND** recent meal cards only show saved journal entries
+
 #### Scenario: Only some days contain entries
 - **WHEN** the journal contains entries for only part of the displayed period
-- **THEN** the trend distinguishes dates without entries from known energy values
+- **THEN** the trend connects all seven daily points continuously across zero and unrecorded days while keeping unrecorded days labeled as unavailable
 - **AND** the home screen attributes the summary to available records
+- **AND** a measured zero is shown as zero while an unknown value remains visually and semantically distinct from measured zero

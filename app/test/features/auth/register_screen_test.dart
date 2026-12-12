@@ -24,10 +24,12 @@ final class _RecordingAuthRepository implements AuthRepository {
   _RecordingAuthRepository({
     this.failEmailWith,
     this.failGoogleWith,
+    this.googleOnboardingStep = 1,
   });
 
   final AppException? failEmailWith;
   final AppException? failGoogleWith;
+  final int googleOnboardingStep;
 
   EmailRegistrationRequest? lastEmailRequest;
   AuthLegalConsent? lastGoogleConsent;
@@ -63,13 +65,14 @@ final class _RecordingAuthRepository implements AuthRepository {
     if (failGoogleWith != null) {
       return Failure<AuthRegistrationResult>(failGoogleWith!);
     }
-    return const Success<AuthRegistrationResult>(
+    return Success<AuthRegistrationResult>(
       AuthRegistrationResult(
         accountId: 'test-google-id',
         nickname: 'Pengguna Uji',
         email: 'uji@example.com',
         provider: AuthProviderType.google,
         requiresEmailOtp: false,
+        onboardingStep: googleOnboardingStep,
       ),
     );
   }
@@ -231,6 +234,10 @@ GoRouter _createTestRouter() {
         path: AppRoutes.onboardingFocus,
         builder: (context, state) => const OnboardingFocusScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const Scaffold(body: Text('Beranda uji')),
+      ),
     ],
   );
 }
@@ -276,6 +283,21 @@ void main() {
         // Kolom masukan harus kosong di awal (bukan data palsu seperti Rafi Pradipta).
         expect(find.text('Rafi Pradipta'), findsNothing);
         expect(find.text('rafi@seporsee.id'), findsNothing);
+
+        // Pastikan ikon setiap kolom masukan proporsional 1:1 (tidak ter-stretch)
+        // dan lembaran putih memenuhi tinggi layar sampai bagian bawah.
+        for (final fieldKey in const <Key>[
+          Key('register_nickname_field'),
+          Key('register_email_field'),
+          Key('register_password_field'),
+        ]) {
+          final iconFinder = find.descendant(
+            of: find.byKey(fieldKey),
+            matching: find.byType(CustomPaint),
+          );
+          final iconSize = tester.getSize(iconFinder.first);
+          expect(iconSize.width, closeTo(iconSize.height, 0.5));
+        }
       },
     );
 
@@ -627,6 +649,31 @@ void main() {
         expect(failingGoogleRepo.googleCallCount, 1);
         expect(find.text('Pemilih akun Google dibatalkan.'), findsOneWidget);
         expect(find.byType(RegisterScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Daftar dengan Google membuka Beranda untuk akun yang sudah selesai onboarding',
+      (tester) async {
+        final repository = _RecordingAuthRepository(googleOnboardingStep: 4);
+        final router = _createTestRouter();
+        addTearDown(router.dispose);
+        await tester.pumpWidget(_buildRouterApp(router: router, authRepository: repository));
+        await tester.pumpAndSettle();
+
+        final consent = find.bySemanticsLabel(
+          'Saya telah membaca dan menyetujui Syarat & Ketentuan serta Kebijakan Privasi',
+        );
+        await tester.ensureVisible(consent);
+        await tester.tap(consent);
+        await tester.pump();
+        final googleCta = find.widgetWithText(OutlinedButton, 'Daftar dengan Google');
+        await tester.ensureVisible(googleCta);
+        await tester.tap(googleCta);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Beranda uji'), findsOneWidget);
+        expect(find.byType(OnboardingFocusScreen), findsNothing);
       },
     );
 

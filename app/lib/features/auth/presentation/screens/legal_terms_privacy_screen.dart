@@ -75,6 +75,60 @@ final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivac
     }
   }
 
+  List<Widget> _buildLiveClauses(String rawBody) {
+    final blocks = rawBody
+        .split(RegExp(r'\r?\n\s*\r?\n'))
+        .map((block) => block.trim())
+        .where((block) => block.isNotEmpty)
+        .toList(growable: false);
+    final numberedPattern = RegExp(r'^(\d+)\.\s*(.+)$');
+    final parsed = <({String number, String title, String body})>[];
+
+    for (final block in blocks) {
+      final lines = block.split(RegExp(r'\r?\n')).map((l) => l.trim()).where((l) => l.isNotEmpty);
+      if (lines.isEmpty) continue;
+      final firstLine = lines.first;
+      final match = numberedPattern.firstMatch(firstLine);
+      if (match != null) {
+        final numStr = match.group(1)!.padLeft(2, '0');
+        final title = match.group(2)!.trim();
+        final body = lines.skip(1).join('\n');
+        parsed.add((number: numStr, title: title, body: body));
+      } else if (parsed.isEmpty) {
+        // Paragraf pembuka sebelum pasal bernomor
+        continue;
+      } else {
+        final last = parsed.removeLast();
+        parsed.add((
+          number: last.number,
+          title: last.title,
+          body: last.body.isEmpty ? block : '${last.body}\n$block',
+        ));
+      }
+    }
+
+    if (parsed.isEmpty) {
+      return <Widget>[
+        _LegalClauseItem(
+          number: '01',
+          title: 'Ketentuan Berlaku',
+          body: rawBody.trim(),
+          showDivider: false,
+        ),
+      ];
+    }
+
+    return <Widget>[
+      for (var i = 0; i < parsed.length; i++)
+        _LegalClauseItem(
+          number: parsed[i].number,
+          title: parsed[i].title,
+          body: parsed[i].body,
+          showDivider: i < parsed.length - 1,
+        ),
+    ];
+  }
+
   void _handleBack(BuildContext context) {
     if (context.canPop()) {
       context.pop();
@@ -112,82 +166,85 @@ final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivac
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 560),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 24, 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            TextButton(
-                              key: const Key('legal_back_button'),
-                              onPressed: () => _handleBack(context),
-                              style: const ButtonStyle(
-                                minimumSize: WidgetStatePropertyAll<Size>(
-                                  Size(48, 48),
-                                ),
-                                padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                                  EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 8,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 24, 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              TextButton(
+                                key: const Key('legal_back_button'),
+                                onPressed: () => _handleBack(context),
+                                style: const ButtonStyle(
+                                  minimumSize: WidgetStatePropertyAll<Size>(
+                                    Size(48, 44),
                                   ),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  const FlexDuoIcon(
-                                    kind: FlexDuoIconKind.chevronLeft,
-                                    size: 22,
-                                    strokeColor: AppColors.textInk,
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    l10n.backButtonTooltip,
-                                    style: const TextStyle(
-                                      fontFamily: AppTypography.fontFamily,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textInk,
+                                  padding: WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                                    EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 6,
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 12),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Semantics(
-                                    header: true,
-                                    child: Text(
-                                      l10n.legalPageTitle,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const FlexDuoIcon(
+                                      kind: FlexDuoIconKind.chevronLeft,
+                                      size: 22,
+                                      strokeColor: AppColors.textInk,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      l10n.backButtonTooltip,
                                       style: const TextStyle(
                                         fontFamily: AppTypography.fontFamily,
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w800,
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w600,
                                         color: AppColors.textInk,
-                                        height: 1.2,
-                                        letterSpacing: -0.3,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    liveLegal != null
-                                        ? 'Versi ${liveLegal.terms.version} · Berlaku ${liveLegal.terms.effectiveDate}'
-                                        : l10n.legalEffectiveDate,
-                                    style: const TextStyle(
-                                      fontFamily: AppTypography.fontFamily,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 6),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Semantics(
+                                      header: true,
+                                      child: Text(
+                                        l10n.legalPageTitle,
+                                        style: const TextStyle(
+                                          fontFamily: AppTypography.fontFamily,
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.textInk,
+                                          height: 1.2,
+                                          letterSpacing: -0.3,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      liveLegal != null
+                                          ? 'Versi ${liveLegal.terms.version} · Berlaku ${liveLegal.terms.effectiveDate}'
+                                          : l10n.legalEffectiveDate,
+                                      style: const TextStyle(
+                                        fontFamily: AppTypography.fontFamily,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -214,129 +271,118 @@ final class _LegalTermsPrivacyScreenState extends ConsumerState<LegalTermsPrivac
                           child: Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 560),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    _LegalSectionHeader(
-                                      icon: FlexDuoIconKind.document,
-                                      badgeColor: AppColors.softMint,
-                                      title: liveLegal?.terms.title ?? l10n.legalTermsSectionTitle,
-                                    ),
-                                    const SizedBox(height: 16),
-                                    if (liveLegal != null)
-                                      _LegalClauseItem(
-                                        number: '01',
-                                        title:
-                                            'Versi ${liveLegal.terms.version} (${liveLegal.terms.effectiveDate})',
-                                        body: liveLegal.terms.body,
-                                        showDivider: false,
-                                      )
-                                    else ...<Widget>[
-                                      _LegalClauseItem(
-                                        number: '01',
-                                        title: l10n.legalTermsClause1Title,
-                                        body: l10n.legalTermsClause1Body,
-                                        showDivider: true,
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      _LegalSectionHeader(
+                                        icon: FlexDuoIconKind.document,
+                                        badgeColor: AppColors.softMint,
+                                        title: l10n.legalTermsSectionTitle,
                                       ),
-                                      _LegalClauseItem(
-                                        number: '02',
-                                        title: l10n.legalTermsClause2Title,
-                                        body: l10n.legalTermsClause2Body,
-                                        showDivider: true,
-                                      ),
-                                      _LegalClauseItem(
-                                        number: '03',
-                                        title: l10n.legalTermsClause3Title,
-                                        body: l10n.legalTermsClause3Body,
-                                        showDivider: false,
-                                      ),
-                                    ],
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 20),
-                                      child: Divider(
-                                        color: AppColors.dividerSoft,
-                                        thickness: 1.2,
-                                        height: 1,
-                                      ),
-                                    ),
-                                    Container(
-                                      key: _privacySectionKey,
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: <Widget>[
-                                          _LegalSectionHeader(
-                                            icon: FlexDuoIconKind.shieldCheck,
-                                            badgeColor: AppColors.limeMist,
-                                            title:
-                                                liveLegal?.privacy.title ??
-                                                l10n.legalPrivacySectionTitle,
-                                          ),
-                                          const SizedBox(height: 16),
-                                          if (liveLegal != null)
-                                            _LegalClauseItem(
-                                              number: '01',
-                                              title:
-                                                  'Versi ${liveLegal.privacy.version} (${liveLegal.privacy.effectiveDate})',
-                                              body: liveLegal.privacy.body,
-                                              showDivider: false,
-                                            )
-                                          else ...<Widget>[
-                                            _LegalClauseItem(
-                                              number: '01',
-                                              title: l10n.legalPrivacyClause1Title,
-                                              body: l10n.legalPrivacyClause1Body,
-                                              showDivider: true,
-                                            ),
-                                            _LegalClauseItem(
-                                              number: '02',
-                                              title: l10n.legalPrivacyClause2Title,
-                                              body: l10n.legalPrivacyClause2Body,
-                                              showDivider: true,
-                                            ),
-                                            _LegalClauseItem(
-                                              number: '03',
-                                              title: l10n.legalPrivacyClause3Title,
-                                              body: l10n.legalPrivacyClause3Body,
-                                              showDivider: false,
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: AppColors.canvas,
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: AppColors.borderSubtle,
+                                      const SizedBox(height: 16),
+                                      if (liveLegal != null)
+                                        ..._buildLiveClauses(liveLegal.terms.body)
+                                      else ...<Widget>[
+                                        _LegalClauseItem(
+                                          number: '01',
+                                          title: l10n.legalTermsClause1Title,
+                                          body: l10n.legalTermsClause1Body,
+                                          showDivider: true,
+                                        ),
+                                        _LegalClauseItem(
+                                          number: '02',
+                                          title: l10n.legalTermsClause2Title,
+                                          body: l10n.legalTermsClause2Body,
+                                          showDivider: true,
+                                        ),
+                                        _LegalClauseItem(
+                                          number: '03',
+                                          title: l10n.legalTermsClause3Title,
+                                          body: l10n.legalTermsClause3Body,
+                                          showDivider: false,
+                                        ),
+                                      ],
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 20),
+                                        child: Divider(
+                                          color: AppColors.dividerSoft,
+                                          thickness: 1.2,
+                                          height: 1,
                                         ),
                                       ),
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(minHeight: 40),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 10,
+                                      Container(
+                                        key: _privacySectionKey,
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                                          children: <Widget>[
+                                            _LegalSectionHeader(
+                                              icon: FlexDuoIconKind.shieldCheck,
+                                              badgeColor: AppColors.limeMist,
+                                              title: l10n.legalPrivacySectionTitle,
+                                            ),
+                                            const SizedBox(height: 16),
+                                            if (liveLegal != null)
+                                              ..._buildLiveClauses(liveLegal.privacy.body)
+                                            else ...<Widget>[
+                                              _LegalClauseItem(
+                                                number: '01',
+                                                title: l10n.legalPrivacyClause1Title,
+                                                body: l10n.legalPrivacyClause1Body,
+                                                showDivider: true,
+                                              ),
+                                              _LegalClauseItem(
+                                                number: '02',
+                                                title: l10n.legalPrivacyClause2Title,
+                                                body: l10n.legalPrivacyClause2Body,
+                                                showDivider: true,
+                                              ),
+                                              _LegalClauseItem(
+                                                number: '03',
+                                                title: l10n.legalPrivacyClause3Title,
+                                                body: l10n.legalPrivacyClause3Body,
+                                                showDivider: false,
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 24),
+                                      DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: AppColors.canvas,
+                                          borderRadius: BorderRadius.circular(14),
+                                          border: Border.all(
+                                            color: AppColors.borderSubtle,
                                           ),
-                                          child: Center(
-                                            child: Text(
-                                              l10n.legalFooterNote,
-                                              textAlign: TextAlign.center,
-                                              style: const TextStyle(
-                                                fontFamily: AppTypography.fontFamily,
-                                                fontSize: 11.5,
-                                                fontWeight: FontWeight.w500,
-                                                color: AppColors.textMuted,
+                                        ),
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(minHeight: 42),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 11,
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                l10n.legalFooterNote,
+                                                textAlign: TextAlign.center,
+                                                style: const TextStyle(
+                                                  fontFamily: AppTypography.fontFamily,
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: AppColors.textMuted,
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -450,23 +496,14 @@ final class _LegalClauseItem extends StatelessWidget {
                     title,
                     style: const TextStyle(
                       fontFamily: AppTypography.fontFamily,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textInk,
                       height: 1.35,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    body,
-                    style: const TextStyle(
-                      fontFamily: AppTypography.fontFamily,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.textMuted,
-                      height: 1.45,
-                    ),
-                  ),
+                  _LegalClauseBody(body: body),
                 ],
               ),
             ),
@@ -481,6 +518,82 @@ final class _LegalClauseItem extends StatelessWidget {
               height: 1,
             ),
           ),
+      ],
+    );
+  }
+}
+
+final class _LegalClauseBody extends StatelessWidget {
+  const _LegalClauseBody({required this.body});
+
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = body
+        .split(RegExp(r'\r?\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList(growable: false);
+
+    if (lines.length <= 1 && !body.trimLeft().startsWith('- ')) {
+      return Text(
+        body,
+        style: const TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+          color: AppColors.textMuted,
+          height: 1.5,
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (var i = 0; i < lines.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(height: 6),
+          if (lines[i].startsWith('- '))
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const Padding(
+                  padding: EdgeInsets.only(top: 7, right: 8),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.legalLinkGreen,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox(width: 4.5, height: 4.5),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    lines[i].substring(2).trim(),
+                    style: const TextStyle(
+                      fontFamily: AppTypography.fontFamily,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textMuted,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(
+              lines[i],
+              style: const TextStyle(
+                fontFamily: AppTypography.fontFamily,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textMuted,
+                height: 1.5,
+              ),
+            ),
+        ],
       ],
     );
   }

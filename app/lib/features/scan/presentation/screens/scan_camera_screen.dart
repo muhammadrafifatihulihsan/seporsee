@@ -1,138 +1,486 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/network/network_providers.dart';
+import '../../../../core/permissions/app_permissions_service.dart';
+import '../../../../core/permissions/app_permissions_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
-import '../../data/on_device_scan_analyzer.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
+import '../../../../core/widgets/seporsee_icons.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
+import '../../data/scan_image_preparation.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
+import '../widgets/scan_gate_dialog.dart';
 
-/// Layar kamera pindai makanan atau label gizi (Desain 12: `12-scan-kamera`).
+enum _CameraViewState {
+  /// Mode pratinjau/uji tanpa perangkat keras kamera (Web atau pengujian widget).
+  fallbackPreview,
+
+  /// Sedang memeriksa izin dan menginisialisasi kamera perangkat.
+  initializing,
+
+  /// Pratinjau kamera langsung di dalam aplikasi siap digunakan.
+  ready,
+
+  /// Izin kamera belum diberikan oleh pengguna.
+  permissionRequired,
+
+  /// Kamera tidak tersedia atau gagal dibuka.
+  unavailable,
+}
+
+/// Layar kamera pindai makanan atau label gizi langsung di dalam aplikasi
+/// (Desain 12: `12-scan-kamera`).
 ///
-/// Menampilkan bilah atas dengan tombol kembali, judul `Foto makanan atau
-/// label gizi`, tombol lampu kilat, pratinjau kamera dengan bingkai deteksi
-/// otomatis, tombol `Galeri`, tombol `Jepret` menuju konfirmasi porsi, serta
-/// bilah navigasi bawah.
+/// Menggunakan pratinjau kamera tertanam (`camera` / CameraX) sehingga pengguna
+/// tidak pernah keluar ke aplikasi kamera eksternal. Deteksi jenis objek
+/// (hidangan vs label Informasi Nilai Gizi) berjalan sepenuhnya otomatis
+/// melalui ML Kit Object Detection dan ML Kit Text Recognition OCR di perangkat.
 class ScanCameraScreen extends StatefulWidget {
   /// Membuat [ScanCameraScreen].
-  const ScanCameraScreen({super.key});
+  const ScanCameraScreen({
+    super.key,
+    this.openGallery = false,
+    this.returnAttachment = false,
+  });
+
+  /// Membuka pemilih foto sebelum meminta izin kamera.
+  final bool openGallery;
+
+  /// Mengembalikan foto terverifikasi ke pemanggil Asisten.
+  final bool returnAttachment;
 
   @override
   State<ScanCameraScreen> createState() => _ScanCameraScreenState();
 }
 
-class _ScanCameraScreenState extends State<ScanCameraScreen> {
+class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBindingObserver {
+  CameraController? _cameraController;
+  List<CameraDescription> _cameras = const <CameraDescription>[];
+  int _cameraIndex = 0;
+
+  _CameraViewState _cameraState = _CameraViewState.fallbackPreview;
+  String? _cameraErrorText;
   bool _flashEnabled = false;
-  bool _isPicking = false;
-  bool _labelMode = false;
-  final ImagePicker _imagePicker = ImagePicker();
+  bool _isBusy = false;
+  String? _busyMessage;
+  bool _didStartInit = false;
+  bool _checkingCameraAccess = false;
+  bool _foreground = true;
+  int _cameraRequest = 0;
+  Future<void> _cameraTask = Future<void>.value();
 
-  String get _nextRoute => _labelMode ? AppRoutes.scanLabel : AppRoutes.scanConfirm;
+  bool get _isMobilePlatform =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
-  Future<void> _pickPhoto(ImageSource source) async {
-    ProviderContainer? container;
+  ProviderContainer? _tryContainer() {
     try {
-      container = ProviderScope.containerOf(context, listen: false);
+      return ProviderScope.containerOf(context, listen: false);
     } catch (_) {
-      container = null;
+      return null;
     }
+  }
 
-    if (container == null || container.read(authSessionProvider) == null) {
-      if (source == ImageSource.gallery) {
-        _showFeedback('Membuka galeri foto');
-      } else {
-        unawaited(context.push(_nextRoute));
+  bool _hasLiveSession() {
+    final container = _tryContainer();
+    return container != null && container.read(authSessionProvider) != null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didStartInit) {
+      _didStartInit = true;
+      if (widget.openGallery) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_pickFromGallery(popOnCancel: true));
+        });
+      } else if (_isMobilePlatform && _hasLiveSession()) {
+        unawaited(_initializeEmbeddedCamera());
       }
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_suspendCamera());
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    if (!_isMobilePlatform || !_hasLiveSession()) return;
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      unawaited(_suspendCamera());
+    } else if (state == AppLifecycleState.resumed &&
+        mounted &&
+        !_isBusy &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      unawaited(_initializeEmbeddedCamera(requestIfNeeded: false));
+    }
+  }
+
+  Future<void> _suspendCamera() {
+    _cameraRequest++;
+    return _cameraTask = _cameraTask.then((_) => _releaseCameraController());
+  }
+
+  Future<void> _releaseCameraController() async {
+    final controller = _cameraController;
+    _cameraController = null;
+    if (controller != null) {
+      try {
+        await controller.dispose();
+      } catch (_) {
+        // Abaikan galat saat menutup sesi kamera.
+      }
+    }
+  }
+
+  Future<void> _initializeEmbeddedCamera({bool requestIfNeeded = true}) async {
+    if (!mounted || !_isMobilePlatform || !_foreground || _checkingCameraAccess) return;
+    final container = _tryContainer();
+    if (container == null) return;
+    final permService = container.read(appPermissionsServiceProvider);
+    _checkingCameraAccess = true;
+
+    setState(() {
+      _cameraState = _CameraViewState.initializing;
+      _cameraErrorText = null;
+    });
+
+    try {
+      var hasCamera = await permService.hasCameraAccess();
+      if (!hasCamera && requestIfNeeded) {
+        hasCamera = await permService.request(SeporseePermissionKind.camera);
+      }
+      if (!mounted) return;
+      if (!hasCamera) {
+        setState(() {
+          _cameraState = _CameraViewState.permissionRequired;
+          _cameraErrorText = 'Izin kamera diperlukan agar Anda bisa memotret langsung di aplikasi.';
+        });
+        return;
+      }
+
+      if (_cameras.isEmpty) {
+        _cameras = await availableCameras();
+        if (_cameras.isNotEmpty) {
+          final backIndex = _cameras.indexWhere(
+            (camera) => camera.lensDirection == CameraLensDirection.back,
+          );
+          _cameraIndex = backIndex >= 0 ? backIndex : 0;
+        }
+      }
+
+      if (!mounted) return;
+      if (_cameras.isEmpty) {
+        setState(() {
+          _cameraState = _CameraViewState.unavailable;
+          _cameraErrorText = 'Kamera tidak ditemukan pada perangkat ini. Gunakan tombol Galeri.';
+        });
+        return;
+      }
+
+      await _startControllerForIndex(_cameraIndex);
+    } on CameraException catch (error) {
+      debugPrint('CameraException during init: ${error.code} - ${error.description}');
+      if (!mounted) return;
+      setState(() {
+        _cameraState = _CameraViewState.unavailable;
+        _cameraErrorText =
+            error.description ?? 'Kamera sedang digunakan aplikasi lain atau tidak dapat dibuka.';
+      });
+    } catch (error) {
+      debugPrint('Unexpected camera init error: $error');
+      if (!mounted) return;
+      setState(() {
+        _cameraState = _CameraViewState.unavailable;
+        _cameraErrorText = 'Kamera gagal diinisialisasi. Coba muat ulang atau pilih dari Galeri.';
+      });
+    } finally {
+      _checkingCameraAccess = false;
+    }
+  }
+
+  Future<void> _startControllerForIndex(int index) {
+    final request = ++_cameraRequest;
+    final opening = _cameraTask.then((_) => _openCamera(index, request));
+    _cameraTask = opening.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return opening;
+  }
+
+  Future<void> _openCamera(int index, int request) async {
+    bool canOpen() => mounted && _foreground && request == _cameraRequest;
+    if (!canOpen()) return;
+    await _releaseCameraController();
+    if (!canOpen()) return;
+    final selected = _cameras[index % _cameras.length];
+    final controller = CameraController(
+      selected,
+      ResolutionPreset.high,
+      enableAudio: false,
+      imageFormatGroup: ImageFormatGroup.jpeg,
+    );
+    try {
+      await controller.initialize();
+    } catch (_) {
+      await controller.dispose();
+      rethrow;
+    }
+    if (!canOpen()) {
+      await controller.dispose();
+      return;
+    }
+    try {
+      await controller.setFlashMode(_flashEnabled ? FlashMode.torch : FlashMode.off);
+    } catch (_) {
+      // Kamera depan atau perangkat tertentu tidak memiliki lampu kilat.
+    }
+    if (!canOpen()) {
+      await controller.dispose();
+      return;
+    }
+    setState(() {
+      _cameraController = controller;
+      _cameraState = _CameraViewState.ready;
+      _cameraErrorText = null;
+    });
+  }
+
+  Future<void> _switchCamera() async {
+    if (_cameras.length < 2 || _isBusy || _cameraState != _CameraViewState.ready) return;
+    setState(() {
+      _cameraIndex = (_cameraIndex + 1) % _cameras.length;
+      _flashEnabled = false;
+      _cameraState = _CameraViewState.initializing;
+    });
+    try {
+      await _startControllerForIndex(_cameraIndex);
+    } catch (error) {
+      debugPrint('Switch camera error: $error');
+      if (!mounted) return;
+      setState(() {
+        _cameraState = _CameraViewState.unavailable;
+        _cameraErrorText = 'Gagal mengganti kamera.';
+      });
+    }
+  }
+
+  Future<void> _captureFromEmbeddedCamera() async {
+    final container = _tryContainer();
+    if (container == null || container.read(authSessionProvider) == null) {
+      _showFeedback('Masuk untuk memindai foto.');
       return;
     }
 
-    if (_isPicking) return;
-    setState(() => _isPicking = true);
+    if (_isBusy) return;
+
+    if (_cameraState == _CameraViewState.permissionRequired) {
+      await _requestCameraPermission();
+      return;
+    }
+
+    final controller = _cameraController;
+    if (_cameraState == _CameraViewState.initializing) return;
+    if (controller == null || !controller.value.isInitialized) {
+      await _initializeEmbeddedCamera();
+      return;
+    }
+
+    if (controller.value.isTakingPicture) return;
+    setState(() {
+      _isBusy = true;
+      _busyMessage = 'Mengambil foto...';
+    });
+
     try {
-      final picked = await _imagePicker.pickImage(
-        source: source,
-        maxWidth: 1600,
-        maxHeight: 1600,
-        imageQuality: 85,
-      );
+      final file = await controller.takePicture();
       if (!mounted) return;
-      if (picked == null) {
-        setState(() => _isPicking = false);
-        return;
-      }
-      final bytes = await picked.readAsBytes();
-      final lower = picked.name.toLowerCase();
-      final contentType = lower.endsWith('.png') ? 'image/png' : 'image/jpeg';
-      final analyzer = container.read(onDeviceScanAnalyzerProvider);
-      var detectedFoodLabels = const <String>[];
-      ParsedNutritionLabel? ocrLabel;
-
-      if (_labelMode) {
-        ocrLabel = await analyzer.recognizeNutritionLabel(imagePath: picked.path);
-        if (!mounted) return;
-        if (ocrLabel == null) {
-          _showFeedback(
-            'Angka label gizi belum terbaca jelas oleh OCR. Anda dapat melengkapi secara manual.',
-          );
-        }
-      } else {
-        final gate = await analyzer.checkFoodEligibility(imagePath: picked.path);
-        if (!mounted) return;
-        detectedFoodLabels = gate.detectedLabels;
-        if (!gate.isFood) {
-          setState(() => _isPicking = false);
-          _showFeedback(
-            'Foto tidak terdeteksi sebagai makanan atau minuman. Silakan foto ulang hidangan.',
-          );
-          return;
-        }
-      }
-
-      container
-          .read(scanWorkflowProvider.notifier)
-          .setCapturedPhoto(
-            ScanCapturedPhoto(
-              bytes: bytes,
-              contentType: contentType,
-              fileName: picked.name,
-            ),
-            detectedFoodLabels: detectedFoodLabels,
-            prefilledLabelFromOcr: ocrLabel,
-          );
-      setState(() => _isPicking = false);
-      if (!mounted) return;
-      unawaited(context.push(_nextRoute));
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _isPicking = false);
-      _showFeedback('Gagal membuka kamera/galeri. Anda tetap dapat mengisi detail manual.');
-      unawaited(context.push(_nextRoute));
+      await _analyzeAndRoutePhoto(container, file);
+    } on CameraException {
+      if (mounted) _showFeedback('Gagal memotret. Coba lagi atau pilih foto dari galeri.');
+    } catch (error) {
+      debugPrint('Alur kamera pindai gagal (${error.runtimeType}).');
+      if (mounted) _showFeedback('Kamera belum bisa melanjutkan. Coba lagi, ya.');
+    } finally {
+      if (mounted) _finishPhotoAction();
     }
   }
 
-  void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primaryDark,
-        ),
-      );
+  Future<void> _pickFromGallery({bool popOnCancel = false}) async {
+    final container = _tryContainer();
+    if (container == null || container.read(authSessionProvider) == null) {
+      _showFeedback('Masuk untuk memindai foto.');
+      return;
+    }
+    if (_isBusy) return;
+    setState(() {
+      _isBusy = true;
+      _busyMessage = 'Membuka galeri...';
+    });
+
+    try {
+      final picked = await container
+          .read(scanImagePickerProvider)
+          .pickImage(
+            source: ImageSource.gallery,
+            requestFullMetadata: false,
+          );
+      if (!mounted) return;
+      if (picked == null) {
+        if (popOnCancel && context.canPop()) context.pop();
+        return;
+      }
+      await _analyzeAndRoutePhoto(container, picked);
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      _clearBusy();
+      if (error.code.toLowerCase().contains('denied') ||
+          error.code.toLowerCase().contains('permission')) {
+        await showAppPermissionsSheet(
+          context: context,
+          service: container.read(appPermissionsServiceProvider),
+        );
+      } else {
+        _showFeedback('Galeri tidak bisa dibuka. Coba lagi.');
+      }
+    } catch (error) {
+      debugPrint('Alur galeri pindai gagal (${error.runtimeType}).');
+      if (mounted) _showFeedback('Foto belum bisa dibuka dari galeri. Coba lagi, ya.');
+    } finally {
+      if (mounted) _finishPhotoAction();
+    }
   }
 
-  void _toggleFlash() {
-    setState(() => _flashEnabled = !_flashEnabled);
+  void _clearBusy() => setState(() {
+    _isBusy = false;
+    _busyMessage = null;
+  });
+
+  void _finishPhotoAction() {
+    _clearBusy();
+    if (!widget.openGallery &&
+        _cameraController == null &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      unawaited(_initializeEmbeddedCamera(requestIfNeeded: false));
+    }
+  }
+
+  Future<void> _analyzeAndRoutePhoto(ProviderContainer container, XFile file) async {
+    setState(() => _busyMessage = 'Memeriksa foto...');
+
+    final InspectedScanPhoto result;
+    try {
+      result = await inspectScanPhoto(
+        file,
+        container.read(onDeviceScanAnalyzerProvider),
+      );
+    } on FormatException {
+      if (!mounted) return;
+      _clearBusy();
+      await showScanGateRejectionDialog(context, kind: ScanGateRejectionKind.unreadablePhoto);
+      return;
+    }
+    if (!mounted) return;
+    final attachment = result.attachment;
+    if (attachment == null) {
+      _clearBusy();
+      await showScanGateRejectionDialog(
+        context,
+        kind: result.checkUnavailable
+            ? ScanGateRejectionKind.checkUnavailable
+            : ScanGateRejectionKind.notFood,
+      );
+      return;
+    }
+
+    await _suspendCamera();
+    if (!mounted) return;
+    if (widget.returnAttachment) {
+      if (context.canPop()) context.pop<ScanComparisonPhoto>(attachment);
+    } else if (attachment.kind == ScanPhotoKind.product) {
+      container.read(scanWorkflowProvider.notifier).setCapturedPhoto(attachment.photo);
+      await context.push(AppRoutes.scanLabel, extra: attachment.photo);
+    } else {
+      container
+          .read(scanWorkflowProvider.notifier)
+          .setCapturedPhoto(
+            attachment.photo,
+            detectedFoodLabels: result.food.detectedLabels,
+          );
+      await context.push(AppRoutes.scanConfirm);
+    }
+  }
+
+  Future<void> _requestCameraPermission() async {
+    final container = _tryContainer();
+    if (container == null) return;
+    final permService = container.read(appPermissionsServiceProvider);
+    final permanentlyDenied = await permService.isCameraPermanentlyDenied();
+    if (!mounted) return;
+    if (permanentlyDenied) {
+      await showAppPermissionsSheet(context: context, service: permService);
+      return;
+    }
+    await _initializeEmbeddedCamera(requestIfNeeded: true);
+  }
+
+  void _showFeedback(String message) {
+    showSeporseeToast(context, message);
+  }
+
+  Future<void> _toggleFlash() async {
+    final next = !_flashEnabled;
+    final controller = _cameraController;
+    if (controller != null && controller.value.isInitialized) {
+      try {
+        await controller.setFlashMode(next ? FlashMode.torch : FlashMode.off);
+      } catch (_) {
+        if (mounted) _showFeedback('Lampu kilat tidak didukung kamera ini');
+        return;
+      }
+    }
+    if (!mounted) return;
+    setState(() => _flashEnabled = next);
     _showFeedback(
       _flashEnabled ? 'Lampu kilat aktif' : 'Lampu kilat nonaktif',
     );
+  }
+
+  Future<void> _handleTapToFocus(TapUpDetails details, BoxConstraints constraints) async {
+    final controller = _cameraController;
+    if (controller == null || !controller.value.isInitialized) return;
+    final dx = (details.localPosition.dx / constraints.maxWidth).clamp(0.0, 1.0);
+    final dy = (details.localPosition.dy / constraints.maxHeight).clamp(0.0, 1.0);
+    try {
+      await controller.setFocusPoint(Offset(dx, dy));
+      await controller.setExposurePoint(Offset(dx, dy));
+    } catch (_) {
+      // Abaikan bila perangkat tidak mendukung fokus titik manual.
+    }
   }
 
   void _handleNavTab(SeporseeNavTab tab) {
@@ -154,18 +502,24 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.canvas,
+      appBar: widget.returnAttachment ? null : const SeporseeTopAppBar(),
       body: SafeArea(
+        top: widget.returnAttachment,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+            constraints: const BoxConstraints(maxWidth: 440),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
               child: Column(
                 children: <Widget>[
                   Row(
                     children: <Widget>[
                       _CircleTopButton(
-                        icon: Icons.chevron_left,
+                        iconWidget: const FlexDuoIcon(
+                          kind: FlexDuoIconKind.chevronLeft,
+                          size: 22,
+                          strokeColor: AppColors.textInk,
+                        ),
                         tooltip: 'Kembali',
                         onTap: () {
                           if (context.canPop()) {
@@ -175,246 +529,136 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                           }
                         },
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Container(
-                          height: 44,
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: AppColors.borderSubtle),
-                          ),
-                          child: Text(
-                            'Foto makanan atau label gizi',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: AppColors.textInk,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
+                      const Spacer(),
                       _CircleTopButton(
-                        icon: _flashEnabled ? Icons.flash_on_rounded : Icons.bolt_rounded,
-                        iconColor: _flashEnabled ? AppColors.warning : AppColors.primaryGreen,
+                        iconWidget: SeporseeIcons.flash(
+                          size: 22,
+                          strokeColor: _flashEnabled ? AppColors.warning : AppColors.actionGreen,
+                        ),
                         tooltip: 'Lampu kilat',
-                        onTap: _toggleFlash,
+                        onTap: () => unawaited(_toggleFlash()),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: <Color>[
-                            Color(0xFFE7E2D8),
-                            Color(0xFFD8D0C2),
-                          ],
-                        ),
-                        border: Border.all(color: AppColors.borderSubtle),
-                      ),
-                      child: Stack(
-                        children: <Widget>[
-                          Center(
-                            child: Container(
-                              width: 190,
-                              height: 190,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.45),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  width: 2,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.restaurant_rounded,
-                                size: 64,
-                                color: AppColors.primaryGreen.withValues(alpha: 0.55),
-                              ),
+                    child: Center(
+                      child: AspectRatio(
+                        key: const Key('scan_camera_viewfinder'),
+                        aspectRatio: 3 / 4,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: Container(
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF141B17),
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(color: AppColors.borderSubtle),
                             ),
-                          ),
-                          Positioned.fill(
-                            child: Padding(
-                              padding: const EdgeInsets.all(18),
-                              child: CustomPaint(
-                                painter: _ViewfinderBracketsPainter(),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 18,
-                            left: 0,
-                            right: 0,
-                            child: Center(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.textInk.withValues(alpha: 0.85),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
+                            child: LayoutBuilder(
+                              builder: (context, constraints) => GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTapUp: (details) =>
+                                    unawaited(_handleTapToFocus(details, constraints)),
+                                child: Stack(
+                                  fit: StackFit.expand,
                                   children: <Widget>[
-                                    Container(
-                                      width: 8,
-                                      height: 8,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.lightMintCta,
-                                        shape: BoxShape.circle,
+                                    _buildViewfinderSurface(context),
+                                    if (_cameraState == _CameraViewState.ready)
+                                      const Positioned.fill(
+                                        child: Padding(
+                                          padding: EdgeInsets.all(18),
+                                          child: CustomPaint(painter: _ViewfinderBracketsPainter()),
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'Objek terdeteksi',
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600,
+                                    if (_isBusy)
+                                      ColoredBox(
+                                        color: Colors.black.withValues(alpha: 0.58),
+                                        child: Center(
+                                          child: Container(
+                                            margin: const EdgeInsets.symmetric(horizontal: 28),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 22,
+                                              vertical: 18,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.surface,
+                                              borderRadius: BorderRadius.circular(22),
+                                            ),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: <Widget>[
+                                                const CircularProgressIndicator(
+                                                  color: AppColors.primaryGreen,
+                                                ),
+                                                const SizedBox(height: 14),
+                                                Text(
+                                                  _busyMessage ?? 'Memproses foto...',
+                                                  textAlign: TextAlign.center,
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.textInk,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                    ),
                                   ],
                                 ),
                               ),
                             ),
                           ),
-                          Positioned(
-                            left: 16,
-                            right: 16,
-                            bottom: 18,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface.withValues(alpha: 0.94),
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: AppColors.borderSubtle,
-                                ),
-                              ),
-                              child: Row(
-                                children: <Widget>[
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.freshMint,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: <Widget>[
-                                        Text(
-                                          'Deteksi otomatis aktif',
-                                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                            color: AppColors.textInk,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          'Kenali hidangan atau baca label gizi kemasan',
-                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                            color: AppColors.textMuted,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          InkWell(
-                            onTap: _isPicking
-                                ? null
-                                : () => unawaited(_pickPhoto(ImageSource.gallery)),
-                            customBorder: const CircleBorder(),
-                            child: Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.borderSubtle,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.photo_library_outlined,
-                                color: AppColors.primaryGreen,
-                                size: 24,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Galeri',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textInk,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                      _BottomControlCircle(
+                        buttonKey: const Key('scan_camera_gallery_button'),
+                        label: 'Galeri',
+                        onTap: _isBusy ? null : () => unawaited(_pickFromGallery()),
+                        icon: SeporseeIcons.gallery(
+                          size: 24,
+                          strokeColor: AppColors.actionGreen,
+                        ),
                       ),
-                      const SizedBox(width: 44),
+                      const SizedBox(width: 36),
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           InkWell(
-                            onTap: _isPicking
-                                ? null
-                                : () => unawaited(_pickPhoto(ImageSource.camera)),
+                            key: const Key('scan_camera_shutter_button'),
+                            onTap: _isBusy ? null : () => unawaited(_captureFromEmbeddedCamera()),
                             customBorder: const CircleBorder(),
                             child: Container(
-                              width: 68,
-                              height: 68,
+                              width: 72,
+                              height: 72,
                               padding: const EdgeInsets.all(5),
                               decoration: BoxDecoration(
                                 color: AppColors.softMint,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: AppColors.borderStrong,
-                                  width: 1.5,
+                                  width: 1.6,
                                 ),
                               ),
                               child: Container(
                                 decoration: const BoxDecoration(
-                                  color: AppColors.primaryGreen,
+                                  gradient: AppGradients.forestCta,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
-                                  Icons.camera_alt_outlined,
-                                  color: Colors.white,
-                                  size: 28,
+                                child: Center(
+                                  child: SeporseeIcons.camera(
+                                    size: 29,
+                                    strokeColor: Colors.white,
+                                    fillColor: null,
+                                  ),
                                 ),
                               ),
                             ),
@@ -423,48 +667,25 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
                           Text(
                             'Jepret',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 13,
                               color: AppColors.textInk,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(width: 24),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          InkWell(
-                            key: const Key('scan_mode_label_toggle'),
-                            onTap: () => setState(() => _labelMode = !_labelMode),
-                            customBorder: const CircleBorder(),
-                            child: Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                color: _labelMode ? AppColors.primaryGreen : AppColors.surface,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: _labelMode
-                                      ? AppColors.primaryGreen
-                                      : AppColors.borderSubtle,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.fact_check_outlined,
-                                color: _labelMode ? Colors.white : AppColors.primaryGreen,
-                                size: 22,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _labelMode ? 'Label' : 'Hidangan',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textInk,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                      const SizedBox(width: 36),
+                      _BottomControlCircle(
+                        buttonKey: const Key('scan_camera_switch_button'),
+                        label: 'Putar',
+                        onTap: (_isBusy || _cameras.length < 2)
+                            ? null
+                            : () => unawaited(_switchCamera()),
+                        icon: Icon(
+                          Icons.cameraswitch_outlined,
+                          size: 24,
+                          color: _cameras.length >= 2 ? AppColors.actionGreen : AppColors.textMuted,
+                        ),
                       ),
                     ],
                   ),
@@ -474,26 +695,223 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SeporseeBottomNavBar(
-        activeTab: SeporseeNavTab.scan,
-        onTabSelected: _handleNavTab,
-      ),
+      bottomNavigationBar: widget.returnAttachment
+          ? null
+          : SeporseeBottomNavBar(
+              activeTab: SeporseeNavTab.scan,
+              onTabSelected: _handleNavTab,
+            ),
+    );
+  }
+
+  Widget _buildViewfinderSurface(BuildContext context) {
+    switch (_cameraState) {
+      case _CameraViewState.ready:
+        final controller = _cameraController;
+        if (controller == null || !controller.value.isInitialized) {
+          return const Center(child: CircularProgressIndicator(color: AppColors.freshMint));
+        }
+        final previewSize = controller.value.previewSize;
+        if (previewSize == null) {
+          return CameraPreview(controller);
+        }
+        // Gunakan BoxFit.cover agar tampilan pratinjau kamera mengisi penuh tanpa distorsi.
+        return FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: previewSize.height,
+            height: previewSize.width,
+            child: CameraPreview(controller),
+          ),
+        );
+
+      case _CameraViewState.initializing:
+        return const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              CircularProgressIndicator(color: AppColors.freshMint),
+              SizedBox(height: 12),
+              Text(
+                'Menyiapkan kamera...',
+                style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        );
+
+      case _CameraViewState.permissionRequired:
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.softMint.withValues(alpha: 0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.no_photography_outlined,
+                    color: AppColors.lightMintCta,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Izin Kamera Diperlukan',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _cameraErrorText ?? 'Izinkan akses kamera agar Anda dapat memotret hidangan dan label gizi langsung di aplikasi.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Color(0xFFD5E6DC), fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => unawaited(_requestCameraPermission()),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.freshMint,
+                    foregroundColor: AppColors.textInk,
+                    shape: const StadiumBorder(),
+                  ),
+                  icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                  label: const Text(
+                    'Izinkan Kamera',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+      case _CameraViewState.unavailable:
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(Icons.videocam_off_outlined, color: AppColors.lightMintCta, size: 36),
+                const SizedBox(height: 12),
+                const Text(
+                  'Kamera Belum Siap',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _cameraErrorText ??
+                      'Kamera gagal dibuka. Coba muat ulang atau pilih dari Galeri.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Color(0xFFD5E6DC), fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: () => unawaited(_initializeEmbeddedCamera()),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.freshMint,
+                    foregroundColor: AppColors.textInk,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: const Text('Coba lagi', style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+          ),
+        );
+
+      case _CameraViewState.fallbackPreview:
+        return Image.asset(
+          'assets/illustrations/scan-camera-live.png',
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+          excludeFromSemantics: true,
+          errorBuilder: (_, _, _) => const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[Color(0xFFE7E2D8), Color(0xFFD8D0C2)],
+              ),
+            ),
+          ),
+        );
+    }
+  }
+}
+
+class _BottomControlCircle extends StatelessWidget {
+  const _BottomControlCircle({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.buttonKey,
+  });
+
+  final Key? buttonKey;
+  final String label;
+  final Widget icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        InkWell(
+          key: buttonKey,
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.borderStrong),
+            ),
+            child: Center(child: icon),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontSize: 12.5,
+            color: AppColors.textInk,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _CircleTopButton extends StatelessWidget {
   const _CircleTopButton({
-    required this.icon,
+    required this.iconWidget,
     required this.tooltip,
     required this.onTap,
-    this.iconColor,
   });
 
-  final IconData icon;
+  final Widget iconWidget;
   final String tooltip;
   final VoidCallback onTap;
-  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -510,11 +928,7 @@ class _CircleTopButton extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.borderSubtle),
           ),
-          child: Icon(
-            icon,
-            color: iconColor ?? AppColors.textInk,
-            size: 24,
-          ),
+          child: Center(child: iconWidget),
         ),
       ),
     );
@@ -522,6 +936,7 @@ class _CircleTopButton extends StatelessWidget {
 }
 
 class _ViewfinderBracketsPainter extends CustomPainter {
+  const _ViewfinderBracketsPainter();
   @override
   void paint(Canvas canvas, Size size) {
     const cornerLength = 28.0;
@@ -532,7 +947,6 @@ class _ViewfinderBracketsPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    // Top-left
     canvas.drawPath(
       Path()
         ..moveTo(0, cornerLength)
@@ -541,7 +955,6 @@ class _ViewfinderBracketsPainter extends CustomPainter {
         ..lineTo(cornerLength, 0),
       paint,
     );
-    // Top-right
     canvas.drawPath(
       Path()
         ..moveTo(size.width - cornerLength, 0)
@@ -550,7 +963,6 @@ class _ViewfinderBracketsPainter extends CustomPainter {
         ..lineTo(size.width, cornerLength),
       paint,
     );
-    // Bottom-left
     canvas.drawPath(
       Path()
         ..moveTo(0, size.height - cornerLength)
@@ -559,7 +971,6 @@ class _ViewfinderBracketsPainter extends CustomPainter {
         ..lineTo(cornerLength, size.height),
       paint,
     );
-    // Bottom-right
     canvas.drawPath(
       Path()
         ..moveTo(size.width - cornerLength, size.height)
