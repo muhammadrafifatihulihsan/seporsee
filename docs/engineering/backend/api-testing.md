@@ -365,3 +365,9 @@ All **51 registered HTTP operations** (3 system + 48 product/operator operations
 - `flutter analyze --fatal-infos`, 132 Flutter tests, API lint, typecheck and build, 59 API tests, and strict OpenSpec validation passed. Three screenshots were rendered from the current Flutter widgets with synthetic inputs.
 - The split release contains only `arm64-v8a`. It reports `id.seporsee.app`, version name `1.0.0`, version code `2002`, and minimum SDK 24. The APK passed v2 signature verification and uses the same signing certificate as the previously installed release. Its SHA-256 is `630ab963d9b482acd1837371ead96046a86eadba7a661426571cd6b35fb58cd9`.
 - Hosted API readiness returned HTTP 200. An unauthenticated label-analysis request returned HTTP 401. The Samsung disconnected before the split APK could be installed during this release run.
+
+### Password reset delivery in CI
+
+- Bootstrap verified 1,111 tracked files and 81 pinned bundles. This fix used `gh-fix-ci`, `seporsee-backend`, the CI/CD automation guidance, and the backend auth and testing guides.
+- An isolated PostgreSQL 18 and Mailpit 1.34.1 instance reproduced the missing reset token in four consecutive runs before the fix. The HTTP route could claim the queued email before the test worker injected its SMTP failure. The two reset tests now control delivery explicitly and check that parallel workers send once, a failed delivery leaves the reset unusable, and a retry sends the original token to the same recipient.
+- `pnpm api:lint`, `pnpm api:typecheck`, `pnpm api:build`, all 59 API tests, and all 25 local PostgreSQL integration tests passed. The Mailpit suite passed all nine tests in three consecutive runs with a restricted PostgreSQL runtime role.

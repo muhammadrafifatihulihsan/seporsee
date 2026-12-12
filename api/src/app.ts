@@ -53,6 +53,8 @@ export interface ApiOverrides {
   readonly visionProvider?: VisionProvider;
   readonly labelVisionProvider?: LabelVisionProvider;
   readonly assistantProvider?: AssistantProvider;
+  /** Lets worker integration tests control when queued reset deliveries are claimed. */
+  readonly deliverPasswordResetImmediately?: false;
 }
 
 /** Membuat layanan HTTP tanpa membuka port. */
@@ -157,7 +159,10 @@ export function createApiServer(
     registerLegalRoutes(routes, pool, config.timeZone);
     const key = config.registrationOtpKey;
     const otpSender = createAuthEmailSender(config.email, 'registration');
-    const passwordResetSender = createAuthEmailSender(config.email, 'password-reset');
+    const passwordResetSender =
+      overrides?.deliverPasswordResetImmediately === false
+        ? undefined
+        : createAuthEmailSender(config.email, 'password-reset');
     const emailAuth =
       pool && key
         ? {

@@ -24,7 +24,7 @@ test('pemulihan kata sandi memakai antrean netral, token sekali pakai, dan menca
     REGISTRATION_OTP_KEY: key.toString('hex'),
     AUTH_RATE_LIMIT_KEY: randomBytes(32).toString('hex'),
   });
-  const app = createApiServer(config);
+  const app = createApiServer(config, undefined, { deliverPasswordResetImmediately: false });
   t.after(() => app.close());
   const pool = new pg.Pool(config.database);
   t.after(() => pool.end());
@@ -51,7 +51,14 @@ test('pemulihan kata sandi memakai antrean netral, token sekali pakai, dan menca
   assert.equal(neutral.statusCode, 202);
   assert.deepEqual(neutral.json(), first.json());
   assert.equal((await request(email.toUpperCase())).statusCode, 202);
-  await Promise.all([deliverPasswordResetBatch(pool, key), deliverPasswordResetBatch(pool, key)]);
+  const batches = await Promise.all([
+    deliverPasswordResetBatch(pool, key),
+    deliverPasswordResetBatch(pool, key),
+  ]);
+  assert.equal(
+    batches.reduce((count, batch) => count + batch.delivered, 0),
+    1,
+  );
 
   const inbox = await fetch('http://127.0.0.1:8025/api/v1/messages', {
     signal: AbortSignal.timeout(3_000),
@@ -124,7 +131,7 @@ test('pemulihan menolak token yang belum terkirim atau kedaluwarsa', async (t) =
     DATABASE_URL: process.env.TEST_DATABASE_URL,
     REGISTRATION_OTP_KEY: key.toString('hex'),
   });
-  const app = createApiServer(config);
+  const app = createApiServer(config, undefined, { deliverPasswordResetImmediately: false });
   t.after(() => app.close());
   const pool = new pg.Pool(config.database);
   t.after(() => pool.end());
@@ -150,8 +157,8 @@ test('pemulihan menolak token yang belum terkirim atau kedaluwarsa', async (t) =
     if (recipient === email) token = code;
     throw new Error('Synthetic SMTP failure');
   });
-  assert.ok(token);
-  assert.ok(failed.claimed > failed.delivered);
+  assert.ok(token, 'The controlled worker must receive the queued reset token.');
+  assert.deepEqual(failed, { claimed: 1, delivered: 0 });
   const confirm = () =>
     app.inject({
       method: 'POST',
@@ -162,8 +169,12 @@ test('pemulihan menolak token yang belum terkirim atau kedaluwarsa', async (t) =
   await pool.query(`UPDATE seporsee.password_resets SET lease_until = NULL WHERE account_id = $1`, [
     accountId,
   ]);
-  const retry = await deliverPasswordResetBatch(pool, key, async () => {});
-  assert.equal(retry.delivered, 1);
+  let retriedSameToken = false;
+  const retry = await deliverPasswordResetBatch(pool, key, async ({ recipient, code }) => {
+    retriedSameToken = recipient === email && code === token;
+  });
+  assert.deepEqual(retry, { claimed: 1, delivered: 1 });
+  assert.ok(retriedSameToken, 'The retry must deliver the same token to the same recipient.');
   await pool.query(
     `UPDATE seporsee.password_resets SET requested_at = CURRENT_TIMESTAMP - INTERVAL '12 minutes',
        expires_at = CURRENT_TIMESTAMP - INTERVAL '2 minutes' WHERE account_id = $1`,
