@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,8 +21,7 @@ import '../providers/scan_providers.dart';
 /// Layar hasil estimasi gizi makanan (Desain 14: `14-scan-hasil-estimasi`).
 ///
 /// Menampilkan nama makanan, porsi yang dapat diubah lewat tombol `Edit porsi`,
-/// ringkasan energi & makro, nilai
-/// serat pangan & natrium, catatan perhitungan TKPI, serta tombol aksi.
+/// ringkasan energi dan makro, kartu serat dan natrium, serta catatan perhitungan.
 class ScanEstimationResultScreen extends StatefulWidget {
   /// Membuat [ScanEstimationResultScreen].
   const ScanEstimationResultScreen({super.key, this.journalEntry});
@@ -301,7 +301,9 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
       completeness: 'complete',
       totalGrams: 260 * _portion.multiplier,
       portionSummary: '',
-      variationLabel: '',
+      variationLabel: 'Variasi olah sedang',
+      fiberLevel: 'adequate',
+      sodiumLevel: 'moderate',
       consumed: {
         'energyKcal': scaled(540),
         'carbohydrateG': scaled(52),
@@ -537,14 +539,6 @@ class _NutritionSummary extends StatelessWidget {
   final JournalEntry? entry;
   final int? componentCount;
 
-  static const measures = [
-    ('carbohydrateG', 'Karbohidrat', 'g'),
-    ('fatG', 'Lemak', 'g'),
-    ('proteinG', 'Protein', 'g'),
-    ('fibreG', 'Serat pangan', 'g'),
-    ('sodiumMg', 'Natrium', 'mg'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final values = result?.consumed ?? entry?.consumedNutrients ?? const <String, String>{};
@@ -556,11 +550,12 @@ class _NutritionSummary extends StatelessWidget {
       return parsed != null && parsed.isFinite && parsed >= 0 ? parsed : null;
     }
 
-    String show(String key, String unit) {
-      final amount = value(key);
-      if (amount == null) return 'Belum tersedia';
-      return '${format.format(amount)} $unit${missing.contains(key) ? ' (sebagian)' : ''}';
-    }
+    bool isPartial(String key) =>
+        missing.contains(key) ||
+        (result?.completeness == 'partial' && (result?.calculationVersion ?? 0) < 2);
+
+    String amount(double? number) =>
+        number == null ? '-' : '${entry?.scanKind == 'label' ? '' : '~'}${format.format(number)}';
 
     final energy = value('energyKcal');
     final low = double.tryParse(result?.energyRangeMin ?? '');
@@ -575,92 +570,539 @@ class _NutritionSummary extends StatelessWidget {
         low <= energy.round() &&
         energy.round() <= high &&
         high > low &&
-        !missing.contains('energyKcal') &&
-        (result?.completeness == 'complete' || (result?.calculationVersion ?? 0) >= 2);
+        !isPartial('energyKcal');
+
+    final macros = [
+      ('carbohydrateG', 'Karbo', const Color(0xFFD97706)),
+      ('fatG', 'Lemak', const Color(0xFFDB2777)),
+      ('proteinG', 'Protein', AppColors.freshMint),
+    ];
+    final macroValues = [for (final (key, _, _) in macros) value(key)];
+    final hasCompleteRevision = result != null || entry?.scanKind == 'label';
+    final showMacroShare =
+        hasCompleteRevision &&
+        macroValues.every((item) => item != null) &&
+        macros.every((item) => !isPartial(item.$1));
+    final macroTotal = macroValues.whereType<double>().fold(0.0, (sum, item) => sum + item);
+
+    final fibre = value('fibreG');
+    final sodium = value('sodiumMg');
+    final fibreFill = fibre == null || !hasCompleteRevision || isPartial('fibreG')
+        ? 0.0
+        : (fibre / 6).clamp(0.0, 1.0);
+    final sodiumFill = sodium == null || !hasCompleteRevision || isPartial('sodiumMg')
+        ? 0.0
+        : (sodium / 600).clamp(0.0, 1.0);
+
+    String status(String key, double? number, String? level) {
+      if (number == null) return 'Belum tersedia';
+      if (isPartial(key)) return 'Data sebagian';
+      return switch (level) {
+        'low' => 'Rendah',
+        'adequate' => 'Cukup',
+        'moderate' => 'Moderat',
+        'high' => 'Tinggi',
+        _ => 'Tercatat',
+      };
+    }
+
     final consumedGrams = result?.totalGrams ?? 0;
     final source = result?.sourceTitles.isNotEmpty == true
         ? result!.sourceTitles.join(', ')
         : result?.source ?? entry?.sourceAttribution;
+    final notes = [
+      if (consumedGrams > 0)
+        'Porsi yang kamu pilih sekitar ${format.format(consumedGrams)} g. Perhitungan gizi mengikuti berat bagian yang bisa dimakan.',
+      if (componentCount case final count? when count > 0)
+        'Nilai gizi dijumlahkan dari $count komponen hidangan.',
+      if (entry?.scanKind == 'label') 'Angka gizi mengikuti jumlah sajian yang kamu catat.',
+      if (hasRange) 'Lingkaran menunjukkan posisi estimasi di dalam rentang energi.',
+      if (showMacroShare && macroTotal > 0) 'Titik menunjukkan proporsi gram masing-masing makro.',
+      if (fibreFill > 0 || sodiumFill > 0)
+        'Skala batang serat 0 sampai 6 g dan natrium 0 sampai 600 mg.',
+      if (result?.completeness == 'partial') 'Sebagian data gizi belum tersedia. Angka yang ada bisa bertambah jika komponen dilengkapi.',
+      ...?result?.calculationNotes,
+      if (entry?.mediaState == JournalMediaState.expired ||
+          entry?.mediaState == JournalMediaState.deleted)
+        'Foto di server sudah tidak tersedia. Data gizi tetap bisa dibaca.',
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          color: AppColors.surface,
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Energi & makro'),
-                const SizedBox(height: 6),
-                Text(
-                  show('energyKcal', 'kkal'),
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                if (hasRange)
-                  Text(
-                    'Rentang perkiraan energi: ${format.format(low)} sampai ${format.format(high)} kkal',
-                  ),
-                const Divider(height: 24),
-                for (final (key, label, unit) in measures)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(label)),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(show(key, unit), textAlign: TextAlign.end)),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        _EnergyMacroCard(
+          calories: amount(energy),
+          range: hasRange ? '${format.format(low)}\u2013${format.format(high)} kkal' : null,
+          progress: hasRange ? ((energy - low) / (high - low)).clamp(0.0, 1.0) : 0.0,
+          hint: hasRange
+              ? 'Perkiraan rentang\n${result?.variationLabel ?? ''}'.trim()
+              : energy == null
+              ? 'Energi belum tersedia'
+              : isPartial('energyKcal')
+              ? 'Energi sebagian'
+              : 'Rentang belum tersedia',
+          macros: [
+            for (var index = 0; index < macros.length; index++)
+              _MacroDotColumn(
+                label: macros[index].$2,
+                valueText: macroValues[index] == null ? '-' : '${amount(macroValues[index])} g',
+                color: macros[index].$3,
+                filledDots: showMacroShare && macroTotal > 0
+                    ? (_MacroDotColumn.totalDots * macroValues[index]! / macroTotal).round()
+                    : 0,
+              ),
+          ],
         ),
         const SizedBox(height: 12),
-        Card(
-          color: AppColors.surface,
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Catatan perhitungan', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                if (consumedGrams > 0)
-                  Text(
-                    'Porsi yang kamu pilih sekitar ${format.format(consumedGrams)} g. Perhitungan gizi mengikuti berat bagian yang bisa dimakan.',
-                  ),
-                if (componentCount case final count? when count > 0)
-                  Text('Nilai gizi dijumlahkan dari $count komponen yang kamu konfirmasi.'),
-                if (entry?.scanKind == 'label')
-                  const Text('Angka gizi mengikuti jumlah sajian yang kamu catat.'),
-                if (hasRange)
-                  const Text(
-                    'Rentang energi menggambarkan variasi cara olah. Minyak atau bumbu bisa mengubah hasil.',
-                  ),
-                if (result?.completeness == 'partial')
-                  const Text(
-                    'Sebagian data gizi belum tersedia. Angka yang ada bisa bertambah jika komponen dilengkapi.',
-                  ),
-                for (final note in result?.calculationNotes ?? const <String>[]) Text(note),
-                if (source != null && source.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text('Sumber: $source'),
-                ],
-                if (result?.allergens.isNotEmpty == true)
-                  Text('Alergen pada data komponen: ${result!.allergens.join(', ')}'),
-                if (entry?.mediaState == JournalMediaState.expired ||
-                    entry?.mediaState == JournalMediaState.deleted)
-                  const Text('Foto di server sudah tidak tersedia. Data gizi tetap bisa dibaca.'),
-              ],
+        Row(
+          children: [
+            Expanded(
+              child: _MicroMetricCard(
+                label: 'Serat pangan',
+                value: amount(fibre),
+                unit: fibre == null ? '' : 'g',
+                statusText: status('fibreG', fibre, result?.fiberLevel),
+                accentColor: AppColors.freshMint,
+                fillRatio: fibreFill,
+              ),
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _MicroMetricCard(
+                label: 'Natrium',
+                value: amount(sodium),
+                unit: sodium == null ? '' : 'mg',
+                statusText: status('sodiumMg', sodium, result?.sodiumLevel),
+                accentColor: const Color(0xFF2874A6),
+                fillRatio: sodiumFill,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _CalculationNoteCard(
+          notes: notes,
+          source: source,
+          allergens: result?.allergens ?? const [],
+        ),
+      ],
+    );
+  }
+}
+
+class _EnergyMacroCard extends StatelessWidget {
+  const _EnergyMacroCard({
+    required this.calories,
+    required this.range,
+    required this.progress,
+    required this.hint,
+    required this.macros,
+  });
+
+  final String calories;
+  final String? range;
+  final double progress;
+  final String hint;
+  final List<_MacroDotColumn> macros;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Energi & makro',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.textInk,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (range != null)
+                Text(
+                  range!,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: AppColors.actionGreen,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SizedBox(
+                width: 112,
+                child: Column(
+                  children: <Widget>[
+                    SizedBox(
+                      width: 104,
+                      height: 104,
+                      child: CustomPaint(
+                        painter: _RadialTickGaugePainter(progress: progress),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                calories,
+                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textInk,
+                                ),
+                              ),
+                              if (calories != '-')
+                                Text(
+                                  'kkal',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: AppColors.textMuted),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      hint,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textMuted,
+                        fontSize: 11,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (final macro in macros) Flexible(child: macro),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MacroDotColumn extends StatelessWidget {
+  const _MacroDotColumn({
+    required this.label,
+    required this.valueText,
+    required this.color,
+    required this.filledDots,
+  });
+
+  final String label;
+  final String valueText;
+  final Color color;
+  final int filledDots;
+  static const totalDots = 25;
+
+  @override
+  Widget build(BuildContext context) {
+    final emptyThreshold = totalDots - filledDots;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                valueText,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: 58,
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: totalDots,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 5,
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 4,
+            ),
+            itemBuilder: (_, index) {
+              final isFilled = index >= emptyThreshold;
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  color: isFilled ? color : color.withValues(alpha: 0.18),
+                  shape: BoxShape.circle,
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: AppColors.textMuted,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _RadialTickGaugePainter extends CustomPainter {
+  _RadialTickGaugePainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final outerRadius = size.width / 2 - 2;
+    final innerRadius = outerRadius - 9;
+    const tickCount = 28;
+    const startAngle = math.pi * 0.75;
+    const sweepAngle = math.pi * 1.5;
+
+    final activeTicks = (tickCount * progress).round();
+
+    for (var i = 0; i < tickCount; i++) {
+      final angle = startAngle + (sweepAngle / (tickCount - 1)) * i;
+      final p1 = Offset(
+        center.dx + math.cos(angle) * innerRadius,
+        center.dy + math.sin(angle) * innerRadius,
+      );
+      final p2 = Offset(
+        center.dx + math.cos(angle) * outerRadius,
+        center.dy + math.sin(angle) * outerRadius,
+      );
+
+      final paint = Paint()
+        ..color = i < activeTicks ? AppColors.freshMint : AppColors.borderSubtle
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawLine(p1, p2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RadialTickGaugePainter oldDelegate) {
+    return oldDelegate.progress != progress;
+  }
+}
+
+class _MicroMetricCard extends StatelessWidget {
+  const _MicroMetricCard({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.statusText,
+    required this.accentColor,
+    required this.fillRatio,
+  });
+
+  final String label;
+  final String value;
+  final String unit;
+  final String statusText;
+  final Color accentColor;
+  final double fillRatio;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textMuted,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                RichText(
+                  text: TextSpan(
+                    text: value,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textInk,
+                    ),
+                    children: <TextSpan>[
+                      if (unit.isNotEmpty)
+                        TextSpan(
+                          text: ' $unit',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: accentColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        statusText,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: accentColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 16,
+            height: 76,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: AppColors.borderSubtle.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: FractionallySizedBox(
+                heightFactor: fillRatio,
+                child: fillRatio == 0
+                    ? null
+                    : Container(
+                        decoration: BoxDecoration(
+                          color: accentColor,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Center(
+                          child: Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CalculationNoteCard extends StatelessWidget {
+  const _CalculationNoteCard({required this.notes, required this.source, required this.allergens});
+
+  final List<String> notes;
+  final String? source;
+  final List<String> allergens;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.limeMist,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Catatan perhitungan',
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: AppColors.textInk,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          if (notes.isNotEmpty)
+            Text(
+              notes.join(' '),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.textMuted,
+                fontSize: 13,
+              ),
+            ),
+          if (allergens.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'Alergen pada data komponen: ${allergens.join(', ')}',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: const Color(0xFF8A5A00),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (source != null && source!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Sumber: $source',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.actionGreen,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
