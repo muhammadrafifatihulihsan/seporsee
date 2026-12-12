@@ -97,6 +97,8 @@ After migration 012, grant the runtime SELECT, INSERT, UPDATE and DELETE on `sep
 
 Production containers are defined in [api/Dockerfile](../../../api/Dockerfile) (multi-stage `node:22-slim`, non-root `node` user, read-only root filesystem, `/health` probe) and [compose.yaml](../../../compose.yaml). The `api` service binds `127.0.0.1:8888:8888` to match Cloudflare Tunnel `api.rafitesting.cloud` → `http://localhost:8888`, while `worker` runs `api/dist/jobs/worker.js` independently. See [Environment, credentials & Docker setup](env-and-setup.md#4-production-deployment-with-docker--cloudflare-tunnel) for step-by-step commands.
 
+The runtime image copies the workspace root `/app/node_modules` after `pnpm prune --prod`, following the [hoisted workspace layout](../monorepo-dependency-policy.md). On 2026-12-13, bootstrap verified 1,111 tracked files and 81 pinned bundles. A clean Windows workspace passed `pnpm install --frozen-lockfile`, `pnpm api:build`, and `pnpm prune --prod`. All five builder sources for the runtime `COPY` instructions existed, and the compiled API returned HTTP 200 for an injected `/health` request. The Render container rebuild remains a deployment check.
+
 ## Deploy, migrate, and roll back
 
 1. Build a traceable Node/container artifact from the commit and lockfile. Run as a non-root process. Bind to the platform's host/port convention, typically `0.0.0.0` and `PORT` in a container. Keep server, migration and single cleanup-batch commands available from the same artifact.
