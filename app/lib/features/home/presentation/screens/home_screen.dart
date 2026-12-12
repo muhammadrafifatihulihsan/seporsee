@@ -961,32 +961,27 @@ class _WeeklyTrendChartPainter extends CustomPainter {
       );
     }
 
-    final linePaint = Paint()
-      ..color = AppColors.actionGreen
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-
-    // Join only consecutive observations so an unknown day never becomes a fabricated zero.
-    for (var start = 0; start < points.length; start++) {
-      if (values[start] == null) continue;
-      var end = start;
-      while (end + 1 < points.length && values[end + 1] != null) {
-        end++;
-      }
-      if (end == start) continue;
-      final linePath = Path()..moveTo(points[start].dx, points[start].dy);
-      for (var index = start + 1; index <= end; index++) {
+    if (points.length >= 2) {
+      final linePath = Path()..moveTo(points.first.dx, points.first.dy);
+      for (var index = 1; index < points.length; index++) {
         linePath.lineTo(points[index].dx, points[index].dy);
       }
-      final fillPath = Path.from(linePath)
-        ..lineTo(points[end].dx, baselineY)
-        ..lineTo(points[start].dx, baselineY)
-        ..close();
-      canvas.drawPath(fillPath, fillPaint);
+
+      if (maximum > 0) {
+        final fillPath = Path.from(linePath)
+          ..lineTo(points.last.dx, baselineY)
+          ..lineTo(points.first.dx, baselineY)
+          ..close();
+        canvas.drawPath(fillPath, fillPaint);
+      }
+
+      final linePaint = Paint()
+        ..color = maximum > 0 ? AppColors.actionGreen : AppColors.freshMint.withValues(alpha: 0.72)
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
       canvas.drawPath(linePath, linePaint);
-      start = end;
     }
 
     final filledDotPaint = Paint()..color = AppColors.actionGreen;

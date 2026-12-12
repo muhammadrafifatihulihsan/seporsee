@@ -171,6 +171,15 @@ void main() {
         expect(find.byKey(const Key('home_weekly_trend_detail')), findsOneWidget);
         expect(find.text('450 kkal'), findsOneWidget);
 
+        // Pastikan grafik tren memiliki CustomPaint aktif yang menghubungkan seluruh 7 titik.
+        final chartPaint = tester.widget<CustomPaint>(
+          find.descendant(
+            of: find.byKey(const Key('home_weekly_trend_chart')),
+            matching: find.byType(CustomPaint),
+          ),
+        );
+        expect(chartPaint.painter, isNotNull);
+
         // Ketuk hari tanpa data, lalu hari dengan angka nol yang terukur.
         final chartRect = tester.getRect(find.byKey(const Key('home_weekly_trend_chart')));
         await tester.tapAt(

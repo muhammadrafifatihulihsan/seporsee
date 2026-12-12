@@ -69,6 +69,6 @@ The system SHALL provide a current-day nutrition summary, seven-day energy trend
 
 #### Scenario: Only some days contain entries
 - **WHEN** the journal contains entries for only part of the displayed period
-- **THEN** the trend labels days without known energy and breaks the plot across those gaps
+- **THEN** the trend connects all seven daily points continuously across zero and unrecorded days while keeping unrecorded days labeled as unavailable
 - **AND** the home screen attributes the summary to available records
-- **AND** a measured zero is shown as zero while an unknown value remains unplotted
+- **AND** a measured zero is shown as zero while an unknown value remains visually and semantically distinct from measured zero
