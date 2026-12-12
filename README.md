@@ -5,7 +5,7 @@
 <h1 align="center">seporsee</h1>
 
 <p align="center">
-  <strong>Seporsee: Estimasi Kandungan Gizi Makanan Berbasis Pemindai Cerdas dan Asisten AI Berlandaskan Pedoman Terkurasi Terintegrasi Mobile</strong><br />
+  <strong>Pindai makanan dan label gizi, simpan jurnal makan, dan konsultasi dengan Asisten Gizi AI.</strong><br />
   <em>"Kenali makananmu, pahami gizimu."</em>
 </p>
 
@@ -14,9 +14,12 @@
   <img src="https://img.shields.io/badge/Flutter-Dart%203.13+-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter dan Dart" />
   <img src="https://img.shields.io/badge/TypeScript-Fastify%20%C2%B7%20PostgreSQL-2F9B76?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript Fastify PostgreSQL" />
   <img src="https://img.shields.io/badge/Vision-Google%20ML%20Kit%20%C2%B7%20DeepSeek-24543D?style=for-the-badge" alt="Google ML Kit dan DeepSeek" />
+  <a href="https://github.com/muhammadrafifatihulihsan/seporsee/releases/tag/v1.0.0-rc.1"><img src="https://img.shields.io/badge/Prarilis-v1.0.0--rc.1-1E624B?style=for-the-badge" alt="Prarilis Android v1.0.0-rc.1" /></a>
+  <a href="https://github.com/muhammadrafifatihulihsan/seporsee/actions/workflows/backend-quality.yml"><img src="https://github.com/muhammadrafifatihulihsan/seporsee/actions/workflows/backend-quality.yml/badge.svg?branch=development" alt="Pemeriksaan backend pada development" /></a>
 </p>
 
 <p align="center">
+  <a href="#unduh-apk-android">Unduh APK</a> &bull;
   <a href="#tentang-seporsee">Tentang</a> &bull;
   <a href="#masalah-yang-dipecahkan">Masalah &amp; Data</a> &bull;
   <a href="#solusi-dan-fitur-aplikasi">Solusi &amp; Fitur</a> &bull;
@@ -28,6 +31,12 @@
 </p>
 
 ---
+
+## Unduh APK Android
+
+[Unduh APK ARM64](https://github.com/muhammadrafifatihulihsan/seporsee/releases/download/v1.0.0-rc.1/seporsee-v1.0.0-rc.1-arm64-v8a.apk) · [Catatan prarilis](https://github.com/muhammadrafifatihulihsan/seporsee/releases/tag/v1.0.0-rc.1) · [Verifikasi SHA-256](https://github.com/muhammadrafifatihulihsan/seporsee/releases/download/v1.0.0-rc.1/seporsee-v1.0.0-rc.1-arm64-v8a.apk.sha256)
+
+Prarilis ini berasal dari branch [`rafi`](https://github.com/muhammadrafifatihulihsan/seporsee/tree/rafi) untuk Android 7.0 (API 24) atau lebih baru pada perangkat `arm64-v8a`. Analisis, Asisten, dan sinkronisasi jurnal menggunakan koneksi ke backend seporsee. Lihat [panduan build](app/README.md#build-apk-android-arm64) untuk membuat APK dari sumber.
 
 ## Tentang seporsee
 
@@ -76,25 +85,21 @@ seporsee menjawab celah tersebut dengan menggabungkan pemindaian hidangan lokal 
 
 Aplikasi dirancang dengan lima menu utama pada navigasi bawah: **Beranda**, **Asisten**, **Scan** (tombol tengah utama), **Riwayat**, dan **Profil**.
 
-### Pemindai Makanan dan Label Gizi Dua Mode
+### Satu pemindai untuk makanan dan kemasan
 
-Mode **Food Scanner** menangani hidangan piring atau makanan siap santap (seperti nasi, lauk, tumis sayur, sambal), sedangkan mode **Label Gizi** membaca tabel Informasi Nilai Gizi pada produk kemasan. Foto dapat diambil langsung dari kamera atau dipilih dari galeri. Pada layar detail sebelum analisis, pengguna dapat mengatur ukuran porsi (Kecil, Sedang, Besar, atau Gram), memilih cara pengolahan, dan menambahkan deskripsi lewat ketikan maupun dikte mikrofon opsional.
+Kamera dan Galeri memakai alur pindai yang sama. Google ML Kit memeriksa objek dan kata kunci label di perangkat. Setelah foto lolos, pengguna bisa meninjau porsi dan memilih untuk mengirim foto yang sudah diperkecil ke DeepSeek. Untuk hidangan, DeepSeek mengusulkan komponen makanan. Untuk kemasan, DeepSeek membaca komposisi dan angka pada label.
 
-### Gerbang On-Device Google ML Kit
+### Perkiraan gizi yang bisa ditinjau
 
-Sebelum mengirim foto ke server, Google ML Kit memeriksa kelayakan objek makanan langsung di perangkat Android. Foto non-makanan atau gambar yang terlalu buram ditahan secara lokal dengan panduan foto ulang. Untuk kemasan, OCR Latin lokal membaca struktur tabel gizi beserta satuan (`kkal`, `g`, `mg`, `ml`) sebelum gambar diproses lebih lanjut, sehingga kuota server dan panggilan AI hanya berjalan untuk gambar yang layak.
+Hasil hidangan menampilkan energi, karbohidrat, protein, lemak, serat, natrium, dan rentang energi saat tersedia. Kalkulasi porsi memakai data komposisi pangan atau nilai label yang dikonfirmasi. Hasil juga memuat Ringkasan, Saran, dan Catatan perhitungan. Pada produk kemasan, pengguna bisa mengatur jumlah sajian, kategori, dan deskripsi.
 
-### Konfirmasi Pengguna dan Perhitungan Berbasis Sumber
+### Asisten Gizi AI
 
-Model visi AI hanya mengusulkan kandidat nama makanan dan komponen yang terlihat. Angka kandungan gizi dihitung secara deterministik di backend dari basis data **TKPI 2020**, **USDA FoodData Central**, atau angka label kemasan yang sudah dikonfirmasi/dikoreksi pengguna. Mengubah ukuran porsi pada halaman hasil langsung menghitung ulang nutrisi dari basis yang sama tanpa memanggil model visi lagi, serta menandai ketidakpastian atau rentang nilai apabila data bahan tidak lengkap.
+Ketik pertanyaan untuk konsultasi, atau lampirkan dua foto sejenis untuk membandingkan dua hidangan atau dua produk. Asisten memakai rujukan gizi dan dapat mencari informasi publik saat dibutuhkan. Percakapan sebelumnya tetap bisa dibuka dari riwayat Asisten.
 
-### Satu Ruang Asisten Gizi AI Terpadu
+### Jurnal makan dan tren mingguan
 
-Seluruh interaksi edukasi dipusatkan dalam satu ruang chat **Asisten** dengan dua mode input: **Konsultasi tanya biasa** dan **Bandingkan makanan**. Pengguna dapat mengirim teks, memotret makanan atau label, melanjutkan diskusi langsung dari hasil scan melalui tombol **Tanya AI tentang makanan ini**, membandingkan dua makanan dalam porsi setara (misalnya tempe goreng vs tempe rebus per 100 g), dan meninjau sumber pedoman yang dipakai pada setiap jawaban yang ada.
-
-### Riwayat Jurnal Sukarela dan Retensi Foto 10 Hari
-
-Memindai makanan atau bertanya ke Asisten tidak otomatis menambah catatan konsumsi harian. Catatan hanya disimpan ke **Riwayat Jurnal** dan masuk ke ringkasan **Beranda** (energi/makro hari ini dan tren 7 hari `Asia/Jakarta`) ketika pengguna menekan tombol **+ Tambahkan ke Jurnal**. Salinan foto dan hasil disimpan secara privat di perangkat; foto serta thumbnail yang disinkronkan ke server otomatis kedaluwarsa **10 hari** setelah aksi simpan dan dibersihkan secara terjadwal sementara data gizinya tetap tersimpan.
+Ketuk **Tambahkan ke Jurnal** untuk menyimpan hasil dan membuka Riwayat. Ringkasan Beranda dan tren tujuh hari memakai entri jurnal akun dengan waktu `Asia/Jakarta`. Hasil hidangan yang sudah dibuka dapat dibaca ulang dari cache terenkripsi sesuai revisinya. Foto jurnal di server kedaluwarsa setelah sepuluh hari.
 
 ### Personalisasi Bertahap dan Peringatan Alergi
 
@@ -104,42 +109,18 @@ Onboarding terdiri dari 3 langkah ringkas: pilihan fokus tujuan, penandaan alerg
 
 ## Cara Kerja Aplikasi
 
-```text
-Kamera / Galeri / Kamera Asisten
-  ├── Cek lokal di perangkat (ML Kit gate & OCR)
-  │     ├── Hidangan terdeteksi ──► Atur porsi, cara olah & dikte opsional ──► Analisis dengan AI (DeepSeek)
-  │     │                                                                        └── Konfirmasi/koreksi ──► Kalkulasi deterministik
-  │     ├── Tabel nilai gizi terbaca ──► OCR Latin & parser tabel ──► Koreksi baris/massal ──► Ringkasan sajian & kemasan
-  │     └── Bukan makanan / buram ──► Panduan foto ulang (tidak dikirim ke server)
-  └── Hasil analisis ──► Tanya AI tentang makanan ini   atau   + Tambahkan ke Jurnal
-```
-
-| Tahap | Peran perangkat (Flutter + ML Kit) | Peran backend (API + Basis Data) |
-| --- | --- | --- |
-| 1. Pengambilan gambar | Menjalankan preview kamera, galeri, deteksi objek makanan, atau ekstraksi teks label OCR secara lokal. | Belum dipanggil hingga foto lolos gerbang perangkat dan pengguna meminta analisis. |
-| 2. Identifikasi | Mengompres foto layak, menghapus metadata lokasi EXIF, dan mengirim detail porsi/olahan atau hasil OCR. | Mengirim foto makanan terkompres ke DeepSeek Vision untuk kandidat hidangan atau memvalidasi struktur tabel label. |
-| 3. Estimasi gizi | Menampilkan kandidat makanan, opsi ganti komponen/olahan/porsi, atau form koreksi tabel OCR. | Mencocokkan makanan terkonfirmasi ke TKPI 2020/USDA dan menghitung nilai gizi + rentang secara deterministik. |
-| 4. Edukasi & simpan | Menampilkan hasil, grafik makro, riwayat timeline lokal, dan ruang chat Asisten. | Menyediakan RAG sumber terkurasi, menyimpan entri jurnal idempoten, dan membersihkan media server lewat batas 10 hari. |
-
----
+1. Ambil foto atau pilih gambar dari Galeri. Aplikasi menyesuaikan format dan memeriksa kelayakan foto dengan ML Kit.
+2. Isi detail porsi jika diperlukan, lalu pilih Analisis. DeepSeek membaca hidangan atau label kemasan.
+3. Tinjau hasil dan koreksi porsi atau nilai label. Backend menghitung nilai gizi berdasarkan porsi tersebut.
+4. Simpan ke Jurnal atau lanjutkan percakapan di Asisten.
 
 ## Antarmuka Aplikasi
 
-Seluruh **18 layar desain Android (`00` sampai `17`)** tersedia sebagai master SVG terstruktur dan render PNG beresolusi tinggi dengan data contoh sintetis di [assets/ui-design/](assets/ui-design/README.md).
+Tangkapan berikut diambil dari widget Flutter terkini dengan foto dan data sintetis. [Arsip 18 desain layar](assets/ui-design/README.md) tetap menjadi referensi desain.
 
-| Beranda (Layar 10) | Scan Kamera (Layar 12) | Detail Makanan (Layar 13) | Hasil Estimasi (Layar 14) |
-| :---: | :---: | :---: | :---: |
-| <img src="assets/ui-design/preview/10-beranda.png" width="185" alt="Tampilan Beranda seporsee" /> | <img src="assets/ui-design/preview/12-scan-kamera.png" width="185" alt="Tampilan Scan Kamera seporsee" /> | <img src="assets/ui-design/preview/13-scan-konfirmasi-porsi.png" width="185" alt="Tampilan Detail Makanan dan Porsi" /> | <img src="assets/ui-design/preview/14-scan-hasil-estimasi.png" width="185" alt="Tampilan Hasil Estimasi Gizi" /> |
-| *Ringkasan gizi harian, tren 7 hari, pintasan scan &amp; label* | *Deteksi otomatis hidangan vs label gizi di kamera* | *Pilihan porsi, cara olah, dan dikte deskripsi opsional* | *Gauge energi, dot-matrix makro, sumber TKPI, &amp; simpan* |
-
-| Label Gizi OCR (Layar 15) | Asisten Gizi AI (Layar 11) | Riwayat Jurnal (Layar 16) | Profil Saya (Layar 17) |
-| :---: | :---: | :---: | :---: |
-| <img src="assets/ui-design/preview/15-scan-label-gizi.png" width="185" alt="Tampilan Hasil Label Gizi OCR" /> | <img src="assets/ui-design/preview/11-asisten.png" width="185" alt="Tampilan Asisten Gizi AI" /> | <img src="assets/ui-design/preview/16-riwayat.png" width="185" alt="Tampilan Riwayat Jurnal" /> | <img src="assets/ui-design/preview/17-profil.png" width="185" alt="Tampilan Profil Pengguna" /> |
-| *Koreksi per baris/massal &amp; total 1 kemasan* | *Mode konsultasi atau bandingkan makanan + sumber* | *Linimasa konsumsi, perbesar foto lokal, &amp; Tanya AI* | *Kelola alergi, preferensi AI, foto tersimpan, &amp; akun* |
-
-Layar lengkap tahap autentikasi dan onboarding (`01` Splash, `02` Getting Started, `03` Daftar Akun, `04` Verifikasi OTP 6 Digit, `05` Login, `06` Syarat &amp; Privasi, serta `07` sampai `09` Onboarding) tercantum di [indeks desain UI/UX](assets/ui-design/README.md).
-
----
+| Beranda | Hasil estimasi | Label gizi kemasan |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/beranda.png" width="235" alt="Beranda dengan ringkasan gizi, tren mingguan, dan catatan terbaru" /> | <img src="docs/screenshots/hasil-estimasi.png" width="235" alt="Hasil estimasi dengan angka gizi per porsi dan ringkasan" /> | <img src="docs/screenshots/label-kemasan.png" width="235" alt="Hasil label kemasan dengan takaran saji, kategori, dan komposisi" /> |
 
 ## Arsitektur dan Teknologi
 
@@ -181,7 +162,7 @@ Layar lengkap tahap autentikasi dan onboarding (`01` Splash, `02` Getting Starte
 
 ### Status Repositori Saat Ini
 
-Fondasi backend sudah berjalan dengan Fastify, migrasi PostgreSQL, pemeriksaan kesiapan, dan Swagger lokal. PRD v1.1, desain antarmuka `00` sampai `17`, spesifikasi OpenSpec, dan kerangka aplikasi Flutter sudah tersedia. Fitur akun, integrasi ML Kit, penyimpanan S3/R2, dan alur Android dikerjakan bertahap sesuai [checklist OpenSpec](openspec/changes/plan-android-backend-prototype/tasks.md).
+Branch `rafi` menyediakan prarilis Android untuk pengujian. Status implementasi dan pemeriksaan tiap alur tercatat di [checklist OpenSpec](openspec/changes/plan-android-backend-prototype/tasks.md) dan [bukti pengujian](docs/engineering/backend/api-testing.md).
 
 ---
 
@@ -201,7 +182,7 @@ seporsee/
 │   ├── decisions/            # Architecture Decision Records (ADR 0001)
 │   ├── engineering/          # Standar kode, kolaborasi Git, keamanan, & runbook backend
 │   └── product/              # PRD v1.1 dan kebijakan bahasa/lokal
-├── openspec/                 # Spesifikasi fitur (44 skenario) & 30 task implementasi
+├── openspec/                 # Spesifikasi fitur dan tugas implementasi
 └── .agents/                  # Skill bundle terverifikasi & aturan kerja agen
 ```
 
@@ -228,7 +209,7 @@ pnpm api:test
 pnpm api:dev
 ```
 
-Setelah PostgreSQL lokal siap, isi koneksi di `.env` dan jalankan migrasi sesuai [panduan backend](api/README.md#connect-local-postgresql). Uji `GET /ready` melalui Swagger di `http://127.0.0.1:3000/docs`.
+Setelah PostgreSQL lokal siap, isi koneksi di `.env` dan jalankan migrasi sesuai [panduan backend](api/README.md). Uji `GET /ready` melalui Swagger di `http://127.0.0.1:8888/docs`.
 
 ### 3. Menjalankan dan Menguji Aplikasi Flutter (`app/`)
 
@@ -245,7 +226,7 @@ flutter build web
 Untuk mengarahkan build emulator Android ke server lokal komputer host:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8888
 ```
 
 ### Peta Dokumentasi
@@ -296,13 +277,13 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000
 | Komponen | Dokumentasi resmi |
 | --- | --- |
 | On-device AI &amp; Android | [Google ML Kit Object Detection](https://developers.google.com/ml-kit/vision/object-detection) · [ML Kit Text Recognition v2 Android](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) · [Android Credential Manager](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation) · [Android App-Specific Storage](https://developer.android.com/training/data-storage/app-specific) |
-| LLM &amp; Vision API | [DeepSeek Vision](https://api-docs.deepseek.com/guides/vision/) · [Tool Calls &amp; Search](https://api-docs.deepseek.com/guides/tool_calls/) · [Context Cache](https://api-docs.deepseek.com/guides/kv_cache/) · [ASR](https://api-docs.deepseek.com/guides/asr/) · [Terms of Service](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html) |
+| LLM &amp; Vision API | [DeepSeek Vision](https://api-docs.deepseek.com/guides/vision/) · [Tool Calls](https://api-docs.deepseek.com/guides/tool_calls/) · [Search &amp; Fetch](https://api-docs.deepseek.com/guides/search/index.html) · [Context Cache](https://api-docs.deepseek.com/guides/kv_cache/) · [ASR](https://api-docs.deepseek.com/guides/asr/) · [Terms of Service](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html) |
 | Backend, Storage &amp; Keamanan | [Fastify Documentation](https://fastify.dev/docs/latest/) · [PostgreSQL Documentation](https://www.postgresql.org/docs/current/) · [Cloudflare R2 S3 API](https://developers.cloudflare.com/r2/api/s3/api/) · [Resend Domains](https://resend.com/docs/dashboard/domains/introduction) · [OWASP ASVS](https://cheatsheetseries.owasp.org/IndexASVS) |
 
 ---
 
 ## Tim dan Kolaborasi
 
-Tim pengembang bekerja menggunakan alur branch terpisah ([team-git.md](docs/engineering/team-git.md)): **Rafi** (`rafi`, maintainer dan reviewer melalui [CODEOWNERS](.github/CODEOWNERS)), **Melia** (`melia`), dan **Hasan** (`hasan`). Perubahan dari tiap kontributor dikirim melalui pull request ke `development` sebelum dipromosikan ke `main`.
+Kontributor mengirim perubahan dari branch kerja ke `development` melalui pull request. Maintainer seporsee meninjau dan mempromosikan rilis ke `main`. Baca [alur Git tim](docs/engineering/team-git.md) untuk langkah review.
 
 Panduan partisipasi tersedia di [panduan kontribusi](.github/CONTRIBUTING.md), [kode etik](.github/CODE_OF_CONDUCT.md), dan [panduan dukungan](.github/SUPPORT.md). Temuan keamanan dilaporkan melalui jalur privat sesuai [kebijakan keamanan](.github/SECURITY.md). Font **Plus Jakarta Sans** yang dibundel di repositori memakai lisensi **SIL Open Font License 1.1** ([app/assets/fonts/OFL.txt](app/assets/fonts/OFL.txt), [assets/ui-design/fonts/OFL.txt](assets/ui-design/fonts/OFL.txt)).

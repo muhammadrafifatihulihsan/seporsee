@@ -358,3 +358,10 @@ All **51 registered HTTP operations** (3 system + 48 product/operator operations
 - At 360 dp, widget tests verify the empty, populated, and refresh-failure states. They also cover positive energy from an older payload without a contributor count, a measured zero, and a day with unknown energy. The line and fill stop at each gap. Card, navigation, and chart layout are preserved.
 - Dart static analysis, 132 Flutter tests and strict OpenSpec validation passed. DTD had no connected app. The `[home]` load logs include entry count, usable energy days, duration, and a request ID when available. They omit journal contents and credentials.
 - The signed Android release built and passed APK v2 signature verification. ADB installed package `id.seporsee.app` in the primary profile of the connected Samsung SM A366B running Android 16. The installed APK matched the release SHA-256. The cold launch reached Getting Started without a fatal exception. The primary profile had no previous installation and the smoke check ended before sign-in. Hosted API readiness returned HTTP 200.
+
+### Android ARM64 prerelease
+
+- Bootstrap verified 1,111 tracked tooling files and 81 pinned bundles. The release work used Flutter Build and Release, Git Workflow and Versioning, the team Git guide, and the Flutter and GitHub release documentation.
+- `flutter analyze --fatal-infos`, 132 Flutter tests, API lint, typecheck and build, 59 API tests, and strict OpenSpec validation passed. Three screenshots were rendered from the current Flutter widgets with synthetic inputs.
+- The split release contains only `arm64-v8a`. It reports `id.seporsee.app`, version name `1.0.0`, version code `2002`, and minimum SDK 24. The APK passed v2 signature verification and uses the same signing certificate as the previously installed release. Its SHA-256 is `630ab963d9b482acd1837371ead96046a86eadba7a661426571cd6b35fb58cd9`.
+- Hosted API readiness returned HTTP 200. An unauthenticated label-analysis request returned HTTP 401. The Samsung disconnected before the split APK could be installed during this release run.
