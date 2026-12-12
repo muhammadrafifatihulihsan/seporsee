@@ -66,6 +66,7 @@ final class AuthRegistrationResult {
     required this.requiresEmailOtp,
     this.challengeId,
     this.expiresAt,
+    this.onboardingStep = 1,
   });
 
   /// Pengenal akun unik yang dikembalikan oleh layanan autentikasi.
@@ -88,6 +89,9 @@ final class AuthRegistrationResult {
 
   /// Waktu kedaluwarsa tantangan OTP pendaftaran (UTC).
   final DateTime? expiresAt;
+
+  /// Tahap onboarding Google dari profil akun. `null` meminta pemeriksaan sesi ulang.
+  final int? onboardingStep;
 }
 
 /// Kebijakan tantangan OTP email yang diselaraskan dengan spesifikasi backend.

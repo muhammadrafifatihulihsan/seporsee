@@ -82,6 +82,15 @@ abstract final class AppRoutes {
   /// Jalur layar Label Gizi Kemasan (Desain 15).
   static const String scanLabel = '/scan/label';
 
+  /// Menggunakan progres onboarding tersimpan atau memulihkan sesi bila belum diketahui.
+  static String forOnboardingStep(int? step) => switch (step) {
+    null => splash,
+    1 => onboardingFocus,
+    2 => onboardingAllergies,
+    3 => onboardingStyle,
+    _ => home,
+  };
+
   /// Membangun lokasi rute `/verify-email` dengan parameter kueri `email`.
   static String verifyEmailOtpLocation(String email) {
     return Uri(

@@ -147,6 +147,10 @@ final class RemoteAuthRepository implements AuthRepository {
           email: profile?['email'] as String? ?? '',
           provider: AuthProviderType.google,
           requiresEmailOtp: false,
+          onboardingStep: switch (profile?['onboardingStep']) {
+            final int step when step >= 1 && step <= 4 => step,
+            _ => null,
+          },
         ),
       );
     } on AppException catch (error) {

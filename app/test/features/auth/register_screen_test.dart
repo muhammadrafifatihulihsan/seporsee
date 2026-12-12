@@ -24,10 +24,12 @@ final class _RecordingAuthRepository implements AuthRepository {
   _RecordingAuthRepository({
     this.failEmailWith,
     this.failGoogleWith,
+    this.googleOnboardingStep = 1,
   });
 
   final AppException? failEmailWith;
   final AppException? failGoogleWith;
+  final int googleOnboardingStep;
 
   EmailRegistrationRequest? lastEmailRequest;
   AuthLegalConsent? lastGoogleConsent;
@@ -63,13 +65,14 @@ final class _RecordingAuthRepository implements AuthRepository {
     if (failGoogleWith != null) {
       return Failure<AuthRegistrationResult>(failGoogleWith!);
     }
-    return const Success<AuthRegistrationResult>(
+    return Success<AuthRegistrationResult>(
       AuthRegistrationResult(
         accountId: 'test-google-id',
         nickname: 'Pengguna Uji',
         email: 'uji@example.com',
         provider: AuthProviderType.google,
         requiresEmailOtp: false,
+        onboardingStep: googleOnboardingStep,
       ),
     );
   }
@@ -230,6 +233,10 @@ GoRouter _createTestRouter() {
       GoRoute(
         path: AppRoutes.onboardingFocus,
         builder: (context, state) => const OnboardingFocusScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const Scaffold(body: Text('Beranda uji')),
       ),
     ],
   );
@@ -642,6 +649,31 @@ void main() {
         expect(failingGoogleRepo.googleCallCount, 1);
         expect(find.text('Pemilih akun Google dibatalkan.'), findsOneWidget);
         expect(find.byType(RegisterScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Daftar dengan Google membuka Beranda untuk akun yang sudah selesai onboarding',
+      (tester) async {
+        final repository = _RecordingAuthRepository(googleOnboardingStep: 4);
+        final router = _createTestRouter();
+        addTearDown(router.dispose);
+        await tester.pumpWidget(_buildRouterApp(router: router, authRepository: repository));
+        await tester.pumpAndSettle();
+
+        final consent = find.bySemanticsLabel(
+          'Saya telah membaca dan menyetujui Syarat & Ketentuan serta Kebijakan Privasi',
+        );
+        await tester.ensureVisible(consent);
+        await tester.tap(consent);
+        await tester.pump();
+        final googleCta = find.widgetWithText(OutlinedButton, 'Daftar dengan Google');
+        await tester.ensureVisible(googleCta);
+        await tester.tap(googleCta);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Beranda uji'), findsOneWidget);
+        expect(find.byType(OnboardingFocusScreen), findsNothing);
       },
     );
 

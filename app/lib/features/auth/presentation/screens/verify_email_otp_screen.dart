@@ -13,6 +13,7 @@ import '../../../../core/theme/app_gradients.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../splash/presentation/providers/splash_providers.dart';
 import '../../domain/entities/auth_registration.dart';
 import '../../domain/validators/auth_form_validator.dart';
 import '../providers/auth_providers.dart';
@@ -225,10 +226,11 @@ final class _VerifyEmailOtpScreenState extends ConsumerState<VerifyEmailOtpScree
     }
 
     switch (result) {
-      case Success<AuthRegistrationResult>():
+      case Success<AuthRegistrationResult>(:final value):
         _cooldownTimer?.cancel();
         setState(() => _isSubmitting = false);
-        context.go(AppRoutes.onboardingFocus);
+        if (value.onboardingStep == null) ref.invalidate(splashStartupProvider);
+        context.go(AppRoutes.forOnboardingStep(value.onboardingStep));
       case Failure<AuthRegistrationResult>(:final exception):
         setState(() {
           _isSubmitting = false;
