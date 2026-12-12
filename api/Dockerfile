@@ -20,7 +20,6 @@ ENV PORT=8888
 COPY --from=builder --chown=node:node /app/package.json /app/pnpm-workspace.yaml ./
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/api/package.json ./api/package.json
-COPY --from=builder --chown=node:node /app/api/node_modules ./api/node_modules
 COPY --from=builder --chown=node:node /app/api/dist ./api/dist
 COPY --chown=node:node api/migrations ./api/migrations
 COPY --chown=node:node api/src/postgres/grants.sql ./api/src/postgres/grants.sql
