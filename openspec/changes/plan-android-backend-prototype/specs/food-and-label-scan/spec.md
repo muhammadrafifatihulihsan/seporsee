@@ -31,8 +31,8 @@ The app SHALL check camera, gallery and assistant-camera photos before uploading
 
 #### Scenario: Read packaged-food ingredients
 - **WHEN** food classification does not detect a meal but OCR detects an ingredients heading with multiple food markers
-- **THEN** the image is classified as a product for photo comparison
-- **AND** a label with sufficient keywords can enter photo comparison even when the numeric workflow has insufficient values
+- **THEN** the image is classified as a product even if OCR reads no usable numbers
+- **AND** shared capture opens package analysis while capture launched from comparison returns a product attachment
 
 #### Scenario: Eligible meal image
 - **WHEN** the device detects food and the user chooses Analisis dengan AI after reviewing details
@@ -40,9 +40,15 @@ The app SHALL check camera, gallery and assistant-camera photos before uploading
 - **AND** the vision model returns identity and component candidates for user review
 
 #### Scenario: Detect a package and nutrition table
-- **WHEN** the image contains table markings and nutrient rows with valid numbers and units
-- **THEN** the app opens the OCR result for review
-- **AND** initial label calculation can use structured data alone
+- **WHEN** local OCR finds sufficient package or label evidence and the user chooses Analisis label
+- **THEN** the app sends the normalized photo for vision analysis via an owned, active scan draft
+- **AND** the model reads visible values, units, servings and ingredients for review
+- **AND** the app keeps unknown values empty and the backend calculates only from user-confirmed inputs
+
+#### Scenario: Recover from failed label analysis
+- **WHEN** an upload or vision request is temporarily unavailable
+- **THEN** the screen keeps the selected photo and offers a retry
+- **AND** it reuses an uploaded draft until that draft becomes unavailable
 
 #### Scenario: Blurred or unrelated photo
 - **WHEN** neither path provides relevant evidence after preprocessing
@@ -87,6 +93,19 @@ Each nutrition value SHALL be traceable to structured composition data, a user-c
 - **WHEN** available data cannot support a calculation
 - **THEN** the system identifies the unavailable value and explains completeness
 - **AND** energy estimates with missing components omit a whole-meal range
+
+#### Scenario: Understand result indicators and next steps
+- **WHEN** a person reviews a confirmed meal estimate
+- **THEN** the existing energy, macro, fibre and sodium visuals show what the active marks represent next to the numeric values
+- **AND** macro dots and percentages use total macro grams as the denominator
+- **AND** fibre uses a 0 to 6 g display scale and sodium uses 0 to 600 mg, with values above the upper bound still shown numerically
+- **AND** fresh results include a short summary and practical suggestion grounded in the reading and available journal context
+
+#### Scenario: Reopen a saved journal estimate
+- **WHEN** a meal analysis is opened again for the same active account, scan ID and saved revision
+- **THEN** a cached immutable result can be read from encrypted app storage without another analysis-detail request
+- **AND** a cache miss or different revision fetches from the API
+- **AND** ending the local account session clears the cache
 
 ### Requirement: Label confirmation and consumption basis
 

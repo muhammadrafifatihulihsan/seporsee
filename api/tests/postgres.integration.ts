@@ -957,6 +957,73 @@ function createMemoryStorage() {
   return { objects, storage };
 }
 
+test('analisis label mengirim foto draf milik akun ke vision walau hanya berisi komposisi', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const { storage } = createMemoryStorage();
+  let calls = 0;
+  const app = createApiServer(config, undefined, {
+    storage,
+    labelVisionProvider: async ({ imageBase64, imageContentType }) => {
+      calls += 1;
+      assert.equal(imageContentType, 'image/jpeg');
+      assert.ok(
+        Buffer.from(imageBase64, 'base64')
+          .subarray(0, 2)
+          .equals(Buffer.from([0xff, 0xd8])),
+      );
+      return {
+        productName: null,
+        basis: null,
+        servingAmount: null,
+        servingUnit: null,
+        packageServings: null,
+        nutrients: {},
+        ingredients: 'Tepung terigu, gula',
+      };
+    },
+  });
+  t.after(() => app.close());
+  const ownerId = await accountFixture(pool, 'Uji Foto Label');
+  const owner = await issueSession(pool, ownerId);
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain Label'));
+  const ownerHeaders = { authorization: `Bearer ${owner.accessToken}` };
+  const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
+  const uploaded = await app.inject({
+    method: 'POST',
+    url: '/v1/media/uploads?purpose=scan_draft',
+    headers: { ...ownerHeaders, 'content-type': 'image/jpeg' },
+    payload: sampleJpeg('LABEL'),
+  });
+  assert.equal(uploaded.statusCode, 201);
+  const { mediaId } = uploaded.json();
+  const analyze = (headers: Record<string, string>) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/scans/label-analysis',
+      headers,
+      payload: { mediaId },
+    });
+  assert.equal((await analyze({})).statusCode, 401);
+  assert.equal((await analyze(otherHeaders)).statusCode, 404);
+  assert.equal(calls, 0);
+  const result = await analyze(ownerHeaders);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.headers['cache-control'], 'no-store');
+  assert.equal(result.json().ingredients, 'Tepung terigu, gula');
+  assert.deepEqual(result.json().nutrients, {});
+  assert.equal(result.json().basis, null);
+  assert.equal(calls, 1);
+  await pool.query(
+    "UPDATE seporsee.media_objects SET state = 'deleted', deleted_at = clock_timestamp() WHERE id = $1",
+    [mediaId],
+  );
+  assert.equal((await analyze(ownerHeaders)).statusCode, 404);
+  assert.equal(calls, 1);
+});
+
 test('foto jurnal privat dibersihkan dari EXIF, dibatasi 10 hari, dan dibersihkan saat kedaluwarsa atau akun dihapus', async (t) => {
   assert.ok(process.env.TEST_DATABASE_URL);
   const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });

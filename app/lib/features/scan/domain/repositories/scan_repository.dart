@@ -54,6 +54,9 @@ abstract interface class ScanRepository {
   /// Membuat draf pemindaian label gizi (`POST /v1/scans`, `kind: "label"`).
   Future<Result<LabelScanSnapshot>> createLabelScan(LabelScanInput label);
 
+  /// Reads the uploaded label photo using vision without confirming a scan or saving a journal entry.
+  Future<Result<LabelPhotoAnalysis>> analyzeLabelPhoto(String mediaId);
+
   /// Mengonfirmasi revisi label gizi (`POST /v1/scans/:id/confirmations`).
   Future<Result<LabelScanSnapshot>> confirmLabelScan({
     required String scanId,

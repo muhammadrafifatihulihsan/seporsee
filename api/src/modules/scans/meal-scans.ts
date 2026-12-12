@@ -12,30 +12,10 @@ import {
   type MealScanRow,
   type StoredMealPayload,
 } from './meal-scan-types.ts';
+import { loadDraftMediaImage } from './scan-draft-media.ts';
 import type { MealCandidate, VisionProvider, VisionReporter } from './vision-provider.ts';
 
 export type { MealConfirmationInput, MealDraftInput };
-
-async function loadDraftMediaImage(
-  pool: Pool,
-  accountId: string,
-  mediaId: string,
-  storage?: ObjectStorage,
-) {
-  const owned = await pool.query<{ object_key: string; content_type: string }>(
-    `SELECT object_key, content_type FROM seporsee.media_objects
-     WHERE id = $1 AND account_id = $2 AND state = 'active' AND deleted_at IS NULL
-       AND expires_at > clock_timestamp()`,
-    [mediaId, accountId],
-  );
-  const row = owned.rows[0];
-  if (!row) return undefined;
-  const object = storage ? await storage.get(row.object_key) : undefined;
-  return {
-    imageBase64: object?.body.toString('base64'),
-    imageContentType: object ? row.content_type : undefined,
-  };
-}
 
 export async function createMealScan(
   pool: Pool,

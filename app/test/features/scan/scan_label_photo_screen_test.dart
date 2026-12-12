@@ -1,0 +1,177 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:seporsee/core/error/app_exception.dart';
+import 'package:seporsee/core/error/result.dart';
+import 'package:seporsee/features/history/domain/entities/journal_entry.dart';
+import 'package:seporsee/features/scan/domain/entities/scan_models.dart';
+import 'package:seporsee/features/scan/domain/repositories/scan_repository.dart';
+import 'package:seporsee/features/scan/presentation/providers/scan_providers.dart';
+import 'package:seporsee/features/scan/presentation/screens/scan_label_photo_screen.dart';
+
+class _LabelRepository extends Fake implements ScanRepository {
+  _LabelRepository({this.label});
+
+  final Map<String, dynamic>? label;
+  int uploads = 0;
+  int analyses = 0;
+  LabelScanInput? confirmedInput;
+  bool saved = false;
+
+  @override
+  Future<Result<UploadedMediaResult>> uploadScanDraftMedia({
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    uploads++;
+    expect(contentType, 'image/jpeg');
+    return Success(
+      UploadedMediaResult(
+        mediaId: 'draft',
+        purpose: 'scan_draft',
+        contentType: contentType,
+        byteSize: bytes.length,
+        expiresAt: DateTime.utc(2030),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<LabelPhotoAnalysis>> analyzeLabelPhoto(String mediaId) async {
+    expect(mediaId, 'draft');
+    analyses++;
+    if (label case final value?) return Success(LabelPhotoAnalysis.fromJson(value));
+    if (analyses == 1) {
+      return const Failure(NetworkException());
+    }
+    return Success(
+      LabelPhotoAnalysis.fromJson({
+        'basis': null,
+        'nutrients': <String, dynamic>{},
+        'ingredients': 'Tepung terigu, gula',
+      }),
+    );
+  }
+
+  @override
+  Future<Result<LabelScanSnapshot>> createLabelScan(LabelScanInput label) async => Success(
+    LabelScanSnapshot(
+      scanId: 'confirmed-label',
+      revision: 1,
+      status: 'needs_confirmation',
+      productName: label.productName,
+    ),
+  );
+
+  @override
+  Future<Result<LabelScanSnapshot>> confirmLabelScan({
+    required String scanId,
+    required int expectedRevision,
+    required LabelScanInput label,
+  }) async {
+    confirmedInput = label;
+    return Success(
+      LabelScanSnapshot(
+        scanId: scanId,
+        revision: expectedRevision + 1,
+        status: 'confirmed',
+        productName: label.productName,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<JournalEntry>> saveToJournal({
+    required String scanId,
+    required int scanRevision,
+    required JournalMealType mealType,
+    DateTime? consumedAt,
+    ScanCapturedPhoto? photo,
+  }) async {
+    expect(scanId, 'confirmed-label');
+    expect(scanRevision, 2);
+    expect(mealType, JournalMealType.lunch);
+    saved = true;
+    return const Failure(NetworkException());
+  }
+}
+
+Widget _app(_LabelRepository repository) => ProviderScope(
+  overrides: [scanRepositoryProvider.overrideWithValue(repository)],
+  child: MaterialApp(
+    home: ScanLabelPhotoScreen(
+      photo: ScanCapturedPhoto(
+        bytes: img.encodeJpg(img.Image(width: 32, height: 32)),
+        contentType: 'image/jpeg',
+        fileName: 'label.jpg',
+      ),
+    ),
+  ),
+);
+
+void main() {
+  testWidgets('label komposisi menunggu persetujuan dan memakai ulang unggahan saat gagal', (
+    tester,
+  ) async {
+    final repository = _LabelRepository();
+    await tester.pumpWidget(_app(repository));
+    expect(repository.uploads, 0);
+    expect(repository.analyses, 0);
+    await tester.tap(find.text('Analisis label'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    expect(repository.uploads, 1);
+    expect(repository.analyses, 2);
+    expect(find.text('Tepung terigu, gula'), findsOneWidget);
+    expect(find.text('Angka gizi belum terbaca.'), findsOneWidget);
+    expect(find.text('0 kkal'), findsNothing);
+    expect(find.text('Ringkasan'), findsOneWidget);
+  });
+
+  testWidgets(
+    'konfirmasi label minuman menjaga basis ml, angka nol, dan zat gizi yang tidak terbaca',
+    (tester) async {
+      final repository = _LabelRepository(
+        label: {
+          'productName': 'Minuman',
+          'basis': '100ml',
+          'servingUnit': 'ml',
+          'servingAmount': '50',
+          'nutrients': {'energyKcal': '25', 'sodiumMg': '0'},
+        },
+      );
+      await tester.pumpWidget(_app(repository));
+      await tester.tap(find.text('Analisis label'));
+      await tester.pumpAndSettle();
+      expect(find.text('Per 100 ml'), findsOneWidget);
+      expect(repository.confirmedInput, isNull);
+      await tester.scrollUntilVisible(find.text('Tambahkan ke Jurnal'), 200);
+      await tester.tap(find.text('Tambahkan ke Jurnal'));
+      await tester.pumpAndSettle();
+      expect(find.text('Periksa label dan porsi'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Simpan koreksi'),
+        250,
+        scrollable: find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.text('Simpan koreksi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Makan siang'));
+      await tester.pumpAndSettle();
+      expect(repository.confirmedInput?.servingUnit, 'ml');
+      expect(repository.confirmedInput?.servingAmount, '50');
+      expect(repository.confirmedInput?.basis, '100ml');
+      expect(repository.confirmedInput?.nutrients, {'energyKcal': '25', 'sodiumMg': '0'});
+      expect(repository.saved, isTrue);
+    },
+  );
+}

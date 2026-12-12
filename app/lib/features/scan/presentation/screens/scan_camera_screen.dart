@@ -419,20 +419,19 @@ class _ScanCameraScreenState extends State<ScanCameraScreen> with WidgetsBinding
 
     await _suspendCamera();
     if (!mounted) return;
-    final isLabel = result.label.parsedLabel != null;
     if (widget.returnAttachment) {
       if (context.canPop()) context.pop<ScanComparisonPhoto>(attachment);
-    } else if (attachment.kind == ScanPhotoKind.product && !isLabel) {
-      await context.push(AppRoutes.assistant, extra: attachment);
+    } else if (attachment.kind == ScanPhotoKind.product) {
+      container.read(scanWorkflowProvider.notifier).setCapturedPhoto(attachment.photo);
+      await context.push(AppRoutes.scanLabel, extra: attachment.photo);
     } else {
       container
           .read(scanWorkflowProvider.notifier)
           .setCapturedPhoto(
             attachment.photo,
             detectedFoodLabels: result.food.detectedLabels,
-            prefilledLabelFromOcr: result.label.parsedLabel,
           );
-      await context.push(isLabel ? AppRoutes.scanLabel : AppRoutes.scanConfirm);
+      await context.push(AppRoutes.scanConfirm);
     }
   }
 

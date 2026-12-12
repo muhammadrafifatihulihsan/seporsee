@@ -47,39 +47,6 @@ class _ScanNutritionLabelScreenState extends State<ScanNutritionLabelScreen> {
   double? _saltGrams;
   bool _isSubmitting = false;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ProviderContainer? container;
-      try {
-        container = ProviderScope.containerOf(context, listen: false);
-      } catch (_) {
-        container = null;
-      }
-      final ocr = container?.read(scanWorkflowProvider).prefilledLabelFromOcr;
-      if (ocr == null || !ocr.hasReliableEvidence) return;
-      setState(() {
-        if (ocr.servingAmountGrams != null && ocr.servingAmountGrams! > 0) {
-          _servingAmountGrams = ocr.servingAmountGrams!;
-        }
-        if (ocr.servingsPerPack != null && ocr.servingsPerPack! > 0) {
-          _servingsPerPack = ocr.servingsPerPack!;
-        }
-        if (ocr.energyKcal != null) _energyKcal = ocr.energyKcal!;
-        if (ocr.sugarGrams != null) _sugarGrams = ocr.sugarGrams!;
-        if (ocr.fatGrams != null) _fatGrams = ocr.fatGrams!;
-        if (ocr.sodiumMg != null) _sodiumMg = ocr.sodiumMg!;
-        if (ocr.proteinGrams != null) _proteinGrams = ocr.proteinGrams!;
-        if (ocr.fiberGrams != null) _fiberGrams = ocr.fiberGrams!;
-        if (ocr.carbohydrateGrams != null) _carbohydrateGrams = ocr.carbohydrateGrams!;
-        if (ocr.saturatedFatGrams != null) _saturatedFatGrams = ocr.saturatedFatGrams!;
-        if (ocr.saltGrams != null) _saltGrams = ocr.saltGrams!;
-      });
-    });
-  }
-
   LabelScanInput _buildLabelInput() {
     return LabelScanInput(
       productName: _productName.trim().isEmpty ? 'Produk Kemasan' : _productName.trim(),

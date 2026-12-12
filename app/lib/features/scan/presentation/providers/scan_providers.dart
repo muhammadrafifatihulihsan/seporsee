@@ -27,6 +27,8 @@ final Provider<ScanRepository> scanRepositoryProvider = Provider<ScanRepository>
   (ref) => RemoteScanRepository(
     apiClient: ref.watch(apiClientProvider),
     uuid: ref.watch(uuidProvider),
+    revisionCache: ref.watch(journalRevisionCacheProvider),
+    readAccountId: () => ref.read(authSessionProvider)?.accountId,
   ),
 );
 
@@ -53,7 +55,6 @@ final class ScanWorkflowState {
     this.capturedPhoto,
     this.activeMealScan,
     this.activeLabelScan,
-    this.prefilledLabelFromOcr,
     this.detectedFoodLabels = const <String>[],
     this.isBusy = false,
   });
@@ -66,9 +67,6 @@ final class ScanWorkflowState {
 
   /// Snapshot pemindaian label gizi aktif.
   final LabelScanSnapshot? activeLabelScan;
-
-  /// Hasil pra-isi OCR Latin lokal untuk layar label gizi (`15`).
-  final ParsedNutritionLabel? prefilledLabelFromOcr;
 
   /// Label makanan yang terdeteksi ML Kit di perangkat.
   final List<String> detectedFoodLabels;
@@ -84,8 +82,6 @@ final class ScanWorkflowState {
     bool clearMealScan = false,
     LabelScanSnapshot? activeLabelScan,
     bool clearLabelScan = false,
-    ParsedNutritionLabel? prefilledLabelFromOcr,
-    bool clearOcrLabel = false,
     List<String>? detectedFoodLabels,
     bool? isBusy,
   }) {
@@ -93,9 +89,6 @@ final class ScanWorkflowState {
       capturedPhoto: clearPhoto ? null : (capturedPhoto ?? this.capturedPhoto),
       activeMealScan: clearMealScan ? null : (activeMealScan ?? this.activeMealScan),
       activeLabelScan: clearLabelScan ? null : (activeLabelScan ?? this.activeLabelScan),
-      prefilledLabelFromOcr: clearOcrLabel
-          ? null
-          : (prefilledLabelFromOcr ?? this.prefilledLabelFromOcr),
       detectedFoodLabels: detectedFoodLabels ?? this.detectedFoodLabels,
       isBusy: isBusy ?? this.isBusy,
     );
@@ -114,13 +107,10 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
   void setCapturedPhoto(
     ScanCapturedPhoto photo, {
     List<String> detectedFoodLabels = const <String>[],
-    ParsedNutritionLabel? prefilledLabelFromOcr,
   }) {
     state = state.copyWith(
       capturedPhoto: photo,
       detectedFoodLabels: detectedFoodLabels,
-      prefilledLabelFromOcr: prefilledLabelFromOcr,
-      clearOcrLabel: prefilledLabelFromOcr == null,
       clearMealScan: true,
       clearLabelScan: true,
     );

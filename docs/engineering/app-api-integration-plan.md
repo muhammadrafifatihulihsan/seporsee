@@ -5,7 +5,7 @@ This document records the architecture, readiness audit, contract gap mapping, a
 ## 1. Architecture Overview
 
 - **HTTP & SSE Client (`app/lib/core/network/`)**:
-  - `ApiEndpoints` defines all 51 Fastify endpoints 1:1 with `@seporsee/api`.
+  - `ApiEndpoints` defines paths used by the Flutter client.
   - `SeporseeApiClient` wraps `package:http` with `Authorization: Bearer` injection, structured Fastify `{ error, message, requestId }` parsing (`ApiException`), raw binary upload/download (`/v1/media/uploads`, `/v1/media/:id/content`), incremental `POST` Server-Sent Events parsing (`SseEvent`), and a **single-flight refresh mutex** (`POST /v1/auth/refresh`) so concurrent `401` calls never trigger server-side refresh token reuse revocation.
 - **Session & Local Preferences (`app/lib/core/auth/`)**:
   - `SessionStorage` (`SecureSessionStorage` via `flutter_secure_storage` in runtime, `InMemorySessionStorage` in tests) stores `{ accountId, accessToken, refreshToken, accessExpiresAt, refreshExpiresAt }`.
@@ -27,7 +27,7 @@ This document records the architecture, readiness audit, contract gap mapping, a
 | `07`–`09` Onboarding | `/onboarding/{focus,allergies,style}` | `GET /v1/me`, `PATCH /v1/me/preferences` | Maps UI enums to API codes (`daily-nutrition`, `peanut`, `unset`/`concise`/`detailed`); advances `onboardingStep` (`1..4`). |
 | `10` Home | `/home` | `GET /v1/home` | Renders Jakarta daily totals (`string \| null`, distinguishing missing vs `0`), 7-day trend, `showHomeSummary: false`, and latest 5 entries. |
 | `11` Assistant | `/assistant` | `/v1/conversations*`, `.../messages`, `.../messages/stream` (SSE), `.../preference-proposals/:id/resolve` | Lists/creates/deletes conversations, streams `status`/`delta`/`done`/`error`, renders 4-row comparisons, multi-citations, allergy/education notices, and proposal confirm/dismiss. |
-| `12`–`15` Scan & Label | `/scan`, `/scan/confirm`, `/scan/result`, `/scan/label` | `POST /v1/media/uploads` (raw binary), `POST /v1/scans`, `GET /v1/catalog/foods`, `POST /v1/scans/:id/confirmations`, `POST /v1/journal-entries` | Explicit save with UUID `saveId`, `mealType`, and `consumedAt`; deterministic recalculation via `expectedRevision`; decimal-string nutrition values (`fibreG`). |
+| `12`–`15` Scan & Label | `/scan`, `/scan/confirm`, `/scan/result`, `/scan/label` | `POST /v1/media/uploads` (raw binary), `POST /v1/scans/label-analysis`, `POST /v1/scans`, `GET /v1/catalog/foods`, `POST /v1/scans/:id/confirmations`, `POST /v1/journal-entries` | Local detection routes the photo. Label vision reads an uploaded scan draft. The user reviews the extraction, the API calculates the confirmed portion, and the journal saves the confirmed revision on request. |
 | `16` History | `/history` | `GET /v1/journal-entries`, `GET /v1/journal-entries/sync`, `GET/PATCH/DELETE /v1/journal-entries/:id`, `POST .../{removals,restorations}`, `GET /v1/media/:id/content`, `DELETE /v1/journal-entries/:id/media` | Cursor pagination, optimistic locking (`expectedVersion`), 5-minute undo (`restoreUntil`), private Bearer image loading with `410 MEDIA_EXPIRED` placeholder fallback. |
 | `17` Profile | `/profile` | `GET /v1/me`, `PATCH /v1/me/{profile,preferences}`, `GET /v1/me/data-summary`, `GET/DELETE /v1/me/media`, `POST /v1/me/deletions`, `GET /v1/me/deletions/status`, `POST /v1/auth/google/link`, `POST /v1/auth/logout` | Uses `hasPassword` & `googleLinked` from `GET /v1/me`; enforces `'HAPUS AKUN'` + password confirmation on account deletion and clears local session. |
 
@@ -50,3 +50,9 @@ This document records the architecture, readiness audit, contract gap mapping, a
 - `python -B .agents/verify-skills.py --bootstrap`: passed (1111 tracked files, 81 pinned skill bundles).
 - `pnpm api:lint`, `pnpm api:typecheck`, `pnpm api:build`, `pnpm api:test`: passed (**45/45** tests; `pnpm api:doctor` skipped/failed with `ECONNREFUSED 127.0.0.1:55432` because local Postgres service was not started).
 - `dart format`, `flutter analyze --fatal-infos`, `flutter test`, `flutter build web`: passed (**92/92** tests; `✓ Built build\web` & Wasm dry run succeeded).
+
+### Local reads for journal estimates
+
+Flutter can reuse immutable meal details previously fetched for a journal entry. The API remains authoritative. The encrypted cache stores up to 20 revisions for the account, keyed by scan ID and revision. It reads the pinned revision on a cache hit and requests the API on a miss. Ending the session clears the cache. Permanent entry deletion evicts the corresponding local revision. Package journal values already come from the entry response.
+
+The reviewed food catalog could use a short-lived search cache keyed by query, preparation, and limit. Journal lists and Home totals depend on sync, new entries, edits, deletions, and the Jakarta date. Persisting those screens for offline reading would require freshness and tombstone handling. The current change keeps their existing refresh behavior.

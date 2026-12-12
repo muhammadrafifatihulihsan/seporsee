@@ -6,6 +6,7 @@ import { sendApiError } from '../../http/errors.ts';
 import type { ObjectStorage } from '../../plugins/s3-storage.ts';
 import type { LabelInput } from './label-nutrition.ts';
 import { confirmLabelScan, createLabelScan, getLabelScan } from './label-scans.ts';
+import { type LabelVisionProvider, labelAnalysisSchema } from './label-vision.ts';
 import {
   confirmMealScan,
   createMealScan,
@@ -13,6 +14,7 @@ import {
   type MealConfirmationInput,
   type MealDraftInput,
 } from './meal-scans.ts';
+import { loadDraftMediaImage } from './scan-draft-media.ts';
 import {
   labelSchema,
   mealConfirmSchema,
@@ -44,6 +46,7 @@ export function registerScanRoutes(
   pool: Pool | undefined,
   visionProvider: VisionProvider = proposeLocalMealCandidates,
   storage?: ObjectStorage,
+  labelVision?: LabelVisionProvider,
 ): void {
   const handle = (
     request: FastifyRequest,
@@ -51,7 +54,7 @@ export function registerScanRoutes(
     run: (
       db: Pool,
       accountId: string,
-    ) => Promise<{ status: 200 | 201; scan: unknown } | { status: 400 | 404 | 409 }>,
+    ) => Promise<{ status: 200 | 201; scan: unknown } | { status: 400 | 404 | 409 | 503 }>,
   ) =>
     withAuthenticatedAccount(request, reply, pool, 'Scan operation failed', async (db, id) => {
       const started = performance.now();
@@ -70,6 +73,55 @@ export function registerScanRoutes(
         ? reply.code(result.status).send(result.scan)
         : sendApiError(reply, result.status);
     });
+
+  server.post<{ Body: { mediaId: string } }>(
+    '/v1/scans/label-analysis',
+    {
+      bodyLimit: 512,
+      schema: {
+        operationId: 'analyzeLabelPhoto',
+        summary: 'Baca label pangan dari foto draf privat dengan vision',
+        security: bearerSecurity,
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['mediaId'],
+          properties: { mediaId: { type: 'string', format: 'uuid' } },
+        },
+        response: { 200: labelAnalysisSchema, ...scanErrorResponses },
+      },
+    },
+    (request, reply) =>
+      handle(request, reply, async (db, accountId) => {
+        if (!labelVision || !storage) {
+          request.log.warn(
+            {
+              event: 'scan.label_vision.unavailable',
+              visionConfigured: Boolean(labelVision),
+              storageConfigured: Boolean(storage),
+            },
+            'Label vision dependency unavailable',
+          );
+          return { status: 503 };
+        }
+        const image = await loadDraftMediaImage(db, accountId, request.body.mediaId, storage);
+        if (!image?.imageBase64 || !image.imageContentType) {
+          request.log.info(
+            { event: 'scan.label_vision.draft_unavailable' },
+            'Label draft unavailable',
+          );
+          return { status: 404 };
+        }
+        const scan = await labelVision({
+          imageBase64: image.imageBase64,
+          imageContentType: image.imageContentType,
+          report: (event) => request.log.info(event, 'Label vision stage'),
+        });
+        if (!scan) return { status: 503 };
+        reply.header('cache-control', 'no-store');
+        return { status: 200, scan };
+      }),
+  );
 
   server.post<{ Body: CreateBody }>(
     '/v1/scans',

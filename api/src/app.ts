@@ -34,6 +34,10 @@ import { registerKnowledgeRoutes } from './modules/knowledge/knowledge-routes.ts
 import { registerLegalRoutes } from './modules/legal/routes.ts';
 import { registerMediaRoutes } from './modules/media/media-routes.ts';
 import { registerProfileRoutes } from './modules/profiles/profile-routes.ts';
+import {
+  createLabelVisionProvider,
+  type LabelVisionProvider,
+} from './modules/scans/label-vision.ts';
 import { registerScanRoutes } from './modules/scans/scan-routes.ts';
 import {
   createDeepSeekVisionProvider,
@@ -47,6 +51,7 @@ export interface ApiOverrides {
   readonly storage?: ObjectStorage;
   readonly googleVerifier?: GoogleTokenVerifier;
   readonly visionProvider?: VisionProvider;
+  readonly labelVisionProvider?: LabelVisionProvider;
   readonly assistantProvider?: AssistantProvider;
 }
 
@@ -174,7 +179,14 @@ export function createApiServer(
     registerPasswordRecoveryRoutes(routes, pool, key, passwordResetSender);
     registerProfileRoutes(routes, pool);
     registerCatalogRoutes(routes, pool);
-    registerScanRoutes(routes, pool, visionProvider, storage);
+    registerScanRoutes(
+      routes,
+      pool,
+      visionProvider,
+      storage,
+      overrides?.labelVisionProvider ??
+        (config.deepSeek ? createLabelVisionProvider(config.deepSeek) : undefined),
+    );
     registerJournalRoutes(routes, pool, config.timeZone, storage);
     registerMediaRoutes(routes, pool, storage);
     registerKnowledgeRoutes(routes, pool, config.operatorApiKey);

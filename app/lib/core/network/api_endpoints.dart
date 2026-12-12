@@ -78,6 +78,9 @@ abstract final class ApiEndpoints {
   /// Endpoint pembuatan draf pemindaian label atau hidangan.
   static const String scans = '/v1/scans';
 
+  /// Reads an owned temporary label photo using the configured vision provider.
+  static const String scanLabelAnalysis = '/v1/scans/label-analysis';
+
   /// Endpoint pembacaan detail pemindaian berdasarkan [scanId].
   static String scanById(String scanId) => '/v1/scans/$scanId';
 

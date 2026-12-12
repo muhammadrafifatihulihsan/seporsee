@@ -1,4 +1,4 @@
-# Daftar Lengkap 51 Endpoint API & Pemetaan Layar
+# Daftar Lengkap 52 Endpoint API & Pemetaan Layar
 
 Base URL lokal: `http://127.0.0.1:8888` · Produksi: `https://api.rafitesting.cloud` · OpenAPI interaktif: `/docs` & `/docs/json`.
 
@@ -54,12 +54,13 @@ Base URL lokal: `http://127.0.0.1:8888` · Produksi: `https://api.rafitesting.cl
 | `POST` | `/v1/me/deletions` | Bearer | Hapus akun permanen (konfirmasi `HAPUS AKUN` + sandi/verifikasi → `receiptToken`). |
 | `GET` | `/v1/me/deletions/status` | Receipt | Cek status penghapusan akun (`pending` / `completed`) lewat header struk. |
 
-## 5. Katalog Pangan & Pemindaian Label / Hidangan (4)
+## 5. Katalog Pangan & Pemindaian Label / Hidangan (5)
 
 | Method | Path | Auth | Fungsi Singkat |
 | --- | --- | --- | --- |
 | `GET` | `/v1/catalog/foods` | Bearer | Cari katalog pangan terkurasi berstatus `published` (`?q=&preparation=&limit=`). |
 | `POST` | `/v1/scans` | Bearer | Buat draf pemindaian `kind: "label"` atau `kind: "meal"` (kandidat vision/katalog). |
+| `POST` | `/v1/scans/label-analysis` | Bearer | Baca angka gizi dan komposisi dari foto draf milik akun untuk diperiksa sebelum konfirmasi. |
 | `GET` | `/v1/scans/{id}` | Bearer | Baca revisi aktif atau revisi historis tertentu (`?revision=N`). |
 | `POST` | `/v1/scans/{id}/confirmations` | Bearer | Konfirmasi revisi (`expectedRevision`) → kalkulasi gizi deterministik tanpa panggil vision ulang. |
 

@@ -567,6 +567,40 @@ final class LabelScanInput {
   };
 }
 
+/// Unconfirmed vision reading of a package label. Missing data remains nullable.
+final class LabelPhotoAnalysis {
+  /// Parses the partial extraction returned by the server.
+  LabelPhotoAnalysis.fromJson(Map<String, dynamic> json)
+    : productName = json['productName'] as String?,
+      basis = json['basis'] as String?,
+      servingAmount = json['servingAmount'] as String?,
+      servingUnit = json['servingUnit'] as String?,
+      packageServings = json['packageServings'] as String?,
+      ingredients = json['ingredients'] as String?,
+      nutrients = Map<String, String>.unmodifiable(json['nutrients'] as Map<String, dynamic>);
+
+  /// Printed product name when visible.
+  final String? productName;
+
+  /// Column basis from the label, either `serving`, `100g`, or `100ml`.
+  final String? basis;
+
+  /// Positive decimal amount in one serving.
+  final String? servingAmount;
+
+  /// Unit of [servingAmount], either `g` or `ml`.
+  final String? servingUnit;
+
+  /// Printed number of servings per package.
+  final String? packageServings;
+
+  /// Legible text from the ingredients section of the package.
+  final String? ingredients;
+
+  /// Printed nutrient amounts. Omitted keys are unknown and explicit zero is preserved.
+  final Map<String, String> nutrients;
+}
+
 /// Hasil kalkulasi label gizi kemasan (`labelScanSchema.result`).
 final class LabelScanResult {
   /// Membuat [LabelScanResult].

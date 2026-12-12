@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Pool } from 'pg';
 
+import { createLabelVisionProvider } from '../src/modules/scans/label-vision.ts';
 import { createDeepSeekVisionProvider } from '../src/modules/scans/vision-provider.ts';
 
 const config = {
@@ -10,6 +11,40 @@ const config = {
   visionModel: 'vision-test',
   chatModel: 'chat-test',
 };
+
+test('vision label memakai gambar dan mempertahankan angka nol tanpa mengisi angka yang hilang', async () => {
+  const logs: unknown[] = [];
+  const provider = createLabelVisionProvider(config, async (_url, request) => {
+    assert.match(String(request?.body), /data:image\/jpeg;base64,pack-photo/u);
+    return Response.json({
+      choices: [
+        {
+          finish_reason: 'stop',
+          message: {
+            content: JSON.stringify({
+              basis: 'serving',
+              servingAmount: '10',
+              servingUnit: 'ml',
+              nutrients: { energyKcal: '25', proteinG: 0, sodiumMg: '-5', unexpected: '1' },
+              ingredients: 'Air, Gula',
+            }),
+          },
+        },
+      ],
+    });
+  });
+  const value = await provider({
+    imageBase64: 'pack-photo',
+    imageContentType: 'image/jpeg',
+    report: (event) => logs.push(event),
+  });
+  assert.equal(value?.servingUnit, 'ml');
+  assert.deepEqual(value?.nutrients, { energyKcal: '25', proteinG: '0' });
+  assert.equal(value?.packageServings, null);
+  assert.equal(value?.ingredients, 'Air, Gula');
+  assert.match(JSON.stringify(logs), /"nutrients":2/u);
+  assert.doesNotMatch(JSON.stringify(logs), /pack-photo|Air, Gula/u);
+});
 
 test('vision yang terpotong tidak menebak lauk ketika catatan pengguna kosong', async () => {
   const provider = createDeepSeekVisionProvider(config, async () =>

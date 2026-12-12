@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_session.dart';
+import 'journal_revision_cache.dart';
 
 /// Kontrak penyimpanan terenkripsi untuk token sesi autentikasi.
 abstract interface class SessionStorage {
@@ -20,11 +21,14 @@ abstract interface class SessionStorage {
 /// Implementasi [SessionStorage] berbasis `flutter_secure_storage`.
 final class SecureSessionStorage implements SessionStorage {
   /// Membuat [SecureSessionStorage] dengan instans [FlutterSecureStorage] opsional.
-  SecureSessionStorage({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+  SecureSessionStorage({FlutterSecureStorage? storage, JournalRevisionCache? journalRevisionCache})
+    : _storage = storage ?? const FlutterSecureStorage(),
+      _journalRevisionCache =
+          journalRevisionCache ?? JournalRevisionCache(storage ?? const FlutterSecureStorage());
 
   static const String _sessionKey = 'seporsee.auth.session.v1';
   final FlutterSecureStorage _storage;
+  final JournalRevisionCache _journalRevisionCache;
 
   @override
   Future<AuthSession?> readSession() async {
@@ -46,6 +50,7 @@ final class SecureSessionStorage implements SessionStorage {
 
   @override
   Future<void> clearSession() async {
+    await _journalRevisionCache.clear();
     await _storage.delete(key: _sessionKey);
   }
 }

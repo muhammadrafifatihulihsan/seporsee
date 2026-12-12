@@ -15,8 +15,10 @@ import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../history/domain/entities/journal_entry.dart';
+import '../../../home/presentation/providers/home_providers.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
+import '../widgets/scan_result_insight.dart';
 
 /// Layar hasil estimasi gizi makanan (Desain 14: `14-scan-hasil-estimasi`).
 ///
@@ -345,9 +347,20 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
           context,
           live: signedIn && entry == null ? ref.watch(scanWorkflowProvider).activeMealScan : null,
           preview: !signedIn && entry == null,
+          todayEntryCount: signedIn && entry == null && ref.read(homeDashboardProvider.exists)
+              ? _todayEntryCount(ref)
+              : null,
         );
       },
     );
+  }
+
+  int? _todayEntryCount(WidgetRef ref) {
+    final summary = ref.watch(homeDashboardProvider).asData?.value.summary;
+    final todayInJakarta = DateTime.now().toUtc().add(const Duration(hours: 7));
+    return summary?.date == DateFormat('yyyy-MM-dd').format(todayInJakarta)
+        ? summary?.entryCount
+        : null;
   }
 
   Widget _buildScaffold(
@@ -356,6 +369,7 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
     bool preview = false,
     bool isLoading = false,
     VoidCallback? onRetry,
+    int? todayEntryCount,
   }) {
     final entry = widget.journalEntry;
     final result = live?.result ?? (preview ? _previewResult() : null);
@@ -468,6 +482,7 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
                     result: result,
                     entry: entry,
                     componentCount: live?.components.length,
+                    todayEntryCount: todayEntryCount,
                   ),
                   const SizedBox(height: 16),
                   if (entry != null || live != null || preview)
@@ -533,11 +548,12 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
 }
 
 class _NutritionSummary extends StatelessWidget {
-  const _NutritionSummary({this.result, this.entry, this.componentCount});
+  const _NutritionSummary({this.result, this.entry, this.componentCount, this.todayEntryCount});
 
   final MealScanResult? result;
   final JournalEntry? entry;
   final int? componentCount;
+  final int? todayEntryCount;
 
   @override
   Widget build(BuildContext context) {
@@ -588,22 +604,17 @@ class _NutritionSummary extends StatelessWidget {
     final fibre = value('fibreG');
     final sodium = value('sodiumMg');
     final fibreFill = fibre == null || !hasCompleteRevision || isPartial('fibreG')
-        ? 0.0
+        ? null
         : (fibre / 6).clamp(0.0, 1.0);
     final sodiumFill = sodium == null || !hasCompleteRevision || isPartial('sodiumMg')
-        ? 0.0
+        ? null
         : (sodium / 600).clamp(0.0, 1.0);
 
-    String status(String key, double? number, String? level) {
+    String status(String key, double? number, double? fill, double scaleEnd) {
       if (number == null) return 'Belum tersedia';
       if (isPartial(key)) return 'Data sebagian';
-      return switch (level) {
-        'low' => 'Rendah',
-        'adequate' => 'Cukup',
-        'moderate' => 'Moderat',
-        'high' => 'Tinggi',
-        _ => 'Tercatat',
-      };
+      if (fill == null) return 'Skala belum tersedia';
+      return number > scaleEnd ? 'Melebihi skala' : 'Per porsi';
     }
 
     final consumedGrams = result?.totalGrams ?? 0;
@@ -616,10 +627,6 @@ class _NutritionSummary extends StatelessWidget {
       if (componentCount case final count? when count > 0)
         'Nilai gizi dijumlahkan dari $count komponen hidangan.',
       if (entry?.scanKind == 'label') 'Angka gizi mengikuti jumlah sajian yang kamu catat.',
-      if (hasRange) 'Lingkaran menunjukkan posisi estimasi di dalam rentang energi.',
-      if (showMacroShare && macroTotal > 0) 'Titik menunjukkan proporsi gram masing-masing makro.',
-      if (fibreFill > 0 || sodiumFill > 0)
-        'Skala batang serat 0 sampai 6 g dan natrium 0 sampai 600 mg.',
       if (result?.completeness == 'partial') 'Sebagian data gizi belum tersedia. Angka yang ada bisa bertambah jika komponen dilengkapi.',
       ...?result?.calculationNotes,
       if (entry?.mediaState == JournalMediaState.expired ||
@@ -635,18 +642,22 @@ class _NutritionSummary extends StatelessWidget {
           range: hasRange ? '${format.format(low)}\u2013${format.format(high)} kkal' : null,
           progress: hasRange ? ((energy - low) / (high - low)).clamp(0.0, 1.0) : 0.0,
           hint: hasRange
-              ? 'Perkiraan rentang\n${result?.variationLabel ?? ''}'.trim()
+              ? 'Posisi energi dalam rentang'
               : energy == null
               ? 'Energi belum tersedia'
               : isPartial('energyKcal')
               ? 'Energi sebagian'
               : 'Rentang belum tersedia',
+          showMacroShare: showMacroShare && macroTotal > 0,
           macros: [
             for (var index = 0; index < macros.length; index++)
               _MacroDotColumn(
                 label: macros[index].$2,
                 valueText: macroValues[index] == null ? '-' : '${amount(macroValues[index])} g',
                 color: macros[index].$3,
+                share: showMacroShare && macroTotal > 0
+                    ? (100 * macroValues[index]! / macroTotal).round()
+                    : null,
                 filledDots: showMacroShare && macroTotal > 0
                     ? (_MacroDotColumn.totalDots * macroValues[index]! / macroTotal).round()
                     : 0,
@@ -661,7 +672,8 @@ class _NutritionSummary extends StatelessWidget {
                 label: 'Serat pangan',
                 value: amount(fibre),
                 unit: fibre == null ? '' : 'g',
-                statusText: status('fibreG', fibre, result?.fiberLevel),
+                statusText: status('fibreG', fibre, fibreFill, 6),
+                scaleText: '0–6 g',
                 accentColor: AppColors.freshMint,
                 fillRatio: fibreFill,
               ),
@@ -672,19 +684,41 @@ class _NutritionSummary extends StatelessWidget {
                 label: 'Natrium',
                 value: amount(sodium),
                 unit: sodium == null ? '' : 'mg',
-                statusText: status('sodiumMg', sodium, result?.sodiumLevel),
+                statusText: status('sodiumMg', sodium, sodiumFill, 600),
+                scaleText: '0–600 mg',
                 accentColor: const Color(0xFF2874A6),
                 fillRatio: sodiumFill,
               ),
             ),
           ],
         ),
+        if (fibreFill != null || sodiumFill != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4, right: 4),
+            child: Text(
+              'Batang penuh di ujung skala. Angka di atas menunjukkan jumlah dalam porsi ini.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+            ),
+          ),
         const SizedBox(height: 12),
         _CalculationNoteCard(
           notes: notes,
           source: source,
           allergens: result?.allergens ?? const [],
         ),
+        if (entry == null && result != null) ...[
+          const SizedBox(height: 12),
+          ScanResultInsight(
+            summary: energy == null
+                ? 'Porsinya sudah dipilih. Lengkapi bagian hidangan yang belum dikenali supaya estimasinya makin jelas.'
+                : isPartial('energyKcal')
+                ? 'Dari bagian yang dikenali, energinya sekitar ${format.format(energy)} kkal. Bagian yang belum dikenali masih bisa menambah hasil ini.'
+                : 'Porsi ini diperkirakan sekitar ${format.format(energy)} kkal. Kalau jumlah yang kamu makan berbeda, kamu bisa edit porsinya.',
+            suggestion: (todayEntryCount ?? 0) > 0
+                ? 'Kamu sudah punya $todayEntryCount catatan hari ini. Kalau belum sempat makan sayur, coba tambahkan sayur favoritmu di makan berikutnya.'
+                : 'Kalau belum sempat makan sayur hari ini, kamu bisa mulai dari satu lauk sayur yang kamu suka.',
+          ),
+        ],
       ],
     );
   }
@@ -697,6 +731,7 @@ class _EnergyMacroCard extends StatelessWidget {
     required this.progress,
     required this.hint,
     required this.macros,
+    required this.showMacroShare,
   });
 
   final String calories;
@@ -704,6 +739,7 @@ class _EnergyMacroCard extends StatelessWidget {
   final double progress;
   final String hint;
   final List<_MacroDotColumn> macros;
+  final bool showMacroShare;
 
   @override
   Widget build(BuildContext context) {
@@ -798,6 +834,13 @@ class _EnergyMacroCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          Text(
+            showMacroShare
+                ? 'Titik berwarna menunjukkan bagian dari total gram karbo, lemak, dan protein.'
+                : 'Proporsi titik muncul setelah ketiga nilai makro tersedia.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+          ),
         ],
       ),
     );
@@ -810,12 +853,14 @@ class _MacroDotColumn extends StatelessWidget {
     required this.valueText,
     required this.color,
     required this.filledDots,
+    this.share,
   });
 
   final String label;
   final String valueText;
   final Color color;
   final int filledDots;
+  final int? share;
   static const totalDots = 25;
 
   @override
@@ -870,7 +915,7 @@ class _MacroDotColumn extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          label,
+          share == null ? label : '$label\n$share%',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: AppColors.textMuted,
           ),
@@ -930,6 +975,7 @@ class _MicroMetricCard extends StatelessWidget {
     required this.statusText,
     required this.accentColor,
     required this.fillRatio,
+    required this.scaleText,
   });
 
   final String label;
@@ -937,7 +983,8 @@ class _MicroMetricCard extends StatelessWidget {
   final String unit;
   final String statusText;
   final Color accentColor;
-  final double fillRatio;
+  final double? fillRatio;
+  final String scaleText;
 
   @override
   Widget build(BuildContext context) {
@@ -1004,6 +1051,12 @@ class _MicroMetricCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (fillRatio != null)
+                  Text(
+                    'Skala $scaleText',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.textMuted),
+                  ),
               ],
             ),
           ),
@@ -1019,8 +1072,8 @@ class _MicroMetricCard extends StatelessWidget {
             child: Align(
               alignment: Alignment.bottomCenter,
               child: FractionallySizedBox(
-                heightFactor: fillRatio,
-                child: fillRatio == 0
+                heightFactor: fillRatio ?? 0,
+                child: (fillRatio ?? 0) == 0
                     ? null
                     : Container(
                         decoration: BoxDecoration(

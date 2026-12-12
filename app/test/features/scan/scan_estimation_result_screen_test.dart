@@ -41,6 +41,12 @@ void main() {
     expect(find.text('~28 g'), findsOneWidget);
     expect(find.text('Serat pangan'), findsOneWidget);
     expect(find.text('Natrium'), findsOneWidget);
+    expect(find.text('Karbo\n51%'), findsOneWidget);
+    expect(find.text('Skala 0–6 g'), findsOneWidget);
+    expect(find.text('Skala 0–600 mg'), findsOneWidget);
+    expect(find.text('Posisi energi dalam rentang'), findsOneWidget);
+    expect(find.text('Ringkasan'), findsOneWidget);
+    expect(find.text('Saran'), findsOneWidget);
     expect(find.text('Catatan perhitungan'), findsOneWidget);
 
     // Ketuk tombol Edit porsi dan ubah ke Porsi besar.

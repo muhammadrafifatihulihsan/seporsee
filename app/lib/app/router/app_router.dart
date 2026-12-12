@@ -19,7 +19,7 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/scan/domain/entities/scan_models.dart';
 import '../../features/scan/presentation/screens/scan_camera_screen.dart';
 import '../../features/scan/presentation/screens/scan_estimation_result_screen.dart';
-import '../../features/scan/presentation/screens/scan_nutrition_label_screen.dart';
+import '../../features/scan/presentation/screens/scan_label_photo_screen.dart';
 import '../../features/scan/presentation/screens/scan_portion_confirm_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
 
@@ -228,7 +228,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: AppRoutes.scanLabel,
         name: 'scan-label',
-        builder: (context, state) => const ScanNutritionLabelScreen(),
+        redirect: (context, state) => state.extra is ScanCapturedPhoto ? null : AppRoutes.scan,
+        builder: (context, state) => ScanLabelPhotoScreen(photo: state.extra as ScanCapturedPhoto),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

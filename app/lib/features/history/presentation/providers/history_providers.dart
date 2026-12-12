@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -171,6 +172,8 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
 
   /// Menghapus permanen entri jurnal beserta media server-nya.
   Future<AppException?> deletePermanently(JournalEntry entry) async {
+    final accountId = ref.read(authSessionProvider)?.accountId;
+    final revisionCache = ref.read(journalRevisionCacheProvider);
     final result = await ref
         .read(historyRepositoryProvider)
         .deleteEntryPermanently(
@@ -179,6 +182,9 @@ final class HistoryController extends AsyncNotifier<HistoryViewState> {
         );
     return switch (result) {
       Success<void>() => () {
+        if (accountId != null && entry.scanId != null && entry.scanRevision != null) {
+          unawaited(revisionCache.remove(accountId, entry.scanId!, entry.scanRevision!));
+        }
         final current = state.asData?.value;
         if (current != null) {
           state = AsyncData<HistoryViewState>(

@@ -1,7 +1,9 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/auth/journal_revision_cache.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -17,6 +19,8 @@ final class RemoteScanRepository implements ScanRepository {
   const RemoteScanRepository({
     required this.apiClient,
     required this.uuid,
+    this.revisionCache,
+    this.readAccountId,
   });
 
   /// Klien HTTP terpusat seporsee.
@@ -25,23 +29,63 @@ final class RemoteScanRepository implements ScanRepository {
   /// Generator UUID v4 untuk `saveId` idempoten saat menyimpan ke jurnal.
   final Uuid uuid;
 
+  /// Optional local storage for confirmed journal revisions.
+  final JournalRevisionCache? revisionCache;
+
+  /// Reads the current account without subscribing to access token rotations.
+  final String? Function()? readAccountId;
+
   @override
   Future<Result<MealScanSnapshot>> getMealRevision({
     required String scanId,
     required int revision,
   }) async {
     final clock = Stopwatch()..start();
+    final cache = revisionCache;
+    final accountId = readAccountId?.call();
+    final generation = cache?.sessionGeneration;
+    MealScanSnapshot decode(Map<String, dynamic> json) {
+      final scan = MealScanSnapshot.fromJson(json);
+      if (json['kind'] != 'meal' ||
+          scan.scanId != scanId ||
+          scan.revision != revision ||
+          scan.result == null) {
+        throw const ValidationException(message: 'Revisi pemindaian tidak sesuai.');
+      }
+      return scan;
+    }
+
     try {
+      if (cache != null && accountId != null) {
+        final cached = await cache.read(accountId, scanId, revision);
+        if (cached != null &&
+            readAccountId?.call() == accountId &&
+            generation == cache.sessionGeneration) {
+          try {
+            final scan = decode(cached);
+            debugPrint(
+              '[scan.history] event=loaded source=local revision=$revision '
+              'durationMs=${clock.elapsedMilliseconds}',
+            );
+            return Success(scan);
+          } on Object {
+            debugPrint('[scan.history.cache] event=invalid_revision');
+          }
+        }
+      }
       final json = await apiClient.getJson(
         ApiEndpoints.scanById(scanId),
         queryParameters: {'revision': '$revision'},
       );
-      final scan = MealScanSnapshot.fromJson(json);
-      if (scan.scanId != scanId || scan.revision != revision) {
-        throw const ValidationException(message: 'Revisi pemindaian tidak sesuai.');
+      final scan = decode(json);
+      if (cache != null &&
+          accountId != null &&
+          generation != null &&
+          readAccountId?.call() == accountId) {
+        unawaited(cache.write(accountId, scanId, revision, json, generation: generation));
       }
       debugPrint(
-        '[scan.history] event=loaded revision=$revision durationMs=${clock.elapsedMilliseconds}',
+        '[scan.history] event=loaded source=api revision=$revision durationMs=${clock.elapsedMilliseconds}',
       );
       return Success(scan);
     } on AppException catch (error) {
@@ -56,6 +100,21 @@ final class RemoteScanRepository implements ScanRepository {
         '[scan.history] event=invalid_response kind=${error.runtimeType} '
         'durationMs=${clock.elapsedMilliseconds}',
       );
+      return Failure(UnexpectedException(cause: error));
+    }
+  }
+
+  @override
+  Future<Result<LabelPhotoAnalysis>> analyzeLabelPhoto(String mediaId) async {
+    try {
+      final json = await apiClient.postJson(
+        ApiEndpoints.scanLabelAnalysis,
+        body: {'mediaId': mediaId},
+      );
+      return Success(LabelPhotoAnalysis.fromJson(json));
+    } on AppException catch (error) {
+      return Failure(error);
+    } catch (error) {
       return Failure(UnexpectedException(cause: error));
     }
   }

@@ -44,6 +44,55 @@ export type VisionProvider = (
 
 const VISION_TIMEOUT_MS = 15_000;
 
+/** Requests a complete JSON vision reply without exposing an upstream body to the caller or logs. */
+export async function requestVisionJson(
+  config: DeepSeekConfig,
+  content: readonly unknown[],
+  fetchImpl: typeof fetch,
+  maxTokens: number,
+): Promise<{ value: unknown } | { reason: string; upstreamStatus?: number }> {
+  let response: Response;
+  try {
+    response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${config.apiKey}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: config.visionModel,
+        temperature: 0.1,
+        thinking: { type: 'disabled' },
+        max_tokens: maxTokens,
+        response_format: { type: 'json_object' },
+        messages: [{ role: 'user', content }],
+      }),
+      signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
+      redirect: 'error',
+    });
+  } catch (error) {
+    return {
+      reason: error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'transport',
+    };
+  }
+  if (!response.ok) {
+    await response.body?.cancel();
+    return { reason: 'http_error', upstreamStatus: response.status };
+  }
+  const payload = (await response.json().catch(() => null)) as null | {
+    choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
+  };
+  const choice = payload?.choices?.[0];
+  if (choice?.finish_reason && choice.finish_reason !== 'stop') return { reason: 'incomplete' };
+  const raw = choice?.message?.content;
+  if (!raw) return { reason: 'empty_response' };
+  try {
+    return { value: JSON.parse(raw) as unknown };
+  } catch {
+    return { reason: 'invalid_json' };
+  }
+}
+
 /**
  * Pencocok katalog lokal deterministik ketika kunci DeepSeek tidak disetel di lingkungan uji.
  * Tidak memalsukan respons DeepSeek dan menandai asal kandidat secara jujur.
@@ -132,47 +181,9 @@ export function createDeepSeekVisionProvider(
       });
     }
 
-    let response: Response;
-    try {
-      response = await fetchImpl(`${config.baseUrl.replace(/\/+$/u, '')}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${config.apiKey}`,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: config.visionModel,
-          temperature: 0.1,
-          thinking: { type: 'disabled' },
-          max_tokens: 900,
-          response_format: { type: 'json_object' },
-          messages: [{ role: 'user', content }],
-        }),
-        signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
-        redirect: 'error',
-      });
-    } catch (error) {
-      return fallback(
-        error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'transport',
-      );
-    }
-    if (!response.ok) {
-      await response.body?.cancel();
-      return fallback('http_error', response.status);
-    }
-    const payload = (await response.json().catch(() => null)) as null | {
-      choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
-    };
-    const choice = payload?.choices?.[0];
-    if (choice?.finish_reason && choice.finish_reason !== 'stop') return fallback('incomplete');
-    const raw = choice?.message?.content;
-    if (!raw) return fallback('empty_response');
-    let parsed: { candidates?: unknown[] } | null;
-    try {
-      parsed = JSON.parse(raw) as { candidates?: unknown[] } | null;
-    } catch {
-      return fallback('invalid_json');
-    }
+    const response = await requestVisionJson(config, content, fetchImpl, 900);
+    if ('reason' in response) return fallback(response.reason, response.upstreamStatus);
+    const parsed = response.value as { candidates?: unknown[] } | null;
     if (!Array.isArray(parsed?.candidates)) return fallback('invalid_candidates');
     const results: MealCandidate[] = [];
     for (const item of parsed.candidates.slice(0, 8)) {
