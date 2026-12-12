@@ -36,7 +36,16 @@
 
 [Unduh seporsee 1.0.1 di Google Drive](https://drive.google.com/drive/folders/12dpji7uZ6cY9XHTJa-RR-vXabw8McUmD?usp=sharing)
 
-Unduh satu APK. Pilih **`seporsee-1.0.1-gabungan.apk`** jika belum tahu jenis prosesor HP, atau **`seporsee-1.0.1-arm64-v8a.apk`** untuk HP ARM 64-bit jika ingin unduhan yang lebih kecil. Keduanya mendukung Android 7.0 atau lebih baru. Buka file APK yang dipilih untuk memasang atau memperbarui aplikasi. [Panduan build](app/README.md#build-apk-android-arm64)
+Unduh satu APK. Semua pilihan mendukung Android 7.0 atau lebih baru.
+
+| Nama file | Kapan dipilih |
+| --- | --- |
+| `seporsee-1.0.1-gabungan.apk` | Jika belum tahu jenis prosesor perangkat. |
+| `seporsee-1.0.1-arm64-v8a.apk` | Untuk perangkat Android ARM 64-bit, seperti Samsung Galaxy A36. |
+| `seporsee-1.0.1-armeabi-v7a.apk` | Untuk perangkat Android ARM 32-bit. |
+| `seporsee-1.0.1-x86_64.apk` | Untuk perangkat atau emulator Android Intel/AMD 64-bit. |
+
+Buka APK yang dipilih untuk memasang atau memperbarui aplikasi. [Panduan build](app/README.md#build-apk-android)
 
 ## Antarmuka Aplikasi
 

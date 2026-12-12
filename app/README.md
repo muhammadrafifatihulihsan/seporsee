@@ -76,19 +76,20 @@ Untuk menjalankan pada emulator/perangkat Android dengan override alamat API lok
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8888
 ```
 
-## Build APK Android ARM64
+## Build APK Android
 
-The Android 1.0.1 distribution includes a signed ARM64 APK and a combined APK for ARM 32-bit, ARM 64-bit, and x86-64. Set up the Android SDK and the existing signing key. Keep the keystore and `android/key.properties` local. From `app/`, run:
+The Android 1.0.1 distribution includes a combined APK and three standalone APKs, one each for ARM 32-bit, ARM 64-bit, and x86-64. Set up the Android SDK and the existing signing key. Keep the keystore and `android/key.properties` local. From `app/`, run:
 
 ```powershell
 $releaseClientId = node --env-file-if-exists=../.env -p "process.env.GOOGLE_SERVER_CLIENT_ID || ''"
 if (-not $releaseClientId -or -not (Test-Path android/key.properties)) { throw 'Release signing or Google client configuration is missing.' }
-$releaseArgs = @('build', 'apk', '--release', '--build-name=1.0.1',
+$releaseArgs = @('build', 'apk', '--release', '--build-name=1.0.1', '--build-number=2003',
+  '--target-platform=android-arm,android-arm64,android-x64',
   '--dart-define=APP_ENV=production',
   '--dart-define=API_BASE_URL=https://api.rafitesting.cloud',
   "--dart-define=GOOGLE_SERVER_CLIENT_ID=$releaseClientId")
-flutter @releaseArgs --split-per-abi --target-platform=android-arm64 --build-number=3
-flutter @releaseArgs --target-platform=android-arm,android-arm64,android-x64 --build-number=2003
+flutter @releaseArgs --split-per-abi --android-project-arg=force-version-code-ignoring-abi=true
+flutter @releaseArgs
 ```
 
-The build outputs `app-arm64-v8a-release.apk` and `app-release.apk` under `build/app/outputs/flutter-apk/`. Both packages use Android version code `2003` so an ARM64 device can switch packages without a downgrade. Verify both signatures with Android SDK `apksigner`. Copy the verified APKs to the Git-ignored `seporsee-build-apk/` folder and use the [distribution filenames](../README.md#unduh-apk-android). [Flutter Android deployment](https://docs.flutter.dev/deployment/android)
+The build outputs `app-release.apk` and one `app-<abi>-release.apk` per architecture under `build/app/outputs/flutter-apk/`. All four packages use Android version code `2003` so users can switch between compatible packages without a downgrade. Verify their signatures with Android SDK `apksigner`. Copy the verified APKs to the Git-ignored `seporsee-build-apk/` folder and use the [distribution filenames](../README.md#unduh-apk-android). [Flutter Android deployment](https://docs.flutter.dev/deployment/android)
