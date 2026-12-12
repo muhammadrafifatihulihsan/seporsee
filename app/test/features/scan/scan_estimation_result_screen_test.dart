@@ -5,16 +5,6 @@ import 'package:seporsee/features/history/domain/entities/journal_entry.dart';
 import 'package:seporsee/features/scan/presentation/screens/scan_estimation_result_screen.dart';
 
 void main() {
-  Finder filledCarbDots() => find.descendant(
-    of: find.byType(GridView).first,
-    matching: find.byWidgetPredicate(
-      (widget) =>
-          widget is DecoratedBox &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).color == const Color(0xFFD97706),
-    ),
-  );
-
   Widget buildTestApp() {
     return MaterialApp(
       theme: AppTheme.light,
@@ -31,23 +21,21 @@ void main() {
     expect(find.text('Edit porsi'), findsOneWidget);
     expect(find.text('Nasi Ayam Goreng & Tumis'), findsOneWidget);
     expect(find.text('Porsi sedang (~260 g) · Digoreng'), findsOneWidget);
-    expect(find.text('Energi & makro'), findsOneWidget);
-    expect(find.byType(GridView), findsNWidgets(3));
-    expect(filledCarbDots(), findsNWidgets(13));
-    expect(find.text('490–595 kkal'), findsOneWidget);
-    expect(find.text('~540'), findsOneWidget);
-    expect(find.text('~52 g'), findsOneWidget);
-    expect(find.text('~22 g'), findsOneWidget);
-    expect(find.text('~28 g'), findsOneWidget);
+    expect(find.text('Energi total'), findsOneWidget);
+    expect(find.byType(GridView), findsNothing);
+    expect(find.text('Perkiraan 490 sampai 595 kkal'), findsOneWidget);
+    expect(find.text('540 kkal'), findsOneWidget);
+    expect(find.text('52 g'), findsOneWidget);
+    expect(find.text('22 g'), findsOneWidget);
+    expect(find.text('28 g'), findsOneWidget);
     expect(find.text('Serat pangan'), findsOneWidget);
     expect(find.text('Natrium'), findsOneWidget);
-    expect(find.text('Karbo\n51%'), findsOneWidget);
-    expect(find.text('Skala 0–6 g'), findsOneWidget);
-    expect(find.text('Skala 0–600 mg'), findsOneWidget);
-    expect(find.text('Posisi energi dalam rentang'), findsOneWidget);
-    expect(find.text('Ringkasan'), findsOneWidget);
-    expect(find.text('Saran'), findsOneWidget);
-    expect(find.text('Catatan perhitungan'), findsOneWidget);
+    final summary = find.text('Ringkasan');
+    final advice = find.text('Saran');
+    final notes = find.text('Catatan perhitungan');
+    expect(tester.getTopLeft(summary).dy, lessThan(tester.getTopLeft(advice).dy));
+    expect(tester.getTopLeft(advice).dy, lessThan(tester.getTopLeft(notes).dy));
+    expect(find.textContaining('katalog terkurasi'), findsNothing);
 
     // Ketuk tombol Edit porsi dan ubah ke Porsi besar.
     await tester.tap(find.text('Edit porsi'));
@@ -60,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Porsi besar (~360 g) · Digoreng'), findsOneWidget);
-    expect(find.text('~729'), findsOneWidget);
+    expect(find.text('729 kkal'), findsOneWidget);
 
     // Tutup snackbar sebelum menekan tombol CTA.
     ScaffoldMessenger.of(
@@ -121,13 +109,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('~214,5'), findsOneWidget);
-    expect(find.text('~19,3 g'), findsOneWidget);
-    expect(find.text('~0 mg', findRichText: true), findsOneWidget);
-    expect(find.text('-', findRichText: true), findsNWidgets(3));
-    expect(find.text('Belum tersedia'), findsOneWidget);
-    expect(find.text('Rentang belum tersedia'), findsOneWidget);
-    expect(filledCarbDots(), findsNothing);
+    expect(find.text('214,5 kkal'), findsOneWidget);
+    expect(find.text('19,3 g'), findsOneWidget);
+    expect(find.text('0 mg'), findsOneWidget);
+    expect(find.text('Tidak tercatat'), findsNWidgets(3));
+    expect(find.textContaining('Perkiraan 0'), findsNothing);
     expect(find.text('Tambahkan ke Jurnal'), findsNothing);
   });
 }

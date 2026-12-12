@@ -108,3 +108,65 @@ test('prediksi menerima rujukan terbit, mencocokkan jenis olahan dan melaporkan 
   assert.match(JSON.stringify(logs), /"references":1/u);
   assert.doesNotMatch(JSON.stringify(logs), /Pecel ayam/u);
 });
+
+test('pencarian foto memakai istilah publik dan membutuhkan bukti sebelum memakai padanan', async () => {
+  const pool = {
+    query: async (_sql: string, params: unknown[]) => ({
+      rows:
+        params[0] === 'Tahu kukus'
+          ? [{ id: 'record', name: 'Tahu kukus', aliases: [], preparation: 'steamed' }]
+          : [],
+    }),
+  } as unknown as Pool;
+  const logs: unknown[] = [];
+  let corroborated = true;
+  const provider = createDeepSeekVisionProvider(config, async (url, request) => {
+    if (String(url).endsWith('/v1/tools/search')) {
+      const { query } = JSON.parse(String(request?.body));
+      assert.equal(query, 'bahan makanan Indonesia tahu kukus');
+      return Response.json({
+        results: [
+          {
+            title: 'Cara menyiapkan tahu',
+            url: 'https://food.example.invalid/tahu',
+            summary: corroborated
+              ? 'Tahu kukus kampung adalah sebutan lain untuk tahu kukus.'
+              : 'Coba tahu goreng bersama nasi.',
+          },
+        ],
+      });
+    }
+    return Response.json({
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              candidates: [
+                {
+                  name: 'Tahu kukus kampung',
+                  equivalentName: 'Tahu kukus',
+                  preparation: 'steamed',
+                  estimatedGrams: 89,
+                },
+              ],
+            }),
+          },
+        },
+      ],
+    });
+  });
+  const scan = () =>
+    provider(pool, {
+      portionSize: 'medium',
+      cookingMethod: 'boiled',
+      imageBase64: 'private-photo',
+      imageContentType: 'image/jpeg',
+      description: 'Saya makan dengan teman.',
+      report: (event) => logs.push(event),
+    });
+  assert.equal((await scan())[0]?.catalogItemId, 'record');
+  corroborated = false;
+  assert.equal((await scan())[0]?.catalogItemId, null);
+  assert.match(JSON.stringify(logs), /"webMatches":1/u);
+  assert.doesNotMatch(JSON.stringify(logs), /private-photo|teman/u);
+});

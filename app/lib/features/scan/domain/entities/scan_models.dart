@@ -518,10 +518,18 @@ final class LabelScanInput {
     required this.consumedServings,
     required this.nutrients,
     this.packageServings,
+    this.category,
+    this.description,
   });
 
   /// Nama produk kemasan.
   final String productName;
+
+  /// User-reviewed category of the packaged product.
+  final String? category;
+
+  /// Optional context about the product or the amount consumed.
+  final String? description;
 
   /// Basis nilai gizi pada label (`serving | 100g | 100ml`).
   final String basis;
@@ -556,6 +564,8 @@ final class LabelScanInput {
   /// Mengubah ke peta JSON sesuai `labelSchema`.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'productName': productName.trim(),
+    'category': ?category,
+    'description': ?description,
     'basis': basis,
     'servingSize': <String, String>{
       'amount': servingAmount,
@@ -572,6 +582,7 @@ final class LabelPhotoAnalysis {
   /// Parses the partial extraction returned by the server.
   LabelPhotoAnalysis.fromJson(Map<String, dynamic> json)
     : productName = json['productName'] as String?,
+      category = json['category'] as String?,
       basis = json['basis'] as String?,
       servingAmount = json['servingAmount'] as String?,
       servingUnit = json['servingUnit'] as String?,
@@ -581,6 +592,9 @@ final class LabelPhotoAnalysis {
 
   /// Printed product name when visible.
   final String? productName;
+
+  /// Product category inferred from visible packaging, if clear.
+  final String? category;
 
   /// Column basis from the label, either `serving`, `100g`, or `100ml`.
   final String? basis;

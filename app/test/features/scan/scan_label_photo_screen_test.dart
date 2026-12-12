@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:seporsee/core/error/app_exception.dart';
 import 'package:seporsee/core/error/result.dart';
@@ -95,22 +96,52 @@ class _LabelRepository extends Fake implements ScanRepository {
     expect(scanRevision, 2);
     expect(mealType, JournalMealType.lunch);
     saved = true;
-    return const Failure(NetworkException());
+    return const Success(
+      JournalEntry(
+        id: 'label-entry',
+        title: 'Minuman',
+        mealType: JournalMealType.lunch,
+        timeLabel: '',
+        portionSummary: '',
+        caloriesKcal: 12,
+        dateGroupLabel: '',
+        isToday: true,
+        proteinGrams: 0,
+        carbsGrams: 0,
+        fatGrams: 0,
+        aiNote: '',
+        photoAssetPath: '',
+      ),
+    );
   }
 }
 
-Widget _app(_LabelRepository repository) => ProviderScope(
-  overrides: [scanRepositoryProvider.overrideWithValue(repository)],
-  child: MaterialApp(
-    home: ScanLabelPhotoScreen(
-      photo: ScanCapturedPhoto(
-        bytes: img.encodeJpg(img.Image(width: 32, height: 32)),
-        contentType: 'image/jpeg',
-        fileName: 'label.jpg',
+Widget _app(_LabelRepository repository) {
+  final router = GoRouter(
+    initialLocation: '/label',
+    routes: [
+      GoRoute(
+        path: '/label',
+        builder: (_, _) => ScanLabelPhotoScreen(
+          photo: ScanCapturedPhoto(
+            bytes: img.encodeJpg(img.Image(width: 32, height: 32)),
+            contentType: 'image/jpeg',
+            fileName: 'label.jpg',
+          ),
+        ),
       ),
-    ),
-  ),
-);
+      GoRoute(
+        path: '/history',
+        builder: (_, _) => const Scaffold(body: Text('Riwayat tersimpan')),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  return ProviderScope(
+    overrides: [scanRepositoryProvider.overrideWithValue(repository)],
+    child: MaterialApp.router(routerConfig: router),
+  );
+}
 
 void main() {
   testWidgets('label komposisi menunggu persetujuan dan memakai ulang unggahan saat gagal', (
@@ -120,6 +151,11 @@ void main() {
     await tester.pumpWidget(_app(repository));
     expect(repository.uploads, 0);
     expect(repository.analyses, 0);
+    await tester.scrollUntilVisible(
+      find.text('Analisis label'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Analisis label'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Coba lagi'));
@@ -138,6 +174,7 @@ void main() {
       final repository = _LabelRepository(
         label: {
           'productName': 'Minuman',
+          'category': 'drink',
           'basis': '100ml',
           'servingUnit': 'ml',
           'servingAmount': '50',
@@ -145,11 +182,23 @@ void main() {
         },
       );
       await tester.pumpWidget(_app(repository));
+      await tester.enterText(find.byType(TextFormField).last, 'Diminum separuh botol');
+      await tester.scrollUntilVisible(
+        find.text('Analisis label'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Analisis label'));
       await tester.pumpAndSettle();
       expect(find.text('Per 100 ml'), findsOneWidget);
       expect(repository.confirmedInput, isNull);
-      await tester.scrollUntilVisible(find.text('Tambahkan ke Jurnal'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Tambahkan ke Jurnal'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, -150));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Tambahkan ke Jurnal'));
       await tester.pumpAndSettle();
       expect(find.text('Periksa label dan porsi'), findsOneWidget);
@@ -170,8 +219,12 @@ void main() {
       expect(repository.confirmedInput?.servingUnit, 'ml');
       expect(repository.confirmedInput?.servingAmount, '50');
       expect(repository.confirmedInput?.basis, '100ml');
+      expect(repository.confirmedInput?.category, 'drink');
+      expect(repository.confirmedInput?.description, 'Diminum separuh botol');
       expect(repository.confirmedInput?.nutrients, {'energyKcal': '25', 'sodiumMg': '0'});
       expect(repository.saved, isTrue);
+      expect(find.text('Riwayat tersimpan'), findsOneWidget);
+      expect(find.text('Tambahkan ke Jurnal'), findsNothing);
     },
   );
 }

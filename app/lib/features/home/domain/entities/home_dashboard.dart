@@ -79,6 +79,7 @@ final class HomeDashboardData {
     required this.summary,
     required this.trend,
     required this.latestEntries,
+    this.guidanceTotals,
   });
 
   /// Menguraikan respons `GET /v1/home`.
@@ -86,6 +87,7 @@ final class HomeDashboardData {
     final summaryRaw = json['summary'] as Map<String, dynamic>?;
     final trendRaw = json['trend'] as List<dynamic>? ?? const <dynamic>[];
     final latestRaw = json['latestEntries'] as List<dynamic>? ?? const <dynamic>[];
+    final guidance = json['guidanceTotals'] as Map<String, dynamic>?;
     return HomeDashboardData(
       date: json['date'] as String,
       summary: summaryRaw == null ? null : HomeDayTotals.fromJson(summaryRaw),
@@ -95,6 +97,7 @@ final class HomeDashboardData {
       latestEntries: latestRaw
           .map((item) => JournalEntry.fromApiJson(item as Map<String, dynamic>))
           .toList(growable: false),
+      guidanceTotals: guidance?.map((key, value) => MapEntry(key, value.toString())),
     );
   }
 
@@ -109,4 +112,7 @@ final class HomeDashboardData {
 
   /// Maksimal 5 catatan jurnal terbaru milik pengguna.
   final List<JournalEntry> latestEntries;
+
+  /// Today’s complete nutrient totals for session guidance, when the daily summary is enabled.
+  final Map<String, String>? guidanceTotals;
 }

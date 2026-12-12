@@ -94,12 +94,23 @@ Each nutrition value SHALL be traceable to structured composition data, a user-c
 - **THEN** the system identifies the unavailable value and explains completeness
 - **AND** energy estimates with missing components omit a whole-meal range
 
-#### Scenario: Understand result indicators and next steps
+#### Scenario: Understand nutrition values and next steps
 - **WHEN** a person reviews a confirmed meal estimate
-- **THEN** the existing energy, macro, fibre and sodium visuals show what the active marks represent next to the numeric values
-- **AND** macro dots and percentages use total macro grams as the denominator
-- **AND** fibre uses a 0 to 6 g display scale and sodium uses 0 to 600 mg, with values above the upper bound still shown numerically
-- **AND** fresh results include a short summary and practical suggestion grounded in the reading and available journal context
+- **THEN** a featured energy card shows the numeric estimate and supported range, and icon cards show each available nutrient with its unit
+- **AND** Ringkasan, Saran and Catatan perhitungan appear as separate sections in that order
+- **AND** fresh advice compares complete Jakarta-day journal totals and the selected portion against general label references for available nutrients
+- **AND** an absent value is never treated as measured zero
+
+#### Scenario: Look up an unfamiliar ingredient in a photo
+- **WHEN** an image candidate cannot be matched to a published nutrition record directly
+- **THEN** the configured search service may corroborate a proposed equivalent using public food terms
+- **AND** the estimate uses quantities from a matching published record for the same preparation
+- **AND** the app explains incomplete estimates in plain language
+
+#### Scenario: Finish saving a scan
+- **WHEN** a confirmed scan is saved to the journal
+- **THEN** the app opens History and closes the active result flow
+- **AND** a retry of an interrupted save uses the original save request
 
 #### Scenario: Reopen a saved journal estimate
 - **WHEN** a meal analysis is opened again for the same active account, scan ID and saved revision
@@ -110,6 +121,12 @@ Each nutrition value SHALL be traceable to structured composition data, a user-c
 ### Requirement: Label confirmation and consumption basis
 
 The system SHALL support individual or bulk corrections and distinguish per serving, per package, and consumed portion. Package totals SHALL depend on a known basis and servings count.
+
+#### Scenario: Review and save package details
+- **WHEN** the user prepares a package scan for analysis
+- **THEN** they can enter the servings consumed, an optional category and a short description
+- **AND** the user can review the detected category and label data before saving
+- **AND** the journal preserves the selected category and description
 
 #### Scenario: Save one serving from a four-serving pack
 - **WHEN** the confirmed label shows 140 kcal per serving and the user chooses one of four servings

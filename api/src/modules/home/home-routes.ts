@@ -51,6 +51,11 @@ export function registerHomeRoutes(
               summary: { ...daySchema, nullable: true },
               trend: { type: 'array', items: daySchema },
               latestEntries: entriesSchema,
+              guidanceTotals: {
+                type: 'object',
+                nullable: true,
+                additionalProperties: { type: 'string' },
+              },
             },
           },
         },

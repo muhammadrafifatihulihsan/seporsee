@@ -16,7 +16,7 @@ import '../domain/repositories/scan_repository.dart';
 /// `/v1/media/uploads`, `/v1/scans*`, dan `/v1/journal-entries`.
 final class RemoteScanRepository implements ScanRepository {
   /// Membuat [RemoteScanRepository] dengan [apiClient] dan [uuid].
-  const RemoteScanRepository({
+  RemoteScanRepository({
     required this.apiClient,
     required this.uuid,
     this.revisionCache,
@@ -34,6 +34,8 @@ final class RemoteScanRepository implements ScanRepository {
 
   /// Reads the current account without subscribing to access token rotations.
   final String? Function()? readAccountId;
+
+  final _pendingJournalSaves = <(String?, String), Map<String, dynamic>>{};
 
   @override
   Future<Result<MealScanSnapshot>> getMealRevision({
@@ -301,21 +303,25 @@ final class RemoteScanRepository implements ScanRepository {
     DateTime? consumedAt,
     ScanCapturedPhoto? photo,
   }) async {
-    try {
+    final key = (readAccountId?.call(), scanId);
+    final body = _pendingJournalSaves.putIfAbsent(key, () {
       final now = DateTime.now().toUtc();
-      final effectiveConsumed = (consumedAt ?? now).toUtc();
+      return <String, dynamic>{
+        'saveId': uuid.v4(),
+        'scanId': scanId,
+        'scanRevision': scanRevision,
+        'mealType': mealType.apiValue,
+        'consumedAt': (consumedAt ?? now).toUtc().toIso8601String(),
+        'savedAt': now.toIso8601String(),
+      };
+    });
+    try {
       final json = await apiClient.postJson(
         ApiEndpoints.journalEntries,
-        body: <String, dynamic>{
-          'saveId': uuid.v4(),
-          'scanId': scanId,
-          'scanRevision': scanRevision,
-          'mealType': mealType.apiValue,
-          'consumedAt': effectiveConsumed.toIso8601String(),
-          'savedAt': now.toIso8601String(),
-        },
+        body: body,
       );
       final saved = JournalEntry.fromApiJson(json);
+      _pendingJournalSaves.remove(key);
       if (photo != null) {
         // Best-effort unggah foto jurnal privat (data gizi tetap tersimpan meski unggah foto gagal).
         await uploadJournalPhoto(
@@ -326,6 +332,9 @@ final class RemoteScanRepository implements ScanRepository {
       }
       return Success<JournalEntry>(saved);
     } on AppException catch (error) {
+      if (error is ApiException && {400, 404}.contains(error.statusCode)) {
+        _pendingJournalSaves.remove(key);
+      }
       return Failure<JournalEntry>(error);
     } catch (error) {
       return Failure<JournalEntry>(UnexpectedException(cause: error));

@@ -86,6 +86,8 @@ final class JournalEntry {
     this.scanKind = 'meal',
     this.sourceAttribution,
     this.consumedNutrients = const <String, String>{},
+    this.productCategory,
+    this.productDescription,
   });
 
   /// Menguraikan objek entri jurnal dari respons backend (`entrySchema`).
@@ -161,6 +163,8 @@ final class JournalEntry {
       mediaState: JournalMediaState.fromApiValue(json['mediaState'] as String?),
       scanKind: scanKind,
       sourceAttribution: attribution,
+      productCategory: json['productCategory'] as String?,
+      productDescription: json['productDescription'] as String?,
       consumedNutrients: Map<String, String>.unmodifiable(consumedRaw),
     );
   }
@@ -248,6 +252,12 @@ final class JournalEntry {
 
   /// Nilai desimal asli seluruh zat gizi terkonfirmasi (`energyKcal`, `fibreG`, `sugarG`, `sodiumMg`, dll.).
   final Map<String, String> consumedNutrients;
+
+  /// Category selected for a saved packaged product.
+  final String? productCategory;
+
+  /// Optional description attached to a saved packaged product.
+  final String? productDescription;
 
   /// Apakah foto server masih aktif dan dapat diunduh.
   bool get hasActiveServerMedia => mediaId != null && mediaState == JournalMediaState.active;

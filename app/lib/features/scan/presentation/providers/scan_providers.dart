@@ -111,6 +111,7 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
     state = state.copyWith(
       capturedPhoto: photo,
       detectedFoodLabels: detectedFoodLabels,
+      isBusy: false,
       clearMealScan: true,
       clearLabelScan: true,
     );
@@ -299,7 +300,11 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
           mealType: mealType,
           photo: state.capturedPhoto,
         );
-    state = state.copyWith(isBusy: false);
+    if (state.activeMealScan?.scanId == active.scanId) {
+      state = result is Success<JournalEntry>
+          ? const ScanWorkflowState()
+          : state.copyWith(isBusy: false);
+    }
     if (result is Success<JournalEntry>) {
       ref
         ..invalidate(homeDashboardProvider)
@@ -333,7 +338,11 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
           mealType: mealType,
           photo: state.capturedPhoto,
         );
-    state = state.copyWith(isBusy: false);
+    if (state.activeLabelScan?.scanId == active.scanId) {
+      state = result is Success<JournalEntry>
+          ? const ScanWorkflowState()
+          : state.copyWith(isBusy: false);
+    }
     if (result is Success<JournalEntry>) {
       ref
         ..invalidate(homeDashboardProvider)

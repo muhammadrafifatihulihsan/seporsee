@@ -69,6 +69,10 @@ export function publicFoodQuery(message: string): string | undefined {
   ) {
     return undefined;
   }
+  return ['ide resep masakan Indonesia', ...publicFoodTerms(message)].join(' ');
+}
+
+function publicFoodTerms(message: string): string[] {
   const normalized = message.toLowerCase();
   const terms: string[] = [];
   for (const [pattern, label] of PUBLIC_FOOD_TERM_SPECS) {
@@ -77,7 +81,13 @@ export function publicFoodQuery(message: string): string | undefined {
     terms.push(label);
     if (terms.length >= 4) break;
   }
-  return ['ide resep masakan Indonesia', ...terms].join(' ');
+  return terms;
+}
+
+/** Sends only public food terms from a proposed identity, never free-form scan text. */
+export function publicMealLookupQuery(...names: string[]): string | undefined {
+  const terms = [...new Set(names.flatMap(publicFoodTerms))].slice(0, 6);
+  return terms.length === 0 ? undefined : ['bahan makanan Indonesia', ...terms].join(' ');
 }
 
 export async function searchPublicFood(
@@ -98,10 +108,12 @@ export async function searchPublicFood(
     const body = (await response.json()) as { results?: unknown };
     if (!Array.isArray(body.results)) return [];
     return body.results.slice(0, 3).flatMap((result, index) => {
+      const excerpt = typeof result?.summary === 'string' ? result.summary : result?.snippet;
       if (
         typeof result?.title !== 'string' ||
         typeof result?.url !== 'string' ||
-        typeof result?.snippet !== 'string'
+        typeof excerpt !== 'string' ||
+        !excerpt.trim()
       ) {
         return [];
       }
@@ -115,7 +127,7 @@ export async function searchPublicFood(
           publisher: url.hostname,
           version: '',
           pageNumber: null,
-          excerpt: result.snippet.slice(0, 320),
+          excerpt: excerpt.slice(0, 320),
           url: url.href,
         },
       ];

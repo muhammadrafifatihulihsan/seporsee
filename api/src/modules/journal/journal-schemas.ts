@@ -23,6 +23,8 @@ export const entryProperties = {
   mediaState: { type: 'string', enum: ['none', 'active', 'expired', 'deleted'] },
   scanKind: { type: 'string', enum: ['label', 'meal'] },
   productName: { type: 'string' },
+  productCategory: { type: 'string', nullable: true },
+  productDescription: { type: 'string', nullable: true },
   consumedServings: { type: 'string' },
   sourceAttribution: { type: 'string' },
   consumed: {

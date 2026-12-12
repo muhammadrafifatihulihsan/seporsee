@@ -400,6 +400,8 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
   const label = {
     productName: 'Biskuit Jurnal',
+    category: 'snack',
+    description: 'Satu sajian saat istirahat.',
     basis: 'serving',
     servingSize: { amount: '30', unit: 'g' },
     packageServings: '4',
@@ -424,6 +426,7 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   const home = () => app.inject({ url: '/v1/home', headers: ownerHeaders });
   const hidden = (await home()).json();
   assert.equal(hidden.summary, null);
+  assert.equal(hidden.guidanceTotals, null);
   assert.deepEqual(hidden.latestEntries, []);
   const midnight = new Date(`${hidden.date}T00:00:00+07:00`);
   const yesterday = new Date(midnight.getTime() - 1).toISOString();
@@ -473,6 +476,8 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   };
   const today = await save(todayIntent);
   assert.equal(today.statusCode, 201);
+  assert.equal(today.json().productCategory, 'snack');
+  assert.equal(today.json().productDescription, 'Satu sajian saat istirahat.');
   const pageOne = await app.inject({ url: '/v1/journal-entries?limit=1', headers: ownerHeaders });
   assert.equal(pageOne.json().entries[0].entryId, today.json().entryId);
   const pageTwo = await app.inject({
@@ -495,6 +500,7 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   assert.equal(view.json().summary.entryCount, 1);
   assert.equal(view.json().summary.energyEntryCount, 1);
   assert.equal(view.json().summary.proteinEntryCount, 0);
+  assert.deepEqual(view.json().guidanceTotals, { energyKcal: '0' });
   assert.equal(view.json().summary.proteinG, null);
   assert.equal(view.json().trend.length, 7);
   assert.equal(view.json().trend[5].energyKcal, '140');
@@ -976,6 +982,7 @@ test('analisis label mengirim foto draf milik akun ke vision walau hanya berisi 
       );
       return {
         productName: null,
+        category: null,
         basis: null,
         servingAmount: null,
         servingUnit: null,

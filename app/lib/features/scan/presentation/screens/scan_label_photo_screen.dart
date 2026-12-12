@@ -6,10 +6,13 @@ import 'package:intl/intl.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../history/domain/entities/journal_entry.dart';
+import '../../../home/presentation/providers/home_providers.dart';
+import '../../domain/entities/daily_nutrition_advice.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
 import '../widgets/scan_result_insight.dart';
@@ -26,6 +29,13 @@ const _nutrients = {
   'saltG': ('Garam', 'g'),
 };
 const _basisLabels = {'serving': 'Per sajian', '100g': 'Per 100 g', '100ml': 'Per 100 ml'};
+const _categoryLabels = {
+  'drink': 'Minuman',
+  'snack': 'Camilan',
+  'meal': 'Makanan siap santap',
+  'other': 'Produk lainnya',
+};
+final _labelDecimal = RegExp(r'^(0|[1-9][0-9]{0,3})(\.[0-9]{1,3})?$');
 final _number = NumberFormat.decimalPatternDigits(locale: 'id_ID', decimalDigits: 3)
   ..minimumFractionDigits = 0;
 String _display(String number) => _number.format(double.parse(number));
@@ -43,14 +53,26 @@ class ScanLabelPhotoScreen extends ConsumerStatefulWidget {
 }
 
 class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
+  final _portionForm = GlobalKey<FormState>();
+  final _servings = TextEditingController(text: '1');
+  final _description = TextEditingController();
+  String? _category;
   LabelPhotoAnalysis? _analysis;
   LabelScanInput? _edited;
   String? _mediaId;
   String? _error;
   bool _busy = false;
 
+  @override
+  void dispose() {
+    _servings.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
   Future<void> _analyze() async {
-    if (_busy) return;
+    if (_busy || _portionForm.currentState?.validate() != true) return;
+    FocusScope.of(context).unfocus();
     setState(() {
       _busy = true;
       _error = null;
@@ -110,17 +132,23 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
     final edited = await showModalBottomSheet<LabelScanInput>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _LabelReviewForm(analysis: _analysis!, edited: _edited),
+      builder: (_) => _LabelReviewForm(
+        analysis: _analysis!,
+        edited: _edited,
+        startingServings: _servings.text.trim().replaceAll(',', '.'),
+        category: _category,
+        description: _description.text.trim(),
+      ),
     );
     if (edited != null && mounted) setState(() => _edited = edited);
   }
 
   Future<void> _confirm({required bool askAssistant}) async {
     if (_busy) return;
-    if (_edited == null) await _review();
-    if (!mounted || _edited == null) return;
     setState(() => _busy = true);
     try {
+      if (_edited == null) await _review();
+      if (!mounted || _edited == null) return;
       final workflow = ref.read(scanWorkflowProvider.notifier);
       if (askAssistant) {
         final result = await workflow.submitAndConfirmLabel(_edited!);
@@ -158,10 +186,13 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
       if (!mounted || mealType == null) return;
       final result = await workflow.saveActiveLabelToJournal(label: _edited!, mealType: mealType);
       if (!mounted) return;
-      showSeporseeToast(context, switch (result) {
-        Success<JournalEntry>(:final value) => '${value.title} ditambahkan ke Jurnal.',
-        Failure<JournalEntry>(:final exception) => exception.message,
-      });
+      switch (result) {
+        case Success<JournalEntry>(:final value):
+          showSeporseeToast(context, '${value.title} ditambahkan ke Jurnal.');
+          context.go(AppRoutes.history);
+        case Failure<JournalEntry>(:final exception):
+          showSeporseeToast(context, exception.message);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -177,6 +208,25 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
     final unit = _edited?.servingUnit ?? analysis?.servingUnit;
     final pack = _edited == null ? analysis?.packageServings : _edited!.packageServings;
     final servingKnown = serving != null && unit != null;
+    final category = _edited == null ? _category ?? analysis?.category : _edited!.category;
+    final description = _edited == null ? _description.text.trim() : _edited!.description ?? '';
+    final servings = _edited?.consumedServings ?? _servings.text.trim().replaceAll(',', '.');
+    final servingWeight = double.tryParse(serving ?? '');
+    final selectedServings = double.tryParse(servings);
+    final perServingFactor = switch (basis) {
+      'serving' => 1.0,
+      '100g' || '100ml' when servingWeight != null && basis == '100$unit' => servingWeight / 100,
+      _ => null,
+    };
+    final portion = selectedServings != null && perServingFactor != null
+        ? values.map(
+            (key, value) =>
+                MapEntry(key, '${double.parse(value) * selectedServings * perServingFactor}'),
+          )
+        : const <String, String>{};
+    final dashboard = analysis != null && ref.watch(authSessionProvider) != null
+        ? ref.watch(homeDashboardProvider).asData?.value
+        : null;
     final energy = double.tryParse(values['energyKcal'] ?? '');
     final packCount = double.tryParse(pack ?? '');
     final packEnergy = switch (basis) {
@@ -218,6 +268,39 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
             const Text(
               'Kirim foto ini untuk membaca komposisi dan angka gizi yang terlihat pada label.',
             ),
+            const SizedBox(height: 12),
+            Form(
+              key: _portionForm,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Porsi dan produk', style: theme.titleMedium),
+                  TextFormField(
+                    enabled: !_busy,
+                    controller: _servings,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(labelText: 'Jumlah sajian yang dikonsumsi'),
+                    validator: (raw) {
+                      final text = raw?.trim().replaceAll(',', '.') ?? '';
+                      return _labelDecimal.hasMatch(text) && double.parse(text) > 0
+                          ? null
+                          : 'Isi jumlah sajian, misalnya 1 atau 0,5.';
+                    },
+                  ),
+                  _CategoryField(
+                    initial: _category,
+                    onChanged: _busy ? null : (value) => _category = value,
+                  ),
+                  TextFormField(
+                    enabled: !_busy,
+                    controller: _description,
+                    maxLength: 300,
+                    maxLines: 2,
+                    decoration: const InputDecoration(labelText: 'Deskripsi tambahan (opsional)'),
+                  ),
+                ],
+              ),
+            ),
             if (_error != null) Text(_error!, style: theme.bodyMedium),
             const SizedBox(height: 12),
             if (_busy) const LinearProgressIndicator(semanticsLabel: 'Sedang menganalisis label'),
@@ -232,6 +315,21 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
               ),
             ),
           ] else ...[
+            Card(
+              color: AppColors.surface,
+              child: ListTile(
+                leading: const Icon(Icons.restaurant_outlined, color: AppColors.primaryGreen),
+                title: Text('Porsimu · ${_display(servings)} sajian'),
+                subtitle: Text(
+                  [
+                    if (servingWeight != null && unit != null && selectedServings != null)
+                      '${_number.format(servingWeight * selectedServings)} $unit',
+                    ?_categoryLabels[category],
+                    if (description.isNotEmpty) description,
+                  ].join('\n'),
+                ),
+              ),
+            ),
             Card(
               color: AppColors.surface,
               child: Padding(
@@ -262,15 +360,20 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            ScanResultInsight(
-              summary: values.isNotEmpty
-                  ? 'Sudah ada angka gizi yang bisa kamu cek. Lihat juga takarannya supaya sesuai dengan porsi yang kamu makan.'
-                  : analysis.ingredients != null
-                  ? 'Komposisinya sudah terbaca. Kamu bisa pakai daftar ini untuk mengenali bahan di produkmu.'
-                  : 'Teks labelnya belum cukup jelas untuk dibaca.',
-              suggestion: values.isNotEmpty
-                  ? 'Cocokkan angkanya dengan kemasan, lalu isi jumlah sajian yang benar-benar kamu makan.'
-                  : 'Coba foto tabel nilai gizi dari dekat supaya angka dan satuannya terlihat.',
+            ScanResultInsight.summary(
+              switch (portion['energyKcal']) {
+                final kcal? =>
+                  '$name memberi sekitar ${_number.format(double.parse(kcal))} kkal untuk ${_display(servings)} sajian yang kamu pilih.',
+                _ when analysis.ingredients != null =>
+                  'Dari foto $name, kamu bisa cek bahan yang tercetak pada kemasan di bagian komposisi.',
+                _ => 'Cek takaran dan tabel gizi pada kemasan $name sebelum menyimpan porsimu.',
+              },
+            ),
+            const SizedBox(height: 10),
+            ScanResultInsight.advice(dailyNutritionAdvice(dashboard, portion, DateTime.now())),
+            const SizedBox(height: 10),
+            const ScanResultInsight.calculation(
+              'Angka dari label disesuaikan dengan jumlah sajian yang kamu pilih. Cek satuan dan jumlahnya di kemasan sebelum menyimpan.',
             ),
             const SizedBox(height: 12),
             OutlinedButton(
@@ -303,10 +406,19 @@ class _ScanLabelPhotoScreenState extends ConsumerState<ScanLabelPhotoScreen> {
 }
 
 class _LabelReviewForm extends StatefulWidget {
-  const _LabelReviewForm({required this.analysis, required this.edited});
+  const _LabelReviewForm({
+    required this.analysis,
+    required this.edited,
+    required this.startingServings,
+    required this.category,
+    required this.description,
+  });
 
   final LabelPhotoAnalysis analysis;
   final LabelScanInput? edited;
+  final String startingServings;
+  final String? category;
+  final String description;
 
   @override
   State<_LabelReviewForm> createState() => _LabelReviewFormState();
@@ -314,7 +426,6 @@ class _LabelReviewForm extends StatefulWidget {
 
 class _LabelReviewFormState extends State<_LabelReviewForm> {
   final _form = GlobalKey<FormState>();
-  final _decimal = RegExp(r'^(0|[1-9][0-9]{0,3})(\.[0-9]{1,3})?$');
   late final _name = TextEditingController(
     text: widget.edited?.productName ?? widget.analysis.productName,
   );
@@ -324,7 +435,15 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
   late final _pack = TextEditingController(
     text: widget.edited?.packageServings ?? widget.analysis.packageServings,
   );
-  late final _consumed = TextEditingController(text: widget.edited?.consumedServings ?? '1');
+  late final _consumed = TextEditingController(
+    text: widget.edited?.consumedServings ?? widget.startingServings,
+  );
+  late final _description = TextEditingController(
+    text: widget.edited == null ? widget.description : widget.edited!.description,
+  );
+  late String? _category = widget.edited == null
+      ? widget.category ?? widget.analysis.category
+      : widget.edited!.category;
   late final _amounts = {
     for (final key in _nutrients.keys)
       key: TextEditingController(
@@ -339,7 +458,14 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
 
   @override
   void dispose() {
-    for (final controller in [_name, _serving, _pack, _consumed, ..._amounts.values]) {
+    for (final controller in [
+      _name,
+      _serving,
+      _pack,
+      _consumed,
+      _description,
+      ..._amounts.values,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -366,6 +492,8 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
       context,
       LabelScanInput(
         productName: _name.text.trim().isEmpty ? 'Produk kemasan' : _name.text.trim(),
+        category: _category,
+        description: _description.text.trim().isEmpty ? null : _description.text.trim(),
         basis: basis,
         servingAmount: _value(_serving),
         servingUnit: unit,
@@ -388,7 +516,7 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
     validator: (_) {
       final value = _value(controller);
       if (value.isEmpty && !required) return null;
-      if (!_decimal.hasMatch(value) || (positive && double.parse(value) <= 0)) {
+      if (!_labelDecimal.hasMatch(value) || (positive && double.parse(value) <= 0)) {
         return 'Masukkan angka yang sesuai dengan label.';
       }
       return null;
@@ -411,6 +539,13 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
                 controller: _name,
                 maxLength: 120,
                 decoration: const InputDecoration(labelText: 'Nama produk'),
+              ),
+              _CategoryField(initial: _category, onChanged: (value) => _category = value),
+              TextFormField(
+                controller: _description,
+                maxLength: 300,
+                maxLines: 2,
+                decoration: const InputDecoration(labelText: 'Deskripsi tambahan (opsional)'),
               ),
               DropdownButtonFormField<String>(
                 initialValue: _basis,
@@ -446,4 +581,24 @@ class _LabelReviewFormState extends State<_LabelReviewForm> {
       ),
     );
   }
+}
+
+class _CategoryField extends StatelessWidget {
+  const _CategoryField({this.initial, this.onChanged});
+
+  final String? initial;
+  final ValueChanged<String?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<String>(
+    initialValue: _categoryLabels.containsKey(initial) ? initial : '',
+    isExpanded: true,
+    decoration: const InputDecoration(labelText: 'Kategori produk'),
+    items: [
+      const DropdownMenuItem(value: '', child: Text('Belum dipilih')),
+      for (final entry in _categoryLabels.entries)
+        DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+    ],
+    onChanged: onChanged == null ? null : (value) => onChanged!(value == '' ? null : value),
+  );
 }

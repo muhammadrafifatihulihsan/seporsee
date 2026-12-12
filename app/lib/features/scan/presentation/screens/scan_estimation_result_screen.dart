@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +14,9 @@ import '../../../../core/widgets/flex_duo_icons.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_feedback.dart';
 import '../../../history/domain/entities/journal_entry.dart';
+import '../../../home/domain/entities/home_dashboard.dart';
 import '../../../home/presentation/providers/home_providers.dart';
+import '../../domain/entities/daily_nutrition_advice.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
 import '../widgets/scan_result_insight.dart';
@@ -103,34 +104,37 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
       return;
     }
 
-    final mealType = await showDialog<JournalMealType>(
-      context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: const Text('Pilih waktu makan'),
-        children: <Widget>[
-          for (final type in JournalMealType.values)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(dialogContext).pop(type),
-              child: Text(type.label),
-            ),
-        ],
-      ),
-    );
-    if (mealType == null || !mounted) return;
-
     setState(() => _isSaving = true);
-    final container = ProviderScope.containerOf(context, listen: false);
-    final result = await container
-        .read(scanWorkflowProvider.notifier)
-        .saveActiveMealToJournal(mealType: mealType);
-    if (!mounted) return;
-    setState(() => _isSaving = false);
+    try {
+      final mealType = await showDialog<JournalMealType>(
+        context: context,
+        builder: (dialogContext) => SimpleDialog(
+          title: const Text('Pilih waktu makan'),
+          children: <Widget>[
+            for (final type in JournalMealType.values)
+              SimpleDialogOption(
+                onPressed: () => Navigator.of(dialogContext).pop(type),
+                child: Text(type.label),
+              ),
+          ],
+        ),
+      );
+      if (mealType == null || !mounted) return;
 
-    switch (result) {
-      case Success<JournalEntry>(:final value):
-        _showFeedback('${value.title} ditambahkan ke Jurnal (${mealType.label}).');
-      case Failure<JournalEntry>(:final exception):
-        _showFeedback(exception.message);
+      final container = ProviderScope.containerOf(context, listen: false);
+      final result = await container
+          .read(scanWorkflowProvider.notifier)
+          .saveActiveMealToJournal(mealType: mealType);
+      if (!mounted) return;
+      switch (result) {
+        case Success<JournalEntry>(:final value):
+          _showFeedback('${value.title} ditambahkan ke Jurnal (${mealType.label}).');
+          context.go(AppRoutes.history);
+        case Failure<JournalEntry>(:final exception):
+          _showFeedback(exception.message);
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -347,20 +351,12 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
           context,
           live: signedIn && entry == null ? ref.watch(scanWorkflowProvider).activeMealScan : null,
           preview: !signedIn && entry == null,
-          todayEntryCount: signedIn && entry == null && ref.read(homeDashboardProvider.exists)
-              ? _todayEntryCount(ref)
+          dashboard: signedIn && entry == null
+              ? ref.watch(homeDashboardProvider).asData?.value
               : null,
         );
       },
     );
-  }
-
-  int? _todayEntryCount(WidgetRef ref) {
-    final summary = ref.watch(homeDashboardProvider).asData?.value.summary;
-    final todayInJakarta = DateTime.now().toUtc().add(const Duration(hours: 7));
-    return summary?.date == DateFormat('yyyy-MM-dd').format(todayInJakarta)
-        ? summary?.entryCount
-        : null;
   }
 
   Widget _buildScaffold(
@@ -369,7 +365,7 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
     bool preview = false,
     bool isLoading = false,
     VoidCallback? onRetry,
-    int? todayEntryCount,
+    HomeDashboardData? dashboard,
   }) {
     final entry = widget.journalEntry;
     final result = live?.result ?? (preview ? _previewResult() : null);
@@ -421,7 +417,7 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
             Padding(
               padding: const EdgeInsets.only(right: 16),
               child: OutlinedButton(
-                onPressed: _openEditPortionSheet,
+                onPressed: _isSaving ? null : _openEditPortionSheet,
                 style: OutlinedButton.styleFrom(
                   backgroundColor: AppColors.mintControlFill,
                   foregroundColor: AppColors.textInk,
@@ -471,6 +467,15 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
                       color: AppColors.textMuted,
                     ),
                   ),
+                  if (entry?.productCategory case final category?)
+                    Text(switch (category) {
+                      'drink' => 'Minuman',
+                      'snack' => 'Camilan',
+                      'meal' => 'Makanan siap santap',
+                      _ => 'Produk kemasan',
+                    }),
+                  if (entry?.productDescription case final description? when description.isNotEmpty)
+                    Text(description),
                   const SizedBox(height: 14),
                   if (isLoading) const LinearProgressIndicator(),
                   if (onRetry != null)
@@ -481,8 +486,8 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
                   _NutritionSummary(
                     result: result,
                     entry: entry,
-                    componentCount: live?.components.length,
-                    todayEntryCount: todayEntryCount,
+                    title: displayTitle,
+                    dashboard: dashboard,
                   ),
                   const SizedBox(height: 16),
                   if (entry != null || live != null || preview)
@@ -548,612 +553,175 @@ class _ScanEstimationResultScreenState extends State<ScanEstimationResultScreen>
 }
 
 class _NutritionSummary extends StatelessWidget {
-  const _NutritionSummary({this.result, this.entry, this.componentCount, this.todayEntryCount});
+  const _NutritionSummary({required this.title, this.result, this.entry, this.dashboard});
 
+  final String title;
   final MealScanResult? result;
   final JournalEntry? entry;
-  final int? componentCount;
-  final int? todayEntryCount;
+  final HomeDashboardData? dashboard;
 
   @override
   Widget build(BuildContext context) {
     final values = result?.consumed ?? entry?.consumedNutrients ?? const <String, String>{};
     final format = NumberFormat.decimalPatternDigits(locale: 'id_ID', decimalDigits: 1)
       ..minimumFractionDigits = 0;
-    final missing = result?.missingNutrients ?? const <String>[];
+    final isLabel = entry?.scanKind == 'label';
+    final partial = result?.completeness == 'partial';
+    bool isPartial(String key) =>
+        result?.missingNutrients.contains(key) == true ||
+        (partial && (result?.calculationVersion ?? 0) < 2);
+
     double? value(String key) {
       final parsed = double.tryParse(values[key] ?? '');
       return parsed != null && parsed.isFinite && parsed >= 0 ? parsed : null;
     }
 
-    bool isPartial(String key) =>
-        missing.contains(key) ||
-        (result?.completeness == 'partial' && (result?.calculationVersion ?? 0) < 2);
-
-    String amount(double? number) =>
-        number == null ? '-' : '${entry?.scanKind == 'label' ? '' : '~'}${format.format(number)}';
+    String amount(String key, String unit) {
+      final number = value(key);
+      return number == null ? 'Tidak tercatat' : '${format.format(number)} $unit';
+    }
 
     final energy = value('energyKcal');
     final low = double.tryParse(result?.energyRangeMin ?? '');
     final high = double.tryParse(result?.energyRangeMax ?? '');
-    final hasRange =
+    final range =
         energy != null &&
-        low != null &&
-        high != null &&
-        low.isFinite &&
-        high.isFinite &&
-        low >= 0 &&
-        low <= energy.round() &&
-        energy.round() <= high &&
-        high > low &&
-        !isPartial('energyKcal');
-
-    final macros = [
-      ('carbohydrateG', 'Karbo', const Color(0xFFD97706)),
-      ('fatG', 'Lemak', const Color(0xFFDB2777)),
-      ('proteinG', 'Protein', AppColors.freshMint),
-    ];
-    final macroValues = [for (final (key, _, _) in macros) value(key)];
-    final hasCompleteRevision = result != null || entry?.scanKind == 'label';
-    final showMacroShare =
-        hasCompleteRevision &&
-        macroValues.every((item) => item != null) &&
-        macros.every((item) => !isPartial(item.$1));
-    final macroTotal = macroValues.whereType<double>().fold(0.0, (sum, item) => sum + item);
-
-    final fibre = value('fibreG');
-    final sodium = value('sodiumMg');
-    final fibreFill = fibre == null || !hasCompleteRevision || isPartial('fibreG')
-        ? null
-        : (fibre / 6).clamp(0.0, 1.0);
-    final sodiumFill = sodium == null || !hasCompleteRevision || isPartial('sodiumMg')
-        ? null
-        : (sodium / 600).clamp(0.0, 1.0);
-
-    String status(String key, double? number, double? fill, double scaleEnd) {
-      if (number == null) return 'Belum tersedia';
-      if (isPartial(key)) return 'Data sebagian';
-      if (fill == null) return 'Skala belum tersedia';
-      return number > scaleEnd ? 'Melebihi skala' : 'Per porsi';
-    }
-
-    final consumedGrams = result?.totalGrams ?? 0;
-    final source = result?.sourceTitles.isNotEmpty == true
-        ? result!.sourceTitles.join(', ')
-        : result?.source ?? entry?.sourceAttribution;
-    final notes = [
-      if (consumedGrams > 0)
-        'Porsi yang kamu pilih sekitar ${format.format(consumedGrams)} g. Perhitungan gizi mengikuti berat bagian yang bisa dimakan.',
-      if (componentCount case final count? when count > 0)
-        'Nilai gizi dijumlahkan dari $count komponen hidangan.',
-      if (entry?.scanKind == 'label') 'Angka gizi mengikuti jumlah sajian yang kamu catat.',
-      if (result?.completeness == 'partial') 'Sebagian data gizi belum tersedia. Angka yang ada bisa bertambah jika komponen dilengkapi.',
-      ...?result?.calculationNotes,
-      if (entry?.mediaState == JournalMediaState.expired ||
-          entry?.mediaState == JournalMediaState.deleted)
-        'Foto di server sudah tidak tersedia. Data gizi tetap bisa dibaca.',
-    ];
+            !isPartial('energyKcal') &&
+            low != null &&
+            high != null &&
+            low.isFinite &&
+            high.isFinite &&
+            low >= 0 &&
+            low <= energy.round() &&
+            energy.round() <= high &&
+            high > low
+        ? 'Perkiraan ${format.format(low)} sampai ${format.format(high)} kkal'
+        : null;
+    final energyText = energy == null
+        ? 'Pilih porsi yang paling dekat dengan jumlah yang kamu makan.'
+        : '${isPartial('energyKcal') ? 'Bagian yang bisa dihitung menyumbang' : 'Energi porsi ini'} sekitar ${format.format(energy)} kkal.';
+    final protein = value('proteinG');
+    final summary = isLabel
+        ? '$title dicatat sesuai jumlah sajian yang kamu pilih. $energyText'
+        : '${entry == null ? 'Di foto ini terlihat seperti $title.' : 'Ini perkiraan untuk $title.'} $energyText'
+              '${protein != null && protein > 0 && !isPartial('proteinG') ? ' Ada juga sekitar ${format.format(protein)} g protein.' : ''}';
+    final selected = {
+      for (final pair in values.entries)
+        if (!isPartial(pair.key)) pair.key: pair.value,
+    };
+    final recordedPortion = result?.totalGrams;
+    final note = isLabel
+        ? 'Angka mengikuti informasi pada kemasan dan jumlah sajian yang dicatat.'
+        : '${recordedPortion != null && recordedPortion > 0 ? 'Porsinya diperkirakan sekitar ${format.format(recordedPortion)} g.' : 'Porsi diperkirakan dari foto dan pilihanmu.'} '
+              '${partial ? 'Angka mencakup bagian yang bisa dihitung dari hidangan ini.' : 'Angkanya bisa berubah sesuai porsi, bahan, dan cara masak.'}';
+    final allergens = result?.allergens ?? const <String>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _EnergyMacroCard(
-          calories: amount(energy),
-          range: hasRange ? '${format.format(low)}\u2013${format.format(high)} kkal' : null,
-          progress: hasRange ? ((energy - low) / (high - low)).clamp(0.0, 1.0) : 0.0,
-          hint: hasRange
-              ? 'Posisi energi dalam rentang'
-              : energy == null
-              ? 'Energi belum tersedia'
-              : isPartial('energyKcal')
-              ? 'Energi sebagian'
-              : 'Rentang belum tersedia',
-          showMacroShare: showMacroShare && macroTotal > 0,
-          macros: [
-            for (var index = 0; index < macros.length; index++)
-              _MacroDotColumn(
-                label: macros[index].$2,
-                valueText: macroValues[index] == null ? '-' : '${amount(macroValues[index])} g',
-                color: macros[index].$3,
-                share: showMacroShare && macroTotal > 0
-                    ? (100 * macroValues[index]! / macroTotal).round()
-                    : null,
-                filledDots: showMacroShare && macroTotal > 0
-                    ? (_MacroDotColumn.totalDots * macroValues[index]! / macroTotal).round()
-                    : 0,
-              ),
-          ],
+        _NutrientTile(
+          icon: Icons.local_fire_department_outlined,
+          label: 'Energi total',
+          value: amount('energyKcal', 'kkal'),
+          detail: range,
+          featured: true,
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _MicroMetricCard(
-                label: 'Serat pangan',
-                value: amount(fibre),
-                unit: fibre == null ? '' : 'g',
-                statusText: status('fibreG', fibre, fibreFill, 6),
-                scaleText: '0–6 g',
-                accentColor: AppColors.freshMint,
-                fillRatio: fibreFill,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _MicroMetricCard(
-                label: 'Natrium',
-                value: amount(sodium),
-                unit: sodium == null ? '' : 'mg',
-                statusText: status('sodiumMg', sodium, sodiumFill, 600),
-                scaleText: '0–600 mg',
-                accentColor: const Color(0xFF2874A6),
-                fillRatio: sodiumFill,
-              ),
-            ),
-          ],
-        ),
-        if (fibreFill != null || sodiumFill != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6, left: 4, right: 4),
-            child: Text(
-              'Batang penuh di ujung skala. Angka di atas menunjukkan jumlah dalam porsi ini.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
-            ),
-          ),
-        const SizedBox(height: 12),
-        _CalculationNoteCard(
-          notes: notes,
-          source: source,
-          allergens: result?.allergens ?? const [],
-        ),
-        if (entry == null && result != null) ...[
-          const SizedBox(height: 12),
-          ScanResultInsight(
-            summary: energy == null
-                ? 'Porsinya sudah dipilih. Lengkapi bagian hidangan yang belum dikenali supaya estimasinya makin jelas.'
-                : isPartial('energyKcal')
-                ? 'Dari bagian yang dikenali, energinya sekitar ${format.format(energy)} kkal. Bagian yang belum dikenali masih bisa menambah hasil ini.'
-                : 'Porsi ini diperkirakan sekitar ${format.format(energy)} kkal. Kalau jumlah yang kamu makan berbeda, kamu bisa edit porsinya.',
-            suggestion: (todayEntryCount ?? 0) > 0
-                ? 'Kamu sudah punya $todayEntryCount catatan hari ini. Kalau belum sempat makan sayur, coba tambahkan sayur favoritmu di makan berikutnya.'
-                : 'Kalau belum sempat makan sayur hari ini, kamu bisa mulai dari satu lauk sayur yang kamu suka.',
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _EnergyMacroCard extends StatelessWidget {
-  const _EnergyMacroCard({
-    required this.calories,
-    required this.range,
-    required this.progress,
-    required this.hint,
-    required this.macros,
-    required this.showMacroShare,
-  });
-
-  final String calories;
-  final String? range;
-  final double progress;
-  final String hint;
-  final List<_MacroDotColumn> macros;
-  final bool showMacroShare;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'Energi & makro',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.textInk,
-                    fontWeight: FontWeight.w700,
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide =
+                constraints.maxWidth >= 300 && MediaQuery.textScalerOf(context).scale(14) <= 21;
+            final width = wide ? (constraints.maxWidth - 10) / 2 : constraints.maxWidth;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final (key, label, unit, icon) in const [
+                  ('carbohydrateG', 'Karbohidrat', 'g', Icons.grain_outlined),
+                  ('proteinG', 'Protein', 'g', Icons.egg_alt_outlined),
+                  ('fatG', 'Lemak', 'g', Icons.water_drop_outlined),
+                  ('fibreG', 'Serat pangan', 'g', Icons.eco_outlined),
+                  ('sodiumMg', 'Natrium', 'mg', Icons.opacity_outlined),
+                ])
+                  SizedBox(
+                    width: width,
+                    child: _NutrientTile(icon: icon, label: label, value: amount(key, unit)),
                   ),
-                ),
-              ),
-              if (range != null)
-                Text(
-                  range!,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.actionGreen,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              SizedBox(
-                width: 112,
-                child: Column(
-                  children: <Widget>[
-                    SizedBox(
-                      width: 104,
-                      height: 104,
-                      child: CustomPaint(
-                        painter: _RadialTickGaugePainter(progress: progress),
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                calories,
-                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textInk,
-                                ),
-                              ),
-                              if (calories != '-')
-                                Text(
-                                  'kkal',
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: AppColors.textMuted),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      hint,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                        fontSize: 11,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (final macro in macros) Flexible(child: macro),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            showMacroShare
-                ? 'Titik berwarna menunjukkan bagian dari total gram karbo, lemak, dan protein.'
-                : 'Proporsi titik muncul setelah ketiga nilai makro tersedia.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MacroDotColumn extends StatelessWidget {
-  const _MacroDotColumn({
-    required this.label,
-    required this.valueText,
-    required this.color,
-    required this.filledDots,
-    this.share,
-  });
-
-  final String label;
-  final String valueText;
-  final Color color;
-  final int filledDots;
-  final int? share;
-  static const totalDots = 25;
-
-  @override
-  Widget build(BuildContext context) {
-    final emptyThreshold = totalDots - filledDots;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                valueText,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: 58,
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: totalDots,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 5,
-              mainAxisSpacing: 4,
-              crossAxisSpacing: 4,
-            ),
-            itemBuilder: (_, index) {
-              final isFilled = index >= emptyThreshold;
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  color: isFilled ? color : color.withValues(alpha: 0.18),
-                  shape: BoxShape.circle,
-                ),
-              );
-            },
-          ),
+        const SizedBox(height: 16),
+        ScanResultInsight.summary(summary),
+        const SizedBox(height: 10),
+        ScanResultInsight.advice(
+          entry == null ? dailyNutritionAdvice(dashboard, selected, DateTime.now()) : 'Gunakan catatan ini untuk melihat pola makanmu. Saat makan lagi, pilih lauk, sayur, dan buah yang cocok untukmu.',
         ),
-        const SizedBox(height: 6),
-        Text(
-          share == null ? label : '$label\n$share%',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppColors.textMuted,
-          ),
+        const SizedBox(height: 10),
+        ScanResultInsight.calculation(
+          note,
+          detail: allergens.isEmpty
+              ? null
+              : 'Bahan yang perlu dicek kalau kamu punya alergi: ${allergens.join(', ')}.',
         ),
       ],
     );
   }
 }
 
-class _RadialTickGaugePainter extends CustomPainter {
-  _RadialTickGaugePainter({required this.progress});
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final outerRadius = size.width / 2 - 2;
-    final innerRadius = outerRadius - 9;
-    const tickCount = 28;
-    const startAngle = math.pi * 0.75;
-    const sweepAngle = math.pi * 1.5;
-
-    final activeTicks = (tickCount * progress).round();
-
-    for (var i = 0; i < tickCount; i++) {
-      final angle = startAngle + (sweepAngle / (tickCount - 1)) * i;
-      final p1 = Offset(
-        center.dx + math.cos(angle) * innerRadius,
-        center.dy + math.sin(angle) * innerRadius,
-      );
-      final p2 = Offset(
-        center.dx + math.cos(angle) * outerRadius,
-        center.dy + math.sin(angle) * outerRadius,
-      );
-
-      final paint = Paint()
-        ..color = i < activeTicks ? AppColors.freshMint : AppColors.borderSubtle
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round;
-
-      canvas.drawLine(p1, p2, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _RadialTickGaugePainter oldDelegate) {
-    return oldDelegate.progress != progress;
-  }
-}
-
-class _MicroMetricCard extends StatelessWidget {
-  const _MicroMetricCard({
+class _NutrientTile extends StatelessWidget {
+  const _NutrientTile({
+    required this.icon,
     required this.label,
     required this.value,
-    required this.unit,
-    required this.statusText,
-    required this.accentColor,
-    required this.fillRatio,
-    required this.scaleText,
+    this.detail,
+    this.featured = false,
   });
 
+  final IconData icon;
   final String label;
   final String value;
-  final String unit;
-  final String statusText;
-  final Color accentColor;
-  final double? fillRatio;
-  final String scaleText;
+  final String? detail;
+  final bool featured;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: featured ? AppColors.softMint : AppColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textMuted,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                RichText(
-                  text: TextSpan(
-                    text: value,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textInk,
-                    ),
-                    children: <TextSpan>[
-                      if (unit.isNotEmpty)
-                        TextSpan(
-                          text: ' $unit',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: <Widget>[
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: accentColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        statusText,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: accentColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if (fillRatio != null)
-                  Text(
-                    'Skala $scaleText',
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.textMuted),
-                  ),
-              ],
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: featured ? AppColors.surface : AppColors.limeMist,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(icon, size: featured ? 24 : 18, color: AppColors.primaryGreen),
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            width: 16,
-            height: 76,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: AppColors.borderSubtle.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: FractionallySizedBox(
-                heightFactor: fillRatio ?? 0,
-                child: (fillRatio ?? 0) == 0
-                    ? null
-                    : Container(
-                        decoration: BoxDecoration(
-                          color: accentColor,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Center(
-                          child: Container(
-                            width: 7,
-                            height: 7,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: theme.bodySmall?.copyWith(color: AppColors.textMuted)),
+                const SizedBox(height: 2),
+                Text(value, style: featured ? theme.headlineSmall : theme.titleMedium),
+                if (detail case final text?) ...[
+                  const SizedBox(height: 4),
+                  Text(text, style: theme.bodySmall),
+                ],
+              ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CalculationNoteCard extends StatelessWidget {
-  const _CalculationNoteCard({required this.notes, required this.source, required this.allergens});
-
-  final List<String> notes;
-  final String? source;
-  final List<String> allergens;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.limeMist,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            'Catatan perhitungan',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: AppColors.textInk,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          if (notes.isNotEmpty)
-            Text(
-              notes.join(' '),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textMuted,
-                fontSize: 13,
-              ),
-            ),
-          if (allergens.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 6),
-            Text(
-              'Alergen pada data komponen: ${allergens.join(', ')}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF8A5A00),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-          if (source != null && source!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Sumber: $source',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.actionGreen,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
         ],
       ),
     );

@@ -92,6 +92,7 @@ void main() {
       const scanId = '00000000-0000-4000-8000-000000000101';
       const mediaId = '00000000-0000-4000-8000-000000000201';
       var journalPhotoUploaded = false;
+      Map<String, dynamic>? firstJournalRequest;
 
       final mockClient = MockClient((request) async {
         if (request.url.path == ApiEndpoints.mediaUploads) {
@@ -196,6 +197,11 @@ void main() {
           expect(body['scanRevision'], 2);
           expect(body['mealType'], 'lunch');
           expect((body['saveId'] as String).length, greaterThan(10));
+          if (firstJournalRequest == null) {
+            firstJournalRequest = body;
+            return http.Response('{"error":"SERVICE_UNAVAILABLE","message":"Coba lagi."}', 503);
+          }
+          expect(body, firstJournalRequest);
           return http.Response(
             jsonEncode(<String, dynamic>{
               'entryId': '00000000-0000-4000-8000-000000000401',
@@ -259,6 +265,12 @@ void main() {
       );
       expect(confirmed.valueOrNull?.result?.consumed['fibreG'], '3.2');
 
+      final firstSave = await repo.saveToJournal(
+        scanId: scanId,
+        scanRevision: 2,
+        mealType: JournalMealType.lunch,
+      );
+      expect(firstSave, isA<Failure<JournalEntry>>());
       final saved = await repo.saveToJournal(
         scanId: scanId,
         scanRevision: 2,
