@@ -9,15 +9,17 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_otp_screen.dart';
 import '../../features/getting_started/presentation/screens/getting_started_screen.dart';
+import '../../features/history/domain/entities/journal_entry.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_allergy_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_focus_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_style_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/scan/domain/entities/scan_models.dart';
 import '../../features/scan/presentation/screens/scan_camera_screen.dart';
 import '../../features/scan/presentation/screens/scan_estimation_result_screen.dart';
-import '../../features/scan/presentation/screens/scan_nutrition_label_screen.dart';
+import '../../features/scan/presentation/screens/scan_label_photo_screen.dart';
 import '../../features/scan/presentation/screens/scan_portion_confirm_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
 
@@ -65,6 +67,12 @@ abstract final class AppRoutes {
   /// Jalur layar Kamera Pindai (Desain 12).
   static const String scan = '/scan';
 
+  /// Membuka pemilih foto pada alur pindai yang sama dengan kamera.
+  static const String scanGallery = '/scan?source=gallery';
+
+  /// Mengambil satu lampiran yang telah melewati pemeriksaan lokal untuk Asisten.
+  static const String scanAttachment = '/assistant/photo';
+
   /// Jalur layar Konfirmasi Porsi (Desain 13).
   static const String scanConfirm = '/scan/confirm';
 
@@ -73,6 +81,15 @@ abstract final class AppRoutes {
 
   /// Jalur layar Label Gizi Kemasan (Desain 15).
   static const String scanLabel = '/scan/label';
+
+  /// Menggunakan progres onboarding tersimpan atau memulihkan sesi bila belum diketahui.
+  static String forOnboardingStep(int? step) => switch (step) {
+    null => splash,
+    1 => onboardingFocus,
+    2 => onboardingAllergies,
+    3 => onboardingStyle,
+    _ => home,
+  };
 
   /// Membangun lokasi rute `/verify-email` dengan parameter kueri `email`.
   static String verifyEmailOtpLocation(String email) {
@@ -174,8 +191,19 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
             initialScanRevision: int.tryParse(query['scanRevision'] ?? ''),
             initialJournalEntryId: query['journalEntryId'],
             initialContextTitle: query['title'],
+            initialPhoto: state.extra is ScanComparisonPhoto
+                ? state.extra as ScanComparisonPhoto
+                : null,
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.scanAttachment,
+        pageBuilder: (context, state) => MaterialPage<ScanComparisonPhoto>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: const ScanCameraScreen(returnAttachment: true),
+        ),
       ),
       GoRoute(
         path: AppRoutes.history,
@@ -190,7 +218,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: AppRoutes.scan,
         name: 'scan',
-        builder: (context, state) => const ScanCameraScreen(),
+        builder: (context, state) => ScanCameraScreen(
+          openGallery: state.uri.queryParameters['source'] == 'gallery',
+        ),
       ),
       GoRoute(
         path: AppRoutes.scanConfirm,
@@ -200,12 +230,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: AppRoutes.scanResult,
         name: 'scan-result',
-        builder: (context, state) => const ScanEstimationResultScreen(),
+        builder: (context, state) => ScanEstimationResultScreen(
+          journalEntry: state.extra is JournalEntry ? state.extra as JournalEntry : null,
+        ),
       ),
       GoRoute(
         path: AppRoutes.scanLabel,
         name: 'scan-label',
-        builder: (context, state) => const ScanNutritionLabelScreen(),
+        redirect: (context, state) => state.extra is ScanCapturedPhoto ? null : AppRoutes.scan,
+        builder: (context, state) => ScanLabelPhotoScreen(photo: state.extra as ScanCapturedPhoto),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

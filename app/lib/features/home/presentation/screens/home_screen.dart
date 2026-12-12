@@ -1,28 +1,34 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/network_providers.dart';
+import '../../../../core/permissions/app_permissions_service.dart';
+import '../../../../core/permissions/app_permissions_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
 import '../../../../core/widgets/seporsee_icons.dart';
+import '../../../../core/widgets/seporsee_refresh_indicator.dart';
+import '../../../../core/widgets/seporsee_skeleton.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../../history/domain/entities/journal_entry.dart';
-import '../../../history/presentation/widgets/history_detail_sheets.dart';
-import '../../../scan/domain/entities/scan_models.dart';
-import '../../../scan/presentation/providers/scan_providers.dart';
+import '../../../history/presentation/providers/history_providers.dart';
 import '../../domain/entities/home_dashboard.dart';
 import '../providers/home_providers.dart';
 
 /// Layar Beranda utama seporsee (Desain 10: `10-beranda`).
 ///
 /// Menampilkan logo `seporsee`, kartu ringkasan gizi hari ini dengan tombol
-/// `Scan Makanan` & `Galeri`, kartu pintasan `Asisten Gizi AI` dan
-/// `Label Gizi Kemasan`, grafik `Tren energi mingguan`, kartu riwayat pindai
+/// `Pindai Foto` & `Galeri`, kartu pintasan `Asisten Gizi AI`,
+/// grafik `Tren energi mingguan`, kartu riwayat pindai
 /// terbaru, serta bilah navigasi bawah.
 class HomeScreen extends StatefulWidget {
   /// Membuat [HomeScreen].
@@ -33,56 +39,42 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool _isSevenDays = true;
-  final ImagePicker _imagePicker = ImagePicker();
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_checkInitialPermissionsIfNeeded());
+    });
+  }
 
-  Future<void> _openGalleryScan() async {
+  Future<void> _checkInitialPermissionsIfNeeded() async {
+    if (!mounted) return;
     ProviderContainer? container;
     try {
       container = ProviderScope.containerOf(context, listen: false);
     } catch (_) {
-      container = null;
-    }
-    if (container == null || container.read(authSessionProvider) == null) {
-      _showFeedback('Membuka galeri foto');
       return;
     }
-    try {
-      final picked = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1600,
-        maxHeight: 1600,
-        imageQuality: 85,
-      );
-      if (!mounted || picked == null) return;
-      final bytes = await picked.readAsBytes();
-      final lower = picked.name.toLowerCase();
-      container
-          .read(scanWorkflowProvider.notifier)
-          .setCapturedPhoto(
-            ScanCapturedPhoto(
-              bytes: bytes,
-              contentType: lower.endsWith('.png') ? 'image/png' : 'image/jpeg',
-              fileName: picked.name,
-            ),
-          );
-      if (!mounted) return;
-      unawaited(context.push(AppRoutes.scanConfirm));
-    } catch (_) {
-      if (mounted) _showFeedback('Gagal membuka galeri foto.');
-    }
-  }
+    final session = container.read(authSessionProvider);
+    if (session == null) return;
 
-  void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primaryDark,
-        ),
-      );
+    final service = container.read(appPermissionsServiceProvider);
+    if (!service.supportsRuntimePermissions) return;
+
+    final checkedAccountId = container.read(permissionsPromptTrackerProvider);
+    if (checkedAccountId == session.accountId) return;
+    container.read(permissionsPromptTrackerProvider.notifier).markChecked(session.accountId);
+
+    final items = await service.checkAll();
+    if (!mounted) return;
+    final hasMissing = items.any((item) => !item.isGranted);
+    if (!hasMissing) return;
+
+    await showAppPermissionsSheet(
+      context: context,
+      service: service,
+      initialItems: items,
+    );
   }
 
   void _handleNavTab(SeporseeNavTab tab) {
@@ -118,10 +110,27 @@ class _HomeScreenState extends State<HomeScreen> {
             return _buildScaffold(context);
           }
           final asyncHome = ref.watch(homeDashboardProvider);
-          return RefreshIndicator(
-            color: AppColors.primaryGreen,
-            onRefresh: () => ref.refresh(homeDashboardProvider.future),
-            child: _buildScaffold(context, liveDashboard: asyncHome.asData?.value),
+          final (dashboard, isLoading, hasError) = asyncHome.when(
+            data: (value) => (value, false, false),
+            loading: () => (null, true, false),
+            error: (_, _) => (null, false, true),
+          );
+          return _buildScaffold(
+            context,
+            liveDashboard: dashboard,
+            isLoading: isLoading,
+            hasError: hasError,
+            onRetry: () => ref.invalidate(homeDashboardProvider),
+            onRefresh: () async {
+              ref
+                ..invalidate(historyControllerProvider)
+                ..invalidate(homeDashboardProvider);
+              try {
+                await ref.read(homeDashboardProvider.future);
+              } on AppException {
+                // The provider error is rendered with the existing retry control.
+              }
+            },
           );
         },
       );
@@ -130,136 +139,204 @@ class _HomeScreenState extends State<HomeScreen> {
     return _buildScaffold(context);
   }
 
-  Widget _buildScaffold(BuildContext context, {HomeDashboardData? liveDashboard}) {
+  Widget _buildScaffold(
+    BuildContext context, {
+    HomeDashboardData? liveDashboard,
+    bool isLoading = false,
+    bool hasError = false,
+    VoidCallback? onRetry,
+    Future<void> Function()? onRefresh,
+  }) {
     final summary = liveDashboard?.summary;
     final latestEntries = liveDashboard?.latestEntries ?? const <JournalEntry>[];
     final hideSummaryCards = liveDashboard != null && summary == null;
 
-    return Scaffold(
-      backgroundColor: AppColors.canvas,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Row(
+    final scrollContent = SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        14,
+        16,
+        SeporseeBottomNavBar.scrollBottomPadding(context),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: isLoading
+              ? const HomeSkeletonView()
+              : hasError
+              ? Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppColors.borderSubtle),
+                  ),
+                  child: Column(
                     children: <Widget>[
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: <Color>[
-                              AppColors.freshLime,
-                              AppColors.freshMint,
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'S',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                      const Icon(
+                        Icons.cloud_off_rounded,
+                        color: AppColors.textMuted,
+                        size: 36,
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(height: 10),
                       Text(
-                        'seporsee',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontSize: 22,
+                        'Gagal memuat ringkasan beranda',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: AppColors.textInk,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _HeroNutritionCard(
-                    summary: summary,
-                    isSummaryHidden: hideSummaryCards,
-                    onScanTap: () => context.push(AppRoutes.scan),
-                    onGalleryTap: () => unawaited(_openGalleryScan()),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: _FeatureShortcutCard(
-                          icon: const Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            color: AppColors.primaryGreen,
-                            size: 20,
-                          ),
-                          iconBackground: AppColors.limeMist,
-                          title: 'Asisten Gizi AI',
-                          subtitle: 'Tanya & bandingkan',
-                          onTap: () => context.go(AppRoutes.assistant),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _FeatureShortcutCard(
-                          icon: SeporseeIcons.document(size: 20),
-                          iconBackground: AppColors.softMint,
-                          title: 'Label Gizi Kemasan',
-                          subtitle: 'Baca nilai gizi foto',
-                          onTap: () => context.push(AppRoutes.scanLabel),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (!hideSummaryCards) ...<Widget>[
-                    const SizedBox(height: 12),
-                    _WeeklyEnergyTrendCard(
-                      isSevenDays: _isSevenDays,
-                      trend: liveDashboard?.trend,
-                      onToggleRange: () => setState(() => _isSevenDays = !_isSevenDays),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  if (liveDashboard != null && latestEntries.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.borderSubtle),
-                      ),
-                      child: const Text(
-                        'Belum ada catatan makan hari ini. Ketuk Scan Makanan untuk memulai.',
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Tarik ke bawah atau ketuk tombol di bawah untuk memuat ulang data terbaru.',
+                        textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                       ),
-                    )
-                  else if (latestEntries.isNotEmpty)
-                    for (final entry in latestEntries.take(5))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: _RecentMealCard(
-                          title: entry.title,
-                          subtitle: '${entry.timeLabel} · ${entry.portionSummary}',
-                          onTap: () => showJournalAnalysisSheet(context, entry: entry),
+                      const SizedBox(height: 14),
+                      FilledButton(
+                        onPressed: onRetry,
+                        child: const Text('Muat ulang'),
+                      ),
+                    ],
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _HeroNutritionCard(
+                      summary: summary,
+                      isSummaryHidden: hideSummaryCards,
+                      onScanTap: () => _handleNavTab(SeporseeNavTab.scan),
+                      onGalleryTap: () => _handleNavTab(SeporseeNavTab.scan),
+                    ),
+                    const SizedBox(height: 12),
+                    _FeatureShortcutCard(
+                      icon: SeporseeIcons.assistant(size: 22, strokeColor: AppColors.actionGreen),
+                      iconBackground: AppColors.limeMist,
+                      title: 'Asisten Gizi AI',
+                      subtitle: 'Tanya & bandingkan',
+                      onTap: () => context.go(AppRoutes.assistant),
+                    ),
+                    if (!hideSummaryCards) ...<Widget>[
+                      const SizedBox(height: 12),
+                      _WeeklyEnergyTrendCard(trend: liveDashboard?.trend ?? const []),
+                    ],
+                    const SizedBox(height: 14),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            'Catatan terbaru',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.textInk,
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        InkWell(
+                          key: const Key('home_see_all_history_button'),
+                          onTap: () => context.go(AppRoutes.history),
+                          borderRadius: BorderRadius.circular(999),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Text(
+                                  'Lihat semua',
+                                  style: TextStyle(
+                                    color: AppColors.legalLinkGreen,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                SeporseeIcons.chevronRight(
+                                  size: 16,
+                                  color: AppColors.legalLinkGreen,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (latestEntries.isEmpty)
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.borderSubtle),
+                        ),
+                        child: const Text(
+                          'Belum ada catatan makan. Ketuk Pindai Foto untuk memulai.',
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                         ),
                       )
-                  else
-                    _RecentMealCard(
-                      onTap: () => context.push(AppRoutes.scanResult),
-                    ),
-                ],
-              ),
-            ),
-          ),
+                    else if (latestEntries.isNotEmpty) ...<Widget>[
+                      for (final entry in latestEntries.take(4))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _RecentMealCard(
+                            entry: entry,
+                            onTap: () => context.push(AppRoutes.scanResult, extra: entry),
+                          ),
+                        ),
+                      if (latestEntries.length > 4)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: OutlinedButton(
+                            key: const Key('home_more_history_button'),
+                            onPressed: () => context.go(AppRoutes.history),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: AppColors.softMint.withValues(alpha: 0.6),
+                              foregroundColor: AppColors.legalLinkGreen,
+                              side: const BorderSide(color: AppColors.borderStrong),
+                              minimumSize: const Size.fromHeight(44),
+                              shape: const StadiumBorder(),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Flexible(
+                                  child: Text(
+                                    'Lihat selengkapnya di Riwayat',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                SeporseeIcons.chevronRight(
+                                  size: 16,
+                                  color: AppColors.legalLinkGreen,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
         ),
       ),
+    );
+
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      extendBody: true,
+      appBar: const SeporseeTopAppBar(),
+      body: onRefresh != null
+          ? SeporseeRefreshWrapper(onRefresh: onRefresh, child: scrollContent)
+          : scrollContent,
       bottomNavigationBar: SeporseeBottomNavBar(
         activeTab: SeporseeNavTab.home,
         onTabSelected: _handleNavTab,
@@ -281,180 +358,189 @@ class _HeroNutritionCard extends StatelessWidget {
   final HomeDayTotals? summary;
   final bool isSummaryHidden;
 
-  String _formatMacro(double? value) => value == null ? '—' : '~${value.round()} g';
+  String _formatMacro(double? value) => value == null ? '-' : '~${value.round()} g';
 
   @override
   Widget build(BuildContext context) {
     final energyText = isSummaryHidden
         ? 'Tersembunyi'
-        : summary == null
-        ? '~735'
-        : summary!.energyKcal == null
-        ? '—'
+        : summary?.energyKcal == null
+        ? '-'
         : '~${summary!.energyKcal!.round()}';
     final macroLine = isSummaryHidden
         ? 'Ringkasan harian dimatikan di Profil. Riwayat jurnal tetap tersimpan.'
-        : summary == null
-        ? 'Karbo ~78 g · Lemak ~28 g · Protein ~39 g'
-        : 'Karbo ${_formatMacro(summary!.carbohydrateG)} · '
-              'Lemak ${_formatMacro(summary!.fatG)} · '
-              'Protein ${_formatMacro(summary!.proteinG)}';
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            AppColors.primaryGreen,
-            AppColors.primaryDark,
-          ],
+        : 'Karbo ${_formatMacro(summary?.carbohydrateG)} · '
+              'Lemak ${_formatMacro(summary?.fatG)} · '
+              'Protein ${_formatMacro(summary?.proteinG)}';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: AppGradients.botanicalHeroCard,
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'Ringkasan gizi hari ini',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _HeroBotanicalRingsPainter(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Ringkasan gizi hari ini',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.freshLime,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  'TKPI Kemenkes',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(height: 10),
+                  RichText(
+                    text: TextSpan(
+                      text: energyText,
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        fontSize: isSummaryHidden ? 24 : 34,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      children: <TextSpan>[
+                        if (!isSummaryHidden)
+                          TextSpan(
+                            text: ' kkal',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontSize: 15.5,
+                              color: const Color(0xFFE3F4EA),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          RichText(
-            text: TextSpan(
-              text: energyText,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontSize: isSummaryHidden ? 24 : 34,
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-              children: <TextSpan>[
-                if (!isSummaryHidden)
-                  TextSpan(
-                    text: ' kkal',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.85),
+                  const SizedBox(height: 6),
+                  Text(
+                    macroLine,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFFE3F4EA),
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            macroLine,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Colors.white.withValues(alpha: 0.9),
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: <Widget>[
-              Expanded(
-                flex: 3,
-                child: InkWell(
-                  onTap: onScanTap,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    height: 46,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: <Color>[
-                          AppColors.freshLime,
-                          AppColors.lightMintCta,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        const Icon(
-                          Icons.camera_alt_outlined,
-                          color: AppColors.textInk,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Scan Makanan',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: AppColors.textInk,
-                            fontWeight: FontWeight.w700,
+                  const SizedBox(height: 18),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        flex: 3,
+                        child: InkWell(
+                          onTap: onScanTap,
+                          borderRadius: BorderRadius.circular(999),
+                          child: Container(
+                            height: 44,
+                            decoration: BoxDecoration(
+                              gradient: AppGradients.warmLimeMintCta,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                SeporseeIcons.camera(
+                                  size: 20,
+                                  strokeColor: AppColors.textInk,
+                                  fillColor: AppColors.surface,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    'Pindai Foto',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                      color: AppColors.textInk,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: InkWell(
-                  onTap: onGalleryTap,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.25),
                       ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        const Icon(
-                          Icons.photo_library_outlined,
-                          color: Colors.white,
-                          size: 19,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Galeri',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: InkWell(
+                          onTap: onGalleryTap,
+                          borderRadius: BorderRadius.circular(999),
+                          child: Container(
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.32),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                SeporseeIcons.gallery(
+                                  size: 20,
+                                  strokeColor: Colors.white,
+                                  duotoneFill: false,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Galeri',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+final class _HeroBotanicalRingsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ringPaint = Paint()
+      ..color = AppColors.freshLime.withValues(alpha: 0.14)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 16;
+    canvas.drawCircle(Offset(size.width * 0.87, size.height * 0.69), 82, ringPaint);
+
+    final orbPaint = Paint()
+      ..color = AppColors.freshLime.withValues(alpha: 0.10)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(size.width * 0.93, size.height * 0.21), 54, orbPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _FeatureShortcutCard extends StatelessWidget {
@@ -503,6 +589,7 @@ class _FeatureShortcutCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: AppColors.textInk,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -516,6 +603,7 @@ class _FeatureShortcutCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textMuted,
+                      fontSize: 12.5,
                     ),
                   ),
                 ),
@@ -524,13 +612,14 @@ class _FeatureShortcutCard extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: const BoxDecoration(
-                    color: AppColors.softMint,
+                    color: AppColors.mintControlFill,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.chevron_right,
-                    size: 16,
-                    color: AppColors.primaryGreen,
+                  child: Center(
+                    child: SeporseeIcons.chevronRight(
+                      size: 16,
+                      color: AppColors.textInk,
+                    ),
                   ),
                 ),
               ],
@@ -542,56 +631,94 @@ class _FeatureShortcutCard extends StatelessWidget {
   }
 }
 
-class _WeeklyEnergyTrendCard extends StatelessWidget {
-  const _WeeklyEnergyTrendCard({
-    required this.isSevenDays,
-    required this.onToggleRange,
-    this.trend,
-  });
+class _WeeklyEnergyTrendCard extends StatefulWidget {
+  const _WeeklyEnergyTrendCard({required this.trend});
 
-  final bool isSevenDays;
-  final VoidCallback onToggleRange;
-  final List<HomeDayTotals>? trend;
+  final List<HomeDayTotals> trend;
 
-  String _weekdayShort(String isoDate) {
-    const names = <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-    final dt = DateTime.tryParse(isoDate);
-    if (dt == null) return '-';
-    return names[(dt.weekday - 1).clamp(0, 6)];
+  @override
+  State<_WeeklyEnergyTrendCard> createState() => _WeeklyEnergyTrendCardState();
+}
+
+class _WeeklyEnergyTrendCardState extends State<_WeeklyEnergyTrendCard> {
+  static const List<String> _weekdayNames = <String>[
+    'Sen',
+    'Sel',
+    'Rab',
+    'Kam',
+    'Jum',
+    'Sab',
+    'Min',
+  ];
+  static const List<String> _monthNames = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+
+  int? _selectedIndex;
+
+  @override
+  void didUpdateWidget(covariant _WeeklyEnergyTrendCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final selected = _selectedIndex;
+    if (selected != null && selected >= widget.trend.length) {
+      _selectedIndex = null;
+    }
   }
 
-  String _formatKcal(double value) {
-    final rounded = value.round().toString();
-    final formatted = rounded.replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (m) => '${m[1]}.',
-    );
-    return '$formatted kkal';
+  String _weekdayShort(String isoDate) {
+    final date = DateTime.tryParse(isoDate);
+    return date == null ? '-' : _weekdayNames[date.weekday - 1];
+  }
+
+  String _formatDateLabel(String isoDate) {
+    final date = DateTime.tryParse(isoDate);
+    if (date == null) return isoDate;
+    return '${_weekdayNames[date.weekday - 1]}, ${date.day} ${_monthNames[date.month - 1]}';
+  }
+
+  String _formatKcal(double value) => value.round().toString().replaceAllMapped(
+    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+    (match) => '${match[1]}.',
+  );
+
+  void _selectDay(int index) {
+    if (index < 0 || index >= widget.trend.length) return;
+    setState(() => _selectedIndex = index);
+  }
+
+  String _selectedMacroCaption(HomeDayTotals day) {
+    if (day.entryCount == 0) return 'Belum ada catatan makan';
+    final parts = <String>['${day.entryCount} catatan'];
+    if (day.carbohydrateG != null) parts.add('Karbo ${day.carbohydrateG!.round()} g');
+    if (day.proteinG != null) parts.add('Protein ${day.proteinG!.round()} g');
+    if (day.fatG != null) parts.add('Lemak ${day.fatG!.round()} g');
+    return parts.join(' · ');
   }
 
   @override
   Widget build(BuildContext context) {
-    final liveTrend = trend != null && trend!.isNotEmpty ? trend! : null;
-    final days = liveTrend != null
-        ? liveTrend.map((item) => _weekdayShort(item.date)).toList(growable: false)
-        : const <String>['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
-    var highlightIndex = liveTrend != null ? liveTrend.length - 1 : 4;
-    String badgeText = '1.650 kkal';
-    List<double?>? energyPoints;
-
-    if (liveTrend != null) {
-      energyPoints = liveTrend.map((item) => item.energyKcal).toList(growable: false);
-      double best = -1;
-      for (var i = 0; i < liveTrend.length; i++) {
-        final v = liveTrend[i].energyKcal;
-        if (v != null && v >= best) {
-          best = v;
-          highlightIndex = i;
-        }
-      }
-      badgeText = best >= 0 ? _formatKcal(best) : 'Belum ada data';
-    }
+    final trend = widget.trend;
+    final plottedValues = <double?>[
+      for (final day in trend) day.energyEntryCount > 0 ? day.energyKcal : null,
+    ];
+    final hasEnergyData = plottedValues.any((value) => value != null);
+    final selectedIndex = _selectedIndex != null && _selectedIndex! < trend.length
+        ? _selectedIndex
+        : null;
+    final selectedDay = selectedIndex == null ? null : trend[selectedIndex];
+    final selectedKcal = selectedIndex == null ? null : plottedValues[selectedIndex];
+    final textTheme = Theme.of(context).textTheme;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -608,87 +735,172 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Tren energi mingguan',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  style: textTheme.titleMedium?.copyWith(
                     color: AppColors.textInk,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              InkWell(
-                onTap: liveTrend != null ? null : onToggleRange,
-                borderRadius: BorderRadius.circular(999),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 5,
+              Text('7 hari \u00B7 kkal', style: textTheme.bodySmall),
+            ],
+          ),
+          if (selectedDay != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Container(
+              key: const Key('home_weekly_trend_detail'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.softMint.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          _formatDateLabel(selectedDay.date),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.actionGreen,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _selectedMacroCaption(selectedDay),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.textMuted,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.limeMist,
-                    borderRadius: BorderRadius.circular(999),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      selectedKcal == null
+                          ? 'Energi belum tersedia'
+                          : '${_formatKcal(selectedKcal)} kkal',
+                      textAlign: TextAlign.end,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: AppColors.textInk,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
-                  child: Text(
-                    liveTrend != null ? '7 hari' : (isSevenDays ? '7 hari' : '14 hari'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.actionGreen,
-                      fontWeight: FontWeight.w600,
+                ],
+              ),
+            ),
+          ] else if (trend.isNotEmpty && !hasEnergyData) ...<Widget>[
+            const SizedBox(height: 8),
+            const Center(
+              child: Text(
+                'Belum ada data',
+                style: TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          if (trend.isNotEmpty)
+            SizedBox(
+              height: 92,
+              child: LayoutBuilder(
+                builder: (context, constraints) => GestureDetector(
+                  key: const Key('home_weekly_trend_chart'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (details) {
+                    if (constraints.maxWidth <= 0) return;
+                    final idx = (details.localPosition.dx / constraints.maxWidth * trend.length)
+                        .floor()
+                        .clamp(0, trend.length - 1);
+                    _selectDay(idx);
+                  },
+                  child: CustomPaint(
+                    size: Size(constraints.maxWidth, 92),
+                    painter: _WeeklyTrendChartPainter(
+                      values: plottedValues,
+                      selectedIndex: selectedIndex,
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 106,
-            child: Stack(
+            )
+          else
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text('Belum ada data', textAlign: TextAlign.center),
+            ),
+          if (trend.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 6),
+            Row(
               children: <Widget>[
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _WeeklyTrendChartPainter(
-                      energyValues: energyPoints,
-                      highlightIndex: highlightIndex,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 16,
-                  top: 2,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryDark,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                for (var index = 0; index < trend.length; index++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: selectedIndex == index,
+                      label: plottedValues[index] != null
+                          ? '${trend[index].date}: ${_formatKcal(plottedValues[index]!)} kkal'
+                          : '${trend[index].date}: belum ada data energi',
+                      excludeSemantics: true,
+                      child: InkWell(
+                        key: Key('home_trend_day_$index'),
+                        onTap: () => _selectDay(index),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          decoration: selectedIndex == index
+                              ? BoxDecoration(
+                                  color: AppColors.softMint.withValues(alpha: 0.75),
+                                  borderRadius: BorderRadius.circular(10),
+                                )
+                              : null,
+                          child: Column(
+                            children: <Widget>[
+                              Text(
+                                _weekdayShort(trend[index].date),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: selectedIndex == index
+                                      ? AppColors.actionGreen
+                                      : AppColors.textMuted,
+                                  fontWeight: selectedIndex == index
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                              Text(
+                                plottedValues[index] == null
+                                    ? '-'
+                                    : _formatKcal(plottedValues[index]!),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: selectedIndex == index
+                                      ? AppColors.textInk
+                                      : plottedValues[index] != null
+                                      ? AppColors.textInk
+                                      : AppColors.textMuted,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              for (var i = 0; i < days.length; i++)
-                Text(
-                  days[i],
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: i == highlightIndex ? AppColors.textInk : AppColors.textMuted,
-                    fontWeight: i == highlightIndex ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-            ],
-          ),
+          ],
         ],
       ),
     );
@@ -697,110 +909,162 @@ class _WeeklyEnergyTrendCard extends StatelessWidget {
 
 class _WeeklyTrendChartPainter extends CustomPainter {
   const _WeeklyTrendChartPainter({
-    this.energyValues,
-    this.highlightIndex = 5,
+    required this.values,
+    required this.selectedIndex,
   });
 
-  final List<double?>? energyValues;
-  final int highlightIndex;
+  final List<double?> values;
+  final int? selectedIndex;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final List<Offset> points;
-    if (energyValues != null && energyValues!.length >= 2) {
-      final nonNull = energyValues!.whereType<double>().toList(growable: false);
-      final maxVal = nonNull.isEmpty ? 2000.0 : math.max(500.0, nonNull.reduce(math.max));
-      final count = energyValues!.length;
-      points = List<Offset>.generate(count, (i) {
-        final x = count == 1 ? size.width / 2 : size.width * (i / (count - 1));
-        final val = energyValues![i];
-        final norm = val == null ? 0.08 : (val / maxVal).clamp(0.08, 1.0);
-        final y = size.height * (0.86 - norm * 0.62);
-        return Offset(x, y);
-      });
-    } else {
-      points = <Offset>[
-        Offset(0, size.height * 0.78),
-        Offset(size.width * 0.16, size.height * 0.65),
-        Offset(size.width * 0.32, size.height * 0.56),
-        Offset(size.width * 0.48, size.height * 0.42),
-        Offset(size.width * 0.65, size.height * 0.46),
-        Offset(size.width * 0.80, size.height * 0.34),
-        Offset(size.width, size.height * 0.30),
-      ];
-    }
+    if (values.isEmpty) return;
 
-    final linePath = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 0; i < points.length - 1; i++) {
-      final midX = (points[i].dx + points[i + 1].dx) / 2;
-      linePath.cubicTo(
-        midX,
-        points[i].dy,
-        midX,
-        points[i + 1].dy,
-        points[i + 1].dx,
-        points[i + 1].dy,
-      );
-    }
+    const topPadding = 12.0;
+    const bottomPadding = 10.0;
+    final chartHeight = math.max(1.0, size.height - topPadding - bottomPadding);
+    final baselineY = size.height - bottomPadding;
+    final maximum = values.whereType<double>().fold(0.0, math.max);
 
-    final fillPath = Path.from(linePath)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
+    final baselinePaint = Paint()
+      ..color = AppColors.borderSubtle
+      ..strokeWidth = 1.0;
+    canvas.drawLine(Offset(0, baselineY), Offset(size.width, baselineY), baselinePaint);
+
+    final points = <Offset>[
+      for (var index = 0; index < values.length; index++)
+        Offset(
+          size.width * (index + 0.5) / values.length,
+          maximum > 0 ? baselineY - chartHeight * ((values[index] ?? 0) / maximum) : baselineY,
+        ),
+    ];
 
     final fillPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: <Color>[
-          AppColors.freshMint.withValues(alpha: 0.22),
+          AppColors.freshMint.withValues(alpha: 0.28),
           AppColors.freshMint.withValues(alpha: 0.0),
         ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+      ).createShader(Rect.fromLTWH(0, topPadding, size.width, chartHeight));
 
-    canvas.drawPath(fillPath, fillPaint);
+    if (selectedIndex != null && selectedIndex! < points.length) {
+      final selectedPoint = points[selectedIndex!];
+      final guidePaint = Paint()
+        ..color = AppColors.actionGreen.withValues(alpha: 0.28)
+        ..strokeWidth = 1.4;
+      canvas.drawLine(
+        Offset(selectedPoint.dx, topPadding * 0.5),
+        Offset(selectedPoint.dx, baselineY),
+        guidePaint,
+      );
+    }
 
-    final linePaint = Paint()
-      ..color = AppColors.freshMint
-      ..strokeWidth = 2.6
+    if (points.length >= 2) {
+      final linePath = Path()..moveTo(points.first.dx, points.first.dy);
+      for (var index = 1; index < points.length; index++) {
+        linePath.lineTo(points[index].dx, points[index].dy);
+      }
+
+      if (maximum > 0) {
+        final fillPath = Path.from(linePath)
+          ..lineTo(points.last.dx, baselineY)
+          ..lineTo(points.first.dx, baselineY)
+          ..close();
+        canvas.drawPath(fillPath, fillPaint);
+      }
+
+      final linePaint = Paint()
+        ..color = maximum > 0 ? AppColors.actionGreen : AppColors.freshMint.withValues(alpha: 0.72)
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+      canvas.drawPath(linePath, linePaint);
+    }
+
+    final filledDotPaint = Paint()..color = AppColors.actionGreen;
+    final hollowCenterPaint = Paint()..color = AppColors.surface;
+    final hollowRingPaint = Paint()
+      ..color = AppColors.actionGreen
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+      ..strokeWidth = 2.0;
+    final selectedHaloPaint = Paint()..color = AppColors.freshMint.withValues(alpha: 0.35);
 
-    canvas.drawPath(linePath, linePaint);
-
-    final safeIdx = highlightIndex.clamp(0, points.length - 1);
-    final highlight = points[safeIdx];
-    canvas.drawCircle(
-      highlight,
-      6,
-      Paint()..color = AppColors.primaryDark,
-    );
-    canvas.drawCircle(
-      highlight,
-      3,
-      Paint()..color = Colors.white,
-    );
+    for (var i = 0; i < points.length; i++) {
+      final point = points[i];
+      final isSelected = selectedIndex == i;
+      final hasValue = values[i] != null;
+      if (isSelected) {
+        canvas.drawCircle(point, 9.5, selectedHaloPaint);
+      }
+      if (hasValue) {
+        canvas.drawCircle(point, 4.2, filledDotPaint);
+        if (isSelected) canvas.drawCircle(point, 2.2, hollowCenterPaint);
+      } else {
+        canvas.drawCircle(point, 3.8, hollowCenterPaint);
+        canvas.drawCircle(point, 3.8, hollowRingPaint);
+      }
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _WeeklyTrendChartPainter oldDelegate) {
-    return oldDelegate.energyValues != energyValues || oldDelegate.highlightIndex != highlightIndex;
-  }
+  bool shouldRepaint(covariant _WeeklyTrendChartPainter oldDelegate) =>
+      !listEquals(oldDelegate.values, values) || oldDelegate.selectedIndex != selectedIndex;
 }
 
 class _RecentMealCard extends StatelessWidget {
   const _RecentMealCard({
     required this.onTap,
-    this.title = 'Nasi Ayam Goreng & Tumis',
-    this.subtitle = '12:05 WIB · Estimasi ~540 kkal',
+    required this.entry,
   });
 
   final VoidCallback onTap;
-  final String title;
-  final String subtitle;
+  final JournalEntry entry;
 
   @override
   Widget build(BuildContext context) {
+    final title = entry.title;
+    final subtitle = '${entry.timeLabel} · ${entry.portionSummary}';
+    Widget thumbnail = FlatFoodIllustration(
+      title: title,
+      seed: entry.id,
+      size: 48,
+      borderRadius: 14,
+    );
+
+    if (entry.hasActiveServerMedia && entry.mediaId != null) {
+      thumbnail = Consumer(
+        builder: (context, ref, _) {
+          final bytes = ref.watch(privateMediaBytesProvider(entry.mediaId!)).asData?.value;
+          if (bytes != null && bytes.isNotEmpty) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.memory(
+                bytes,
+                width: 48,
+                height: 48,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => FlatFoodIllustration(
+                  title: title,
+                  seed: entry.id,
+                  size: 48,
+                  borderRadius: 14,
+                ),
+              ),
+            );
+          }
+          return FlatFoodIllustration(
+            title: title,
+            seed: entry.id,
+            size: 48,
+            borderRadius: 14,
+          );
+        },
+      );
+    }
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -813,19 +1077,7 @@ class _RecentMealCard extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.softMint,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Icon(
-                Icons.qr_code_scanner_rounded,
-                color: AppColors.primaryGreen,
-                size: 22,
-              ),
-            ),
+            thumbnail,
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -835,6 +1087,7 @@ class _RecentMealCard extends StatelessWidget {
                     title,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: AppColors.textInk,
+                      fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -843,13 +1096,14 @@ class _RecentMealCard extends StatelessWidget {
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textMuted,
+                      fontSize: 12.5,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
+            SeporseeIcons.chevronRight(
+              size: 20,
               color: AppColors.textMuted,
             ),
           ],

@@ -90,15 +90,6 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
     context.go(AppRoutes.register);
   }
 
-  String _routeForOnboardingStep(int step) {
-    return switch (step) {
-      1 => AppRoutes.onboardingFocus,
-      2 => AppRoutes.onboardingAllergies,
-      3 => AppRoutes.onboardingStyle,
-      _ => AppRoutes.home,
-    };
-  }
-
   Future<void> _submitEmailLogin() async {
     if (_isSubmitting) {
       return;
@@ -147,7 +138,7 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
           );
           return;
         }
-        context.go(_routeForOnboardingStep(value.onboardingStep));
+        context.go(AppRoutes.forOnboardingStep(value.onboardingStep));
       case Failure<AuthLoginResult>(:final exception):
         setState(() {
           _isSubmitting = false;
@@ -175,7 +166,7 @@ final class _LoginScreenState extends ConsumerState<LoginScreen> {
     switch (result) {
       case Success<AuthLoginResult>(:final value):
         setState(() => _isSubmitting = false);
-        context.go(_routeForOnboardingStep(value.onboardingStep));
+        context.go(AppRoutes.forOnboardingStep(value.onboardingStep));
       case Failure<AuthLoginResult>(:final exception):
         setState(() {
           _isSubmitting = false;

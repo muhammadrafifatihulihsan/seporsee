@@ -1,13 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/flat_food_illustration.dart';
 import '../../../../core/widgets/seporsee_bottom_nav_bar.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
+import '../../../../core/widgets/seporsee_refresh_indicator.dart';
+import '../../../../core/widgets/seporsee_skeleton.dart';
+import '../../../../core/widgets/seporsee_top_app_bar.dart';
 import '../../domain/entities/journal_entry.dart';
 import '../providers/history_providers.dart';
 import '../widgets/history_detail_sheets.dart';
@@ -25,39 +31,36 @@ final class HistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: historyAsync.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primaryGreen),
-              ),
-              error: (error, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        'Gagal memuat riwayat jurnal',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.textInk,
-                          fontWeight: FontWeight.w700,
-                        ),
+      extendBody: true,
+      appBar: const SeporseeTopAppBar(),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: historyAsync.when(
+            loading: () => const HistorySkeletonView(),
+            error: (error, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      'Gagal memuat riwayat jurnal',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppColors.textInk,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(height: 8),
-                      FilledButton(
-                        onPressed: () => ref.invalidate(historyControllerProvider),
-                        child: const Text('Coba lagi'),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: () => ref.invalidate(historyControllerProvider),
+                      child: const Text('Coba lagi'),
+                    ),
+                  ],
                 ),
               ),
-              data: (viewState) => _HistoryTimelineBody(viewState: viewState),
             ),
+            data: (viewState) => _HistoryTimelineBody(viewState: viewState),
           ),
         ),
       ),
@@ -96,12 +99,17 @@ final class _HistoryTimelineBody extends ConsumerWidget {
       grouped.putIfAbsent(entry.dateGroupLabel, () => <JournalEntry>[]).add(entry);
     }
 
-    return RefreshIndicator(
-      color: AppColors.primaryGreen,
+    return SeporseeRefreshWrapper(
       onRefresh: () => ref.read(historyControllerProvider.notifier).refresh(),
       child: ListView(
+        scrollCacheExtent: const ScrollCacheExtent.pixels(600),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          SeporseeBottomNavBar.scrollBottomPadding(context),
+        ),
         children: <Widget>[
           Text(
             'Riwayat Jurnal',
@@ -116,7 +124,7 @@ final class _HistoryTimelineBody extends ConsumerWidget {
             'Ketuk foto untuk memperbesar atau buka hasil analisis',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: AppColors.textMuted,
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -238,44 +246,37 @@ final class _TimelineEntryRow extends ConsumerWidget {
         if (selected == null || !context.mounted) return;
         final err = await controller.updateMealType(entry: entry, mealType: selected);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(err?.message ?? 'Waktu makan diubah ke ${selected.label}.'),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showSeporseeToast(
+          context,
+          err?.message ?? 'Waktu makan diubah ke ${selected.label}.',
+          tone: err != null ? SeporseeToastTone.error : SeporseeToastTone.success,
         );
       case _EntryMenuAction.removeTemp:
         final result = await controller.removeTemporarily(entry);
         if (!context.mounted) return;
         switch (result) {
           case Success<JournalEntry>(:final value):
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text('${entry.title} dihapus dari riwayat.'),
-                  behavior: SnackBarBehavior.floating,
-                  action: SnackBarAction(
-                    label: 'Urungkan',
-                    onPressed: () {
-                      unawaited(controller.restoreEntry(value));
-                    },
-                  ),
-                ),
-              );
-          case Failure<JournalEntry>(:final exception):
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(exception.message), behavior: SnackBarBehavior.floating),
+            showSeporseeToast(
+              context,
+              '${entry.title} dihapus dari riwayat.',
+              tone: SeporseeToastTone.info,
+              action: SnackBarAction(
+                label: 'Urungkan',
+                onPressed: () {
+                  unawaited(controller.restoreEntry(value));
+                },
+              ),
             );
+          case Failure<JournalEntry>(:final exception):
+            showSeporseeToast(context, exception.message, tone: SeporseeToastTone.error);
         }
       case _EntryMenuAction.deletePhoto:
         final err = await controller.deleteEntryMedia(entry);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(err?.message ?? 'Foto server dihapus. Data gizi tetap tersimpan.'),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showSeporseeToast(
+          context,
+          err?.message ?? 'Foto server dihapus. Data gizi tetap tersimpan.',
+          tone: err != null ? SeporseeToastTone.error : SeporseeToastTone.success,
         );
       case _EntryMenuAction.deletePermanent:
         final confirmed = await showDialog<bool>(
@@ -301,11 +302,10 @@ final class _TimelineEntryRow extends ConsumerWidget {
         if (confirmed != true || !context.mounted) return;
         final err = await controller.deletePermanently(entry);
         if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(err?.message ?? 'Catatan jurnal dihapus permanen.'),
-            behavior: SnackBarBehavior.floating,
-          ),
+        showSeporseeToast(
+          context,
+          err?.message ?? 'Catatan jurnal dihapus permanen.',
+          tone: err != null ? SeporseeToastTone.error : SeporseeToastTone.success,
         );
     }
   }
@@ -388,33 +388,37 @@ final class _TimelineEntryRow extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
-                                  Container(
-                                    height: 21,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: entry.mealType == JournalMealType.snack
-                                          ? AppColors.softMint
-                                          : AppColors.limeMist,
-                                      borderRadius: BorderRadius.circular(10.5),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      entry.mealType.label,
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.actionGreen,
+                                  Flexible(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: entry.mealType == JournalMealType.snack
+                                            ? AppColors.softMint
+                                            : AppColors.limeMist,
+                                        borderRadius: BorderRadius.circular(11),
+                                      ),
+                                      child: Text(
+                                        entry.mealType.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.actionGreen,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                  const Spacer(),
+                                  const SizedBox(width: 6),
                                   Text(
                                     entry.timeLabel,
                                     style: const TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 11.5,
                                       fontWeight: FontWeight.w500,
                                       color: AppColors.textMuted,
                                     ),
@@ -430,7 +434,7 @@ final class _TimelineEntryRow extends ConsumerWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.textInk,
                                       ),
@@ -478,7 +482,7 @@ final class _TimelineEntryRow extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.textMuted,
                                 ),
@@ -494,10 +498,7 @@ final class _TimelineEntryRow extends ConsumerWidget {
                         Expanded(
                           flex: 15,
                           child: InkWell(
-                            onTap: () => showJournalAnalysisSheet(
-                              context,
-                              entry: entry,
-                            ),
+                            onTap: () => context.push(AppRoutes.scanResult, extra: entry),
                             borderRadius: BorderRadius.circular(17),
                             child: Container(
                               height: 34,
@@ -594,16 +595,14 @@ final class _ClickableFoodThumbnail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bgColor = entry.mealType == JournalMealType.snack
-        ? AppColors.softMint
-        : const Color(0xFFF4F1EA);
-
-    Widget imageWidget = Image.asset(
-      entry.photoAssetPath,
-      width: 72,
-      height: 72,
-      fit: BoxFit.cover,
+    Widget fallbackIllustration() => FlatFoodIllustration(
+      title: entry.title,
+      seed: entry.id,
+      size: 72,
+      borderRadius: 14,
     );
+
+    Widget imageWidget = fallbackIllustration();
 
     if (entry.hasActiveServerMedia && entry.mediaId != null) {
       final bytesAsync = ref.watch(privateMediaBytesProvider(entry.mediaId!));
@@ -614,6 +613,7 @@ final class _ClickableFoodThumbnail extends ConsumerWidget {
           width: 72,
           height: 72,
           fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallbackIllustration(),
         );
       }
     }
@@ -630,7 +630,7 @@ final class _ClickableFoodThumbnail extends ConsumerWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: bgColor,
+                color: AppColors.canvas,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.navBorder),
               ),

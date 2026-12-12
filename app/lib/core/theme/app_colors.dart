@@ -29,6 +29,21 @@ abstract final class AppColors {
   /// Warna hijau botanikal pekat untuk badge dan aksen gelap (`#24543D`).
   static const Color botanicalDepth = Color(0xFF24543D);
 
+  /// Awal gradien kartu hero Beranda (`#458062`).
+  static const Color botanicalHeroStart = Color(0xFF458062);
+
+  /// Titik tengah gradien kartu hero Beranda (`#336B50`).
+  static const Color botanicalHeroMid = Color(0xFF336B50);
+
+  /// Awal gradien tombol CTA hangat lime-mint (`#D9EC9E`).
+  static const Color warmLimeCtaStart = Color(0xFFD9EC9E);
+
+  /// Titik tengah gradien tombol CTA hangat lime-mint (`#9BE0B0`).
+  static const Color warmLimeCtaMid = Color(0xFF9BE0B0);
+
+  /// Akhir gradien tombol CTA hangat lime-mint (`#6DD09E`).
+  static const Color warmLimeCtaEnd = Color(0xFF6DD09E);
+
   /// Warna utama tombol dan penanda aksi primer (`#1E624B`).
   static const Color primaryGreen = Color(0xFF1E624B);
 

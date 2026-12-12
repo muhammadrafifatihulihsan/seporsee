@@ -98,6 +98,102 @@ abstract final class SeporseeIcons {
       painter: _NavProfilePainter(active: active),
     );
   }
+
+  /// Ikon kamera Flex Duo untuk CTA Scan Makanan, Asisten, dan tombol Jepret.
+  static Widget camera({
+    double size = 22,
+    Color strokeColor = AppColors.textInk,
+    Color? fillColor = AppColors.iconTintFill,
+  }) {
+    return _SvgVectorIcon(
+      size: size,
+      painter: _CameraIconPainter(
+        strokeColor: strokeColor,
+        fillColor: fillColor,
+      ),
+    );
+  }
+
+  /// Ikon galeri foto Flex Duo untuk Beranda dan layar Scan Kamera.
+  static Widget gallery({
+    double size = 22,
+    Color strokeColor = AppColors.actionGreen,
+    bool duotoneFill = true,
+  }) {
+    return _SvgVectorIcon(
+      size: size,
+      painter: _GalleryIconPainter(
+        strokeColor: strokeColor,
+        duotoneFill: duotoneFill,
+      ),
+    );
+  }
+
+  /// Ikon chat-bubble bergaris Flex Duo untuk Asisten Gizi AI.
+  static Widget assistant({
+    double size = 22,
+    Color strokeColor = AppColors.actionGreen,
+  }) {
+    return _SvgVectorIcon(
+      size: size,
+      painter: _AssistantIconPainter(strokeColor: strokeColor),
+    );
+  }
+
+  /// Ikon pembanding dua kolom Flex Duo untuk tombol mode Asisten AI.
+  static Widget compare({
+    double size = 20,
+    Color strokeColor = AppColors.actionGreen,
+  }) {
+    return _SvgVectorIcon(
+      size: size,
+      painter: _CompareIconPainter(strokeColor: strokeColor),
+    );
+  }
+
+  /// Ikon pesawat kertas Flex Duo untuk tombol kirim pesan Asisten AI.
+  static Widget send({
+    double size = 20,
+    Color strokeColor = AppColors.surface,
+  }) {
+    return _SvgVectorIcon(
+      size: size,
+      painter: _SendIconPainter(strokeColor: strokeColor),
+    );
+  }
+
+  /// Ikon mikrofon Flex Duo untuk dikte catatan porsi makanan.
+  static Widget mic({
+    double size = 22,
+    Color strokeColor = AppColors.textInk,
+  }) {
+    return _SvgVectorIcon(
+      size: size,
+      painter: _MicIconPainter(strokeColor: strokeColor),
+    );
+  }
+
+  /// Ikon petir Flex Duo untuk tombol lampu kilat layar Scan Kamera.
+  static Widget flash({
+    double size = 22,
+    Color strokeColor = AppColors.actionGreen,
+  }) {
+    return _SvgVectorIcon(
+      size: size,
+      painter: _FlashIconPainter(strokeColor: strokeColor),
+    );
+  }
+
+  /// Ikon reticle scan berwarna hijau/kustom untuk kartu sajian terbaru Beranda.
+  static Widget scanReticle({
+    double size = 24,
+    Color strokeColor = AppColors.actionGreen,
+  }) {
+    return _SvgVectorIcon(
+      size: size,
+      painter: _ColoredScanReticlePainter(strokeColor: strokeColor),
+    );
+  }
 }
 
 final class _SvgVectorIcon extends StatelessWidget {
@@ -363,29 +459,49 @@ final class _NavScanPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 24, size.height / 24);
-    final stroke = _strokePaint(color: AppColors.surface, width: 1.95);
+    final stroke = _strokePaint(color: AppColors.surface, width: 2.05);
+    // 4 sudut viewfinder membulat modern
     final corners = Path()
-      ..moveTo(4.5, 8.5)
-      ..lineTo(4.5, 6.5)
-      ..arcToPoint(const Offset(6.5, 4.5), radius: const Radius.circular(2))
-      ..lineTo(8.5, 4.5)
-      ..moveTo(15.5, 4.5)
-      ..lineTo(17.5, 4.5)
-      ..arcToPoint(const Offset(19.5, 6.5), radius: const Radius.circular(2))
-      ..lineTo(19.5, 8.5)
-      ..moveTo(19.5, 15.5)
-      ..lineTo(19.5, 17.5)
-      ..arcToPoint(const Offset(17.5, 19.5), radius: const Radius.circular(2))
-      ..lineTo(15.5, 19.5)
-      ..moveTo(8.5, 19.5)
-      ..lineTo(6.5, 19.5)
-      ..arcToPoint(const Offset(4.5, 17.5), radius: const Radius.circular(2))
-      ..lineTo(4.5, 15.5);
+      ..moveTo(3.8, 8.2)
+      ..lineTo(3.8, 6.2)
+      ..arcToPoint(const Offset(6.2, 3.8), radius: const Radius.circular(2.4))
+      ..lineTo(8.2, 3.8)
+      ..moveTo(15.8, 3.8)
+      ..lineTo(17.8, 3.8)
+      ..arcToPoint(const Offset(20.2, 6.2), radius: const Radius.circular(2.4))
+      ..lineTo(20.2, 8.2)
+      ..moveTo(20.2, 15.8)
+      ..lineTo(20.2, 17.8)
+      ..arcToPoint(const Offset(17.8, 20.2), radius: const Radius.circular(2.4))
+      ..lineTo(15.8, 20.2)
+      ..moveTo(8.2, 20.2)
+      ..lineTo(6.2, 20.2)
+      ..arcToPoint(const Offset(3.8, 17.8), radius: const Radius.circular(2.4))
+      ..lineTo(3.8, 15.8);
     canvas.drawPath(corners, stroke);
+
+    // Kilau AI 4-titik di tengah sebagai ikon smart food scan
+    final sparkle = Path()
+      ..moveTo(12, 6.6)
+      ..quadraticBezierTo(12.35, 11.4, 17.2, 12)
+      ..quadraticBezierTo(12.35, 12.6, 12, 17.4)
+      ..quadraticBezierTo(11.65, 12.6, 6.8, 12)
+      ..quadraticBezierTo(11.65, 11.4, 12, 6.6)
+      ..close();
+    canvas.drawPath(
+      sparkle,
+      Paint()
+        ..color = AppColors.surface
+        ..style = PaintingStyle.fill,
+    );
+
+    // Aksen titik kilau kecil di sudut kanan atas
     canvas.drawCircle(
-      const Offset(12, 12),
-      3,
-      _strokePaint(color: AppColors.surface, width: 1.85),
+      const Offset(16.6, 7.4),
+      1.15,
+      Paint()
+        ..color = AppColors.surface.withValues(alpha: 0.9)
+        ..style = PaintingStyle.fill,
     );
     canvas.restore();
   }
@@ -450,4 +566,295 @@ final class _NavProfilePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _NavProfilePainter oldDelegate) => oldDelegate.active != active;
+}
+
+final class _CameraIconPainter extends CustomPainter {
+  const _CameraIconPainter({
+    required this.strokeColor,
+    required this.fillColor,
+  });
+
+  final Color strokeColor;
+  final Color? fillColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final body = Path()
+      ..moveTo(4, 8)
+      ..arcToPoint(const Offset(6, 6), radius: const Radius.circular(2))
+      ..lineTo(8.2, 6)
+      ..lineTo(9.6, 4.2)
+      ..lineTo(14.4, 4.2)
+      ..lineTo(15.8, 6)
+      ..lineTo(18, 6)
+      ..arcToPoint(const Offset(20, 8), radius: const Radius.circular(2))
+      ..lineTo(20, 17.5)
+      ..arcToPoint(const Offset(18, 19.5), radius: const Radius.circular(2))
+      ..lineTo(6, 19.5)
+      ..arcToPoint(const Offset(4, 17.5), radius: const Radius.circular(2))
+      ..close();
+    if (fillColor != null) {
+      canvas.drawPath(
+        body,
+        Paint()
+          ..color = fillColor!.withValues(alpha: 0.85)
+          ..style = PaintingStyle.fill,
+      );
+    }
+    final stroke = _strokePaint(color: strokeColor);
+    canvas.drawPath(body, stroke);
+    if (fillColor != null) {
+      canvas.drawCircle(
+        const Offset(12, 12.5),
+        3.4,
+        Paint()
+          ..color = AppColors.surface
+          ..style = PaintingStyle.fill,
+      );
+    }
+    canvas.drawCircle(const Offset(12, 12.5), 3.4, stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _CameraIconPainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor || oldDelegate.fillColor != fillColor;
+}
+
+final class _GalleryIconPainter extends CustomPainter {
+  const _GalleryIconPainter({
+    required this.strokeColor,
+    required this.duotoneFill,
+  });
+
+  final Color strokeColor;
+  final bool duotoneFill;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final frame = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(4, 4.5, 16, 15),
+      const Radius.circular(3),
+    );
+    if (duotoneFill) {
+      canvas.drawRRect(frame, _duotoneFillPaint());
+    }
+    final stroke = _strokePaint(color: strokeColor);
+    canvas.drawRRect(frame, stroke);
+    canvas.drawCircle(
+      const Offset(9, 9.2),
+      1.4,
+      Paint()
+        ..color = strokeColor
+        ..style = PaintingStyle.fill,
+    );
+    final hills = Path()
+      ..moveTo(5.5, 16.5)
+      ..lineTo(10.2, 12)
+      ..lineTo(13.4, 14.8)
+      ..lineTo(16, 12.6)
+      ..lineTo(18.5, 16.5);
+    canvas.drawPath(hills, stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _GalleryIconPainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor || oldDelegate.duotoneFill != duotoneFill;
+}
+
+final class _AssistantIconPainter extends CustomPainter {
+  const _AssistantIconPainter({required this.strokeColor});
+
+  final Color strokeColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final bubble = Path()
+      ..moveTo(4.5, 7)
+      ..arcToPoint(const Offset(7.5, 4), radius: const Radius.circular(3))
+      ..lineTo(16.5, 4)
+      ..arcToPoint(const Offset(19.5, 7), radius: const Radius.circular(3))
+      ..lineTo(19.5, 14)
+      ..arcToPoint(const Offset(16.5, 17), radius: const Radius.circular(3))
+      ..lineTo(9.6, 17)
+      ..lineTo(5.8, 19.9)
+      ..cubicTo(5.14, 20.4, 4.5, 19.93, 4.5, 19.1)
+      ..close();
+    canvas.drawPath(bubble, _duotoneFillPaint());
+    final stroke = _strokePaint(color: strokeColor);
+    canvas.drawPath(bubble, stroke);
+    canvas.drawLine(const Offset(8.5, 9), const Offset(15.5, 9), stroke);
+    canvas.drawLine(const Offset(8.5, 12.5), const Offset(13.2, 12.5), stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _AssistantIconPainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor;
+}
+
+final class _CompareIconPainter extends CustomPainter {
+  const _CompareIconPainter({required this.strokeColor});
+
+  final Color strokeColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final left = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(4.5, 5, 6, 14),
+      const Radius.circular(2.2),
+    );
+    final right = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(13.5, 5, 6, 14),
+      const Radius.circular(2.2),
+    );
+    canvas.drawRRect(left, _duotoneFillPaint());
+    canvas.drawRRect(right, _duotoneFillPaint());
+    final stroke = _strokePaint(color: strokeColor);
+    canvas.drawRRect(left, stroke);
+    canvas.drawRRect(right, stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _CompareIconPainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor;
+}
+
+final class _SendIconPainter extends CustomPainter {
+  const _SendIconPainter({required this.strokeColor});
+
+  final Color strokeColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final stroke = _strokePaint(color: strokeColor, width: 1.9);
+    final plane = Path()
+      ..moveTo(20, 4)
+      ..lineTo(3.5, 10.6)
+      ..lineTo(10.5, 13.5)
+      ..lineTo(13.4, 20.5)
+      ..close();
+    canvas.drawPath(plane, stroke);
+    canvas.drawLine(const Offset(10.5, 13.5), const Offset(20, 4), stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SendIconPainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor;
+}
+
+final class _MicIconPainter extends CustomPainter {
+  const _MicIconPainter({required this.strokeColor});
+
+  final Color strokeColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final capsule = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(9, 4, 6, 10),
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(capsule, _duotoneFillPaint());
+    final stroke = _strokePaint(color: strokeColor);
+    canvas.drawRRect(capsule, stroke);
+    final arc = Path()
+      ..moveTo(6.5, 11.5)
+      ..arcToPoint(
+        const Offset(17.5, 11.5),
+        radius: const Radius.circular(5.5),
+        clockwise: false,
+      );
+    canvas.drawPath(arc, stroke);
+    canvas.drawLine(const Offset(12, 17), const Offset(12, 20), stroke);
+    canvas.drawLine(const Offset(9, 20), const Offset(15, 20), stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _MicIconPainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor;
+}
+
+final class _FlashIconPainter extends CustomPainter {
+  const _FlashIconPainter({required this.strokeColor});
+
+  final Color strokeColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final bolt = Path()
+      ..moveTo(13.2, 3.5)
+      ..lineTo(6, 13.2)
+      ..lineTo(11.6, 13.2)
+      ..lineTo(10.8, 20.5)
+      ..lineTo(18, 10.8)
+      ..lineTo(12.4, 10.8)
+      ..close();
+    canvas.drawPath(bolt, _duotoneFillPaint());
+    canvas.drawPath(bolt, _strokePaint(color: strokeColor));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _FlashIconPainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor;
+}
+
+final class _ColoredScanReticlePainter extends CustomPainter {
+  const _ColoredScanReticlePainter({required this.strokeColor});
+
+  final Color strokeColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final stroke = _strokePaint(color: strokeColor, width: 1.95);
+    final corners = Path()
+      ..moveTo(4.5, 8.5)
+      ..lineTo(4.5, 6.5)
+      ..arcToPoint(const Offset(6.5, 4.5), radius: const Radius.circular(2))
+      ..lineTo(8.5, 4.5)
+      ..moveTo(15.5, 4.5)
+      ..lineTo(17.5, 4.5)
+      ..arcToPoint(const Offset(19.5, 6.5), radius: const Radius.circular(2))
+      ..lineTo(19.5, 8.5)
+      ..moveTo(19.5, 15.5)
+      ..lineTo(19.5, 17.5)
+      ..arcToPoint(const Offset(17.5, 19.5), radius: const Radius.circular(2))
+      ..lineTo(15.5, 19.5)
+      ..moveTo(8.5, 19.5)
+      ..lineTo(6.5, 19.5)
+      ..arcToPoint(const Offset(4.5, 17.5), radius: const Radius.circular(2))
+      ..lineTo(4.5, 15.5);
+    canvas.drawPath(corners, stroke);
+    canvas.drawCircle(const Offset(12, 12), 3, _duotoneFillPaint());
+    canvas.drawCircle(
+      const Offset(12, 12),
+      3,
+      _strokePaint(color: strokeColor, width: 1.85),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ColoredScanReticlePainter oldDelegate) =>
+      oldDelegate.strokeColor != strokeColor;
 }

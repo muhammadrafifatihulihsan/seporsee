@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -79,8 +81,12 @@ final class _FlexDuoPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final scale = math.min(size.width, size.height) / 24;
+    final dx = (size.width - 24 * scale) / 2;
+    final dy = (size.height - 24 * scale) / 2;
     canvas.save();
-    canvas.scale(size.width / 24, size.height / 24);
+    canvas.translate(dx, dy);
+    canvas.scale(scale, scale);
 
     final duoFill = Paint()
       ..color = AppColors.flexDuoFill.withValues(alpha: 0.85)
@@ -258,8 +264,12 @@ final class _GoogleBrandPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final scale = math.min(size.width, size.height) / 24;
+    final dx = (size.width - 24 * scale) / 2;
+    final dy = (size.height - 24 * scale) / 2;
     canvas.save();
-    canvas.scale(size.width / 24, size.height / 24);
+    canvas.translate(dx, dy);
+    canvas.scale(scale, scale);
 
     final blue = Path()
       ..moveTo(21.0, 12.2)

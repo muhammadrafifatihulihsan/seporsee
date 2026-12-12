@@ -119,7 +119,7 @@ final class AuthHeader extends StatelessWidget {
                           fontSize: 13.5,
                           fontWeight: FontWeight.w500,
                           color: AppColors.textMuted,
-                          height: 1.4,
+                          height: 1.35,
                         ),
                       ),
                     ],

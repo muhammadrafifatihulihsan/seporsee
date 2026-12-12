@@ -76,7 +76,7 @@ node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"
 | `GOOGLE_SERVER_CLIENT_ID` | Web Application OAuth 2.0 Client ID from Google Cloud Console (used as JWT `aud` when verifying Android Credential Manager ID tokens). |
 | `DEEPSEEK_API_KEY` | Server-side API key from DeepSeek Platform. When empty, the API automatically falls back to deterministic local catalog matching and grounded local RAG responses. |
 | `DEEPSEEK_BASE_URL` | Default `https://api.deepseek.com` (must be `https:` outside loopback). |
-| `DEEPSEEK_VISION_MODEL` / `DEEPSEEK_CHAT_MODEL` | Default `deepseek-chat`. |
+| `DEEPSEEK_VISION_MODEL` / `DEEPSEEK_CHAT_MODEL` | Default `deepseek-flash`. The official DeepSeek endpoint also maps the retired `deepseek-chat` override to Flash. Set the vision model to an image-capable model when using a custom gateway. |
 
 ---
 
@@ -147,11 +147,13 @@ The Nutrition Assistant supports both standard JSON (`POST /v1/conversations/{id
 
 **Stream event contract:**
 - `event: status` → `{"stage":"retrieving"|"streaming","message":"..."}`
-- `event: delta` → `{"index":0,"text":"..."}` (chunked verified text for real-time typing UI)
+- `event: delta` → `{"index":0,"text":"..."}` (one validated text payload for existing consumers)
 - `event: done` → `{"userMessage":{...},"assistantMessage":{...}}` (final persisted message with `comparisonTable`, `allergyNotice`, `citations`, `preferenceProposal`, `educationNotice`)
 - `event: error` → `{"error":"...","message":"..."}`
 
 ---
+
+The SSE request also accepts an optional `photos` array in comparison mode. Supply exactly two distinct `{ mediaId, kind }` items of the same kind (`meal` or `product`), using active private `scan_draft` uploads. The server verifies ownership and expiry before a vision call. For eligible recipe or menu consultations the backend can call DeepSeek `/v1/tools/search` with a generic food query and a three-second deadline. Source cards identify the public results separately from curated documents.
 
 ## 4. Production Deployment with Docker & Cloudflare Tunnel
 

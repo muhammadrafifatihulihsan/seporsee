@@ -64,6 +64,13 @@ void main() {
         expect(find.text('Ketentuan & Privasi'), findsOneWidget);
         expect(find.text('Berlaku sejak 5 Desember 2026'), findsOneWidget);
 
+        // Pastikan header rata kiri pada margin 24px (tidak menyusut ke tengah layar).
+        expect(tester.getTopLeft(find.text('Ketentuan & Privasi')).dx, closeTo(24.0, 2.0));
+        expect(
+          tester.getTopLeft(find.text('Berlaku sejak 5 Desember 2026')).dx,
+          closeTo(24.0, 2.0),
+        );
+
         expect(find.text('Syarat & Ketentuan'), findsOneWidget);
         expect(find.text('Edukasi gizi, bukan saran medis'), findsOneWidget);
         expect(find.text('Estimasi foto & periksa ulang label'), findsOneWidget);

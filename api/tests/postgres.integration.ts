@@ -7,6 +7,11 @@ import pg from 'pg';
 
 import { createApiServer } from '../src/app.ts';
 import { loadApiConfig } from '../src/config/env.ts';
+import {
+  createConversation,
+  getConversation,
+  readAssistantTurns,
+} from '../src/modules/assistant/conversations.ts';
 import { hashPassword } from '../src/modules/auth/password-policy.ts';
 import { cleanupRegistrationBatch } from '../src/modules/auth/registration-cleanup.ts';
 import { issueSession } from '../src/modules/auth/sessions.ts';
@@ -36,6 +41,39 @@ async function accountFixture(pool: pg.Pool, nickname: string, passwordHash = '$
   );
   return accountId;
 }
+
+test('riwayat asisten mempertahankan pembuka serta urutan giliran lama dengan timestamp sama', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const owner = await accountFixture(pool, 'Konteks chat');
+  const created = await createConversation(pool, owner, { mode: 'consultation' });
+  assert.equal(created.status, 201);
+  const id = created.conversation.conversationId;
+  await pool.query(
+    `INSERT INTO seporsee.assistant_messages (id, conversation_id, role, mode, content, created_at)
+     SELECT gen_random_uuid(), $1, role, 'consultation', role || ':' || i,
+            CURRENT_TIMESTAMP + make_interval(secs => i)
+     FROM generate_series(1, 11) AS i CROSS JOIN (VALUES ('user'), ('assistant')) AS turns(role)`,
+    [id],
+  );
+  const history = await readAssistantTurns(pool, id);
+  assert.equal(history.length, 18);
+  assert.deepEqual(
+    history.slice(0, 4).map(({ content }) => content),
+    ['user:1', 'assistant:1', 'user:4', 'assistant:4'],
+  );
+  assert.deepEqual(
+    history.slice(-2).map(({ content }) => content),
+    ['user:11', 'assistant:11'],
+  );
+  const detail = await getConversation(pool, owner, id);
+  assert.deepEqual(
+    detail?.messages.slice(0, 2).map(({ content }) => content),
+    ['user:1', 'assistant:1'],
+  );
+});
 
 test('login sandi menerbitkan sesi dan membatasi alamat dengan respons kredensial netral', async (t) => {
   assert.ok(process.env.TEST_DATABASE_URL);
@@ -362,6 +400,8 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
   const label = {
     productName: 'Biskuit Jurnal',
+    category: 'snack',
+    description: 'Satu sajian saat istirahat.',
     basis: 'serving',
     servingSize: { amount: '30', unit: 'g' },
     packageServings: '4',
@@ -386,6 +426,7 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   const home = () => app.inject({ url: '/v1/home', headers: ownerHeaders });
   const hidden = (await home()).json();
   assert.equal(hidden.summary, null);
+  assert.equal(hidden.guidanceTotals, null);
   assert.deepEqual(hidden.latestEntries, []);
   const midnight = new Date(`${hidden.date}T00:00:00+07:00`);
   const yesterday = new Date(midnight.getTime() - 1).toISOString();
@@ -435,6 +476,8 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   };
   const today = await save(todayIntent);
   assert.equal(today.statusCode, 201);
+  assert.equal(today.json().productCategory, 'snack');
+  assert.equal(today.json().productDescription, 'Satu sajian saat istirahat.');
   const pageOne = await app.inject({ url: '/v1/journal-entries?limit=1', headers: ownerHeaders });
   assert.equal(pageOne.json().entries[0].entryId, today.json().entryId);
   const pageTwo = await app.inject({
@@ -457,6 +500,7 @@ test('label yang dikonfirmasi baru masuk Beranda setelah disimpan sekali ke jurn
   assert.equal(view.json().summary.entryCount, 1);
   assert.equal(view.json().summary.energyEntryCount, 1);
   assert.equal(view.json().summary.proteinEntryCount, 0);
+  assert.deepEqual(view.json().guidanceTotals, { energyKcal: '0' });
   assert.equal(view.json().summary.proteinG, null);
   assert.equal(view.json().trend.length, 7);
   assert.equal(view.json().trend[5].energyKcal, '140');
@@ -918,6 +962,74 @@ function createMemoryStorage() {
   };
   return { objects, storage };
 }
+
+test('analisis label mengirim foto draf milik akun ke vision walau hanya berisi komposisi', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const { storage } = createMemoryStorage();
+  let calls = 0;
+  const app = createApiServer(config, undefined, {
+    storage,
+    labelVisionProvider: async ({ imageBase64, imageContentType }) => {
+      calls += 1;
+      assert.equal(imageContentType, 'image/jpeg');
+      assert.ok(
+        Buffer.from(imageBase64, 'base64')
+          .subarray(0, 2)
+          .equals(Buffer.from([0xff, 0xd8])),
+      );
+      return {
+        productName: null,
+        category: null,
+        basis: null,
+        servingAmount: null,
+        servingUnit: null,
+        packageServings: null,
+        nutrients: {},
+        ingredients: 'Tepung terigu, gula',
+      };
+    },
+  });
+  t.after(() => app.close());
+  const ownerId = await accountFixture(pool, 'Uji Foto Label');
+  const owner = await issueSession(pool, ownerId);
+  const other = await issueSession(pool, await accountFixture(pool, 'Akun Lain Label'));
+  const ownerHeaders = { authorization: `Bearer ${owner.accessToken}` };
+  const otherHeaders = { authorization: `Bearer ${other.accessToken}` };
+  const uploaded = await app.inject({
+    method: 'POST',
+    url: '/v1/media/uploads?purpose=scan_draft',
+    headers: { ...ownerHeaders, 'content-type': 'image/jpeg' },
+    payload: sampleJpeg('LABEL'),
+  });
+  assert.equal(uploaded.statusCode, 201);
+  const { mediaId } = uploaded.json();
+  const analyze = (headers: Record<string, string>) =>
+    app.inject({
+      method: 'POST',
+      url: '/v1/scans/label-analysis',
+      headers,
+      payload: { mediaId },
+    });
+  assert.equal((await analyze({})).statusCode, 401);
+  assert.equal((await analyze(otherHeaders)).statusCode, 404);
+  assert.equal(calls, 0);
+  const result = await analyze(ownerHeaders);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.headers['cache-control'], 'no-store');
+  assert.equal(result.json().ingredients, 'Tepung terigu, gula');
+  assert.deepEqual(result.json().nutrients, {});
+  assert.equal(result.json().basis, null);
+  assert.equal(calls, 1);
+  await pool.query(
+    "UPDATE seporsee.media_objects SET state = 'deleted', deleted_at = clock_timestamp() WHERE id = $1",
+    [mediaId],
+  );
+  assert.equal((await analyze(ownerHeaders)).statusCode, 404);
+  assert.equal(calls, 1);
+});
 
 test('foto jurnal privat dibersihkan dari EXIF, dibatasi 10 hari, dan dibersihkan saat kedaluwarsa atau akun dihapus', async (t) => {
   assert.ok(process.env.TEST_DATABASE_URL);
@@ -1705,6 +1817,32 @@ test('asisten gizi menghasilkan tabel perbandingan per 100 g, sitasi RAG BGN, ko
   assert.equal(summary.conversationCount, 2);
 });
 
+test('contoh pecel ayam masuk retrieval hanya setelah versi contoh ditinjau', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
+  t.after(() => pool.end());
+  const slug = 'contoh-porsi-hidangan-lokal';
+  const versionId = '31000000-0000-4000-8000-000000000020';
+  const hits = async () =>
+    (await searchPublishedKnowledge(pool, 'pecel ayam', 10)).filter(
+      (item) => item.documentSlug === slug,
+    );
+  assert.deepEqual(await hits(), []);
+  const published = await publishKnowledgeVersion(pool, versionId, 'Isolated recipe verification');
+  assert.equal(published.ok, true);
+  try {
+    const passages = await hits();
+    assert.ok(
+      passages.some((passage) => passage.pageNumber === 1 && /494,5 kkal/u.test(passage.excerpt)),
+    );
+  } finally {
+    assert.equal(
+      await revokeKnowledgeVersion(pool, versionId, 'End isolated recipe verification'),
+      true,
+    );
+  }
+});
+
 test('rute HTTP RAG mengembalikan dokumen terbit, pencarian sitasi halaman, dan membatasi terbit/cabut hanya untuk operator', async (t) => {
   assert.ok(process.env.TEST_DATABASE_URL);
   const operatorKey = randomBytes(24).toString('hex');
@@ -2083,4 +2221,83 @@ test('streaming SSE asisten gizi mengirim event status, delta, done dan akun see
   const combinedDelta = deltas.map((d) => String(d.data.text)).join('');
   assert.equal(combinedDelta, doneEvent.data.assistantMessage.content);
   assert.ok(doneEvent.data.assistantMessage.structured.comparisonTable);
+});
+
+test('SSE perbandingan hanya mengirim dua foto draf sejenis milik pemanggil ke penyedia', async (t) => {
+  assert.ok(process.env.TEST_DATABASE_URL);
+  const config = loadApiConfig({ NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL });
+  const pool = new pg.Pool(config.database);
+  t.after(() => pool.end());
+  const { storage } = createMemoryStorage();
+  let providerCalls = 0;
+  const app = createApiServer(config, undefined, {
+    storage,
+    async assistantProvider(input) {
+      providerCalls += 1;
+      assert.equal(input.photoComparison?.kind, 'product');
+      assert.equal(input.photoComparison?.imageUrls.length, 2);
+      assert.ok(
+        input.photoComparison.imageUrls.every((url) => url.startsWith('data:image/jpeg;base64,')),
+      );
+      return {
+        output: { summary: 'Dua produk bisa dibandingkan dari komposisinya.', citedKeys: [] },
+        meta: {
+          provider: 'deepseek-chat',
+          model: 'fixture',
+          latencyMs: 1,
+          promptTokens: null,
+          completionTokens: null,
+          cacheHitTokens: null,
+        },
+      };
+    },
+  });
+  t.after(() => app.close());
+  const owner = await issueSession(pool, await accountFixture(pool, 'Pemilik perbandingan foto'));
+  const foreign = await issueSession(pool, await accountFixture(pool, 'Pemilik foto lain'));
+  const headers = { authorization: `Bearer ${owner.accessToken}` };
+  const upload = async (accessToken: string, tag: string): Promise<string> => {
+    const result = await app.inject({
+      method: 'POST',
+      url: '/v1/media/uploads?purpose=scan_draft',
+      headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'image/jpeg' },
+      payload: sampleJpeg(tag),
+    });
+    assert.equal(result.statusCode, 201);
+    return result.json().mediaId;
+  };
+  const [first, second, foreignId] = await Promise.all([
+    upload(owner.accessToken, 'A'),
+    upload(owner.accessToken, 'B'),
+    upload(foreign.accessToken, 'C'),
+  ]);
+  const created = await app.inject({
+    method: 'POST',
+    url: '/v1/conversations',
+    headers,
+    payload: { mode: 'comparison' },
+  });
+  assert.equal(created.statusCode, 201);
+  const { conversationId } = created.json();
+  const compare = (mediaId: string, kind = 'product') =>
+    app.inject({
+      method: 'POST',
+      url: `/v1/conversations/${conversationId}/messages/stream`,
+      headers,
+      payload: {
+        mode: 'comparison',
+        message: 'Bandingkan dua foto ini.',
+        photos: [
+          { mediaId: first, kind: 'product' },
+          { mediaId, kind },
+        ],
+      },
+    });
+
+  assert.match((await compare(second, 'meal')).body, /event: error/u);
+  assert.match((await compare(foreignId)).body, /event: error/u);
+  assert.match((await compare(first)).body, /event: error/u);
+  assert.equal(providerCalls, 0);
+  assert.match((await compare(second)).body, /event: done/u);
+  assert.equal(providerCalls, 1);
 });

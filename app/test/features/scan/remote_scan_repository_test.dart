@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:seporsee/core/auth/auth_session.dart';
+import 'package:seporsee/core/auth/journal_revision_cache.dart';
 import 'package:seporsee/core/auth/session_storage.dart';
 import 'package:seporsee/core/error/result.dart';
 import 'package:seporsee/core/network/api_endpoints.dart';
@@ -15,6 +17,66 @@ import 'package:seporsee/features/scan/domain/entities/scan_models.dart';
 import 'package:uuid/uuid.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('revisi jurnal yang sama dibaca lokal, revisi lain dan logout kembali ke API', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final cache = JournalRevisionCache(const FlutterSecureStorage());
+    final storage = SecureSessionStorage(journalRevisionCache: cache);
+    final now = DateTime.now().toUtc();
+    await storage.writeSession(
+      AuthSession(
+        accountId: 'owner',
+        accessToken: 'token',
+        refreshToken: 'refresh',
+        accessExpiresAt: now.add(const Duration(minutes: 15)),
+        refreshExpiresAt: now.add(const Duration(days: 7)),
+      ),
+    );
+    var apiReads = 0;
+    final api = SeporseeApiClient(
+      baseUri: Uri.parse('https://example.invalid'),
+      sessionStorage: storage,
+      httpClient: MockClient((request) async {
+        apiReads++;
+        final revision = int.parse(request.url.queryParameters['revision']!);
+        return http.Response(
+          jsonEncode({
+            'kind': 'meal',
+            'scanId': 'scan',
+            'revision': revision,
+            'status': 'confirmed',
+            'meal': {'title': 'Nasi'},
+            'result': {
+              'consumed': {'energyKcal': '${revision * 100}'},
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    RemoteScanRepository repository() => RemoteScanRepository(
+      apiClient: api,
+      uuid: const Uuid(),
+      revisionCache: cache,
+      readAccountId: () => 'owner',
+    );
+    Future<String?> read(int revision) async {
+      final result = await repository().getMealRevision(scanId: 'scan', revision: revision);
+      return result.valueOrNull?.result?.consumed['energyKcal'];
+    }
+
+    expect(await read(2), '200');
+    expect(await read(2), '200');
+    expect(apiReads, 1);
+    expect(await cache.read('other', 'scan', 2), isNull);
+    expect(await read(3), '300');
+    expect(await read(2), '200');
+    expect(apiReads, 2);
+    await storage.clearSession();
+    expect(await cache.read('owner', 'scan', 2), isNull);
+  });
+
   group('RemoteScanRepository', () {
     test('alur meal scan: upload raw binary -> scans -> confirm -> saveToJournal', () async {
       final now = DateTime.now().toUtc();
@@ -30,6 +92,7 @@ void main() {
       const scanId = '00000000-0000-4000-8000-000000000101';
       const mediaId = '00000000-0000-4000-8000-000000000201';
       var journalPhotoUploaded = false;
+      Map<String, dynamic>? firstJournalRequest;
 
       final mockClient = MockClient((request) async {
         if (request.url.path == ApiEndpoints.mediaUploads) {
@@ -134,6 +197,11 @@ void main() {
           expect(body['scanRevision'], 2);
           expect(body['mealType'], 'lunch');
           expect((body['saveId'] as String).length, greaterThan(10));
+          if (firstJournalRequest == null) {
+            firstJournalRequest = body;
+            return http.Response('{"error":"SERVICE_UNAVAILABLE","message":"Coba lagi."}', 503);
+          }
+          expect(body, firstJournalRequest);
           return http.Response(
             jsonEncode(<String, dynamic>{
               'entryId': '00000000-0000-4000-8000-000000000401',
@@ -197,6 +265,12 @@ void main() {
       );
       expect(confirmed.valueOrNull?.result?.consumed['fibreG'], '3.2');
 
+      final firstSave = await repo.saveToJournal(
+        scanId: scanId,
+        scanRevision: 2,
+        mealType: JournalMealType.lunch,
+      );
+      expect(firstSave, isA<Failure<JournalEntry>>());
       final saved = await repo.saveToJournal(
         scanId: scanId,
         scanRevision: 2,

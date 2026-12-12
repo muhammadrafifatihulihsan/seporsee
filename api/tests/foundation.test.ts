@@ -112,6 +112,7 @@ test('Swagger lokal memuat operasi layanan dan dokumen legal publik', async (t) 
     '/v1/media/uploads',
     '/v1/media/{id}/content',
     '/v1/scans',
+    '/v1/scans/label-analysis',
     '/v1/scans/{id}',
     '/v1/scans/{id}/confirmations',
   ]);

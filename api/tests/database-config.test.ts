@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { loadDatabaseConnection } from '../src/config/database.ts';
 import { loadApiConfig } from '../src/config/env.ts';
+import { createDatabasePool } from '../src/postgres/pool.ts';
 
 const fixtureUrl = 'postgresql://fixture:placeholder@db.example.invalid:5432/seporsee';
 
@@ -122,4 +123,21 @@ test('konfigurasi proxy, CORS, dan token operator divalidasi secara ketat', () =
   const prodWithDocs = loadApiConfig({ NODE_ENV: 'production', DOCS_TOKEN: validToken });
   assert.equal(prodWithDocs.docsEnabled, true);
   assert.equal(prodWithDocs.docsToken, validToken);
+});
+
+test('pool database memasang penangan galat koneksi idle agar ECONNRESET tidak mematikan server', async () => {
+  const connection = loadDatabaseConnection('DATABASE_URL', {
+    NODE_ENV: 'production',
+    DATABASE_URL: `${fixtureUrl}?sslmode=verify-full`,
+  });
+  assert.ok(connection);
+  const pool = createDatabasePool(connection);
+  try {
+    assert.ok(pool.listenerCount('error') >= 1);
+    assert.doesNotThrow(() => {
+      pool.emit('error', Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' }));
+    });
+  } finally {
+    await pool.end();
+  }
 });

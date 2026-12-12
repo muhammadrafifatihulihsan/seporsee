@@ -54,6 +54,26 @@ Di bagian kedua, dokumen ini merangkum **seluruh daftar tindakan, file konfigura
 
 ## 3. Status Pengujian: Sudah Terverifikasi vs Belum Dapat Diuji Lokal
 
+### Pengecekan Asisten dan akses produksi 11 Desember 2026
+
+- [x] Pakai header logo seporsee dan navbar bawah. Isi ruang di antaranya dengan pesan, kolom ketik, dan lampiran. Terapkan gelembung Warm Lime-Mint dan teks pesan 16 sp.
+- [x] Uji batal dari Galeri tanpa meninggalkan draf. Gunakan rute kamera lampiran khusus dan hilangkan badge pada pratinjau Scan.
+- [x] Jalankan Object Detection, Image Labeling sebagai pemeriksaan cadangan, dan OCR Latin lokal. Uji urutan kiri ke kanan untuk angka dan satuan dari tabel dua kolom.
+- [x] Uji tiga gambar sintetis langsung pada Samsung SM A366B dengan Android 16. Hidangan diterima, tabel terbaca sebagai 140 kkal dan 110 mg natrium, dan gambar non-pangan ditolak. Fixture ada di `app/integration_test/scan_photo_gate_test.dart`.
+- [ ] Uji tombol jepret dan pemilih Galeri dengan foto pengguna dari awal sampai lampiran terkirim. Tes widget mencakup navigasi kamera, batal dari Galeri, dan draf yang tetap tersimpan.
+- [x] Baca skema Supabase melalui koneksi runtime. Skema `seporsee` berisi 27 tabel, 19 migrasi, 2 dokumen legal, 34 pangan terbit, dan 6 dokumen RAG terbit. Skema `public` kosong. Klien memakai TLS dengan verifikasi sertifikat.
+- [ ] Alihkan koneksi runtime Supabase ke role khusus dengan hak minimum dan verifikasi operasi aplikasi dari role tersebut. Konfigurasi yang diperiksa masih memakai `postgres`.
+- [x] Cek tunnel, respons `/ready`, dan OpenAPI terlindungi. Ketiganya dapat dijangkau.
+- [x] Cek daftar model DeepSeek, respons chat, visi dari JPEG sintetis sekitar 12 KB, dan pencarian publik. Semua merespons HTTP 200. Satu probe visi dengan PNG asli melewati batas waktu 12 detik.
+- [x] Cek daftar bucket R2 dengan permintaan S3 bertanda tangan. Bucket pengetahuan memuat 6 objek PDF dan satu PDF berhasil dibaca. Bucket media dapat dijangkau dan kosong saat diperiksa.
+- [ ] Cocokkan arsip PDF dengan versi RAG aktif. Keenam objek PDF memiliki struktur kunci arsip yang benar, tetapi tidak ada yang cocok dengan pasangan ID dokumen dan versi terbit di Supabase saat diperiksa.
+- [ ] Uji unggah, baca, dan hapus foto secara menyeluruh di lingkungan staging.
+- [x] Cek domain pengirim Resend dan status pengiriman yang sudah tercatat. Domain terverifikasi dan enam pengiriman terbaru dari pengirim yang diperiksa berstatus `delivered`.
+- [x] Cek konfigurasi client ID Google dan akses JWKS. Endpoint kunci publik merespons HTTP 200.
+- [ ] Uji login Google dari perangkat dengan APK rilis dan akun uji.
+
+Bootstrap memverifikasi 1.111 berkas tooling dan 81 bundel skill. Pemeriksaan Flutter lulus 112 tes, analisis statis, dan build APK debug. Backend lulus lint, typecheck, build, dan 49 tes. Validasi OpenSpec juga lulus.
+
 ### A. Sudah Terverifikasi Otomatis & Live Provider (2026-12-10)
 | Lapisan | Perintah / Target | Hasil |
 | --- | --- | --- |
@@ -184,8 +204,8 @@ Pastikan variabel inti produksi pada `.env` server terisi:
    ```env
    DEEPSEEK_API_KEY=sk-...
    DEEPSEEK_BASE_URL=https://api.deepseek.com
-   DEEPSEEK_CHAT_MODEL=deepseek-chat
-   DEEPSEEK_VISION_MODEL=deepseek-chat
+   DEEPSEEK_CHAT_MODEL=deepseek-flash
+   DEEPSEEK_VISION_MODEL=deepseek-flash
    ```
 2. **Verifikasi penting model vision**: `api/src/modules/scans/vision-provider.ts` mengirim gambar dalam format OpenAI-compatible `image_url` (`data:image/jpeg;base64,...`). Pastikan model yang diisi pada `DEEPSEEK_VISION_MODEL` mendukung input multimodal `image_url` pada akun/endpoint DeepSeek Anda (atau arahkan `DEEPSEEK_BASE_URL` ke gateway OpenAI-compatible yang mendukung vision). Bila API vision menolak atau timeout, backend kini otomatis jatuh aman ke pencocok katalog lokal (`proposeLocalMealCandidates`) sehingga alur scan tetap tidak crash.
 

@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/result.dart';
@@ -16,14 +18,35 @@ final Provider<OnDeviceScanAnalyzer> onDeviceScanAnalyzerProvider = Provider<OnD
   (ref) => const MlKitOnDeviceScanAnalyzer(),
 );
 
+/// Pemilih foto sistem yang dipakai dari Scan dan ruang Asisten.
+final scanImagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
+
 /// Provider [ScanRepository] aktif yang terhubung ke `/v1/scans*`, `/v1/catalog/foods`,
 /// `/v1/media/uploads`, dan `/v1/journal-entries`.
 final Provider<ScanRepository> scanRepositoryProvider = Provider<ScanRepository>(
   (ref) => RemoteScanRepository(
     apiClient: ref.watch(apiClientProvider),
     uuid: ref.watch(uuidProvider),
+    revisionCache: ref.watch(journalRevisionCacheProvider),
+    readAccountId: () => ref.read(authSessionProvider)?.accountId,
   ),
 );
+
+/// Snapshot historis dibaca dari revisi tersimpan, tanpa mengganti draf pindai aktif.
+final journalMealRevisionProvider = FutureProvider.autoDispose
+    .family<MealScanSnapshot, ({String scanId, int revision})>((ref, key) async {
+      ref.watch(authSessionProvider.select((session) => session?.accountId));
+      final result = await ref
+          .watch(scanRepositoryProvider)
+          .getMealRevision(
+            scanId: key.scanId,
+            revision: key.revision,
+          );
+      return switch (result) {
+        Success<MealScanSnapshot>(:final value) => value,
+        Failure<MealScanSnapshot>(:final exception) => throw exception,
+      };
+    });
 
 /// State alur pemindaian aktif lintas layar `12 -> 13 -> 14` dan `12 -> 15`.
 final class ScanWorkflowState {
@@ -32,7 +55,6 @@ final class ScanWorkflowState {
     this.capturedPhoto,
     this.activeMealScan,
     this.activeLabelScan,
-    this.prefilledLabelFromOcr,
     this.detectedFoodLabels = const <String>[],
     this.isBusy = false,
   });
@@ -45,9 +67,6 @@ final class ScanWorkflowState {
 
   /// Snapshot pemindaian label gizi aktif.
   final LabelScanSnapshot? activeLabelScan;
-
-  /// Hasil pra-isi OCR Latin lokal untuk layar label gizi (`15`).
-  final ParsedNutritionLabel? prefilledLabelFromOcr;
 
   /// Label makanan yang terdeteksi ML Kit di perangkat.
   final List<String> detectedFoodLabels;
@@ -63,8 +82,6 @@ final class ScanWorkflowState {
     bool clearMealScan = false,
     LabelScanSnapshot? activeLabelScan,
     bool clearLabelScan = false,
-    ParsedNutritionLabel? prefilledLabelFromOcr,
-    bool clearOcrLabel = false,
     List<String>? detectedFoodLabels,
     bool? isBusy,
   }) {
@@ -72,9 +89,6 @@ final class ScanWorkflowState {
       capturedPhoto: clearPhoto ? null : (capturedPhoto ?? this.capturedPhoto),
       activeMealScan: clearMealScan ? null : (activeMealScan ?? this.activeMealScan),
       activeLabelScan: clearLabelScan ? null : (activeLabelScan ?? this.activeLabelScan),
-      prefilledLabelFromOcr: clearOcrLabel
-          ? null
-          : (prefilledLabelFromOcr ?? this.prefilledLabelFromOcr),
       detectedFoodLabels: detectedFoodLabels ?? this.detectedFoodLabels,
       isBusy: isBusy ?? this.isBusy,
     );
@@ -84,19 +98,20 @@ final class ScanWorkflowState {
 /// Pengelola alur kerja pemindaian hidangan & label kemasan.
 final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
   @override
-  ScanWorkflowState build() => const ScanWorkflowState();
+  ScanWorkflowState build() {
+    ref.watch(authSessionProvider.select((session) => session?.accountId));
+    return const ScanWorkflowState();
+  }
 
   /// Menyimpan foto tangkapan baru ke alur aktif.
   void setCapturedPhoto(
     ScanCapturedPhoto photo, {
     List<String> detectedFoodLabels = const <String>[],
-    ParsedNutritionLabel? prefilledLabelFromOcr,
   }) {
     state = state.copyWith(
       capturedPhoto: photo,
       detectedFoodLabels: detectedFoodLabels,
-      prefilledLabelFromOcr: prefilledLabelFromOcr,
-      clearOcrLabel: prefilledLabelFromOcr == null,
+      isBusy: false,
       clearMealScan: true,
       clearLabelScan: true,
     );
@@ -118,6 +133,17 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
     state = state.copyWith(isBusy: true);
     final repo = ref.read(scanRepositoryProvider);
     String? mediaId;
+    final started = Stopwatch()..start();
+
+    Result<MealScanSnapshot> failed(String stage, AppException error) {
+      final requestId = error is ApiException ? error.requestId : null;
+      debugPrint(
+        '[scan.meal] event=failed stage=$stage type=${error.runtimeType} '
+        'requestId=$requestId durationMs=${started.elapsedMilliseconds}',
+      );
+      state = state.copyWith(isBusy: false);
+      return Failure(error);
+    }
 
     final photo = state.capturedPhoto;
     if (photo != null) {
@@ -126,8 +152,7 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
         contentType: photo.contentType,
       );
       if (upload case Failure<UploadedMediaResult>(:final exception)) {
-        state = state.copyWith(isBusy: false);
-        return Failure<MealScanSnapshot>(exception);
+        return failed('upload', exception);
       }
       mediaId = upload.valueOrNull?.mediaId;
     }
@@ -140,25 +165,27 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
       mediaId: mediaId,
     );
     if (draftResult case Failure<MealScanSnapshot>(:final exception)) {
-      state = state.copyWith(isBusy: false);
-      return Failure<MealScanSnapshot>(exception);
+      return failed('proposal', exception);
     }
 
     final draft = draftResult.valueOrNull!;
-    final components = draft.candidates.isNotEmpty
-        ? draft.candidates.map((item) => item.toComponentInput()).toList(growable: false)
-        : <MealComponentInput>[
-            MealComponentInput(
-              customName: (description?.trim().isNotEmpty ?? false)
-                  ? description!.trim()
-                  : 'Hidangan Utama',
-              preparation: cookingMethod.apiValue,
-              grams: portionGrams ?? 250,
-            ),
-          ];
-    final title = draft.candidates.isNotEmpty
-        ? draft.candidates.map((item) => item.name).take(2).join(' & ')
-        : ((description?.trim().isNotEmpty ?? false) ? description!.trim() : draft.title);
+    if (draft.candidates.isEmpty) {
+      return failed(
+        'proposal',
+        const ValidationException(
+          code: 'meal_candidates_empty',
+          message: 'Makanannya belum dikenali. Tambahkan nama lauk atau pilih dari katalog, lalu coba lagi.',
+        ),
+      );
+    }
+    final components = draft.candidates
+        .map((item) => item.toComponentInput())
+        .toList(growable: false);
+    final title = draft.candidates.map((item) => item.name).take(2).join(' & ');
+    debugPrint(
+      '[scan.meal] event=proposed candidates=${components.length} hasPhoto=${photo != null} '
+      'durationMs=${started.elapsedMilliseconds}',
+    );
 
     final confirmed = await repo.confirmMealScan(
       scanId: draft.scanId,
@@ -173,8 +200,13 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
 
     if (confirmed case Success<MealScanSnapshot>(:final value)) {
       state = state.copyWith(activeMealScan: value, isBusy: false);
+      debugPrint(
+        '[scan.meal] event=confirmed completeness=${value.result?.completeness} '
+        'revision=${value.revision} durationMs=${started.elapsedMilliseconds}',
+      );
     } else {
       state = state.copyWith(activeMealScan: draft, isBusy: false);
+      return failed('calculation', confirmed.errorOrNull!);
     }
     return confirmed;
   }
@@ -268,7 +300,11 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
           mealType: mealType,
           photo: state.capturedPhoto,
         );
-    state = state.copyWith(isBusy: false);
+    if (state.activeMealScan?.scanId == active.scanId) {
+      state = result is Success<JournalEntry>
+          ? const ScanWorkflowState()
+          : state.copyWith(isBusy: false);
+    }
     if (result is Success<JournalEntry>) {
       ref
         ..invalidate(homeDashboardProvider)
@@ -302,7 +338,11 @@ final class ScanWorkflowNotifier extends Notifier<ScanWorkflowState> {
           mealType: mealType,
           photo: state.capturedPhoto,
         );
-    state = state.copyWith(isBusy: false);
+    if (state.activeLabelScan?.scanId == active.scanId) {
+      state = result is Success<JournalEntry>
+          ? const ScanWorkflowState()
+          : state.copyWith(isBusy: false);
+    }
     if (result is Success<JournalEntry>) {
       ref
         ..invalidate(homeDashboardProvider)

@@ -145,14 +145,18 @@ final class AuthTextField extends StatelessWidget {
               vertical: 14,
             ),
             prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 13, right: 10),
-              child: FlexDuoIcon(
-                kind: leadingIcon,
-                size: 24,
+              padding: const EdgeInsets.only(left: 14, right: 10),
+              child: Center(
+                widthFactor: 1.0,
+                heightFactor: 1.0,
+                child: FlexDuoIcon(
+                  kind: leadingIcon,
+                  size: 22,
+                ),
               ),
             ),
             prefixIconConstraints: const BoxConstraints(
-              minWidth: 47,
+              minWidth: 46,
               minHeight: 48,
             ),
             suffixIcon: suffixIcon,

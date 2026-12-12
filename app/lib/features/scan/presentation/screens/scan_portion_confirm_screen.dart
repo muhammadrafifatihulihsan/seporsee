@@ -3,11 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_gradients.dart';
+import '../../../../core/widgets/flat_food_illustration.dart';
+import '../../../../core/widgets/flex_duo_icons.dart';
+import '../../../../core/widgets/seporsee_feedback.dart';
+import '../../../../core/widgets/seporsee_icons.dart';
 import '../../domain/entities/scan_models.dart';
 import '../providers/scan_providers.dart';
 
@@ -44,6 +51,13 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
   String _selectedCooking = 'Digoreng';
   bool _isListening = false;
   bool _isAnalyzing = false;
+  bool _startingDictation = false;
+  bool _finishingDictation = false;
+  final _speech = SpeechToText();
+  Timer? _dictationTimeout;
+  Stopwatch? _dictationClock;
+  var _typedBeforeDictation = '';
+  var _hasDictationResult = false;
 
   final TextEditingController _gramsController = TextEditingController(text: '250');
 
@@ -69,127 +83,25 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
     }
   }
 
-  Future<void> _openCatalogSearchSheet() async {
-    ProviderContainer? container;
-    try {
-      container = ProviderScope.containerOf(context, listen: false);
-    } catch (_) {
-      return;
-    }
-    if (container.read(authSessionProvider) == null) return;
-    final repo = container.read(scanRepositoryProvider);
-    final queryController = TextEditingController();
-    var results = <CatalogFoodItem>[];
-    var isSearching = false;
-
-    final picked = await showModalBottomSheet<CatalogFoodItem>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              MediaQuery.of(context).viewInsets.bottom + 20,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(
-                  'Cari Katalog Pangan Terkurasi',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: TextField(
-                        controller: queryController,
-                        decoration: const InputDecoration(
-                          hintText: 'Contoh: tempe, nasi, ayam...',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: isSearching
-                          ? null
-                          : () async {
-                              setSheetState(() => isSearching = true);
-                              final res = await repo.searchCatalogFoods(
-                                query: queryController.text,
-                              );
-                              setSheetState(() {
-                                isSearching = false;
-                                results = res.valueOrNull ?? const <CatalogFoodItem>[];
-                              });
-                            },
-                      child: const Text('Cari'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (isSearching)
-                  const Center(child: CircularProgressIndicator())
-                else if (results.isEmpty)
-                  const Text(
-                    'Ketik nama makanan lalu ketuk Cari untuk menambahkan ke deskripsi.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 12.5),
-                  )
-                else
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 240),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: results.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final item = results[index];
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(item.name),
-                          subtitle: Text(
-                            '${item.preparation} · ${item.defaultServingGrams.round()} g'
-                            '${item.energyKcal != null ? ' · ${item.energyKcal!.round()} kkal' : ''}',
-                          ),
-                          onTap: () => Navigator.of(sheetContext).pop(item),
-                        );
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    queryController.dispose();
-    if (picked != null && mounted) {
-      final current = _notesController.text.trim();
-      _notesController.text = current.isEmpty ? picked.name : '$current, ${picked.name}';
-      _showFeedback('${picked.name} ditambahkan ke catatan analisis.');
-    }
-  }
-
   @override
   void dispose() {
+    _dictationTimeout?.cancel();
+    if (_speech.statusListener == _onDictationStatus) _speech.statusListener = null;
+    if (_speech.errorListener == _onDictationError) _speech.errorListener = null;
+    if (_isListening || _startingDictation) {
+      unawaited(
+        _speech.cancel().catchError((Object error) {
+          debugPrint('[scan.dictation] event=cancel_failed errorType=${error.runtimeType}');
+        }),
+      );
+    }
     _gramsController.dispose();
     _notesController.dispose();
     super.dispose();
   }
 
   Future<void> _submitAnalysis() async {
-    if (_isAnalyzing) return;
+    if (_isAnalyzing || _isListening || _startingDictation) return;
     ProviderContainer? container;
     try {
       container = ProviderScope.containerOf(context, listen: false);
@@ -234,22 +146,99 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
   }
 
   void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primaryDark,
-        ),
-      );
+    showSeporseeToast(context, message);
   }
 
-  void _toggleMic() {
-    setState(() => _isListening = !_isListening);
-    _showFeedback(
-      _isListening ? 'Mendengarkan dikte suara...' : 'Dikte suara dihentikan',
+  Future<void> _toggleMic() async {
+    if (_startingDictation || _finishingDictation || _isAnalyzing) return;
+    if (_isListening) {
+      setState(() => _finishingDictation = true);
+      _dictationTimeout = Timer(const Duration(seconds: 3), () => _finishDictation('timeout'));
+      try {
+        await _speech.stop();
+      } catch (error) {
+        _finishDictation('stop_failed', errorCode: error.runtimeType.toString());
+      }
+      return;
+    }
+
+    setState(() => _startingDictation = true);
+    _dictationClock = Stopwatch()..start();
+    _typedBeforeDictation = _notesController.text.trimRight();
+    _hasDictationResult = false;
+    try {
+      final ready = await _speech.initialize(finalTimeout: const Duration(seconds: 2));
+      if (!mounted) return;
+      if (!ready) {
+        _finishDictation('unavailable');
+        return;
+      }
+      _speech.statusListener = _onDictationStatus;
+      _speech.errorListener = _onDictationError;
+      setState(() => _isListening = true);
+      await _speech.listen(
+        listenOptions: SpeechListenOptions(
+          localeId: 'id_ID',
+          partialResults: true,
+          cancelOnError: true,
+          listenMode: ListenMode.dictation,
+          listenFor: const Duration(seconds: 30),
+        ),
+        onResult: (result) {
+          if (!mounted || !_isListening) return;
+          final words = result.recognizedWords.trim();
+          if (words.isEmpty) return;
+          _hasDictationResult = true;
+          final text = _typedBeforeDictation.isEmpty ? words : '$_typedBeforeDictation $words';
+          _notesController.value = TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+          );
+          if (result.finalResult) _finishDictation('final');
+        },
+      );
+      if (!mounted) {
+        await _speech.cancel();
+      } else if (_isListening) {
+        debugPrint('[scan.dictation] event=started locale=id_ID');
+      }
+    } catch (error) {
+      _finishDictation('start_failed', errorCode: error.runtimeType.toString());
+    } finally {
+      if (mounted && _startingDictation) setState(() => _startingDictation = false);
+    }
+  }
+
+  void _onDictationStatus(String status) {
+    if (status == SpeechToText.doneStatus) _finishDictation('done');
+  }
+
+  void _onDictationError(SpeechRecognitionError error) {
+    if (error.permanent) _finishDictation('recognizer_error', errorCode: error.errorMsg);
+  }
+
+  void _finishDictation(String event, {String? errorCode}) {
+    if (!mounted || (!_isListening && !_startingDictation)) return;
+    _dictationTimeout?.cancel();
+    final safeCode = errorCode != null && RegExp(r'^[a-zA-Z0-9_]{1,64}$').hasMatch(errorCode)
+        ? errorCode
+        : 'none';
+    debugPrint(
+      '[scan.dictation] event=$event code=$safeCode hasResult=$_hasDictationResult '
+      'durationMs=${_dictationClock?.elapsedMilliseconds ?? 0}',
     );
+    setState(() {
+      _isListening = false;
+      _startingDictation = false;
+      _finishingDictation = false;
+    });
+    if (!_hasDictationResult) {
+      _showFeedback(
+        event == 'unavailable'
+            ? 'Dikte belum tersedia. Periksa izin mikrofon atau ketik deskripsinya.'
+            : 'Suara belum terbaca. Coba lagi atau ketik deskripsinya.',
+      );
+    }
   }
 
   @override
@@ -261,8 +250,11 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left, size: 28),
-          color: AppColors.textInk,
+          icon: const FlexDuoIcon(
+            kind: FlexDuoIconKind.chevronLeft,
+            size: 24,
+            strokeColor: AppColors.textInk,
+          ),
           tooltip: 'Kembali',
           onPressed: () {
             if (context.canPop()) {
@@ -276,8 +268,9 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
         title: Text(
           'Detail makanan',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontSize: 20,
             color: AppColors.textInk,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
         actions: <Widget>[
@@ -335,35 +328,6 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                               capturedPhoto = container.read(scanWorkflowProvider).capturedPhoto;
                             } catch (_) {}
                             return _DetectedFoodCard(capturedPhoto: capturedPhoto);
-                          },
-                        ),
-                        Builder(
-                          builder: (context) {
-                            var hasLiveSession = false;
-                            try {
-                              hasLiveSession =
-                                  ProviderScope.containerOf(
-                                    context,
-                                    listen: false,
-                                  ).read(authSessionProvider) !=
-                                  null;
-                            } catch (_) {
-                              hasLiveSession = false;
-                            }
-                            if (!hasLiveSession) {
-                              return const SizedBox.shrink();
-                            }
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 10),
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton.icon(
-                                  onPressed: () => unawaited(_openCatalogSearchSheet()),
-                                  icon: const Icon(Icons.search_rounded, size: 18),
-                                  label: const Text('Cari di katalog pangan'),
-                                ),
-                              ),
-                            );
                           },
                         ),
                         const SizedBox(height: 18),
@@ -504,6 +468,7 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                             children: <Widget>[
                               TextField(
                                 controller: _notesController,
+                                readOnly: _isListening,
                                 maxLines: 3,
                                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                   color: AppColors.textInk,
@@ -526,7 +491,9 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                 children: <Widget>[
                                   Expanded(
                                     child: Text(
-                                      _isListening
+                                      _finishingDictation
+                                          ? 'Menyelesaikan dikte...'
+                                          : _isListening
                                           ? 'Sedang mendengarkan...'
                                           : 'Ketik atau tekan mikrofon untuk mendikte',
                                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -536,24 +503,28 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
                                   ),
                                   const SizedBox(width: 8),
                                   InkWell(
-                                    onTap: _toggleMic,
+                                    key: const Key('scan_portion_mic_button'),
+                                    onTap: () => unawaited(_toggleMic()),
                                     customBorder: const CircleBorder(),
                                     child: Container(
-                                      width: 42,
-                                      height: 42,
+                                      width: 44,
+                                      height: 44,
                                       decoration: BoxDecoration(
-                                        color: _isListening
-                                            ? AppColors.primaryGreen
-                                            : AppColors.lightMintCta.withValues(alpha: 0.45),
+                                        gradient: _isListening
+                                            ? AppGradients.forestCta
+                                            : AppGradients.lightMintCta,
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                           color: AppColors.freshMint,
                                         ),
                                       ),
-                                      child: Icon(
-                                        Icons.mic_none_rounded,
-                                        color: _isListening ? Colors.white : AppColors.textInk,
-                                        size: 22,
+                                      child: Center(
+                                        child: SeporseeIcons.mic(
+                                          size: 22,
+                                          strokeColor: _isListening
+                                              ? Colors.white
+                                              : AppColors.textInk,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -579,28 +550,38 @@ class _ScanPortionConfirmScreenState extends State<ScanPortionConfirmScreen> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: FilledButton(
-                    onPressed: _isAnalyzing ? null : () => unawaited(_submitAnalysis()),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryGreen,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(52),
-                      shape: const StadiumBorder(),
-                      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: _isAnalyzing ? null : AppGradients.forestCta,
+                      color: _isAnalyzing ? AppColors.borderStrong : null,
+                      borderRadius: BorderRadius.circular(26),
                     ),
-                    child: _isAnalyzing
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text('Analisis dengan AI'),
+                    child: FilledButton(
+                      onPressed: _isAnalyzing || _isListening || _startingDictation
+                          ? null
+                          : () => unawaited(_submitAnalysis()),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                        shape: const StadiumBorder(),
+                        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: _isAnalyzing
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text('Analisis dengan AI'),
+                    ),
                   ),
                 ),
               ),
@@ -756,10 +737,11 @@ class _DetectedFoodCard extends StatelessWidget {
                     height: 64,
                     fit: BoxFit.cover,
                   )
-                : const Icon(
-                    Icons.restaurant_rounded,
-                    color: AppColors.primaryGreen,
-                    size: 30,
+                : const FlatFoodIllustration(
+                    title: 'Hidangan Utama',
+                    variant: FlatFoodVariant.bentoPlate,
+                    size: 64,
+                    borderRadius: 14,
                   ),
           ),
           const SizedBox(width: 14),

@@ -11,12 +11,14 @@ export async function readMediaContent(
   storage: ObjectStorage,
   accountId: string,
   mediaId: string,
+  purpose?: 'scan_draft',
 ) {
   const { rows } = await pool.query<{ object_key: string; content_type: string; live: boolean }>(
     `SELECT object_key, content_type,
        (state = 'active' AND deleted_at IS NULL AND expires_at > clock_timestamp()) AS live
-     FROM seporsee.media_objects WHERE id = $1 AND account_id = $2`,
-    [mediaId, accountId],
+     FROM seporsee.media_objects WHERE id = $1 AND account_id = $2
+       AND ($3::text IS NULL OR purpose::text = $3)`,
+    [mediaId, accountId, purpose ?? null],
   );
   const row = rows[0];
   if (!row) return { status: 404 } as const;

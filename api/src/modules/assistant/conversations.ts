@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 
+import type { AssistantTurn } from './provider.ts';
 import { type AssistantMode, readOwnedReferenceContext } from './tools.ts';
 import type { AssistantStructuredResponse } from './validator.ts';
 
@@ -85,6 +86,22 @@ export async function listConversations(pool: Pool, accountId: string, limit: nu
   return { conversations: rows.map(mapConversation) };
 }
 
+/** Mempertahankan topik awal dan giliran terbaru, termasuk pesan lama dengan waktu simpan sama. */
+export async function readAssistantTurns(pool: Pool, conversationId: string) {
+  const { rows } = await pool.query<AssistantTurn>(
+    `SELECT role, content FROM (
+       (SELECT id, role, content, created_at FROM seporsee.assistant_messages
+        WHERE conversation_id = $1 ORDER BY created_at ASC, role DESC, id ASC LIMIT 2)
+       UNION
+       (SELECT id, role, content, created_at FROM seporsee.assistant_messages
+        WHERE conversation_id = $1 ORDER BY created_at DESC, role ASC, id DESC LIMIT 16)
+     ) AS context_messages
+     ORDER BY created_at ASC, role DESC, id ASC`,
+    [conversationId],
+  );
+  return rows;
+}
+
 export async function getConversation(pool: Pool, accountId: string, conversationId: string) {
   const conv = await pool.query<ConversationRow>(
     `SELECT ${conversationFields} FROM seporsee.assistant_conversations
@@ -98,7 +115,7 @@ export async function getConversation(pool: Pool, accountId: string, conversatio
       `SELECT id AS "messageId", role, mode, content,
          structured_response AS structured, created_at AS "createdAt"
        FROM seporsee.assistant_messages
-       WHERE conversation_id = $1 ORDER BY created_at ASC, id ASC`,
+       WHERE conversation_id = $1 ORDER BY created_at ASC, role DESC, id ASC`,
       [conversationId],
     ),
     pool.query<{

@@ -27,7 +27,8 @@ final class SeporseeAppIcon extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
+      filterQuality: FilterQuality.high,
+      isAntiAlias: true,
       excludeFromSemantics: true,
     );
   }
@@ -54,7 +55,8 @@ final class SeporseeWordmark extends StatelessWidget {
       width: width,
       height: width / aspectRatio,
       fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
+      filterQuality: FilterQuality.high,
+      isAntiAlias: true,
       excludeFromSemantics: true,
     );
   }

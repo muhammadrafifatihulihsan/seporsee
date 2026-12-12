@@ -35,7 +35,7 @@ jobs:
           node-version: '26.13.0'
           package-manager-cache: false
 
-      - uses: pnpm/action-setup@c336a2788d9774dccfdeb4823a5058ccc9f07453
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
 
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile

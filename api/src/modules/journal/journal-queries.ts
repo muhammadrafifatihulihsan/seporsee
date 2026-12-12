@@ -35,6 +35,8 @@ export interface EntryRow {
   readonly mediaId: string | null;
   readonly mediaState: 'none' | 'active' | 'expired' | 'deleted';
   readonly scanKind: 'label' | 'meal';
+  readonly productCategory: string | null;
+  readonly productDescription: string | null;
   readonly productName: string;
   readonly consumedServings: string;
   readonly sourceAttribution: string;
@@ -53,6 +55,8 @@ export const entryFields = `entry.id AS "entryId", entry.change_seq::text AS "ch
     WHEN entry.photo_expires_at <= clock_timestamp() THEN 'expired'
     ELSE 'active' END AS "mediaState",
   CASE WHEN revision.label IS NOT NULL THEN 'label' ELSE 'meal' END AS "scanKind",
+  revision.label->>'category' AS "productCategory",
+  revision.label->>'description' AS "productDescription",
   COALESCE(revision.label->>'productName', revision.meal->>'title', '') AS "productName",
   COALESCE(revision.label->>'consumedServings', revision.meal->>'portionSummary', '') AS "consumedServings",
   COALESCE(revision.result->>'source', '') AS "sourceAttribution",
