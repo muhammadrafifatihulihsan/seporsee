@@ -92,4 +92,6 @@ flutter @releaseArgs --split-per-abi --android-project-arg=force-version-code-ig
 flutter @releaseArgs
 ```
 
-The build outputs `app-release.apk` and one `app-<abi>-release.apk` per architecture under `build/app/outputs/flutter-apk/`. All four packages use Android version code `2003` so users can switch between compatible packages without a downgrade. Verify their signatures with Android SDK `apksigner`. Copy the verified APKs to the Git-ignored `seporsee-build-apk/` folder and use the [distribution filenames](../README.md#unduh-apk-android). [Flutter Android deployment](https://docs.flutter.dev/deployment/android)
+The build outputs `app-release.apk` and one `app-<abi>-release.apk` per architecture under `build/app/outputs/flutter-apk/`. All four packages use Android version code `2003` so users can switch between compatible packages without a downgrade. Verify their signatures with Android SDK `apksigner` and use the [distribution filenames](../README.md#unduh-apk-android). [Flutter Android deployment](https://docs.flutter.dev/deployment/android)
+
+Store local production APKs and verification notes in `seporsee-build-apk/production-build/` and earlier local APKs in `seporsee-build-apk/development-build/`. Git ignores both directories. For a private build, supply the deployment origin locally through `API_BASE_URL`. The APK embeds its configured origin, so build with `https://api.rafitesting.cloud` for public distribution.
