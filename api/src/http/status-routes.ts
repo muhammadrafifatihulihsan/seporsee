@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 
-import { errorResponseSchema, sendApiError } from './errors.ts';
+import { errorResponseSchema, extractSafeErrorCode, sendApiError } from './errors.ts';
 
 const serviceName = 'seporsee-api';
 const statusProperties = {
@@ -79,8 +79,12 @@ export function registerStatusRoutes(
           reply.header('cache-control', 'no-store');
           return { status: 'ok', service: serviceName };
         }
-      } catch {
-        request.log.warn('PostgreSQL readiness check failed');
+        request.log.warn({ errorCode: 'DATABASE_NOT_READY' }, 'PostgreSQL readiness check failed');
+      } catch (error) {
+        request.log.warn(
+          { errorCode: extractSafeErrorCode(error) },
+          'PostgreSQL readiness check failed',
+        );
       }
       return sendApiError(reply, 503);
     },
