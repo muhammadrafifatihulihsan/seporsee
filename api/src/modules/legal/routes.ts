@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 
-import { errorResponseSchema, sendApiError } from '../../http/errors.ts';
+import { errorResponseSchema, extractSafeErrorCode, sendApiError } from '../../http/errors.ts';
 import { findCurrentLegalDocuments } from './repository.ts';
 
 const legalDocumentSchema = {
@@ -49,8 +49,11 @@ export function registerLegalRoutes(
           reply.header('cache-control', 'no-store');
           return documents;
         }
-      } catch {
-        request.log.warn('Legal document lookup failed');
+      } catch (error) {
+        request.log.warn(
+          { errorCode: extractSafeErrorCode(error) },
+          'Legal document lookup failed',
+        );
       }
       return sendApiError(reply, 503);
     },
