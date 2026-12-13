@@ -6,7 +6,7 @@ import Fastify, { type FastifyInstance, LogController } from 'fastify';
 
 import type { ApiConfig } from './config/env.ts';
 import { installCors } from './http/cors.ts';
-import { installHttpErrors, sendApiError } from './http/errors.ts';
+import { extractSafeErrorCode, installHttpErrors, sendApiError } from './http/errors.ts';
 import { guardDocsRequest, installSecurityHeaders } from './http/security.ts';
 import { registerStatusRoutes } from './http/status-routes.ts';
 import { registerAssistantRoutes } from './modules/assistant/assistant-routes.ts';
@@ -133,7 +133,12 @@ export function createApiServer(
 
   const pool = !checkDatabase && config.database ? createDatabasePool(config.database) : undefined;
   if (pool) {
-    pool.on('error', () => server.log.warn('Idle PostgreSQL connection failed'));
+    pool.on('error', (error) =>
+      server.log.warn(
+        { errorCode: extractSafeErrorCode(error) },
+        'Idle PostgreSQL connection failed',
+      ),
+    );
     server.addHook('onClose', () => pool.end());
   }
 

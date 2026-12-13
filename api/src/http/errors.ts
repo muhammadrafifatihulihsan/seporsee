@@ -59,6 +59,47 @@ export function sendApiError(reply: FastifyReply, code: keyof typeof publicError
     .send({ ...publicErrors[code], requestId: reply.request.id });
 }
 
+const safeErrorCodePattern = /^[A-Za-z0-9][A-Za-z0-9_-]{1,63}$/u;
+
+function readNestedErrorCode(error: unknown, depth = 0): string | undefined {
+  if (depth > 2 || typeof error !== 'object' || error === null) return undefined;
+  if ('code' in error) {
+    const code = (error as { readonly code?: unknown }).code;
+    if (typeof code === 'string' && safeErrorCodePattern.test(code)) return code;
+  }
+  if ('errors' in error && Array.isArray((error as { readonly errors?: unknown }).errors)) {
+    for (const nested of (error as { readonly errors: readonly unknown[] }).errors) {
+      const nestedCode = readNestedErrorCode(nested, depth + 1);
+      if (nestedCode) return nestedCode;
+    }
+  }
+  if ('cause' in error) {
+    return readNestedErrorCode((error as { readonly cause?: unknown }).cause, depth + 1);
+  }
+  return undefined;
+}
+
+/**
+ * Mengekstrak kode galat mesin yang aman untuk log operasional tanpa membocorkan pesan mentah,
+ * kredensial, URL, atau jejak tumpukan.
+ */
+export function extractSafeErrorCode(error: unknown): string {
+  const code = readNestedErrorCode(error);
+  if (code) return code;
+  if (error instanceof Error) {
+    if (/connection timeout|timeout exceeded|query read timeout/iu.test(error.message)) {
+      return 'CONNECTION_TIMEOUT';
+    }
+    if (/does not support ssl/iu.test(error.message)) {
+      return 'SSL_NOT_SUPPORTED';
+    }
+    if (/connection terminated/iu.test(error.message)) {
+      return 'CONNECTION_TERMINATED';
+    }
+  }
+  return 'UNKNOWN';
+}
+
 /** Memasang penangan terpusat untuk rute 404 dan pengecualian Fastify agar seluruh galat seragam. */
 export function installHttpErrors(server: FastifyInstance): void {
   server.setNotFoundHandler((_request, reply) => sendApiError(reply, 404));
@@ -73,7 +114,7 @@ export function installHttpErrors(server: FastifyInstance): void {
       case 415:
         return sendApiError(reply, statusCode);
       default:
-        request.log.error('Request failed');
+        request.log.error({ errorCode: extractSafeErrorCode(error) }, 'Request failed');
         return sendApiError(reply, 500);
     }
   });

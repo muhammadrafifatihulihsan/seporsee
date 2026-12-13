@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import { type ApiConfig, loadApiConfig } from '../config/env.ts';
+import { extractSafeErrorCode } from '../http/errors.ts';
 import { createAuthEmailSender } from '../modules/auth/email-transport.ts';
 import { deliverPasswordResetBatch } from '../modules/auth/password-recovery.ts';
 import { cleanupRegistrationBatch } from '../modules/auth/registration-cleanup.ts';
@@ -30,8 +31,10 @@ export function startBackgroundWorker(config: ApiConfig) {
     try {
       const result = await deliverPasswordResetBatch(pool, config.registrationOtpKey, resetMailer);
       if (result.claimed > 0) console.info('Worker: password reset batch', result);
-    } catch {
-      console.warn('Worker: password reset tick failed');
+    } catch (error) {
+      console.warn('Worker: password reset tick failed', {
+        errorCode: extractSafeErrorCode(error),
+      });
     } finally {
       runningReset = false;
     }
@@ -44,8 +47,10 @@ export function startBackgroundWorker(config: ApiConfig) {
       const auth = await cleanupRegistrationBatch(pool);
       const media = storage ? await cleanupMediaBatch(pool, storage) : undefined;
       console.info('Worker: cleanup batch', { auth, media: media ?? 's3-disabled' });
-    } catch {
-      console.warn('Worker: cleanup tick failed');
+    } catch (error) {
+      console.warn('Worker: cleanup tick failed', {
+        errorCode: extractSafeErrorCode(error),
+      });
     } finally {
       runningCleanup = false;
     }
